@@ -23,14 +23,16 @@ export function useReportSongPlayback() {
         const song = response?.data?.songs?.[0];
 
         if (!song) {
-          toast.error("暂时无法播放这首歌");
+          toast.error(t("library.listeningReport.songPlayback.unavailable"));
           return;
         }
 
         usePlayerStore.getState().playFromSong(adaptNeteaseTrack(song), [adaptNeteaseTrack(song)]);
         toast.success(`${t("library.listeningReport.playAction")}: ${song.name}`);
       } catch {
-        if (requestId === requestSequence.current) toast.error("播放歌曲失败");
+        if (requestId === requestSequence.current) {
+          toast.error(t("library.listeningReport.songPlayback.failed"));
+        }
       } finally {
         if (requestId === requestSequence.current) setPlayingSongId(null);
       }

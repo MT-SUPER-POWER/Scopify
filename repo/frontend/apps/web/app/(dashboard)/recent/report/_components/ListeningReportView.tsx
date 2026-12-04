@@ -11,8 +11,10 @@ import {
   useListeningSongRankQuery,
   useTodayListeningSongsQuery,
 } from "@/hooks/listeningReport/useListeningReportQuery";
+import { toAppLocale } from "@/lib/i18n";
 import { buildListeningReportFooterSummary } from "@/lib/listeningReport/reportNarrative";
 import {
+  createMonthOption,
   getAvailableMonths,
   getAvailableWeeks,
   type MonthOption,
@@ -44,24 +46,38 @@ const ListeningReportActivityChart = dynamic(
 const REPORT_PERIODS: readonly ListeningReportPeriod[] = ["week", "month", "year"];
 
 export function ListeningReportView() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = toAppLocale(i18n.language);
   const requestedPeriod = useSearchParams().get("period");
   const [period, setPeriod] = useState<ListeningReportPeriod>(
     () => REPORT_PERIODS.find((value) => value === requestedPeriod) ?? "month",
   );
-  const availableMonths = useMemo(() => getAvailableMonths(12), []);
+  const availableMonths = useMemo(() => getAvailableMonths(12, locale), [locale]);
+  const availableWeeks = useMemo(() => getAvailableWeeks(16, locale), [locale]);
 
   const [selectedMonth, setSelectedMonth] = useState<MonthOption>(() => {
-    const currentMonth = getAvailableMonths(1)[0];
+    const currentMonth = getAvailableMonths(1, locale)[0];
     if (!currentMonth) throw new Error("Unable to create the current listening-report month");
     return currentMonth;
   });
 
   const [selectedWeek, setSelectedWeek] = useState<WeekOption>(() => {
-    const currentWeek = getAvailableWeeks(1)[0];
+    const currentWeek = getAvailableWeeks(1, locale)[0];
     if (!currentWeek) throw new Error("Unable to create the current listening-report week");
     return currentWeek;
   });
+
+  const localizedSelectedMonth = useMemo(
+    () =>
+      availableMonths.find((month) => month.key === selectedMonth.key) ??
+      createMonthOption(selectedMonth.year, selectedMonth.month, selectedMonth.isCurrent, locale),
+    [availableMonths, locale, selectedMonth],
+  );
+
+  const localizedSelectedWeek = useMemo(
+    () => availableWeeks.find((week) => week.key === selectedWeek.key) ?? selectedWeek,
+    [availableWeeks, selectedWeek],
+  );
 
   const endTime =
     period === "month"
@@ -82,8 +98,8 @@ export function ListeningReportView() {
   const isRefetching = reportQuery.isRefetching || songRankQuery.isRefetching;
 
   const footerSummary = useMemo(
-    () => buildListeningReportFooterSummary(summary, selectedMonth),
-    [selectedMonth, summary],
+    () => buildListeningReportFooterSummary(summary, localizedSelectedMonth, locale),
+    [locale, localizedSelectedMonth, summary],
   );
 
   useEffect(() => {
@@ -101,17 +117,9 @@ export function ListeningReportView() {
       );
       if (availableMonth) return availableMonth;
 
-      const lastDay = new Date(reportYear, reportMonth, 0).getDate();
-      return {
-        endTime: new Date(reportYear, reportMonth - 1, lastDay, 0, 0, 0, 0).getTime(),
-        isCurrent: false,
-        key: `${reportYear}-${String(reportMonth).padStart(2, "0")}`,
-        label: `${reportYear}年${reportMonth}月`,
-        month: reportMonth,
-        year: reportYear,
-      };
+      return createMonthOption(reportYear, reportMonth, false, locale);
     });
-  }, [availableMonths, period, summary?.reportMonth, summary?.reportYear]);
+  }, [availableMonths, locale, period, summary?.reportMonth, summary?.reportYear]);
 
   const handleRefresh = () => {
     void reportQuery.refetch();
@@ -173,10 +181,10 @@ export function ListeningReportView() {
         onSelectMonth={setSelectedMonth}
         onSelectWeek={setSelectedWeek}
         period={period}
-        selectedMonth={selectedMonth}
-        selectedMonthKey={selectedMonth.key}
-        selectedWeek={selectedWeek}
-        selectedWeekKey={selectedWeek.key}
+        selectedMonth={localizedSelectedMonth}
+        selectedMonthKey={localizedSelectedMonth.key}
+        selectedWeek={localizedSelectedWeek}
+        selectedWeekKey={localizedSelectedWeek.key}
         summary={summary}
       />
 
@@ -188,7 +196,7 @@ export function ListeningReportView() {
       <ListeningReportActivityChart summary={summary} />
       <ListeningReportTopArtists summary={summary} />
       <ListeningReportTasteDistribution summary={summary} />
-      <ListeningReportRecordWall selectedMonth={selectedMonth} summary={summary} />
+      <ListeningReportRecordWall selectedMonth={localizedSelectedMonth} summary={summary} />
 
       {/* 今日实时收听轨迹（作为报告与当下连接的延续章节） */}
       {(period === "week" || (period === "month" && selectedMonth.isCurrent)) &&
@@ -219,17 +227,17 @@ export function ListeningReportView() {
         <IconCalendarMonth className="size-10 text-brand" stroke={1.35} />
         <h2 className="mt-5 text-xl font-black text-content">
           {period === "month"
-            ? `${selectedMonth.label}暂无已结算的月度收听报告`
+            ? t("library.listeningReport.empty.monthTitle", { month: localizedSelectedMonth.label })
             : period === "week"
-              ? `${selectedWeek.label}暂无收听周报数据`
+              ? t("library.listeningReport.empty.weekTitle", { week: localizedSelectedWeek.label })
               : t("library.listeningReport.empty")}
         </h2>
         <p className="mt-3 max-w-md text-sm leading-6 text-content-muted">
           {period === "month"
-            ? "月度听歌报告通常会在下一月初结算。你可以切换到更早的月份，看看那时的自己。"
+            ? t("library.listeningReport.empty.monthDescription")
             : period === "week"
-              ? "周报数据通常在每周六结算生成。你可以切换到更早的周期查看历史周报。"
-              : "当前周期暂无听歌活动记录，先去听几首喜欢的歌吧。"}
+              ? t("library.listeningReport.empty.weekDescription")
+              : t("library.listeningReport.empty.yearDescription")}
         </p>
       </div>
     </div>

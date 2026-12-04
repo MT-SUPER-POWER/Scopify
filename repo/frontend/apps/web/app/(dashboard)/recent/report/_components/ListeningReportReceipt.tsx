@@ -2,13 +2,19 @@
 
 import { motion } from "framer-motion";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
-import { LISTENING_REPORT_MONTH_NAMES } from "@/constants/listeningReport";
 import { useReceiptTilt } from "@/hooks/listeningReport/useReceiptTilt";
-import { formatMinutesText } from "@/lib/listeningReport/dateHelpers";
+import { toAppLocale, type TranslationKey } from "@/lib/i18n";
+import { formatMinutesText, getLocalizedMonthName } from "@/lib/listeningReport/dateHelpers";
+import type { ListeningReportPeriod } from "@/types/listeningReport/api";
 import type { ListeningReportReceiptProps } from "@/types/listeningReport/components";
 
-const PERIOD_TITLES = { month: "月度", week: "周度", year: "年度" } as const;
+const VOUCHER_KEYS: Record<ListeningReportPeriod, TranslationKey> = {
+  month: "library.listeningReport.receipt.voucher.month",
+  week: "library.listeningReport.receipt.voucher.week",
+  year: "library.listeningReport.receipt.voucher.year",
+};
 
 /** Thermal printers print in a narrow mono face; CJK falls back to the system sans. */
 const RECEIPT_FONT =
@@ -58,6 +64,8 @@ export function ListeningReportReceipt({
   selectedMonth,
   summary,
 }: ListeningReportReceiptProps) {
+  const { t, i18n } = useTranslation();
+  const locale = toAppLocale(i18n.language);
   const tilt = useReceiptTilt(interactive);
   const { period } = summary;
   const year = summary.reportYear ?? selectedMonth.year;
@@ -65,10 +73,13 @@ export function ListeningReportReceipt({
 
   const periodLabel =
     period === "year"
-      ? `${year} 年度`
+      ? t("library.listeningReport.receipt.yearPeriod", { year })
       : period === "week"
-        ? "本周"
-        : `${year}年${LISTENING_REPORT_MONTH_NAMES[month - 1] ?? "本月"}`;
+        ? t("library.listeningReport.currentWeek")
+        : t("library.listeningReport.monthYearLabel", {
+            month: locale === "en-US" ? getLocalizedMonthName(month, locale) : month,
+            year,
+          });
 
   const dateRange =
     summary.startTime && summary.endTime
@@ -77,7 +88,7 @@ export function ListeningReportReceipt({
 
   const total =
     summary.playDurationMinutes && summary.playDurationMinutes > 0
-      ? formatMinutesText(summary.playDurationMinutes)
+      ? formatMinutesText(summary.playDurationMinutes, locale)
       : (summary.durationText ?? "—");
 
   const serial = useMemo(() => {
@@ -128,22 +139,28 @@ export function ListeningReportReceipt({
               <span className="text-[22px] font-extrabold tracking-[0.12em]">✦ SCOPIFY ✦</span>
               <span className="pl-[0.5em] text-[11px] tracking-[0.5em]">RECORD STORE</span>
               <span className="mt-1.5 border border-current px-2.5 py-px text-[11px] tracking-[0.2em]">
-                {PERIOD_TITLES[period]}听歌消费凭证
+                {t(VOUCHER_KEYS[period])}
               </span>
             </header>
 
             <div className="flex flex-col gap-0.5">
-              <ReceiptRow label="单号" value={`No.${serial}`} />
-              <ReceiptRow label="账期" value={dateRange} />
-              <ReceiptRow label="顾客" value={nickname} />
-              <ReceiptRow label="收银" value="SCOPIFY DJ 01" />
+              <ReceiptRow
+                label={t("library.listeningReport.receipt.orderNo")}
+                value={`No.${serial}`}
+              />
+              <ReceiptRow label={t("library.listeningReport.receipt.period")} value={dateRange} />
+              <ReceiptRow label={t("library.listeningReport.receipt.customer")} value={nickname} />
+              <ReceiptRow
+                label={t("library.listeningReport.receipt.cashier")}
+                value="SCOPIFY DJ 01"
+              />
             </div>
 
             <hr className={dashedRule} />
 
             <div className="flex justify-between text-[10px] tracking-widest text-(--ink-faded)">
-              <span>品名 ITEM</span>
-              <span>数量 QTY</span>
+              <span>{t("library.listeningReport.receipt.colItem")}</span>
+              <span>{t("library.listeningReport.receipt.colQty")}</span>
             </div>
             {songs.length > 0 ? (
               <ol className="-mt-1.5 flex flex-col gap-1.5">
@@ -168,7 +185,9 @@ export function ListeningReportReceipt({
                 ))}
               </ol>
             ) : (
-              <p className="-mt-1.5 text-center text-(--ink-faded)">本期暂无曲目明细</p>
+              <p className="-mt-1.5 text-center text-(--ink-faded)">
+                {t("library.listeningReport.receipt.noItems")}
+              </p>
             )}
 
             {/* Covers printed by a thermal head: grayscale, high contrast, ink sinking into paper. */}
@@ -189,23 +208,47 @@ export function ListeningReportReceipt({
             <hr className={dashedRule} />
 
             <div className="flex flex-col gap-0.5">
-              <ReceiptRow label="活跃天数" value={`${summary.activeDays ?? 0} 天`} />
-              <ReceiptRow label="曲目总数" value={`${summary.songCount ?? 0} 首`} />
-              <ReceiptRow label="偏爱曲风" value={summary.topStyle?.genreName || "—"} />
-              <ReceiptRow label="最常光顾" value={summary.topArtist?.title || "—"} />
+              <ReceiptRow
+                label={t("library.listeningReport.receipt.activeDays")}
+                value={t("library.listeningReport.receipt.activeDaysValue", {
+                  count: summary.activeDays ?? 0,
+                })}
+              />
+              <ReceiptRow
+                label={t("library.listeningReport.receipt.songCount")}
+                value={t("library.listeningReport.receipt.songCountValue", {
+                  count: summary.songCount ?? 0,
+                })}
+              />
+              <ReceiptRow
+                label={t("library.listeningReport.receipt.topStyle")}
+                value={summary.topStyle?.genreName || "—"}
+              />
+              <ReceiptRow
+                label={t("library.listeningReport.receipt.topArtist")}
+                value={summary.topArtist?.title || "—"}
+              />
             </div>
 
             <hr className="m-0 h-1 w-full border-x-0 border-y border-(--ink) bg-transparent" />
 
             <div className="flex flex-col items-center gap-0.5 text-center">
-              <span className="text-[11px] tracking-[0.3em] text-(--ink-faded)">合计 TOTAL</span>
+              <span className="text-[11px] tracking-[0.3em] text-(--ink-faded)">
+                {t("library.listeningReport.receipt.total")}
+              </span>
               <strong className="text-[26px] leading-tight font-extrabold tracking-tight">
                 {total}
               </strong>
             </div>
             <div className="flex flex-col gap-0.5">
-              <ReceiptRow label="实付" value="全部心动" />
-              <ReceiptRow label="找零" value="0.00 烦恼" />
+              <ReceiptRow
+                label={t("library.listeningReport.receipt.paid")}
+                value={t("library.listeningReport.receipt.paidValue")}
+              />
+              <ReceiptRow
+                label={t("library.listeningReport.receipt.change")}
+                value={t("library.listeningReport.receipt.changeValue")}
+              />
             </div>
 
             {/* A rubber stamp pressed on top of the print, slightly askew. */}
@@ -228,7 +271,9 @@ export function ListeningReportReceipt({
                 ))}
               </div>
               <span className="text-[11px] tracking-[0.4em]">{serial}</span>
-              <p className="mt-1.5 tracking-[0.08em]">谢谢惠顾 · 欢迎再次收听</p>
+              <p className="mt-1.5 tracking-[0.08em]">
+                {t("library.listeningReport.receipt.thankYouLine")}
+              </p>
               <p className="text-[10px] tracking-[0.18em] text-(--ink-faded)">
                 THANK YOU FOR LISTENING
               </p>

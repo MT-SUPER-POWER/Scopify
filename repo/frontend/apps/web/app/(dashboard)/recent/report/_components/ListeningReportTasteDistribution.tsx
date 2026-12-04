@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { ListeningReportTasteDistributionProps } from "@/types/listeningReport/components";
 
 export function ListeningReportTasteDistribution({
   summary,
 }: ListeningReportTasteDistributionProps) {
+  const { t } = useTranslation();
   const eras = useMemo(
     () =>
       [...summary.topErasList].sort((a, b) =>
@@ -34,12 +36,14 @@ export function ListeningReportTasteDistribution({
             id="listening-report-taste-title"
             className="text-3xl font-black tracking-[-0.035em] text-content sm:text-4xl"
           >
-            你的审美有了清晰的轮廓
+            {t("library.listeningReport.taste.title")}
           </h2>
           <p className="mt-2 text-sm text-content-muted">
             {summary.topStyle?.genreName
-              ? `这个阶段最偏爱${summary.topStyle.genreName}。`
-              : "曲风、语言和年代不是标签，而是你一次次选择之后留下的方向。"}
+              ? t("library.listeningReport.taste.favoriteStyle", {
+                  genre: summary.topStyle.genreName,
+                })
+              : t("library.listeningReport.taste.subtitle")}
           </p>
         </div>
 
@@ -47,7 +51,7 @@ export function ListeningReportTasteDistribution({
           {/* 1. 曲风倾向 */}
           <div>
             <h3 className="text-xs font-bold tracking-wider text-content-muted uppercase">
-              曲风倾向
+              {t("library.listeningReport.taste.genres")}
             </h3>
             <div className="mt-4 space-y-4">
               {summary.topStylesList.slice(0, 4).map((style) => (
@@ -70,7 +74,7 @@ export function ListeningReportTasteDistribution({
           {/* 2. 语言习惯 */}
           <div>
             <h3 className="text-xs font-bold tracking-wider text-content-muted uppercase">
-              语言习惯
+              {t("library.listeningReport.taste.languages")}
             </h3>
             <div className="mt-4 space-y-4">
               {summary.topLanguagesList.slice(0, 4).map((lang) => (
@@ -83,7 +87,12 @@ export function ListeningReportTasteDistribution({
                     />
                   </div>
                   <span className="shrink-0 text-right font-semibold text-content-muted tabular-nums">
-                    {lang.percentage}%{lang.songCount > 0 ? ` / ${lang.songCount}首` : ""}
+                    {lang.songCount > 0
+                      ? t("library.listeningReport.taste.languageWithCount", {
+                          count: lang.songCount,
+                          percentage: lang.percentage,
+                        })
+                      : `${lang.percentage}%`}
                   </span>
                 </div>
               ))}
@@ -93,7 +102,7 @@ export function ListeningReportTasteDistribution({
           {/* 3. 年代跨度 */}
           <div>
             <h3 className="text-xs font-bold tracking-wider text-content-muted uppercase">
-              年代跨度
+              {t("library.listeningReport.taste.eras")}
             </h3>
             <div className="mt-4 space-y-4">
               {eras.slice(0, 4).map((era) => (
@@ -108,7 +117,7 @@ export function ListeningReportTasteDistribution({
                     />
                   </div>
                   <span className="shrink-0 text-right font-semibold text-content-muted tabular-nums">
-                    {era.songCount}首
+                    {t("library.listeningReport.taste.songCount", { count: era.songCount })}
                   </span>
                 </div>
               ))}

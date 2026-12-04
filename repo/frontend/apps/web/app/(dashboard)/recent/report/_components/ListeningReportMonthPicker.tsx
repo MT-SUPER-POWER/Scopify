@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getAvailableMonths } from "@/lib/listeningReport/dateHelpers";
+import { toAppLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -14,8 +15,9 @@ export function ListeningReportMonthPicker({
   onSelectMonth,
   selectedMonthKey,
 }: ListeningReportMonthPickerProps) {
-  const { t } = useTranslation();
-  const months = useMemo(() => getAvailableMonths(12), []);
+  const { t, i18n } = useTranslation();
+  const locale = toAppLocale(i18n.language);
+  const months = useMemo(() => getAvailableMonths(12, locale), [locale]);
   const currentIndex = months.findIndex((month) => month.key === selectedMonthKey);
   const safeIndex = currentIndex >= 0 ? currentIndex : 0;
   const currentMonth = months[safeIndex];

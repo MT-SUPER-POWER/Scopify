@@ -38,6 +38,17 @@ const translateResource = i18n.t.bind(i18n) as unknown as (
   options: TOptions,
 ) => string;
 
+export function toAppLocale(language?: string): AppLocale {
+  if (language === "zh-TW" || language === "en-US" || language === "zh-CN") {
+    return language;
+  }
+  if (language?.startsWith("en")) return "en-US";
+  if (language?.toLowerCase().includes("tw") || language?.toLowerCase().includes("hant")) {
+    return "zh-TW";
+  }
+  return "zh-CN";
+}
+
 export function translate(locale: AppLocale, key: TranslationKey, params?: TranslationParams) {
   return translateResource(key, {
     lng: locale,

@@ -2,10 +2,12 @@
 
 import { IconMusic } from "@tabler/icons-react";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { ListeningReportTopArtistsProps } from "@/types/listeningReport/components";
 
 export function ListeningReportTopArtists({ summary }: ListeningReportTopArtistsProps) {
+  const { t } = useTranslation();
   const topArtist = summary.topArtist;
   const allArtists = useMemo(() => {
     const list: Array<{
@@ -20,7 +22,7 @@ export function ListeningReportTopArtists({ summary }: ListeningReportTopArtists
         id: "top-1",
         imageUrl: topArtist.imageUrl,
         name: topArtist.title,
-        stats: topArtist.details[0]?.primary ?? "最常听创作者",
+        stats: topArtist.details[0]?.primary ?? t("library.listeningReport.topArtists.defaultStat"),
       });
     }
 
@@ -30,12 +32,13 @@ export function ListeningReportTopArtists({ summary }: ListeningReportTopArtists
         id: a.artistId,
         imageUrl: a.avatarUrl ?? null,
         name: a.artistName,
-        stats: a.playCountText ?? `${a.rank} 顺位`,
+        stats:
+          a.playCountText ?? t("library.listeningReport.topArtists.rankStat", { rank: a.rank }),
       });
     }
 
     return list;
-  }, [summary.topArtistsList, topArtist]);
+  }, [summary.topArtistsList, t, topArtist]);
 
   if (allArtists.length === 0) return null;
 
@@ -49,7 +52,7 @@ export function ListeningReportTopArtists({ summary }: ListeningReportTopArtists
           id="listening-report-artists-title"
           className="text-3xl font-black tracking-[-0.035em] text-content sm:text-4xl"
         >
-          陪你最久的声音创作者
+          {t("library.listeningReport.topArtists.title")}
         </h2>
 
         <div className="mt-8 flex flex-col gap-4 sm:gap-4.5">

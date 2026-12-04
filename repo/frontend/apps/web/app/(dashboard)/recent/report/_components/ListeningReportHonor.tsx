@@ -1,4 +1,7 @@
+"use client";
+
 import { IconTrophy } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 import type { ListeningReportHonorProps } from "@/types/listeningReport/components";
 
@@ -7,18 +10,30 @@ export function ListeningReportHonor({
   attendanceTarget,
   fallbackLabel,
 }: ListeningReportHonorProps) {
+  const { t } = useTranslation();
   const isFullAttendance = Boolean(
     activeDays && attendanceTarget && activeDays >= attendanceTarget,
   );
-  const title = isFullAttendance ? "听歌全勤奖" : fallbackLabel;
+  const title = isFullAttendance
+    ? t("library.listeningReport.honor.fullAttendance")
+    : fallbackLabel;
   const attendanceDetail = activeDays
     ? attendanceTarget
-      ? `${activeDays} / ${attendanceTarget} 个有声日子`
-      : `${activeDays} 个有声日子`
-    : "音乐一直陪在身边";
+      ? t("library.listeningReport.honor.attendanceProgress", {
+          active: activeDays,
+          target: attendanceTarget,
+        })
+      : t("library.listeningReport.honor.activeDays", { count: activeDays })
+    : t("library.listeningReport.honor.fallbackDetail");
 
   return (
-    <div aria-label={`${title}，${attendanceDetail}`} className="relative h-28 w-68 select-none">
+    <div
+      aria-label={t("library.listeningReport.honor.ariaLabel", {
+        detail: attendanceDetail,
+        title,
+      })}
+      className="relative h-28 w-68 select-none"
+    >
       <img
         alt=""
         aria-hidden="true"

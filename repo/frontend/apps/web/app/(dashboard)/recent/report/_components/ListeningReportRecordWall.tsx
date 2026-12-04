@@ -1,16 +1,22 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
-import { LISTENING_REPORT_MONTH_NAMES } from "@/constants/listeningReport";
+import { toAppLocale } from "@/lib/i18n";
+import { getLocalizedMonthName } from "@/lib/listeningReport/dateHelpers";
 import type { ListeningReportRecordWallProps } from "@/types/listeningReport/components";
 
 export function ListeningReportRecordWall({
   selectedMonth,
   summary,
 }: ListeningReportRecordWallProps) {
+  const { t, i18n } = useTranslation();
+  const locale = toAppLocale(i18n.language);
   const effectiveMonth = summary.reportMonth ?? selectedMonth.month;
-  const monthName = LISTENING_REPORT_MONTH_NAMES[effectiveMonth - 1] ?? "这段时间";
+  const monthName = effectiveMonth
+    ? getLocalizedMonthName(effectiveMonth, locale)
+    : t("library.listeningReport.recordWall.thisPeriod");
   const covers = useMemo(
     () => [...new Set(summary.wallpaperUrls)].slice(0, 30),
     [summary.wallpaperUrls],
@@ -52,11 +58,14 @@ export function ListeningReportRecordWall({
               className="text-3xl font-black tracking-[-0.035em] text-content sm:text-4xl"
             >
               {summary.songCount
-                ? `${summary.songCount} 首歌，拼成${monthName}的底片`
-                : `${monthName}的封面底片`}
+                ? t("library.listeningReport.recordWall.titleWithCount", {
+                    count: summary.songCount,
+                    month: monthName,
+                  })
+                : t("library.listeningReport.recordWall.title", { month: monthName })}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-content-muted">
-              从你的真实播放记录里，留下这一段时间最直观的颜色与面孔。
+              {t("library.listeningReport.recordWall.subtitle")}
             </p>
           </div>
         </div>

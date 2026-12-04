@@ -1,11 +1,15 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
+
 import type { ListeningReportActivityChartProps } from "@/types/listeningReport/components";
 
 import { ListeningReportIsometricHeatmap } from "./ListeningReportIsometricHeatmap";
 import { ListeningReportTimeOfDayRadar } from "./ListeningReportTimeOfDayRadar";
 
 export function ListeningReportActivityChart({ summary }: ListeningReportActivityChartProps) {
+  const { t } = useTranslation();
+
   return (
     <section
       aria-labelledby="listening-report-rhythm-title"
@@ -16,7 +20,7 @@ export function ListeningReportActivityChart({ summary }: ListeningReportActivit
           id="listening-report-rhythm-title"
           className="text-3xl font-black tracking-[-0.035em] text-content sm:text-4xl"
         >
-          音乐在你的生活里怎样出现
+          {t("library.listeningReport.activity.title")}
         </h2>
 
         <div className="mt-8 grid items-stretch gap-6 sm:gap-8 lg:grid-cols-2 lg:gap-10 xl:gap-12">
