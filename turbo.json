@@ -9,7 +9,10 @@
     "APP_CFG_*",
     "BACKEND_*",
     "FRONTEND_*",
-    "NEXT_TELEMETRY_DISABLED"
+    "NEXT_TELEMETRY_DISABLED",
+    "RUSTUP_HOME",
+    "CARGO_HOME",
+    "RUSTUP_TOOLCHAIN"
   ],
   "tasks": {
     "build": {
