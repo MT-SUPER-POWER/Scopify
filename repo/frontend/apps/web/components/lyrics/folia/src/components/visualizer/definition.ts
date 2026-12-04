@@ -69,6 +69,7 @@ export interface VisualizerSharedProps {
   songTitle?: string | null;
   songArtist?: string | null;
   songAlbum?: string | null;
+  songDurationSeconds?: number;
   coverUrl?: string | null;
   temperaLayerImageAssets?: { id: string; name: string; url: string }[];
   seed?: string | number;

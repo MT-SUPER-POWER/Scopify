@@ -13,6 +13,7 @@ export interface AdaptFoliaSongParams {
   showSubtitleTranslation?: boolean;
   songAlbum?: string | null;
   songArtist?: string | null;
+  songDurationSeconds?: number;
   songTitle?: string | null;
   subtitleContentMode?: SubtitleContentMode;
 }
@@ -144,6 +145,7 @@ export function adaptFoliaLinesToZiluxSong(params: AdaptFoliaSongParams): ZiluxS
     showSubtitleTranslation = true,
     songAlbum,
     songArtist,
+    songDurationSeconds,
     songTitle,
     subtitleContentMode,
   } = params;
@@ -189,7 +191,14 @@ export function adaptFoliaLinesToZiluxSong(params: AdaptFoliaSongParams): ZiluxS
   const artist = songArtist?.trim() || "";
   const album = songAlbum?.trim() || "";
   const trackKey = `${seed ?? ""}|${title}|${artist}|${adaptedLines.length}`;
-  const durationMs = adaptedLines.length > 0 ? Math.max(60_000, maxEndMs + 2000) : 0;
+  const explicitDurationMs =
+    typeof songDurationSeconds === "number" &&
+    Number.isFinite(songDurationSeconds) &&
+    songDurationSeconds > 0
+      ? Math.round(songDurationSeconds * 1000)
+      : 0;
+  const fallbackDurationMs = adaptedLines.length > 0 ? Math.max(60_000, maxEndMs + 2000) : 0;
+  const durationMs = explicitDurationMs > 0 ? explicitDurationMs : fallbackDurationMs;
 
   return {
     trackKey,

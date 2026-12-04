@@ -37,6 +37,7 @@ const VisualizerVinyl: React.FC<VisualizerVinylProps> = (props) => {
     showText = true,
     songAlbum,
     songArtist,
+    songDurationSeconds,
     songTitle,
     staticMode = false,
     subtitleContentMode,
@@ -88,6 +89,7 @@ const VisualizerVinyl: React.FC<VisualizerVinylProps> = (props) => {
         showSubtitleTranslation,
         songAlbum,
         songArtist,
+        songDurationSeconds,
         songTitle,
         subtitleContentMode,
       }),
@@ -99,6 +101,7 @@ const VisualizerVinyl: React.FC<VisualizerVinylProps> = (props) => {
       showSubtitleTranslation,
       songAlbum,
       songArtist,
+      songDurationSeconds,
       songTitle,
       subtitleContentMode,
     ],
@@ -129,6 +132,15 @@ const VisualizerVinyl: React.FC<VisualizerVinylProps> = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const wakeLoop = useZiluxStageLoop({
+    audioBands,
+    audioPower,
+    currentTime,
+    paused,
+    sceneRef,
+    staticMode,
+  });
+
   useEffect(() => {
     sceneRef.current?.setOnSeek(onLyricLineSeek);
   }, [onLyricLineSeek]);
@@ -138,25 +150,19 @@ const VisualizerVinyl: React.FC<VisualizerVinylProps> = (props) => {
       mode: vinylTuning.preset === "theme" ? "theme" : "solid",
       palette: [theme.accentColor, theme.primaryColor, theme.secondaryColor],
     });
-  }, [theme.accentColor, theme.primaryColor, theme.secondaryColor, vinylTuning.preset]);
+    wakeLoop();
+  }, [theme.accentColor, theme.primaryColor, theme.secondaryColor, vinylTuning.preset, wakeLoop]);
 
   useEffect(() => {
     sceneRef.current?.setStyle(resolvedStyle);
-  }, [resolvedStyle]);
+    wakeLoop();
+  }, [resolvedStyle, wakeLoop]);
 
   useEffect(() => {
     sceneRef.current?.setSong(ziluxSong);
     sceneRef.current?.update(currentTime.get() * 1000, !paused && !staticMode, 0);
-  }, [currentTime, paused, staticMode, ziluxSong]);
-
-  useZiluxStageLoop({
-    audioBands,
-    audioPower,
-    currentTime,
-    paused,
-    sceneRef,
-    staticMode,
-  });
+    wakeLoop();
+  }, [currentTime, paused, staticMode, wakeLoop, ziluxSong]);
 
   return (
     <VisualizerShell

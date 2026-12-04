@@ -74,6 +74,7 @@ export function FoliaSettingsPreview({
           songTitle={preview.title}
           songArtist={preview.artist}
           songAlbum={preview.album}
+          songDurationSeconds={preview.durationSeconds}
           coverUrl={preview.coverUrl}
           seed={preview.seed}
           staticMode={false}

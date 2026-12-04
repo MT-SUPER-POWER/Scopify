@@ -99,6 +99,7 @@ export function createPoemScene(options: PoemSceneOptions = {}): PoemSceneHandle
   let paletteFrom: [PoemRgb, PoemRgb, PoemRgb] = cfg.palette;
   let paletteTo: [PoemRgb, PoemRgb, PoemRgb] = cfg.palette;
   let paletteAt = -Infinity;
+  let paletteSettled = true;
   let lastPosition = 0;
   let lastAmbience = 0;
   let lastLabel = "";
@@ -254,7 +255,8 @@ export function createPoemScene(options: PoemSceneOptions = {}): PoemSceneHandle
 
     const staticMotion = Boolean(reduced?.matches) || cfg.staticMode;
     const t = staticMotion ? 0 : time / 1000;
-    const blend = paletteAt === -Infinity ? 1 : poemEase((now - paletteAt) / 2400);
+    const blend = staticMotion || paletteAt === -Infinity ? 1 : poemEase((now - paletteAt) / 2400);
+    if (blend >= 1) paletteSettled = true;
     palette = [
       mixRgb(paletteFrom[0], paletteTo[0], blend),
       mixRgb(paletteFrom[1], paletteTo[1], blend),
@@ -338,7 +340,7 @@ export function createPoemScene(options: PoemSceneOptions = {}): PoemSceneHandle
       !dirty &&
       nextPosition === lastPosition &&
       nextAmbience === lastAmbience &&
-      performance.now() - paletteAt > 2400
+      paletteSettled
     ) {
       return;
     }
@@ -537,6 +539,9 @@ export function createPoemScene(options: PoemSceneOptions = {}): PoemSceneHandle
     root,
     update,
     resize,
+    isAnimating(): boolean {
+      return !disposed && !cfg.staticMode && !reduced?.matches && !paletteSettled;
+    },
     setOnSeek(handler) {
       onSeekHandler = handler;
       canvas.style.cursor = handler ? "pointer" : "";
@@ -551,13 +556,22 @@ export function createPoemScene(options: PoemSceneOptions = {}): PoemSceneHandle
         layouts.clear();
       }
       if (JSON.stringify(prevPalette) !== JSON.stringify(cfg.palette)) {
-        paletteFrom = [
-          [...palette[0]] as PoemRgb,
-          [...palette[1]] as PoemRgb,
-          [...palette[2]] as PoemRgb,
-        ];
-        paletteTo = cfg.palette;
-        paletteAt = performance.now();
+        if (cfg.staticMode || reduced?.matches) {
+          palette = cfg.palette;
+          paletteFrom = cfg.palette;
+          paletteTo = cfg.palette;
+          paletteAt = -Infinity;
+          paletteSettled = true;
+        } else {
+          paletteFrom = [
+            [...palette[0]] as PoemRgb,
+            [...palette[1]] as PoemRgb,
+            [...palette[2]] as PoemRgb,
+          ];
+          paletteTo = cfg.palette;
+          paletteAt = performance.now();
+          paletteSettled = false;
+        }
       }
       dirty = true;
       update(lastPosition, lastAmbience);

@@ -79,6 +79,7 @@ export interface VinylSceneOptions {
 
 export interface VinylSceneHandle {
   dispose: () => void;
+  isAnimating: () => boolean;
   resize: () => void;
   readonly root: HTMLDivElement;
   setOnSeek: (handler: ((timeSeconds: number) => void) | undefined) => void;

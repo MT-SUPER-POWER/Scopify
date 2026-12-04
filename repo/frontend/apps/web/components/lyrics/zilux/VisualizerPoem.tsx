@@ -35,6 +35,7 @@ const VisualizerPoem: React.FC<VisualizerPoemProps> = (props) => {
     showText = true,
     songAlbum,
     songArtist,
+    songDurationSeconds,
     songTitle,
     staticMode = false,
     subtitleContentMode,
@@ -82,6 +83,7 @@ const VisualizerPoem: React.FC<VisualizerPoemProps> = (props) => {
         showSubtitleTranslation,
         songAlbum,
         songArtist,
+        songDurationSeconds,
         songTitle,
         subtitleContentMode,
       }),
@@ -93,6 +95,7 @@ const VisualizerPoem: React.FC<VisualizerPoemProps> = (props) => {
       showSubtitleTranslation,
       songAlbum,
       songArtist,
+      songDurationSeconds,
       songTitle,
       subtitleContentMode,
     ],
@@ -100,6 +103,7 @@ const VisualizerPoem: React.FC<VisualizerPoemProps> = (props) => {
 
   const loopAdapter = useMemo(
     () => ({
+      isAnimating: () => sceneRef.current?.isAnimating() ?? false,
       update: (positionMs: number, playing: boolean) => {
         const now = performance.now();
         if (lastFrameTimeRef.current !== null && playing) {
@@ -136,20 +140,7 @@ const VisualizerPoem: React.FC<VisualizerPoemProps> = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    sceneRef.current?.setOnSeek(onLyricLineSeek);
-  }, [onLyricLineSeek]);
-
-  useEffect(() => {
-    sceneRef.current?.setStyle(resolvedStyle);
-  }, [resolvedStyle]);
-
-  useEffect(() => {
-    sceneRef.current?.setSong(ziluxSong);
-    sceneRef.current?.update(currentTime.get() * 1000, ambienceRef.current);
-  }, [currentTime, ziluxSong]);
-
-  useZiluxStageLoop({
+  const wakeLoop = useZiluxStageLoop({
     audioBands,
     audioPower,
     currentTime,
@@ -157,6 +148,20 @@ const VisualizerPoem: React.FC<VisualizerPoemProps> = (props) => {
     sceneRef: loopAdapterRef,
     staticMode,
   });
+
+  useEffect(() => {
+    sceneRef.current?.setOnSeek(onLyricLineSeek);
+  }, [onLyricLineSeek]);
+
+  useEffect(() => {
+    sceneRef.current?.setStyle(resolvedStyle);
+    wakeLoop();
+  }, [resolvedStyle, wakeLoop]);
+
+  useEffect(() => {
+    sceneRef.current?.setSong(ziluxSong);
+    sceneRef.current?.update(currentTime.get() * 1000, ambienceRef.current);
+  }, [currentTime, ziluxSong]);
 
   return (
     <VisualizerShell

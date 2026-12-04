@@ -433,7 +433,6 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
   let sizeW = 0;
   let sizeH = 0;
   let dpr = 1;
-  let activeIndex = -1;
   let displayFocus = 0;
   let camZ: number | null = null;
   let camRoll = 0;
@@ -450,6 +449,7 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
   let camCosPitch = 1;
   let camSinPitch = 0;
   let lastPositionMs = 0;
+  let lastPlaying = false;
   let lastNow = 0;
   let clockNow = 0;
   let energyNow = 0;
@@ -518,11 +518,11 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
     particlesCount = Math.max(0, cfg.particleCount);
   };
 
-  const readSize = (): void => {
+  const readSize = (): boolean => {
     const width = root.clientWidth || 1200;
     const height = root.clientHeight || 800;
     const nextDpr = clamp(window.devicePixelRatio || 1, 1, cfg.dpr);
-    if (width === sizeW && height === sizeH && nextDpr === dpr) return;
+    if (width === sizeW && height === sizeH && nextDpr === dpr) return false;
     sizeW = width;
     sizeH = height;
     dpr = nextDpr;
@@ -541,12 +541,8 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
         }
       }
     }
+    return true;
   };
-
-  const resizeObserver = new ResizeObserver(() => {
-    readSize();
-  });
-  resizeObserver.observe(root);
 
   const handleWordsClick = (event: MouseEvent): void => {
     if (!onSeekHandler) return;
@@ -750,7 +746,6 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
     }));
     keywordSourceLines = lyricLines.map(lineTextOf);
     refreshKeywords();
-    activeIndex = -1;
     camZ = null;
     particlesCount = -1;
     lineAlpha.clear();
@@ -1360,7 +1355,6 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
     const timeMs = safePosition + safeOffset;
     if (song && lines.length > 0) {
       const index = indexAt(timeMs);
-      activeIndex = index;
       const firstWordStart = (i: number): number => {
         const l = lines[i];
         if (!l) return 0;
@@ -1433,12 +1427,23 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
     }
 
     lastPositionMs = positionMs;
+    lastPlaying = playing;
 
     if (!painted) {
       painted = true;
       options.onPainted?.();
     }
   };
+
+  const resizeObserver = new ResizeObserver(() => {
+    if (disposed) return;
+    if (readSize() && painted && sizeW >= 2 && sizeH >= 2) {
+      const redrawPos =
+        Number.isFinite(lastPositionMs) && lastPositionMs > -1e8 ? lastPositionMs : 0;
+      render(redrawPos, lastPlaying, energyNow);
+    }
+  });
+  resizeObserver.observe(root);
 
   return {
     root,
@@ -1500,7 +1505,6 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
         lines = [];
         songKey = "";
         camZ = null;
-        activeIndex = -1;
         rolls = [];
         camRoll = 0;
         for (const el of lineEls.values()) el.remove();
@@ -1522,7 +1526,11 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
     resize(): void {
       if (disposed) return;
       readSize();
-      if (activeIndex >= 0 || lines.length === 0) render(lastPositionMs, false, energyNow);
+      if (sizeW >= 2 && sizeH >= 2) {
+        const redrawPos =
+          Number.isFinite(lastPositionMs) && lastPositionMs > -1e8 ? lastPositionMs : 0;
+        render(redrawPos, lastPlaying, energyNow);
+      }
     },
 
     dispose(): void {

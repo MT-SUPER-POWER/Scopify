@@ -99,6 +99,46 @@ describe("Zilux song adapter & audio normalization", () => {
     expect(hiddenSubs.lines[0]?.translation).toBe("");
   });
 
+  it("prefers real songDurationSeconds and switches subtitle text between translation and romanization", () => {
+    const lines: Line[] = [
+      {
+        startTime: 2,
+        endTime: 6,
+        fullText: "夢の続き",
+        translation: "梦的延续",
+        romanization: "yume no tsuzuki",
+        words: [],
+      },
+    ];
+
+    const withTranslation = adaptFoliaLinesToZiluxSong({
+      lines,
+      songDurationSeconds: 215.5,
+      subtitleContentMode: "translation",
+    });
+    const withRomanization = adaptFoliaLinesToZiluxSong({
+      lines,
+      songDurationSeconds: 215.5,
+      subtitleContentMode: "romanization",
+    });
+    const instrumental = adaptFoliaLinesToZiluxSong({
+      lines: [],
+      songDurationSeconds: 180,
+    });
+    const fallbackDuration = adaptFoliaLinesToZiluxSong({
+      lines,
+      songDurationSeconds: 0,
+    });
+
+    expect(withTranslation.durationMs).toBe(215_500);
+    expect(withTranslation.lines[0]?.translation).toBe("梦的延续");
+    expect(withRomanization.lines[0]?.translation).toBe("yume no tsuzuki");
+    expect(withRomanization.lines[0]?.timeMs).toBe(withTranslation.lines[0]?.timeMs);
+    expect(withRomanization.lines[0]?.durationMs).toBe(withTranslation.lines[0]?.durationMs);
+    expect(instrumental.durationMs).toBe(180_000);
+    expect(fallbackDuration.durationMs).toBe(60_000);
+  });
+
   it("normalizes both 0..1 and 0..255 audio energy scales", () => {
     expect(normalizeAudioEnergy(0.35)).toBeCloseTo(0.35, 4);
     expect(normalizeAudioEnergy(127.5)).toBeCloseTo(0.5, 4);

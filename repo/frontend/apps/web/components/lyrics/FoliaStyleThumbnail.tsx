@@ -4,8 +4,9 @@ import { useMotionValue } from "framer-motion";
 import VisualizerRenderer from "@/components/lyrics/folia/src/components/visualizer/VisualizerRenderer";
 import { hasVisualizerMode } from "@/components/lyrics/folia/src/components/visualizer/registry";
 import {
-  FOLIA_SETTINGS_PREVIEW_LINES,
   FOLIA_SETTINGS_PREVIEW_CONTENT,
+  FOLIA_SETTINGS_PREVIEW_DURATION_SECONDS,
+  FOLIA_SETTINGS_PREVIEW_LINES,
 } from "@/constants/lyricsPreview";
 import { useLyricStageStore } from "@/store/module/lyrics";
 import type { FoliaStyleThumbnailProps } from "@/types/lyrics/folia/visualSettings";
@@ -37,6 +38,7 @@ export function FoliaStyleThumbnail({ mode, theme, assets }: FoliaStyleThumbnail
           isPreviewMode
           background={{ mode: "common", common: { disableGeometricBackground: true } }}
           visualizerTunings={tunings}
+          songDurationSeconds={FOLIA_SETTINGS_PREVIEW_DURATION_SECONDS}
           coverUrl={FOLIA_SETTINGS_PREVIEW_CONTENT.coverUrl}
           cappellaCustomAvatarImages={assets.cappellaCustomAvatarImages}
           cappellaCustomEmojiImages={assets.cappellaCustomEmojiImages}

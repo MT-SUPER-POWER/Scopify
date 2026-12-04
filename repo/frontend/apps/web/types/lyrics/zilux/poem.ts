@@ -48,6 +48,7 @@ export interface PoemSceneOptions {
 
 export interface PoemSceneHandle {
   dispose: () => void;
+  isAnimating: () => boolean;
   resize: () => void;
   readonly root: HTMLDivElement;
   setOnSeek: (handler: ((timeSeconds: number) => void) | undefined) => void;

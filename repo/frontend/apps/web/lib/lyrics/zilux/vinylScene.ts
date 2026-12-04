@@ -229,6 +229,22 @@ const CREDIT_PREFIXES: readonly string[] = [
 const CREDIT_ROLE_HINT =
   /(作词|作曲|编曲|制作|监制|出品|发行|录音|混音|母带|和声|吉他|贝斯|键盘|弦乐|统筹|策划|营销|文案|视觉|设计|演唱|原唱|配唱|人声|声明|版权|许可|授权|本作品|词|曲|lyric|compos|arrang|produc|mix|master|record|engineer|vocal|guitar|bass|drum|piano|string|program|design|promo|market|publish|director|studio|copyright)/i;
 
+const computeLinesSignature = (input: ZiluxSongInput): string => {
+  let hash = 0x811c9dc5;
+  const feed = (str: string) => {
+    for (let i = 0; i < str.length; i += 1) {
+      hash ^= str.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+  };
+  for (const line of input.lines) {
+    feed(
+      `${line.timeMs}:${line.durationMs}:${line.words.length}:${line.text}\n${line.translation}\0`,
+    );
+  }
+  return `${input.lines.length}:${hash >>> 0}`;
+};
+
 const DEFAULT_FALLBACK_STYLE: VinylSceneStyle = resolveVinylSceneStyle(DEFAULT_VINYL_TUNING, {
   isDaylight: false,
   theme: {
@@ -776,14 +792,15 @@ export function createVinylScene(options: VinylSceneOptions = {}): VinylSceneHan
     grainPattern = ctx.createPattern(noise, "repeat");
   };
 
-  const readSize = (): void => {
+  const readSize = (): boolean => {
     const rect = root.getBoundingClientRect();
     const nextWidth = Math.max(1, Math.round(rect.width || root.clientWidth || 1200));
     const nextHeight = Math.max(1, Math.round(rect.height || root.clientHeight || 800));
-    if (nextWidth === width && nextHeight === height) return;
+    const nextDpr = clamp(window.devicePixelRatio || 1, 1, cfg.dpr);
+    if (nextWidth === width && nextHeight === height && nextDpr === dpr) return false;
     width = nextWidth;
     height = nextHeight;
-    dpr = clamp(window.devicePixelRatio || 1, 1, cfg.dpr);
+    dpr = nextDpr;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.width = `${width}px`;
@@ -792,6 +809,7 @@ export function createVinylScene(options: VinylSceneOptions = {}): VinylSceneHan
     cacheW = -1;
     cacheH = -1;
     syncLayout();
+    return true;
   };
 
   const ensureMotes = (): void => {
@@ -1493,7 +1511,8 @@ export function createVinylScene(options: VinylSceneOptions = {}): VinylSceneHan
   const update = (positionMs: number, playing: boolean, energy = 0): void => {
     if (disposed) return;
     const now = performance.now();
-    const dt = lastNow > 0 ? clamp((now - lastNow) / 1000, 0, 0.1) : 1 / 60;
+    const rawDt = lastNow > 0 ? (now - lastNow) / 1000 : 1 / 60;
+    const dt = rawDt > 0.25 ? 1 / 60 : clamp(rawDt, 0, 0.1);
     lastNow = now;
     lastPlaying = playing;
     if (width <= 0) readSize();
@@ -1503,18 +1522,27 @@ export function createVinylScene(options: VinylSceneOptions = {}): VinylSceneHan
     lastPositionMs = safePosition;
     ensureCover();
     energyNow = damp(energyNow, clamp(Number.isFinite(energy) ? energy : 0, 0, 1), 5, dt);
+    if (!playing && energyNow < 0.002) energyNow = 0;
 
     const spinSign = cfg.spinDirection === "ccw" ? -1 : 1;
     const targetOmega = playing && !cfg.staticMode ? (spinSign * cfg.rpm * TAU) / 60 : 0;
     omega = damp(omega, targetOmega, playing ? 3.1 : 1.5, dt);
+    if (!playing && Math.abs(omega) < 0.005) omega = 0;
     rotation = (rotation + omega * dt) % TAU;
 
     if (song && song.durationMs > 0) {
-      armProgress = damp(armProgress, clamp(safePosition / song.durationMs, 0, 1), 2.6, dt);
+      const targetArmProgress = clamp(safePosition / song.durationMs, 0, 1);
+      armProgress = damp(armProgress, targetArmProgress, 2.6, dt);
+      if (Math.abs(armProgress - targetArmProgress) < 0.001) {
+        armProgress = targetArmProgress;
+      }
     }
     const targetArmLift =
       cfg.isPreviewMode || cfg.staticMode ? 0 : cfg.armLiftOnPause && !playing ? 1 : 0;
     armLift = damp(armLift, targetArmLift, 8, dt);
+    if (Math.abs(armLift - targetArmLift) < 0.002) {
+      armLift = targetArmLift;
+    }
 
     const effectivePosition = safePosition - safeOffset();
     const nextIndex = indexAt(effectivePosition);
@@ -1545,7 +1573,10 @@ export function createVinylScene(options: VinylSceneOptions = {}): VinylSceneHan
   };
 
   const resizeObserver = new ResizeObserver(() => {
-    readSize();
+    if (disposed) return;
+    if (readSize() && width > 0 && ctx) {
+      draw(lastPositionMs - safeOffset(), 0);
+    }
   });
   resizeObserver.observe(root);
 
@@ -1567,6 +1598,10 @@ export function createVinylScene(options: VinylSceneOptions = {}): VinylSceneHan
       if (disposed) return;
       const prevShowTranslation = cfg.showTranslation;
       cfg = { ...cfg, ...next };
+      if (cfg.staticMode || cfg.isPreviewMode) {
+        armLift = 0;
+        omega = 0;
+      }
       refreshPalette();
       applyCssVars();
       ensureMotes();
@@ -1598,16 +1633,15 @@ export function createVinylScene(options: VinylSceneOptions = {}): VinylSceneHan
 
     setSong(input: ZiluxSongInput | null): void {
       if (disposed) return;
-      const first = input?.lines[0];
-      const last = input?.lines[input.lines.length - 1];
       const nextKey = input
-        ? `${input.trackKey}|${input.title}|${input.artist}|${input.durationMs}|${input.lyricOffsetMs ?? 0}|${input.lines.length}|${first?.timeMs ?? 0}|${last?.timeMs ?? 0}|${input.coverUrl ?? ""}`
+        ? `${input.trackKey}|${input.lyricOffsetMs ?? 0}|${input.lines.length}|${computeLinesSignature(input)}`
         : "";
       if (nextKey === songKey && input) {
         song = input;
         lines = filterCreditLines(input);
         ensureCover();
         syncTrackText();
+        if (width > 0 && ctx) draw(lastPositionMs - safeOffset(), 0);
         return;
       }
       songKey = nextKey;
@@ -1618,18 +1652,32 @@ export function createVinylScene(options: VinylSceneOptions = {}): VinylSceneHan
       refreshKeywords();
       rebuildLines();
       ensureMotes();
+      const effectivePosition = lastPositionMs - safeOffset();
+      activeIndex = indexAt(effectivePosition);
       syncTrackText();
       syncLayout();
-      activeIndex = -1;
-      if (width > 0 && ctx) draw(lastPositionMs - safeOffset(), 1 / 60);
+      refreshCharStates();
+      if (width > 0 && ctx) draw(effectivePosition, 0);
     },
 
     update,
 
+    isAnimating(): boolean {
+      if (disposed || cfg.staticMode || cfg.isPreviewMode) return false;
+      const targetArmLift = cfg.armLiftOnPause && !lastPlaying ? 1 : 0;
+      if (Math.abs(armLift - targetArmLift) > 0.002) return true;
+      if (!lastPlaying && Math.abs(omega) > 0.005) return true;
+      if (song && song.durationMs > 0) {
+        const targetArm = clamp(lastPositionMs / song.durationMs, 0, 1);
+        if (Math.abs(armProgress - targetArm) > 0.001) return true;
+      }
+      return false;
+    },
+
     resize(): void {
       if (disposed) return;
       readSize();
-      if (width > 0 && ctx) draw(lastPositionMs - safeOffset(), 1 / 60);
+      if (width > 0 && ctx) draw(lastPositionMs - safeOffset(), 0);
     },
 
     dispose(): void {

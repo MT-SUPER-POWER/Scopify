@@ -87,11 +87,18 @@ export function FoliaPresentationSurface({
 
   if (!layers.background && !layers.lyrics) return null;
 
+  const songDurationSeconds =
+    bridge.durationSeconds > 0
+      ? bridge.durationSeconds
+      : track?.durationMs
+        ? track.durationMs / 1_000
+        : undefined;
   const sharedProps = {
     alwaysShowBackButton: false,
     background: lyricBackground,
     backgroundStaticMode: staticMode,
     coverUrl: track?.artworkUrl ?? null,
+    songDurationSeconds,
     songTitle: track?.title ?? null,
     isDaylight,
     onBack,
@@ -146,6 +153,7 @@ export function FoliaPresentationSurface({
           songTitle={track?.title ?? null}
           songArtist={track?.artistNames.join(", ") ?? null}
           songAlbum={track?.albumTitle ?? null}
+          songDurationSeconds={songDurationSeconds}
           coverUrl={track?.artworkUrl ?? null}
           seed={sharedProps.seed}
           staticMode={staticMode}

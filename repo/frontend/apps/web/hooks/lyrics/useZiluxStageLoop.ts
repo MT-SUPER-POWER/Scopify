@@ -1,11 +1,12 @@
 "use client";
 
 import type { MotionValue } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { AudioBands } from "@/components/lyrics/folia/src/types";
 import { normalizeAudioEnergy } from "@/lib/lyrics/zilux/songAdapter";
 
 export interface ZiluxStageLoopTarget {
+  isAnimating?: () => boolean;
   update: (positionMs: number, playing: boolean, energy?: number) => void;
 }
 
@@ -20,8 +21,9 @@ export interface UseZiluxStageLoopOptions {
 
 /**
  * Drives an imperative Zilux2 Canvas/DOM scene from Framer Motion playback MotionValues.
- * Runs a RAF loop only while actively playing and non-static; when paused or static,
- * paints on mount and subscribes to currentTime changes so seeking updates immediately.
+ * Runs a continuous RAF loop while actively playing and non-static; when paused and
+ * non-static, repaints immediately on seek/wake and runs a self-terminating settle RAF
+ * until the scene reports `isAnimating() === false`.
  */
 export function useZiluxStageLoop({
   audioBands,
@@ -30,9 +32,10 @@ export function useZiluxStageLoop({
   paused,
   sceneRef,
   staticMode,
-}: UseZiluxStageLoopOptions): void {
+}: UseZiluxStageLoopOptions): () => void {
   const pausedRef = useRef(paused);
   const staticRef = useRef(staticMode);
+  const wakeRef = useRef<(() => void) | null>(null);
   pausedRef.current = paused;
   staticRef.current = staticMode;
 
@@ -50,6 +53,46 @@ export function useZiluxStageLoop({
       scene.update(posMs, !pausedRef.current && !staticRef.current, sampleEnergy());
     };
 
+    if (paused || staticMode) {
+      let settleRafId = 0;
+
+      const scheduleSettle = () => {
+        if (settleRafId !== 0 || staticRef.current || !pausedRef.current) return;
+        if (!sceneRef.current?.isAnimating?.()) return;
+        settleRafId = window.requestAnimationFrame(() => {
+          settleRafId = 0;
+          paintOnce();
+          if (pausedRef.current && !staticRef.current && sceneRef.current?.isAnimating?.()) {
+            scheduleSettle();
+          }
+        });
+      };
+
+      wakeRef.current = staticMode ? null : scheduleSettle;
+      paintOnce();
+      if (!staticMode) {
+        scheduleSettle();
+      }
+
+      const unsubscribeTime = currentTime.on("change", () => {
+        if (pausedRef.current || staticRef.current) {
+          paintOnce();
+          if (pausedRef.current && !staticRef.current) {
+            scheduleSettle();
+          }
+        }
+      });
+
+      return () => {
+        wakeRef.current = null;
+        if (settleRafId !== 0) {
+          window.cancelAnimationFrame(settleRafId);
+        }
+        unsubscribeTime();
+      };
+    }
+
+    wakeRef.current = null;
     paintOnce();
 
     const unsubscribeTime = currentTime.on("change", () => {
@@ -57,12 +100,6 @@ export function useZiluxStageLoop({
         paintOnce();
       }
     });
-
-    if (paused || staticMode) {
-      return () => {
-        unsubscribeTime();
-      };
-    }
 
     let rafId = 0;
     const tick = () => {
@@ -76,4 +113,8 @@ export function useZiluxStageLoop({
       window.cancelAnimationFrame(rafId);
     };
   }, [audioBands.bass, audioPower, currentTime, paused, sceneRef, staticMode]);
+
+  return useCallback(() => {
+    wakeRef.current?.();
+  }, []);
 }
