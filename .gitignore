@@ -20,6 +20,7 @@
 /repo/frontend/apps/web/.next/
 /repo/frontend/apps/web/.next-dev/
 /repo/frontend/apps/web/out/
+/repo/frontend/apps/web/public/stem-mixer/
 /repo/frontend/apps/desktop/out/
 /repo/frontend/apps/desktop/dist/
 /repo/frontend/apps/desktop/dist*/
@@ -69,6 +70,8 @@ CONTEXT.md
 .codegraph/
 .claude/
 .agents/
+/.skill-tool-targets.json
+/.skill-tool-targets.json.*.tmp
 .gemini/
 .opencode/
 .mcp.json
@@ -78,3 +81,4 @@ design-qa.md
 # Config
 repo/frontend/apps/desktop/config/app.config.yml
 .x18n/
+.worktrees/

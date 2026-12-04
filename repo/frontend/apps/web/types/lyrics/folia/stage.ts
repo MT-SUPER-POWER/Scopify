@@ -3,6 +3,7 @@ import type {
   LatentBackgroundTuning,
   Line,
   LyricData,
+  LyricRenderQuality,
   MonetBackgroundTuning,
   NomandBackgroundTuning,
   SoraBackgroundTuning,
@@ -12,6 +13,7 @@ import type {
   VisualizerBackgroundMode,
 } from "@/components/lyrics/folia/src/types";
 import type { MotionValue } from "framer-motion";
+import type { FacetBackgroundTuning } from "@/types/lyrics/facet/background";
 import type { RhineBackgroundTuning } from "@/types/lyrics/rhine/background";
 import type { VisualizerBackgroundConfig } from "@/components/lyrics/folia/src/components/visualizer/backgrounds/definition";
 import type {
@@ -21,6 +23,7 @@ import type {
 } from "@/components/lyrics/folia/src/components/visualizer/tuningRegistry";
 import type { LyricVisualizerMode } from "@/types/lyrics/model";
 import type { FoliaStageAssets } from "@/types/lyrics/folia/assets";
+import type { SubtitleOverlayLayout } from "@/types/lyrics/folia/subtitleTrack";
 import type { PlaybackPresentationTrack } from "@/types/playback/projection";
 import type { DesktopPlaybackWallpaperLayers } from "@scopify/desktop-contract";
 import type { FoliaStageTheme, FoliaThemeVariant } from "@scopify/ui/folia";
@@ -29,14 +32,6 @@ export type { FoliaStageTheme, FoliaThemeColors, FoliaThemeVariant } from "@scop
 
 export type FoliaStageEditSection = "background" | "common" | "subtitle" | "visualizer" | "global";
 export type FoliaPanelTab = "controls" | "cover" | "fm" | "lyrics" | "quality" | "queue";
-
-export interface FoliaQuickEffectPickerPosition {
-  left: number;
-  maxHeight: number;
-  opensUpward: boolean;
-  top: number;
-  width: number;
-}
 
 export interface FoliaStageSettings {
   animationIntensity: Theme["animationIntensity"];
@@ -53,6 +48,7 @@ export interface FoliaStageSettings {
   hideTranslationSubtitle: boolean;
   lyricOffsetMs: number;
   mode: LyricVisualizerMode;
+  progressBarChorusMarker: boolean;
   showSubtitleTranslation: boolean;
   sonnetPerformanceWarningDismissed: boolean;
   subtitleContentMode: SubtitleContentMode;
@@ -62,11 +58,14 @@ export interface FoliaStageSettings {
   subtitleFontScale: number;
   subtitleFontStyle: Theme["fontStyle"];
   subtitleOverlayBackground: boolean;
+  subtitleOverlayLayout: SubtitleOverlayLayout;
   subtitleOverlayOpacity: number;
+  subtitleUpcomingLyricsBlur: boolean;
   themeId: string;
   themeRecentIds: string[];
   themes: FoliaStageTheme[];
   themeVariant: FoliaThemeVariant;
+  lyricRenderQuality: LyricRenderQuality;
   tunings: VisualizerTuningBundle;
   visualizerOpacity: number;
 }
@@ -80,6 +79,7 @@ export interface FoliaStageStore extends FoliaStageSettings {
   patchNomandBackground: (patch: Partial<NomandBackgroundTuning>) => void;
   patchSoraBackground: (patch: Partial<SoraBackgroundTuning>) => void;
   patchRhineBackground: (patch: Partial<RhineBackgroundTuning>) => void;
+  patchFacetBackground: (patch: Partial<FacetBackgroundTuning>) => void;
   patchSettings: (patch: Partial<FoliaStageSettings>) => void;
   patchTuning: <Mode extends VisualizerTuningMode>(
     mode: Mode,

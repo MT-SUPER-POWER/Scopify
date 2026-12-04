@@ -1,3 +1,7 @@
+import {
+  FoliaSettingsRange,
+  FoliaSettingsToggle,
+} from "@scopify/ui/scopify/components/folia-studio/settings";
 import React, { useMemo, useRef, useState } from "react";
 import {
   DEFAULT_CADENZA_TUNING,
@@ -129,6 +133,7 @@ export const ClassicSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
     wordSpacing: clampClassicWordSpacing(
       classicTuning.wordSpacing ?? DEFAULT_CLASSIC_TUNING.wordSpacing ?? 0.7,
     ),
+    avoidOverlap: classicTuning.avoidOverlap ?? DEFAULT_CLASSIC_TUNING.avoidOverlap ?? false,
   };
   const wordRotationOptions: PresetOption<boolean>[] = useMemo(
     () => [
@@ -206,7 +211,7 @@ export const ClassicSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
       </div>
 
       {!resolvedClassicTuning.useLegacyLayout && (
-        <div className="space-y-2">
+        <div className="space-y-4">
           <div
             className="flex items-center justify-between text-sm"
             style={{ color: "var(--text-primary)" }}
@@ -218,6 +223,7 @@ export const ClassicSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
           </div>
           <input
             type="range"
+            aria-label={t("folia.options.classicWordSpacing")}
             min="0"
             max="2"
             step="0.05"
@@ -229,6 +235,17 @@ export const ClassicSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
             onPointerUp={onSliderCommit}
             className={rangeInputClass}
           />
+          <PresetGroup
+            label={t("folia.options.avoidOverlap")}
+            value={resolvedClassicTuning.avoidOverlap}
+            options={wordRotationOptions}
+            onChange={(avoidOverlap) => onClassicTuningChange?.({ avoidOverlap })}
+            isDaylight={isDaylight}
+            theme={theme}
+          />
+          <p className="text-xs opacity-50" style={{ color: "var(--text-secondary)" }}>
+            {t("folia.options.avoidOverlapHint")}
+          </p>
         </div>
       )}
     </div>
@@ -245,7 +262,7 @@ export const CadenzaSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
   cadenzaTuning = DEFAULT_CADENZA_TUNING,
   onCadenzaTuningChange,
 }) => {
-  const resolvedTuning: Required<CadenzaTuning> = {
+  const resolvedTuning: Required<Omit<CadenzaTuning, "render">> = {
     fontScale: clampCadenzaFontScale(cadenzaTuning.fontScale ?? DEFAULT_CADENZA_TUNING.fontScale),
     widthRatio: clampCadenzaWidthRatio(
       cadenzaTuning.widthRatio ?? DEFAULT_CADENZA_TUNING.widthRatio,
@@ -424,6 +441,7 @@ export const PartitaSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
     useSemanticLayout: partitaTuning.useSemanticLayout ?? DEFAULT_PARTITA_TUNING.useSemanticLayout,
     staggerMin: Math.min(rawMin, rawMax),
     staggerMax: Math.max(rawMin, rawMax),
+    avoidOverlap: partitaTuning.avoidOverlap ?? DEFAULT_PARTITA_TUNING.avoidOverlap,
   };
   const guideLineOptions: PresetOption<boolean>[] = useMemo(
     () => [
@@ -488,6 +506,18 @@ export const PartitaSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
         isDaylight={isDaylight}
         theme={theme}
       />
+
+      <PresetGroup
+        label={t("folia.options.avoidOverlap")}
+        value={Boolean(resolvedPartitaTuning.avoidOverlap)}
+        options={semanticLayoutOptions}
+        onChange={(avoidOverlap) => onPartitaTuningChange?.({ avoidOverlap })}
+        isDaylight={isDaylight}
+        theme={theme}
+      />
+      <p className="text-xs opacity-50" style={{ color: "var(--text-secondary)" }}>
+        {t("folia.options.avoidOverlapHint")}
+      </p>
 
       <div className="space-y-2">
         <div
@@ -1606,6 +1636,8 @@ export const CladdaghSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
     ),
   };
 
+  const translationScale = claddaghTuning.translationScale ?? 1;
+  const translationLetterSpacing = claddaghTuning.translationLetterSpacingOffset ?? 0;
   const axisLineOptions: PresetOption<boolean>[] = useMemo(
     () => [
       { value: true, label: t("folia.options.partitaGuideLinesOn") || "显示" },
@@ -1681,6 +1713,25 @@ export const CladdaghSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
         />
       </div>
 
+      <FoliaSettingsRange
+        label={t("folia.options.claddaghPositionX")}
+        min={-40}
+        max={40}
+        step={1}
+        value={claddaghTuning.positionX ?? 0}
+        valueText={`${claddaghTuning.positionX ?? 0}%`}
+        onChange={(positionX) => onCladdaghTuningChange?.({ positionX })}
+      />
+      <FoliaSettingsRange
+        label={t("folia.options.claddaghPositionY")}
+        min={-40}
+        max={40}
+        step={1}
+        value={claddaghTuning.positionY ?? 0}
+        valueText={`${claddaghTuning.positionY ?? 0}%`}
+        onChange={(positionY) => onCladdaghTuningChange?.({ positionY })}
+      />
+
       <div className="space-y-2">
         <div
           className="flex items-center justify-between text-sm"
@@ -1740,6 +1791,35 @@ export const CladdaghSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
           className={rangeInputClass}
         />
       </div>
+      <FoliaSettingsToggle
+        label={t("folia.options.claddaghShowTranslation")}
+        checked={Boolean(claddaghTuning.showTranslation)}
+        onChange={(showTranslation) => onCladdaghTuningChange?.({ showTranslation })}
+      />
+      {claddaghTuning.showTranslation && (
+        <>
+          <FoliaSettingsRange
+            label={t("folia.options.claddaghTranslationScale")}
+            min={0.5}
+            max={2}
+            step={0.05}
+            value={translationScale}
+            valueText={`${translationScale.toFixed(2)}x`}
+            onChange={(translationScale) => onCladdaghTuningChange?.({ translationScale })}
+          />
+          <FoliaSettingsRange
+            label={t("folia.options.claddaghTranslationLetterSpacingOffset")}
+            min={-5}
+            max={20}
+            step={0.5}
+            value={translationLetterSpacing}
+            valueText={`${translationLetterSpacing.toFixed(1)}px`}
+            onChange={(translationLetterSpacingOffset) =>
+              onCladdaghTuningChange?.({ translationLetterSpacingOffset })
+            }
+          />
+        </>
+      )}
     </div>
   );
 };

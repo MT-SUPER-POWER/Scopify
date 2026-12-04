@@ -1,11 +1,11 @@
 "use client";
 
 import { PlaylistLatticeView } from "@/components/Playlist/lattice/PlaylistLatticeView";
+import { PlaylistViewLoading } from "@/components/Playlist/lattice/PlaylistViewLoading";
 import PlaylistLoading from "@/components/Playlist/PlaylistLoading";
 import TracklistTable from "@/components/Playlist/TrackTable";
 import { NetworkRetryState } from "@/components/shared/NetworkRetryState";
 import { useAlbumData } from "@/hooks/album/useAlbumData";
-import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { useTranslation } from "react-i18next";
 
 import { AlbumActions } from "./_components/AlbumActions";
@@ -13,7 +13,6 @@ import { AlbumHeader } from "./_components/AlbumHeader";
 
 export default function AlbumPage() {
   const { t } = useTranslation();
-  const smartRouter = useSmartRouter();
   const {
     ALBUM_INFO,
     albumId,
@@ -30,6 +29,7 @@ export default function AlbumPage() {
     togglePlay,
     tracks,
   } = useAlbumData();
+  const canOpenLattice = tracks.length > 0;
 
   if (!albumId)
     return (
@@ -42,6 +42,7 @@ export default function AlbumPage() {
     return (
       <div className="pt-8 pb-24">
         <PlaylistLoading />
+        <PlaylistViewLoading />
       </div>
     );
 
@@ -67,12 +68,7 @@ export default function AlbumPage() {
             className="pointer-events-none absolute inset-x-0 top-0 z-0 h-100 opacity-60 transition-colors duration-700 md:h-125"
             style={{ background: `linear-gradient(to bottom, ${themeColor} 0%, transparent 100%)` }}
           />
-          <AlbumHeader
-            info={ALBUM_INFO}
-            onArtistClick={() => {
-              if (ALBUM_INFO.artistId) void smartRouter.push(`/artist?id=${ALBUM_INFO.artistId}`);
-            }}
-          />
+          <AlbumHeader info={ALBUM_INFO} />
           {isRefetchError && (
             <div className="relative z-10 px-6">
               <NetworkRetryState
@@ -89,12 +85,12 @@ export default function AlbumPage() {
             <AlbumActions
               albumId={albumId}
               albumTitle={ALBUM_INFO.title}
-              tracks={tracks}
+              previewSongs={tracks}
               isPlaying={isPlaying}
               isAlbumCollected={isAlbumCollected}
               isTogglingAlbumSubscribe={isTogglingAlbumSubscribe}
               onPlay={togglePlay}
-              onOpenLattice={openLattice}
+              onOpenLattice={canOpenLattice ? openLattice : undefined}
               onToggleSubscribe={() => void handleToggleAlbumSubscribe()}
             />
             <div className="min-w-0 flex-1 px-6 pb-10">

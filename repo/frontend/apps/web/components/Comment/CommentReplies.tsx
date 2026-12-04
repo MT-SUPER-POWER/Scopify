@@ -21,13 +21,21 @@ export function CommentReplies({
   resource,
   parentId,
   replyCount,
+  defaultExpanded = false,
   renderReply,
 }: CommentRepliesProps) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
-  const [isNear, setIsNear] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [isNear, setIsNear] = useState(defaultExpanded);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const thread = useCommentReplies(resource, parentId, isNear || expanded);
+
+  useEffect(() => {
+    if (defaultExpanded) {
+      setExpanded(true);
+      setIsNear(true);
+    }
+  }, [defaultExpanded]);
 
   useEffect(() => {
     const node = toggleRef.current;
@@ -42,7 +50,7 @@ export function CommentReplies({
     return () => observer.disconnect();
   }, [isNear]);
 
-  const firstAvatar = thread.replies[0]?.user.avatarUrl;
+  const firstAvatar = thread.replies[0]?.author.avatarUrl;
   const retryClass =
     "-ml-2 h-9 w-fit rounded-full px-3 text-sm font-medium text-brand transition-colors hover:bg-brand/10 disabled:opacity-50";
 

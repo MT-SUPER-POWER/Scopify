@@ -2,6 +2,313 @@
 
 > 根据 commit 自动生成，请勿手动编辑；推送版本 tag 后由 CI 更新。v2.0.3 及更早版本见[历史更新记录](archive/CHANGELOG-legacy.md)。
 
+## v4.10.0 — 2026-11-25
+
+### 新增
+
+- 在正在播放面板用 Folia 速记簿记录听歌时刻 ([993d798c](https://github.com/MT-SUPER-POWER/Scopify/commit/993d798c7d83b57510acc36df60f0e0348a8a115))
+- 移植 Folia 四轨调音台 ([a648e6c9](https://github.com/MT-SUPER-POWER/Scopify/commit/a648e6c9c318e3c60739656f308b74b782a15675))
+- 音频效果器改用 Folia 模态窗口 ([77836e0e](https://github.com/MT-SUPER-POWER/Scopify/commit/77836e0e677fbb2dc897f00331d59942cf028fa8))
+- 为网格、拼贴墙、电台墙与云盘菜单接入完整右键操作 ([175e1019](https://github.com/MT-SUPER-POWER/Scopify/commit/175e1019d51c9d658d83039e0c3e5e5dcec1bb81))
+- 接入速记簿至正在播放面板并新增全屏展开工作区 ([f0d13f18](https://github.com/MT-SUPER-POWER/Scopify/commit/f0d13f183e410c77b926fbd7af928c55e3067c42))
+- 进度条标出歌词来源给出的副歌起点并支持开关 ([12680481](https://github.com/MT-SUPER-POWER/Scopify/commit/126804818ca5b425d4908fb765e667744ad3a17e))
+- 电台墙卡片新增揭晓显字、封面淡入与翻面对焦动画 ([810daf33](https://github.com/MT-SUPER-POWER/Scopify/commit/810daf33f8c5674a02b1dd0973fcb8cb421b8c3a))
+- update the submodule of qq-music-api ([121aba0f](https://github.com/MT-SUPER-POWER/Scopify/commit/121aba0f8f7fdeb5eb988b462ea17e03fecff5e5))
+
+### 修复
+
+- 给播放栏浮层添加指向按钮的箭头 ([63b4fb76](https://github.com/MT-SUPER-POWER/Scopify/commit/63b4fb76e87e0366e5bd43a4543349e924512014))
+- 恢复播放栏音质选择浮层 ([06029469](https://github.com/MT-SUPER-POWER/Scopify/commit/06029469eaac896fa0a3ac1480828e2c3126f64b))
+- 修复播放时「时刻」侧栏横向滚动的问题 ([7e435860](https://github.com/MT-SUPER-POWER/Scopify/commit/7e435860659411eceed5ecf85a3461dcc4d39aa8))
+- 浅色主题下熄灯时同步压暗墙面背景 ([24a77904](https://github.com/MT-SUPER-POWER/Scopify/commit/24a77904e660a65e894ed5420ef65dbd96ffd6c3))
+- 修复莫奈歌名阴影在裁切框边缘被切方的问题 ([932487e7](https://github.com/MT-SUPER-POWER/Scopify/commit/932487e79d815f729820306e532b3e85a19bc884))
+- 通知查看互动跳转对应评论定位，点击头像进入个人主页 ([824fe7d3](https://github.com/MT-SUPER-POWER/Scopify/commit/824fe7d391d2b59f77a4c1e587c17b1f7ffc911e))
+
+## v4.0.3 — 2026-11-23
+
+### 新增
+
+- 歌手热门歌曲页面滚动到底部自动加载更多 ([50195678](https://github.com/MT-SUPER-POWER/Scopify/commit/50195678791a26e99577a16581f603dea344b57a))
+
+### 修复
+
+- 修复播放栏封面偶发缺失的问题 ([e4e567e7](https://github.com/MT-SUPER-POWER/Scopify/commit/e4e567e7b79ac8578a8001482ba0e9108af9b286))
+- 歌单搜索过滤后仅播放过滤结果 ([89c2324c](https://github.com/MT-SUPER-POWER/Scopify/commit/89c2324c3fd9fb298a0ff2581a2b0b5954308e25))
+
+## v4.0.2 — 2026-11-19
+
+### 新增
+
+- 为 desktop 接入 oxlint 并统一 vscode 与编排配置 ([64be6326](https://github.com/MT-SUPER-POWER/Scopify/commit/64be632609b4cd858bc36f609b74472ac0abcd72))
+- 切换工作区代码检查至 oxlint ([de380c88](https://github.com/MT-SUPER-POWER/Scopify/commit/de380c882cf4648b77cde68bf8b2be5c4d10992e))
+
+### 修复
+
+- 修复安装版 QQ 音乐后端启动失败 ([92c87aa3](https://github.com/MT-SUPER-POWER/Scopify/commit/92c87aa37673db463537c6b2c8db8a02acc09b83))
+- mcp 界面浅色主题适配 ([32699cce](https://github.com/MT-SUPER-POWER/Scopify/commit/32699cced966d3f484f3b2233a3e58d579041115))
+
+## v4.0.1 — 2026-11-18
+
+### 新增
+
+- Lattice 加入电台墙 ([f17f29e1](https://github.com/MT-SUPER-POWER/Scopify/commit/f17f29e17b11d65647e2f1fa2a226fd9f9ec9746))
+- 歌曲墙可搜索和双击播放 ([f3f4c0d1](https://github.com/MT-SUPER-POWER/Scopify/commit/f3f4c0d176525d669954eba4d6654098bf60287e))
+- 歌词舞台可自定义播放快捷操作 ([1587e40a](https://github.com/MT-SUPER-POWER/Scopify/commit/1587e40a805d49e96611d8e3740975e4f3be56be))
+- 回环支持位置和沿环翻译 ([dcd40de8](https://github.com/MT-SUPER-POWER/Scopify/commit/dcd40de80065639cc1cfcb30b54a254d2e64f023))
+- 莫奈支持镜像和自定义肖像描述 ([dd44b862](https://github.com/MT-SUPER-POWER/Scopify/commit/dd44b8626f8a0fa00d68c6335698f0470a507b9e))
+- 时计支持表盘倾斜和轮心视角 ([0619301a](https://github.com/MT-SUPER-POWER/Scopify/commit/0619301ab8fe2b15833f357614c7d9a4338f69df))
+- 支持多行字幕和后续歌词预览 ([106b6ffd](https://github.com/MT-SUPER-POWER/Scopify/commit/106b6ffdb282b5faabe942af67af85bf4a675f11))
+- 雾笺加入水族箱和多种玻璃 ([0eec714d](https://github.com/MT-SUPER-POWER/Scopify/commit/0eec714df64efb10f767dacdb3efdbc2a32ad662))
+- 可实测歌词动画的画质性能 ([d4c6322c](https://github.com/MT-SUPER-POWER/Scopify/commit/d4c6322cf9551a3a1cce1dbcdeefca4451104604))
+- 支持全局和单样式画布画质 ([add24d31](https://github.com/MT-SUPER-POWER/Scopify/commit/add24d313e67baf7ceee7ce7fd339de6396dde95))
+- 花火支持本地分词和手动调整 ([c9629bc2](https://github.com/MT-SUPER-POWER/Scopify/commit/c9629bc28fa05dd7667925438b4b666ab77bd509))
+- 新增影厅歌词场景 ([dc5cfb12](https://github.com/MT-SUPER-POWER/Scopify/commit/dc5cfb122d6b7c7e6654a644b266b20b83b957d8))
+- 支持手动同步账号资料与歌单 ([e0edf18f](https://github.com/MT-SUPER-POWER/Scopify/commit/e0edf18f2290f47755e83595616d24b1db3a8a7b))
+- 展示歌手的完整歌曲目录 ([3dcdb51f](https://github.com/MT-SUPER-POWER/Scopify/commit/3dcdb51f0d5be19fc6fd6d4a15603bb878e2e66f))
+- 支持打开专辑的全部署名歌手 ([55687648](https://github.com/MT-SUPER-POWER/Scopify/commit/55687648bdea9793e4008066599d780a0d9c65c3))
+- 町景灯光可跟随模拟节拍 ([8d15ea9a](https://github.com/MT-SUPER-POWER/Scopify/commit/8d15ea9a0e5db0746c4c7d74f746e7d5e6b263ce))
+- 显示增量与完整安装包下载状态 ([ab3da91c](https://github.com/MT-SUPER-POWER/Scopify/commit/ab3da91c4381e4e6a0e5af1a058b3ccbaf59d5d3))
+- 新增隐喻歌词样式 ([d7401b06](https://github.com/MT-SUPER-POWER/Scopify/commit/d7401b0607264ddb1a7ab005f292e98a0173d0ce))
+- worktrees skills ([9a63723a](https://github.com/MT-SUPER-POWER/Scopify/commit/9a63723af314a8ef8402554fd506973f0a31e039))
+- Lattice 加入电台墙 ([292ede96](https://github.com/MT-SUPER-POWER/Scopify/commit/292ede96302cd6c09e63572514581ed3dc6e5426))
+- 歌曲墙可搜索和双击播放 ([15b9b35a](https://github.com/MT-SUPER-POWER/Scopify/commit/15b9b35a4690d441ffee0feba2ac4628c1c61a42))
+- 歌词舞台可自定义播放快捷操作 ([5108dae7](https://github.com/MT-SUPER-POWER/Scopify/commit/5108dae7cf11af982a02f041ec7855edd1e94dd8))
+- 回环支持位置和沿环翻译 ([6ea0d6bf](https://github.com/MT-SUPER-POWER/Scopify/commit/6ea0d6bf0447453043f4fbbc0138285d76eb3520))
+- 莫奈支持镜像和自定义肖像描述 ([7ad733e0](https://github.com/MT-SUPER-POWER/Scopify/commit/7ad733e072ba59c209ff484762e066be0ea8f862))
+- 时计支持表盘倾斜和轮心视角 ([7455b5de](https://github.com/MT-SUPER-POWER/Scopify/commit/7455b5dee91fc099bd083787206d33ce9af94cee))
+- 支持多行字幕和后续歌词预览 ([8a1bdff7](https://github.com/MT-SUPER-POWER/Scopify/commit/8a1bdff741efd568b09ea855efa5c729a735b56e))
+- 雾笺加入水族箱和多种玻璃 ([c353112c](https://github.com/MT-SUPER-POWER/Scopify/commit/c353112c1c2548594cc663256be24d71fcfa4cb2))
+- 可实测歌词动画的画质性能 ([824a9213](https://github.com/MT-SUPER-POWER/Scopify/commit/824a921375a963a653ebd20170b7c57e448353f5))
+- 支持全局和单样式画布画质 ([1ae2440e](https://github.com/MT-SUPER-POWER/Scopify/commit/1ae2440ee24b3abc474e5e2f88cd607fdea10a12))
+- 花火支持本地分词和手动调整 ([7ace0559](https://github.com/MT-SUPER-POWER/Scopify/commit/7ace05594ce42ad98772acdce7d254a2b2c890bc))
+- 新增影厅歌词场景 ([d12a3db2](https://github.com/MT-SUPER-POWER/Scopify/commit/d12a3db285c9ff71a06bc302586011bf9bdbc116))
+- 支持手动同步账号资料与歌单 ([fd0916f1](https://github.com/MT-SUPER-POWER/Scopify/commit/fd0916f1a20e932677b859eefc4c5f948f1c7cce))
+- 展示歌手的完整歌曲目录 ([f2ca120b](https://github.com/MT-SUPER-POWER/Scopify/commit/f2ca120b525d08774bf89b77b9c0651d5d1c9e40))
+- 支持打开专辑的全部署名歌手 ([c4635a73](https://github.com/MT-SUPER-POWER/Scopify/commit/c4635a732b18d914186e2f4935614c022ed9afe1))
+- 町景灯光可跟随模拟节拍 ([e86634a9](https://github.com/MT-SUPER-POWER/Scopify/commit/e86634a9063b01c3b8fe525795851c9464660357))
+- 显示增量与完整安装包下载状态 ([1fb4cf29](https://github.com/MT-SUPER-POWER/Scopify/commit/1fb4cf29e8a894800afcdd48bd6bcf207c67db9d))
+- 新增隐喻歌词样式 ([f8c5cf2b](https://github.com/MT-SUPER-POWER/Scopify/commit/f8c5cf2b7cbc5f5dd4890d8ce2a9afe6fd9f8e62))
+
+### 修复
+
+- 让断线时的首页骨架贴合实际布局 ([b70e86da](https://github.com/MT-SUPER-POWER/Scopify/commit/b70e86da6469b7ced67796aab86460b5933b1cf9))
+- 将红色歌曲操作归为一组 ([9f2202a5](https://github.com/MT-SUPER-POWER/Scopify/commit/9f2202a598c1df09a1a80907201d5a734b74e583))
+- 用斜线爱心表示取消喜欢 ([7361e068](https://github.com/MT-SUPER-POWER/Scopify/commit/7361e06815b2f265413c06501d0b2546d77e3f24))
+- 补齐雾笺构图的翻译 ([a4bd04de](https://github.com/MT-SUPER-POWER/Scopify/commit/a4bd04dee720e20dcee362fcf17e08d25a8f3473))
+- 完善舞台设置与分词类型边界 ([124b4d07](https://github.com/MT-SUPER-POWER/Scopify/commit/124b4d077e80276c92b15ff7c040a160c31781ff))
+- 保留分页错误的边界类型 ([9e0548d6](https://github.com/MT-SUPER-POWER/Scopify/commit/9e0548d6d938fc7d09564b7ae36dd01cda557ff3))
+- 时计使用当前视角的齿轮投影 ([b05d4dc5](https://github.com/MT-SUPER-POWER/Scopify/commit/b05d4dc5b6a59ae78d5edb181bb64fdf0a87f8ea))
+- 修正花火与凝彩画质设置类型 ([6ace87c1](https://github.com/MT-SUPER-POWER/Scopify/commit/6ace87c1e438f918f1f20d760437f89fc7b240ff))
+- 为流光字距滑块补上可读标签 ([41b36718](https://github.com/MT-SUPER-POWER/Scopify/commit/41b3671862b8e0ee1ebfa03600a4577b4a669533))
+- 避免莫奈首曲封面效果卡在原图 ([626d3308](https://github.com/MT-SUPER-POWER/Scopify/commit/626d3308a31000426c0398c795ec328158ae8ea1))
+- 优化从右向左歌词及文字间距 ([fa57099c](https://github.com/MT-SUPER-POWER/Scopify/commit/fa57099c6680cf9c2d435e63cad29222c400ed1c))
+- 用歌曲和歌手别名补充歌词匹配 ([6cf6d53d](https://github.com/MT-SUPER-POWER/Scopify/commit/6cf6d53d778a43f90880a086de9c7d10493e8f31))
+- 避免旧曲目数截断歌单分页 ([e1258860](https://github.com/MT-SUPER-POWER/Scopify/commit/e1258860cd06e74397f1c9933d0658bbfdbac881))
+- 恢复任务栏缩略图播放按钮 ([835a4d31](https://github.com/MT-SUPER-POWER/Scopify/commit/835a4d314eb968a13dabbc4180181d08350eb997))
+- 按封面颜色面积选取主色 ([1c45f0ff](https://github.com/MT-SUPER-POWER/Scopify/commit/1c45f0ff8b5237284f5c8df12a036e949655b7db))
+- 保留含空格歌词的语义分词 ([c259a258](https://github.com/MT-SUPER-POWER/Scopify/commit/c259a25815b82f44f02a57d26e5a2666e601c893))
+- 修复逐行歌词折行同时扫亮 ([7ec2ebb8](https://github.com/MT-SUPER-POWER/Scopify/commit/7ec2ebb8590f28d0a9db2292b82f22cc88b2aeb0))
+- 补齐雾笺构图的翻译 ([8c136164](https://github.com/MT-SUPER-POWER/Scopify/commit/8c136164774e66b38f4e7460427d20c4a8369cf0))
+- 完善舞台设置与分词类型边界 ([0bb3fef6](https://github.com/MT-SUPER-POWER/Scopify/commit/0bb3fef65913be5c15c048137ee57ada2884a978))
+- 保留分页错误的边界类型 ([6161bfc5](https://github.com/MT-SUPER-POWER/Scopify/commit/6161bfc57108eddf167ba0a51fa36d5de03585d5))
+- 时计使用当前视角的齿轮投影 ([71938880](https://github.com/MT-SUPER-POWER/Scopify/commit/71938880d447b8074653cbe9fd30be6bc2dcd5ec))
+- 修正花火与凝彩画质设置类型 ([3a5147ae](https://github.com/MT-SUPER-POWER/Scopify/commit/3a5147aeb06226b1bcc47dd2b39065316cab98ba))
+- 为流光字距滑块补上可读标签 ([d1355ad0](https://github.com/MT-SUPER-POWER/Scopify/commit/d1355ad015330c493a0789fa63a61bb29d5a45bd))
+- 避免莫奈首曲封面效果卡在原图 ([900e7a73](https://github.com/MT-SUPER-POWER/Scopify/commit/900e7a73a98a7b139645aca5664017075eb31aaa))
+- 优化从右向左歌词及文字间距 ([2a02c535](https://github.com/MT-SUPER-POWER/Scopify/commit/2a02c53536ab19e162459a8a76b86d7aca00f478))
+- 用歌曲和歌手别名补充歌词匹配 ([923a39e5](https://github.com/MT-SUPER-POWER/Scopify/commit/923a39e531f58f017ebf8007950d2f7d4685cc0f))
+- 避免旧曲目数截断歌单分页 ([0be55333](https://github.com/MT-SUPER-POWER/Scopify/commit/0be5533325e306e35afc6d5c5d9c42fd635c25b0))
+- 恢复任务栏缩略图播放按钮 ([2d5f353a](https://github.com/MT-SUPER-POWER/Scopify/commit/2d5f353abf80315faf9d619b8363bca6ecf4963a))
+- 按封面颜色面积选取主色 ([7ac56929](https://github.com/MT-SUPER-POWER/Scopify/commit/7ac56929ff01dd6ae798476f9a8fd0d838c8e7e5))
+- 保留含空格歌词的语义分词 ([b684dcdd](https://github.com/MT-SUPER-POWER/Scopify/commit/b684dcddf6926227b0404ee0fbb1517367dc48d2))
+- 修复逐行歌词折行同时扫亮 ([9f64c85c](https://github.com/MT-SUPER-POWER/Scopify/commit/9f64c85cdace90f1c8a2bfe7bc59afbdf88f7451))
+
+### 优化
+
+- 为 QQ 封面选择显示尺寸 ([8d492fd1](https://github.com/MT-SUPER-POWER/Scopify/commit/8d492fd144477e6e75b0a60f42c5c5b4cb66f7e0))
+- 为 QQ 封面选择显示尺寸 ([3c85b28b](https://github.com/MT-SUPER-POWER/Scopify/commit/3c85b28be65bf7aeb5aba4c19319d180eec3a690))
+
+## v3.4.5 — 2026-11-14
+
+### 修复
+
+- 支持配置桌面更新仓库 ([e2eae602](https://github.com/MT-SUPER-POWER/Scopify/commit/e2eae60297e124b3fd45a81ae82a2ae6a59cf0c8))
+- 按版本号选择正式版和 Beta 更新 ([740ab5b4](https://github.com/MT-SUPER-POWER/Scopify/commit/740ab5b40645ea36ddc839f17a8cc053b3292647))
+- 同步收藏货架和播客页面背景 ([fe587f73](https://github.com/MT-SUPER-POWER/Scopify/commit/fe587f7384aecdbbfb5fa43f26fa380167c0e048))
+- 用划线爱心标示不感兴趣 ([9eedf6ab](https://github.com/MT-SUPER-POWER/Scopify/commit/9eedf6abe03d2efdfb415020966b09298c30d985))
+- 整行置灰并禁用不可播放的声音 ([0ac02c51](https://github.com/MT-SUPER-POWER/Scopify/commit/0ac02c51e6f0818c51a858ab5900af76353bcb6e))
+- 去掉播客标签的绿色焦点框 ([1d4b6c28](https://github.com/MT-SUPER-POWER/Scopify/commit/1d4b6c28f98356ecb2e9841fa3fa534cb65a3a82))
+- 灰色标示不可播放的声音 ([7be3755b](https://github.com/MT-SUPER-POWER/Scopify/commit/7be3755b6a2b3d37eb3f2656557955ad354c9247))
+- 禁止播放已删除的收藏声音 ([3484a696](https://github.com/MT-SUPER-POWER/Scopify/commit/3484a696e63fbf16795fa297a989f4eec917c99a))
+- 输满短信验证码后才能验证登录 ([0e00025d](https://github.com/MT-SUPER-POWER/Scopify/commit/0e00025dbafbbe56daabb434c55acd6d213f8d8b))
+- 放大 Windows 登录窗口 ([a6f5b739](https://github.com/MT-SUPER-POWER/Scopify/commit/a6f5b7398ad2dae60a84c9e4c41ab03ed8618a75))
+- 优化喜欢的声音列表布局 ([68d19a91](https://github.com/MT-SUPER-POWER/Scopify/commit/68d19a9167624fc4ff264368372e66b10d0faf55))
+- 修复喜欢的声音被误判为下架 ([3a66532f](https://github.com/MT-SUPER-POWER/Scopify/commit/3a66532ffb37a45f0ffe1fdfce007f7839bdda06))
+- Grid 和 Lattice 支持标记不感兴趣 ([3aa880d6](https://github.com/MT-SUPER-POWER/Scopify/commit/3aa880d664020e2ebd49d44d2460a32ca983591f))
+- 不感兴趣的歌曲从电台队列移除 ([03b1a7f5](https://github.com/MT-SUPER-POWER/Scopify/commit/03b1a7f58f69d9636cce62da07fd2780304cb9ce))
+
+## v4.0.1-beta.1 — 2026-11-14
+
+### 修复
+
+- 支持配置桌面更新仓库 ([5114dd65](https://github.com/MT-SUPER-POWER/Scopify/commit/5114dd65e418e0cec6d0834e914c2760339caeaf))
+- 按版本号选择正式版和 Beta 更新 ([eea5366c](https://github.com/MT-SUPER-POWER/Scopify/commit/eea5366cdd0f24b255fe73b081f3771c5abce148))
+- 用划线爱心标示不感兴趣 ([1093c022](https://github.com/MT-SUPER-POWER/Scopify/commit/1093c022f9a2acf0436a35bc8e5c459e5ecdd8f3))
+- 移除灰色声音行的重复状态标签 ([0f88d25e](https://github.com/MT-SUPER-POWER/Scopify/commit/0f88d25e84a3e4980c682c3d4664efb21a6c9e11))
+- 整行置灰并禁用不可播放的声音 ([10cd0496](https://github.com/MT-SUPER-POWER/Scopify/commit/10cd049633a64b0fe2ac7ebd515d179e27f5eae3))
+- 去掉播客标签的绿色焦点框 ([fddbec4e](https://github.com/MT-SUPER-POWER/Scopify/commit/fddbec4ece6b11e72de48aeffcb0c3e95713b6d3))
+- 灰色标示不可播放的声音 ([b226d129](https://github.com/MT-SUPER-POWER/Scopify/commit/b226d129f6593d3ee11bfb4e437349e9da30a5fa))
+- 禁止播放已删除的收藏声音 ([4211e11a](https://github.com/MT-SUPER-POWER/Scopify/commit/4211e11a92fbf95eb0269fe8f1db610c5570faf8))
+- 输满短信验证码后才能验证登录 ([d350bdfd](https://github.com/MT-SUPER-POWER/Scopify/commit/d350bdfdb197c25fa3d6cc970316b13b65964538))
+- 放大 Windows 登录窗口 ([7d5a7f92](https://github.com/MT-SUPER-POWER/Scopify/commit/7d5a7f9273b64707e78b8ac3be244955fa52eb20))
+- 平台菜单只保留整行高亮 ([21e0cede](https://github.com/MT-SUPER-POWER/Scopify/commit/21e0cedeed9cfe060dea278619eaea5d95f72fa4))
+- 未登录也能切换音乐平台 ([750217f7](https://github.com/MT-SUPER-POWER/Scopify/commit/750217f7dbfe9fb992c8bcb320dee47cc4f6ff1b))
+- 优化喜欢的声音列表布局 ([af0f6ea1](https://github.com/MT-SUPER-POWER/Scopify/commit/af0f6ea1df7a147447bb4e6179a8243d533f6cfc))
+- 修复喜欢的声音被误判为下架 ([8d99aa72](https://github.com/MT-SUPER-POWER/Scopify/commit/8d99aa72b0cc53df564f7165f05f2c72ee808e5d))
+- Grid 和 Lattice 支持标记不感兴趣 ([1c38660e](https://github.com/MT-SUPER-POWER/Scopify/commit/1c38660e48dca6beb4fbc622de7ff6eb7b353339))
+- 不感兴趣的歌曲从电台队列移除 ([02b527e4](https://github.com/MT-SUPER-POWER/Scopify/commit/02b527e45ccf9cf5a4bcf3ac3ec7f6686d0eba8b))
+
+## v3.4.4 — 2026-11-10
+
+### 新增
+
+- 优化 Mermaid 流程图尺寸渲染与全屏自适应交互 ([65be5150](https://github.com/MT-SUPER-POWER/Scopify/commit/65be515031a5ac66c4c023c073017803190b028b))
+
+### 修复
+
+- Beta 更新开关改用设置页统一的开关样式 ([6012b980](https://github.com/MT-SUPER-POWER/Scopify/commit/6012b980278dd973a62da316605dbac32e55174f))
+- 修复命令工作区滚动列表右侧边距缺失与内容溢出 ([2b832a48](https://github.com/MT-SUPER-POWER/Scopify/commit/2b832a4886dd9b34280f94087f9b6c63332cecc3))
+
+## v4.0.0-beta.2 — 2026-11-10
+
+### 修复
+
+- 修复命令工作区滚动列表右侧边距缺失与内容溢出 ([773aab61](https://github.com/MT-SUPER-POWER/Scopify/commit/773aab61391badf3adacb11af610659d0c906152))
+- Beta 更新开关改用设置页统一的开关样式 ([5922fb1c](https://github.com/MT-SUPER-POWER/Scopify/commit/5922fb1ca6aa31fd370aae70f62e772f09254ac0))
+
+## v4.0.0-beta.1 — 2026-11-09
+
+### 新增
+
+- QQ 的正在播放面板与 MV 预览补齐 ([31524e52](https://github.com/MT-SUPER-POWER/Scopify/commit/31524e525b747410346bf1fa4fe61aee180ef562))
+- 补齐 QQ 的右键菜单、歌单收藏、播放页和歌单视图等能力 ([ca761810](https://github.com/MT-SUPER-POWER/Scopify/commit/ca761810ba2d10d271394bc1690d2c394e6e7a19))
+- 播放栏与歌曲行支持喜欢、评论和 MV ([fd82f41f](https://github.com/MT-SUPER-POWER/Scopify/commit/fd82f41fe097f5ea189134c796bb1c351c8866f2))
+- 重做我的收藏页，改为喜欢的音乐加分类货架 ([918493c5](https://github.com/MT-SUPER-POWER/Scopify/commit/918493c53b92d96674f46d7cfa185f7fe0534698))
+- 我的收藏改为按类别分页签 ([bc0f1e7c](https://github.com/MT-SUPER-POWER/Scopify/commit/bc0f1e7c05c7d5b9f0f10e4ae7ad10e212fc9689))
+- QQ 歌单页支持重命名、删除、收藏和复制链接 ([185e6380](https://github.com/MT-SUPER-POWER/Scopify/commit/185e63808e693e8b500897f8102d4bd19aca1d1d))
+- 歌曲显示 VIP 与音质标记，听歌排行可按日历切换时间 ([6bfcfdd1](https://github.com/MT-SUPER-POWER/Scopify/commit/6bfcfdd14a6971bafa23efec77ead1f1ac8fb66c))
+- QQ 音乐侧栏新增云盘与听歌排行 ([23d0111a](https://github.com/MT-SUPER-POWER/Scopify/commit/23d0111acd0bea48d38ba924c89dbbb32c4d3f2f))
+- QQ 首页保留原布局并接入每日30首等独有栏目 ([99b44292](https://github.com/MT-SUPER-POWER/Scopify/commit/99b44292df914819d60dd827732057c1871728fa))
+- QQ 音乐首页使用官方推荐 feed ([58ba898e](https://github.com/MT-SUPER-POWER/Scopify/commit/58ba898e5ee54122b2ff7a7a58a587cde5661cd2))
+- 账号菜单按平台展示登录状态，未登录头像使用平台图标 ([25c77f53](https://github.com/MT-SUPER-POWER/Scopify/commit/25c77f53bf257c0534cf3f67527b2fb0df589f7a))
+- QQ 音乐可查看歌曲评论页和 MV 播放页 ([e350cbfc](https://github.com/MT-SUPER-POWER/Scopify/commit/e350cbfc8f6ad31fa6a0d061e45279dc82ea5b66))
+- QQ 音乐支持歌曲评论和 MV 播放 ([a0533a6e](https://github.com/MT-SUPER-POWER/Scopify/commit/a0533a6e6dd060040b3871cb57fadf958b7dde60))
+- QQ 音乐歌曲在歌词页、桌面歌词和任务栏歌词中显示歌词 ([3cfccf9e](https://github.com/MT-SUPER-POWER/Scopify/commit/3cfccf9ee385ad9d5ca3517c3f0d182b2703697e))
+- QQ 音乐歌曲支持歌词和翻译 ([8664363d](https://github.com/MT-SUPER-POWER/Scopify/commit/8664363d56ac0e9e38f49edfe47e8dabc9bb6e70))
+- QQ 音乐支持歌手页、专辑页和首页新碟上架 ([f35d4ea1](https://github.com/MT-SUPER-POWER/Scopify/commit/f35d4ea18738baa31c15881b876c1481ac1da4c1))
+- 侧边栏、我喜欢与收藏页支持 QQ 音乐账号的歌单库 ([12d852a4](https://github.com/MT-SUPER-POWER/Scopify/commit/12d852a46db0b5dcf875a03a50e3880c8a14d880))
+- 喜欢状态按平台与账号隔离，QQ 音乐歌曲可以喜欢与取消喜欢 ([0ec06320](https://github.com/MT-SUPER-POWER/Scopify/commit/0ec06320b0f592d7f47ebedf424a0d3cba70a986))
+- 支持 QQ 音乐的我的歌单、喜欢的歌曲与歌单管理 ([a5c6bd6c](https://github.com/MT-SUPER-POWER/Scopify/commit/a5c6bd6c90400f86b50c083e25fcb79124298b35))
+- QQ 音乐有了自己的首页，日推页面同样支持 QQ ([b6c8f3bc](https://github.com/MT-SUPER-POWER/Scopify/commit/b6c8f3bc8915efa90ffebd838b27c03eee473297))
+- 私人漫游改走当前平台，QQ 音乐也能使用 ([ff64bf79](https://github.com/MT-SUPER-POWER/Scopify/commit/ff64bf790ab34472489b5eab9f798e881cd42132))
+- QQ 音乐支持搜索歌曲、歌手、专辑和歌单 ([286bc4db](https://github.com/MT-SUPER-POWER/Scopify/commit/286bc4dbef27a166a0cccac4d11ef9bc18450ef8))
+- 优化 Mermaid 流程图尺寸渲染与全屏自适应交互 ([3eda8df8](https://github.com/MT-SUPER-POWER/Scopify/commit/3eda8df88cf6d318c585f883d5996b399ced4cc0))
+- 切换到 QQ 音乐后可以打开歌单，查看曲目并播放 ([5a9dc716](https://github.com/MT-SUPER-POWER/Scopify/commit/5a9dc7162c2d72b2fd27c73ea3031751211b34db))
+- 按当前平台隐藏不支持的入口，直接打开时提示当前平台不支持 ([58773420](https://github.com/MT-SUPER-POWER/Scopify/commit/587734205208bee79d59520003983ac968559703))
+- 账号菜单可同时查看网易云与 QQ 音乐的登录状态并一键切换平台 ([bb273dcf](https://github.com/MT-SUPER-POWER/Scopify/commit/bb273dcfd707ab83498bfe893d76e32961c032e6))
+- 支持扫码登录 QQ 音乐，登录页可选择网易云或 QQ 音乐 ([9ce4a383](https://github.com/MT-SUPER-POWER/Scopify/commit/9ce4a3833d28726d8efed69bd4e0111449bbe249))
+- 后端服务设置移至独立页面，按平台分别配置网易云音乐与 QQ 音乐 ([39cb0c21](https://github.com/MT-SUPER-POWER/Scopify/commit/39cb0c2118bea86cdd1c0b61e7ef05484ba77023))
+- 支持停止本地后端并优化端口输入与未保存放弃体验 ([b99e8033](https://github.com/MT-SUPER-POWER/Scopify/commit/b99e803333130dfbd4befeb7e12129f769d5fb83))
+- 网络设置中可为每个平台选择内置后端或自定义地址 ([1b32e8a4](https://github.com/MT-SUPER-POWER/Scopify/commit/1b32e8a4cd054c397242ab9b9e19257c983640fd))
+
+### 修复
+
+- 歌单没有封面时用第一首歌，并让 QQ 封面能取主题色 ([47bd881e](https://github.com/MT-SUPER-POWER/Scopify/commit/47bd881e1d0c8189879702da3f3fc4254ed40d6c))
+- 首页官方歌曲货架补上封面 ([31788e4c](https://github.com/MT-SUPER-POWER/Scopify/commit/31788e4c6ac74f9b0cbaa54d7bf4f5abdff1127d))
+- 首页去掉刷歌栏目 ([abce64aa](https://github.com/MT-SUPER-POWER/Scopify/commit/abce64aaccb176fc269470e173fd63dd8d8d7654))
+- 首页不再重复展示每日推荐与推荐歌单 ([6ce15849](https://github.com/MT-SUPER-POWER/Scopify/commit/6ce15849b2f2445ec0d0b3193e7ea98c1013f4e7))
+- QQ 音乐侧栏补上私人电台，收藏页不再混入网易云歌手 ([88d774e7](https://github.com/MT-SUPER-POWER/Scopify/commit/88d774e7b2949d0efce5cb5fdf2149dc18a5b86f))
+- QQ 首页歌手栏目改用 QQ 数据 ([6fc04a2e](https://github.com/MT-SUPER-POWER/Scopify/commit/6fc04a2e5f51c1d4e11ab6dc92a577b4320ecc75))
+- 修复能力名被误判为翻译键的检查报错 ([6321f856](https://github.com/MT-SUPER-POWER/Scopify/commit/6321f85677e7724198e4abf973721530660ea099))
+- 修复命令工作区滚动列表右侧边距缺失与内容溢出 ([df4ab815](https://github.com/MT-SUPER-POWER/Scopify/commit/df4ab8152f99a710b005f0ec533584d356891d6d))
+
+## v3.4.3 — 2026-11-09
+
+### 新增
+
+- 支持 Beta 版本发布与更新并完善设置提示 ([384de4d8](https://github.com/MT-SUPER-POWER/Scopify/commit/384de4d8cebb9f7a258533c5d1c4f18f66a023e8))
+- 引入 qq-music-api 子模块 ([cba1d814](https://github.com/MT-SUPER-POWER/Scopify/commit/cba1d814a258a5fd71f5a283984277f6ff440c0c))
+
+### 修复
+
+- Grid 视图正在播放的卡片不再被播放按钮挡住封面 ([fb675fee](https://github.com/MT-SUPER-POWER/Scopify/commit/fb675fee520fdc10e6b2dee124ba5b6fddf2284d))
+- 修复日推减少推荐误切歌并在正在播放中补齐入口 ([23bb1aba](https://github.com/MT-SUPER-POWER/Scopify/commit/23bb1aba8807977020434b4b032284c217c5ab83))
+
+## v3.4.1 — 2026-11-07
+
+### 新增
+
+- 停在卡片墙时刷新不再闪出列表骨架，刷新后卡片同样翻面 ([fbb14211](https://github.com/MT-SUPER-POWER/Scopify/commit/fbb142114d79a418b6e5bf9b58eb5cc267e6cca1))
+- 歌单卡片墙加载完或切换布局时，卡片翻面亮出内容 ([0397f7fa](https://github.com/MT-SUPER-POWER/Scopify/commit/0397f7fac9be509df0b4c56419683c12cb3b6ddf))
+- 莱茵背景律动改为六选一，频谱铺满看得见的区域 ([670873b1](https://github.com/MT-SUPER-POWER/Scopify/commit/670873b1a898030b03382961c3c4da88f1940c5f))
+- 棱面背景跟着歌词走，唱一个字亮一片切面 ([b72a60e2](https://github.com/MT-SUPER-POWER/Scopify/commit/b72a60e2fc703c5326c0d3fcd45421bd72115989))
+- 新增棱面背景：六边形随每句歌词翻面，涟漪跟着音量和鼓点流动 ([c2c675ab](https://github.com/MT-SUPER-POWER/Scopify/commit/c2c675ab0174e0db4a1523a838c219f5dc931a36))
+- 聚散支持平静、标准、混乱三档动画强度 ([e15d91f0](https://github.com/MT-SUPER-POWER/Scopify/commit/e15d91f0c3b17cb9b7cb0ea99d3ce52f3ed0940a))
+- 聚散的字唱到时会弹动，长音逐渐填色，唱完也轻轻起伏 ([81e0176d](https://github.com/MT-SUPER-POWER/Scopify/commit/81e0176d0a5226d2ec6d0a4f812bc4bb444eac16))
+- 移除歌单的 Bravais 裂缝墙视图，上次停在它的会改用 Lattice ([945f716c](https://github.com/MT-SUPER-POWER/Scopify/commit/945f716cbf797e645b2ef6a054415ff511fd58f3))
+- 新增聚散歌词样式：每句碎成粒子飞散，唱到时聚成下一句，副歌进入时还会像烟花一样炸开 ([006c445c](https://github.com/MT-SUPER-POWER/Scopify/commit/006c445cc611ac864f5f6a424c25d33a702ddd72))
+- Bravais 改成左右两半反向滚动的裂缝墙，中间固定歌曲列表，封面不再裁切 ([b829ca1b](https://github.com/MT-SUPER-POWER/Scopify/commit/b829ca1bc60be2fb1cd7c906d6b22f8d8537346f))
+- Bravais 中间面板改成悬浮毛玻璃，歌曲带封面，选中海报时列表跟着定位 ([6c2a6793](https://github.com/MT-SUPER-POWER/Scopify/commit/6c2a67939ce6e095ac925c4af871912358e27641))
+- 进入新歌单时自动停在上次用的视图，加载时有对应的骨架屏 ([17be689c](https://github.com/MT-SUPER-POWER/Scopify/commit/17be689ca52e403c44e1746070b91b9b9c388569))
+
+### 修复
+
+- 补充棱面背景缺失的歌词行类型导入 ([4b288dbe](https://github.com/MT-SUPER-POWER/Scopify/commit/4b288dbed7693382c16001358e7aa39e8e5a3603))
+- 棱面背景不再强烈闪烁，故障效果只在混乱动画强度下出现 ([63b095d8](https://github.com/MT-SUPER-POWER/Scopify/commit/63b095d82aef964a3229eeabaadb456d99811a0b))
+- Bravais 中间的歌曲列表固定在屏幕中央，不会再被拖出视野 ([4a06958c](https://github.com/MT-SUPER-POWER/Scopify/commit/4a06958c51101d704769c061cbb3c55d88a2b70a))
+- 町景转动镜头时，天气和车流不再定住 ([cf2ffa20](https://github.com/MT-SUPER-POWER/Scopify/commit/cf2ffa2038f61615e8860a1ab96ee4300073e643))
+- Windows 双显卡电脑改用独显渲染，莱茵背景不再严重卡顿 ([8efed505](https://github.com/MT-SUPER-POWER/Scopify/commit/8efed505eb2ecd260f1e5181f915182189c520c6))
+
+### 优化
+
+- 莱茵背景律动更丝滑，不再一顿一顿地往上顶 ([96f252aa](https://github.com/MT-SUPER-POWER/Scopify/commit/96f252aaa5d2146e3b7f70c507a4e80715e5e1b0))
+- 歌词舞台的控制条收起后不再占用绘制 ([49424f3a](https://github.com/MT-SUPER-POWER/Scopify/commit/49424f3ab06d91b2b28202e98ca7a18b268591b9))
+- 打开歌词舞台时不再绘制被盖住的页面，播放更顺滑 ([c4bf4588](https://github.com/MT-SUPER-POWER/Scopify/commit/c4bf4588b354d4aa465c3f9edc869b3a9f11057e))
+
+## v3.4.0 — 2026-11-06
+
+### 新增
+
+- Bravais 的缝与海报改成 Folia 的样子 ([0f37e7f9](https://github.com/MT-SUPER-POWER/Scopify/commit/0f37e7f95c4acbf6412648b8c158b235fc6acae9))
+- 沉浸视图的切换与选项收进右下角的浮动球 ([de8bac49](https://github.com/MT-SUPER-POWER/Scopify/commit/de8bac4900658e7eefbffc627fe877a54afda743))
+- Bravais 的缝重新设计成嵌进墙里的凹槽 ([492a1ed5](https://github.com/MT-SUPER-POWER/Scopify/commit/492a1ed5ea2d84831ea9aec05fc2e01326b93152))
+- Grid 卡片墙有了曲面屏的凹陷感 ([b6a92294](https://github.com/MT-SUPER-POWER/Scopify/commit/b6a92294cd5f68dd73dfb2c1073c55094425b2f6))
+- Bravais 改为无限铺满并支持缩放 ([3591accc](https://github.com/MT-SUPER-POWER/Scopify/commit/3591accc29fb5773738452a3296ef7fc7bd26027))
+- Lattice 与 Grid 支持缩放，Grid 改为无限铺满的卡片墙 ([1f09710b](https://github.com/MT-SUPER-POWER/Scopify/commit/1f09710ba8c7ce9f1627e18316ba16535b11efd3))
+- 沉浸视图下顶栏常驻视图切换，不用再找右下角的菜单 ([ca07a3c0](https://github.com/MT-SUPER-POWER/Scopify/commit/ca07a3c00132df1a453e1bbeff5dc8a2734ca45d))
+- 歌单新增 Bravais 裂缝墙视图 ([92c35bbd](https://github.com/MT-SUPER-POWER/Scopify/commit/92c35bbd5373d9c7f8c953abb871ffeff65dc848))
+- 歌单新增 Grid 卡片墙视图，可与 Lattice 互相切换 ([e4beb85d](https://github.com/MT-SUPER-POWER/Scopify/commit/e4beb85dc91fbb295a966f1f8386732dfdea3a9b))
+
+### 修复
+
+- Grid 曲面改为真正的圆柱凹面，卡片按弧线排开并做对应的 Y 轴偏转 ([3427e753](https://github.com/MT-SUPER-POWER/Scopify/commit/3427e75396429e62b3b2d0d38040a275b743bb4e))
+- 沉浸视图放大后画面不再发糊 ([2d43d3d0](https://github.com/MT-SUPER-POWER/Scopify/commit/2d43d3d07b563fb36dc790261ccdd6d94a07ea54))
+
+### 优化
+
+- 莱茵的环境光遮蔽改用半分辨率，再省下一大块显存 ([ef9f88e6](https://github.com/MT-SUPER-POWER/Scopify/commit/ef9f88e6af34bb5d9a89feec01f031e17bc30156))
+- 莱茵默认画质在高分屏上的显存和算力占用约减半 ([cd143e3d](https://github.com/MT-SUPER-POWER/Scopify/commit/cd143e3d3772fb4241dd2433b50236bbc53ca5e7))
+- 莱茵背景占用的显存明显减少，离开后及时释放 ([192acca1](https://github.com/MT-SUPER-POWER/Scopify/commit/192acca1b710161908122f976188af7f83c1962e))
+- 莱茵背景加载时不再长时间卡住界面 ([18962ff8](https://github.com/MT-SUPER-POWER/Scopify/commit/18962ff8d3d898b577620f7ca5596b17aaea0726))
+- 町景切换时不再长时间卡住界面，高分屏更流畅 ([da049e08](https://github.com/MT-SUPER-POWER/Scopify/commit/da049e08e14c51f1a1d5df1f1d7445cb0979540f))
+- 雾笺首次切换时不再长时间卡住界面 ([ee127bb5](https://github.com/MT-SUPER-POWER/Scopify/commit/ee127bb5179810e922f15c0f1c3c76a8737db3a4))
+
+## v3.3.3 — 2026-11-05
+
+### 新增
+
+- 新增“隐藏到托盘”和“最小化到任务栏”命令 ([bc2d78c3](https://github.com/MT-SUPER-POWER/Scopify/commit/bc2d78c39b0f0a90d25feaa7ff4a1d718bde93da))
+
 ## v3.3.2 — 2026-11-03
 
 ### 新增

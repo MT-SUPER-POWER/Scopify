@@ -15,6 +15,19 @@ export function AppUpdaterSection({ config, onChange }: AppUpdaterSectionProps) 
     <div id="app-updater" className="scroll-mt-8">
       <SettingSection title={t("settings.section.updater")}>
         <SettingRow
+          isBeta
+          label={t("settings.updater.allowPrerelease.label")}
+          sublabel={t("settings.updater.allowPrerelease.sublabel")}
+          control={
+            <Toggle
+              enabled={config.updater.allowPrerelease}
+              onChange={() =>
+                onChange("updater", "allowPrerelease", !config.updater.allowPrerelease)
+              }
+            />
+          }
+        />
+        <SettingRow
           label={t("settings.updater.checkOnStartup.label")}
           sublabel={
             state.manualInstall

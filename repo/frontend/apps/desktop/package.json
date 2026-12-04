@@ -1,6 +1,6 @@
 {
   "name": "@scopify/desktop",
-  "version": "3.3.2",
+  "version": "4.10.0",
   "private": true,
   "description": "Scopify Electron desktop host",
   "author": {
@@ -33,6 +33,7 @@
     "check:runtime-bundle:prebuilt": "bun scripts/build/check-bundle.ts",
     "build": "bun scripts/native/build.ts && pnpm run build:host && bun scripts/build/prepare-app.ts",
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile .cache/typecheck.tsbuildinfo",
+    "lint": "oxlint --deny-warnings",
     "test": "bun test",
     "package:win": "electron-builder --config electron-builder.config.ts --win --x64 --publish never",
     "package:win:prebuilt": "electron-builder --config electron-builder.config.ts --win --publish never",
@@ -40,7 +41,8 @@
     "package:mac:prebuilt": "electron-builder --config electron-builder.config.ts --mac --publish never"
   },
   "dependencies": {
-    "@neteasecloudmusicapienhanced/api": "workspace:*"
+    "@neteasecloudmusicapienhanced/api": "workspace:*",
+    "@yakult-green-tea/qq-music-api": "workspace:*"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",

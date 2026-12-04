@@ -1,9 +1,12 @@
-import type { SongDetail } from "@/types/song/api";
+import type { PlayerTrack } from "@/types/player/model";
+import type { MusicAlbum } from "@scopify/music-domain/track";
+
+import type { PlaylistViewMode } from "@/types/playlist/lattice";
+import type { ArtistLinkItem } from "@/types/artist/components";
 
 export interface AlbumInfo {
   artistAvatar: string;
-  artistId: number | string | undefined;
-  artistName: string;
+  artists: ArtistLinkItem[];
   company: string;
   cover: string;
   description: string;
@@ -15,7 +18,7 @@ export interface AlbumInfo {
 }
 
 export interface AlbumSubscriptionMutation {
-  id: number | string;
+  album: MusicAlbum;
   subscribe: boolean;
 }
 
@@ -23,11 +26,13 @@ export interface AlbumActionsProps {
   albumId: string;
   /** 专辑曲目与名称，用于播放按钮旁的 MV 预览入口。 */
   albumTitle: string;
-  tracks: SongDetail[];
+  /** 专辑里的网易云歌曲，只有它们带 MV 预览。 */
+  previewSongs: PlayerTrack[];
   isAlbumCollected: boolean;
   isPlaying: boolean;
   isTogglingAlbumSubscribe: boolean;
-  onOpenLattice: () => void;
+  /** 沉浸视图只读网易云歌曲，其它平台的专辑不提供入口。 */
+  onOpenLattice?: (mode?: PlaylistViewMode) => void;
   onPlay: () => void;
   onToggleSubscribe: () => void;
 }

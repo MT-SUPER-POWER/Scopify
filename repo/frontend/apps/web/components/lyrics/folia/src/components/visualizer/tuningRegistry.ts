@@ -19,6 +19,7 @@ import type {
   VinylTuning,
   VisualizerMode,
 } from "../../types";
+import type { MetaphorTuning } from "@/types/lyrics/folia/metaphor";
 import type { VisualizerSharedProps } from "./definition";
 import cadenzaTuning from "./cadenza/tuning";
 import cappellaTuning from "./cappella/tuning";
@@ -28,8 +29,11 @@ import dioramaTuning from "./diorama/tuning";
 import fumeTuning from "./fume/tuning";
 import hanabiTuning from "./hanabi/tuning";
 import machiTuning from "./machi/tuning";
+import metaphorTuning from "./metaphor/tuning";
 import monetTuning from "./monet/tuning";
 import nebbiaTuning from "./nebbia/tuning";
+import prismaTuning from "./prisma/tuning";
+import type { PrismaTuning } from "@/types/lyrics/prisma/model";
 import partitaTuning from "./partita/tuning";
 import pendoloTuning from "./pendolo/tuning";
 import poemTuning from "./poem/tuning";
@@ -56,7 +60,9 @@ export interface VisualizerTuningMap {
   tempera: TemperaTuning;
   hanabi: HanabiTuning;
   machi: MachiTuning;
+  metaphor: MetaphorTuning;
   nebbia: NebbiaTuning;
+  prisma: PrismaTuning;
   room: RoomTuning;
   vinyl: VinylTuning;
   poem: PoemTuning;
@@ -98,11 +104,13 @@ const tuningModules: Record<string, VisualizerTuningModule> = {
   "./fume/tuning.ts": { default: fumeTuning as VisualizerTuningAdapter },
   "./hanabi/tuning.ts": { default: hanabiTuning as VisualizerTuningAdapter },
   "./machi/tuning.ts": { default: machiTuning as VisualizerTuningAdapter },
+  "./metaphor/tuning.ts": { default: metaphorTuning as VisualizerTuningAdapter },
   "./monet/tuning.ts": { default: monetTuning as VisualizerTuningAdapter },
   "./nebbia/tuning.ts": { default: nebbiaTuning as VisualizerTuningAdapter },
   "./partita/tuning.ts": { default: partitaTuning as VisualizerTuningAdapter },
   "./pendolo/tuning.ts": { default: pendoloTuning as VisualizerTuningAdapter },
   "./poem/tuning.ts": { default: poemTuning as VisualizerTuningAdapter },
+  "./prisma/tuning.ts": { default: prismaTuning as VisualizerTuningAdapter },
   "./room/tuning.ts": { default: roomTuning as VisualizerTuningAdapter },
   "./sonnet/tuning.ts": { default: sonnetTuning as VisualizerTuningAdapter },
   "./tempera/tuning.ts": { default: temperaTuning as VisualizerTuningAdapter },

@@ -15,6 +15,9 @@
     "build": {
       "dependsOn": ["^build"]
     },
+    "@yakult-green-tea/qq-music-api#build:js": {
+      "cache": false
+    },
     "@scopify/web#build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/docs/CHANGELOG.md"],
@@ -25,7 +28,7 @@
         "BACKEND_*",
         "FRONTEND_*"
       ],
-      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "public/stem-mixer/**"]
     },
     "@scopify/docs#build": {
       "dependsOn": ["^build"],
@@ -56,16 +59,26 @@
     "//#lint:architecture": {
       "cache": false
     },
+    "//#check:architecture": {
+      "cache": false
+    },
     "//#lint:packages": {
       "cache": false
     },
-    "lint": {
-      "dependsOn": ["^lint", "//#lint:architecture", "//#lint:packages"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/repo/frontend/packages/eslint.config.mjs"]
+    "//#lint:i18n": {
+      "inputs": [
+        "$TURBO_ROOT$/x18n.config.ts",
+        "$TURBO_ROOT$/repo/frontend/apps/web/locales/**/*.json",
+        "$TURBO_ROOT$/repo/frontend/apps/web/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/repo/frontend/packages/ui/folia/**/*.{ts,tsx}"
+      ]
     },
-    "@scopify/web#lint": {
-      "dependsOn": ["^lint", "//#lint:architecture", "//#lint:packages"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/repo/frontend/packages/eslint.config.mjs"]
+    "//#check:packages": {
+      "cache": false
+    },
+    "lint": {
+      "dependsOn": ["^lint", "//#lint:architecture", "//#lint:packages", "//#lint:i18n"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json"]
     },
     "@scopify/desktop#lint": {
       "dependsOn": [
@@ -73,7 +86,8 @@
         "//#lint:packages",
         "@scopify/desktop-contract#lint",
         "@scopify/notification-core#lint"
-      ]
+      ],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json"]
     },
     "test": {
       "dependsOn": ["^build"]

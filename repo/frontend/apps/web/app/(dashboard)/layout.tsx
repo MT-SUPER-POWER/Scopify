@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels";
@@ -10,20 +12,23 @@ import Header from "@/components/Header";
 import { PlayerBar } from "@/components/PlayBar";
 import { Sidebar } from "@/components/Sidebar";
 import { CommandWorkspaceModal } from "@/components/commandWorkspace/CommandWorkspaceModal";
-import { CenterLyricsView } from "@/components/lyrics/CenterLyricsView";
-import { FoliaSettingsMount } from "@/components/lyrics/FoliaSettingsMount";
-import { LyricStageMount } from "@/components/lyrics/LyricStageMount";
+import { CenterLyricsView } from "@/components/lyrics/surfaces/CenterLyricsView";
+import { FoliaSettingsMount } from "@/components/lyrics/visualSettings/FoliaSettingsMount";
+import { FoliaVisualizerPrewarm } from "@/components/lyrics/stage/FoliaVisualizerPrewarm";
+import { LyricStageMount } from "@/components/lyrics/stage/LyricStageMount";
 import { NowPlayingCollapsedRail } from "@/components/nowPlaying/NowPlayingCollapsedRail";
 import { BackendUnavailableTakeover } from "@/components/network/BackendUnavailableTakeover";
 import { ConnectionBanner } from "@/components/network/ConnectionBanner";
 import { NowPlayingPanel } from "@/components/nowPlaying/NowPlayingPanel";
 import { NotificationRuntime } from "@/components/notifications/NotificationRuntime";
 import { PlaybackMediaRuntimeProvider } from "@/components/player/PlaybackMediaRuntimeProvider";
+import { RouteCapabilityGate } from "@/components/provider/RouteCapabilityGate";
 import { PlayerCommandHandler } from "@/components/player/PlayerCommandHandler";
 import { KeyboardShortcutHelp } from "@/components/shortcuts/KeyboardShortcutHelp";
 import { getDashboardLoadingPlaceholder } from "@/components/shared/DashboardRouteSkeleton";
 import { NavigationScrollProvider } from "@/components/shared/NavigationScrollProvider";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import { ScratchpadSaveToPlaylistDialog } from "@/components/scratchpad/ScratchpadSaveToPlaylistDialog";
 import { WhatsNewModal } from "@/components/updates/WhatsNewModal";
 import {
   DASHBOARD_LAYOUT_GROUP_ID,
@@ -42,7 +47,16 @@ import { useAnimatedPanelCollapse } from "@/hooks/ui/useAnimatedPanelCollapse";
 import { useDashboardEffects } from "@/hooks/ui/useDashboardEffects";
 import { useNowPlayingPanelVisibility } from "@/hooks/ui/useNowPlayingPanelVisibility";
 import { cn } from "@/lib/utils";
+import { useQueueRadioWall } from "@/store/module/lattice";
+import { useScratchpadStore } from "@/store/module/scratchpad";
 import { useUiStore } from "@/store/module/ui";
+
+const PlaybackQueueWall = dynamic(() => import("@/components/Playlist/lattice/PlaybackQueueWall"), {
+  ssr: false,
+});
+const ScratchpadWorkspace = dynamic(() => import("@/components/scratchpad/ScratchpadWorkspace"), {
+  ssr: false,
+});
 
 const RESIZE_HANDLE_CLASS = cn(
   "relative flex w-2 items-center justify-center bg-transparent transition-colors",
@@ -88,6 +102,8 @@ function DashboardShell({ children }: { children: ReactNode }) {
   const setIsCollapsed = useUiStore((s) => s.setIsCollapsed);
   const isPlayerBarHidden = useUiStore((s) => s.isPlayerBarHidden);
   const isSearchOpen = useUiStore((s) => s.isSearchOpen);
+  const isQueueWallOpen = useQueueRadioWall((state) => state.open);
+  const isScratchpadWorkspaceOpen = useScratchpadStore((state) => state.workspaceOpen);
   const setIsSearchOpen = useUiStore((s) => s.setIsSearchOpen);
   const setIsNowPlayingPanelOpen = useUiStore((s) => s.setIsNowPlayingPanelOpen);
 
@@ -129,7 +145,8 @@ function DashboardShell({ children }: { children: ReactNode }) {
     <>
       <PlayerCommandHandler />
       <NotificationRuntime />
-      {children}
+      {/* Outside every request boundary: an unsupported page is a product state, not a failure. */}
+      <RouteCapabilityGate>{children}</RouteCapabilityGate>
     </>
   );
 
@@ -139,12 +156,19 @@ function DashboardShell({ children }: { children: ReactNode }) {
         <CommandWorkspaceModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
         <KeyboardShortcutHelp />
         <WhatsNewModal />
+        <FoliaVisualizerPrewarm />
         <LyricStageMount />
         <FoliaSettingsMount />
+        {isQueueWallOpen && <PlaybackQueueWall />}
+        <AnimatePresence>
+          {isScratchpadWorkspaceOpen && <ScratchpadWorkspace key="scratchpad" />}
+        </AnimatePresence>
+        <ScratchpadSaveToPlaylistDialog />
 
         {/* 顶栏行连同外边距一起作为桌面端窗口拖拽区（系统标题栏已隐藏） */}
         <div
           data-track-drag-chrome
+          data-under-lyric-stage
           className="relative z-30 -mx-2 -mt-2 px-2 pt-2 [-webkit-app-region:drag]"
         >
           <Header />
@@ -152,7 +176,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
 
         <ConnectionBanner />
 
-        <main className="relative min-h-0 w-full flex-1">
+        <main data-under-lyric-stage className="relative min-h-0 w-full flex-1">
           {isMounted ? (
             <ResizablePanelGroup
               orientation="horizontal"
@@ -222,7 +246,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
           )}
         </main>
 
-        <footer data-track-drag-chrome hidden={isPlayerBarHidden}>
+        <footer data-track-drag-chrome data-under-lyric-stage hidden={isPlayerBarHidden}>
           <PlayerBar />
         </footer>
       </div>

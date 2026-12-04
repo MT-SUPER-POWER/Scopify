@@ -46,6 +46,13 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
       getStatus: () => bridge.getBackendStatus(),
       onStatusChanged: (callback) => bridge.onBackendStatusChanged(callback),
       restart: () => bridge.restartBackend(),
+      stop: () => bridge.stopBackend(),
+    },
+    qqBackend: {
+      getStatus: () => bridge.getQqBackendStatus(),
+      onStatusChanged: (callback) => bridge.onQqBackendStatusChanged(callback),
+      restart: () => bridge.restartQqBackend(),
+      stop: () => bridge.stopQqBackend(),
     },
     cache: {
       clear: () => bridge.clearPageCache(),
@@ -196,7 +203,9 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
       writeFile: (filePath, data) => bridge.writeVideoExportFile(filePath, data),
     },
     window: {
+      getDisplayRefreshRate: () => bridge.getDisplayRefreshRate(),
       minimize: () => bridge.minimizeApp(),
+      minimizeToTaskbar: () => bridge.minimizeMainWindow(),
       reload: () => bridge.reloadMainWindow(),
       onFullscreenChanged: (callback) => bridge.onFullScreenChanged(callback),
       onVisibilityChanged: (callback) => bridge.onWindowVisibilityChanged(callback),

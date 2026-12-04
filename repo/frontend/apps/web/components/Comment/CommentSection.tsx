@@ -15,15 +15,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useCommentReplies } from "@/hooks/comment/useCommentReplies";
 import { useCommentThread } from "@/hooks/comment/useCommentThread";
-import { getReplyCount } from "@/lib/comment/commentResource";
-import { useLoginStatus } from "@/hooks/auth/useLoginStatus";
-import { useUserStore } from "@/store";
+import { useActiveAccount } from "@/hooks/auth/useProviderAccounts";
+import { useProviderCapability } from "@/hooks/provider/useActiveProvider";
+
 import { useTranslation } from "react-i18next";
 
 import type { CommentSectionProps } from "@/types/comment/components";
 import type { CommentSortType } from "@/types/comment/model";
-import type { NeteaseComment } from "@/types/song/api";
+import type { MusicComment } from "@scopify/music-domain/comment";
 
 const SORT_LABEL_KEY = {
   hot: "comments.sort.default",
@@ -35,10 +36,17 @@ const SORT_LABEL_KEY = {
  * 评论条目内联回复与「N 条回复」楼中楼；滚动到底自动加载下一页。
  * 自己请求评论数据，调用方需要在外面套一层 QueryBoundary：首页评论取不到时只有这一块失败。
  */
-export function CommentSection({ resource }: CommentSectionProps) {
+export function CommentSection({
+  resource,
+  focusCommentId,
+  focusParentCommentId,
+}: CommentSectionProps) {
   const { t } = useTranslation();
-  const isLogin = useLoginStatus();
-  const currentUserId = useUserStore((state) => state.user?.userId);
+  const account = useActiveAccount();
+  const isLogin = account.isLoggedIn;
+  const currentUserId = account.profile?.accountId;
+  const canWrite = useProviderCapability("comments.write");
+  const canReplies = useProviderCapability("comments.replies");
   const {
     closeReply,
     comments,
@@ -58,6 +66,24 @@ export function CommentSection({ resource }: CommentSectionProps) {
   } = useCommentThread(resource);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
+  const focusRootId = focusParentCommentId || focusCommentId || null;
+  const hasFocusRootInList = Boolean(
+    focusRootId && comments.some((comment) => comment.id === focusRootId),
+  );
+  const focusedThread = useCommentReplies(
+    resource,
+    focusRootId ?? "",
+    Boolean(focusRootId && canReplies && !isPending && !hasFocusRootInList),
+  );
+  const pinnedComment =
+    !hasFocusRootInList && focusedThread.ownerComment ? focusedThread.ownerComment : null;
+  const pinnedReplyCount = pinnedComment
+    ? Math.max(pinnedComment.replyCount, focusedThread.totalCount, focusedThread.replies.length)
+    : 0;
+  const visibleComments = pinnedComment
+    ? comments.filter((comment) => comment.id !== pinnedComment.id)
+    : comments;
+
   useEffect(() => {
     const target = loadMoreRef.current;
     if (!target) return;
@@ -73,18 +99,25 @@ export function CommentSection({ resource }: CommentSectionProps) {
   }, [hasMore, isLoadMoreError, isLoadingMore, loadMore, isPending]);
 
   const renderRow = (
-    comment: NeteaseComment,
-    options: { rootId?: number; compact?: boolean; children?: ReactNode } = {},
+    comment: MusicComment,
+    options: {
+      rootId?: string;
+      compact?: boolean;
+      hasReplies?: boolean;
+      children?: ReactNode;
+    } = {},
   ) => (
     <CommentRow
-      key={comment.commentId}
+      key={comment.id}
       comment={comment}
       compact={options.compact}
       rootId={options.rootId}
-      hasReplies={!options.compact && getReplyCount(comment) > 0}
-      isOwn={String(comment.user.userId) === String(currentUserId ?? "")}
-      isReplying={replyTarget?.commentId === comment.commentId}
-      canReply={isLogin}
+      hasReplies={options.hasReplies ?? (canReplies && !options.compact && comment.replyCount > 0)}
+      highlighted={Boolean(focusCommentId && comment.id === focusCommentId)}
+      isOwn={comment.author.id !== null && comment.author.id === currentUserId}
+      isReplying={replyTarget?.id === comment.id}
+      canReply={isLogin && canWrite}
+      canWrite={canWrite}
       onLike={() => void like(comment)}
       onDelete={() => void remove(comment, options.rootId)}
       onReplyOpen={() => openReply(comment)}
@@ -131,7 +164,7 @@ export function CommentSection({ resource }: CommentSectionProps) {
       </div>
 
       <div className="mt-6">
-        {isLogin ? (
+        {!canWrite ? null : isLogin ? (
           <CommentComposer
             placeholder={t("mv.comments.addPlaceholder")}
             submitLabel={t("mv.comments.submit")}
@@ -151,22 +184,47 @@ export function CommentSection({ resource }: CommentSectionProps) {
       ) : (
         <>
           <div className="mt-8 flex flex-col gap-6">
-            {comments.map((comment) =>
-              renderRow(comment, {
+            {pinnedComment &&
+              renderRow(pinnedComment, {
+                hasReplies: canReplies && pinnedReplyCount > 0,
                 children:
-                  getReplyCount(comment) > 0 ? (
+                  canReplies && pinnedReplyCount > 0 ? (
                     <CommentReplies
                       resource={resource}
-                      parentId={comment.commentId}
-                      replyCount={getReplyCount(comment)}
+                      parentId={pinnedComment.id}
+                      replyCount={pinnedReplyCount}
+                      defaultExpanded={Boolean(
+                        focusParentCommentId ||
+                        (focusCommentId && focusCommentId !== pinnedComment.id),
+                      )}
                       renderReply={(reply) =>
-                        renderRow(reply, { compact: true, rootId: comment.commentId })
+                        renderRow(reply, { compact: true, rootId: pinnedComment.id })
+                      }
+                    />
+                  ) : undefined,
+              })}
+            {visibleComments.map((comment) =>
+              renderRow(comment, {
+                children:
+                  canReplies && comment.replyCount > 0 ? (
+                    <CommentReplies
+                      resource={resource}
+                      parentId={comment.id}
+                      replyCount={comment.replyCount}
+                      defaultExpanded={
+                        comment.id === focusRootId &&
+                        Boolean(
+                          focusParentCommentId || (focusCommentId && focusCommentId !== comment.id),
+                        )
+                      }
+                      renderReply={(reply) =>
+                        renderRow(reply, { compact: true, rootId: comment.id })
                       }
                     />
                   ) : undefined,
               }),
             )}
-            {comments.length === 0 && (
+            {!pinnedComment && visibleComments.length === 0 && (
               <p className="py-10 text-center text-sm text-content-subtle">
                 {t("comments.page.noComments")}
               </p>

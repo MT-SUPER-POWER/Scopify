@@ -67,6 +67,7 @@ export interface Line {
   renderHints?: LineRenderHints;
   isChorus?: boolean;
   chorusEffect?: "bars" | "circles" | "beams";
+  chorusOrigin?: LyricChorusOrigin;
   // Folia: user-saved fine word boundaries for fullText, baked in upstream by the lyric setter.
   // join('') must equal fullText. When present it wins over every automatic segmentation.
   // Scopify's lyric pipeline does not set it yet, so segmentLyricWords uses Intl.Segmenter.
@@ -75,11 +76,14 @@ export interface Line {
   autoWordSegments?: string[];
 }
 
+export type LyricChorusOrigin = "source" | "text";
+
 export interface LyricData {
   lines: Line[];
   title?: string;
   artist?: string;
   isWordByWord?: boolean;
+  sourceChorusRanges?: Array<{ startTime: number; endTime: number }>;
   ttml?: {
     timingMode?: "Word" | "Line";
     agents?: Record<string, LyricAgent>;
@@ -100,6 +104,24 @@ export type ThemeMode = "default" | "ai" | "custom";
 export type BuiltinVisualizerMode = "classic" | "cadenza" | "partita" | "fume" | "monet";
 export type VisualizerMode = BuiltinVisualizerMode | (string & {});
 export type VisualizerFrameRate = "off" | 120 | 90 | 60;
+
+/**
+ * 用 canvas / WebGL 画的歌词样式的渲染分辨率：相对样式自己默认像素密度（大多是屏幕的 devicePixelRatio，钳到 2）的倍数，
+ * 大于 1 是超采样（utils/lyricRenderQuality.ts）。
+ */
+export type LyricRenderScale = 0.5 | 0.75 | 1 | 1.5 | 2;
+/** 歌词画布的抗锯齿：auto 是各样式自己的默认（有的开 MSAA，有的靠后处理）。 */
+export type LyricAntialias = "auto" | "on" | "off";
+/** 默认由支持画质设置的歌词样式共用，样式可以分别覆盖分辨率和抗锯齿。 */
+export interface LyricRenderQuality {
+  scale: LyricRenderScale;
+  antialias: LyricAntialias;
+}
+/** 一个歌词样式自己的分辨率与抗锯齿（存在样式的 tuning 里）：global 跟随全局挡位。 */
+export interface LyricRenderOverride {
+  scale: "global" | LyricRenderScale;
+  antialias: "global" | "on" | "off";
+}
 
 export type HomeViewTab = "playlist" | "local" | "albums" | "navidrome" | "radio";
 
@@ -372,6 +394,7 @@ export interface ClassicTuning {
   breathingFloatMultiplier: number;
   useLegacyLayout?: boolean;
   wordSpacing?: number;
+  avoidOverlap?: boolean;
 }
 
 export const DEFAULT_CLASSIC_TUNING: ClassicTuning = {
@@ -379,9 +402,11 @@ export const DEFAULT_CLASSIC_TUNING: ClassicTuning = {
   breathingFloatMultiplier: 1,
   useLegacyLayout: false,
   wordSpacing: 0.7,
+  avoidOverlap: false,
 };
 
 export interface CadenzaTuning {
+  render?: LyricRenderOverride;
   fontScale: number;
   widthRatio: number;
   motionAmount: number;
@@ -390,6 +415,7 @@ export interface CadenzaTuning {
 }
 
 export const DEFAULT_CADENZA_TUNING: CadenzaTuning = {
+  render: { scale: "global", antialias: "global" },
   fontScale: 1.12,
   widthRatio: 0.72,
   motionAmount: 1,
@@ -402,6 +428,7 @@ export interface PartitaTuning {
   useSemanticLayout: boolean;
   staggerMin: number;
   staggerMax: number;
+  avoidOverlap?: boolean;
 }
 
 export const DEFAULT_PARTITA_TUNING: PartitaTuning = {
@@ -409,9 +436,11 @@ export const DEFAULT_PARTITA_TUNING: PartitaTuning = {
   useSemanticLayout: true,
   staggerMin: 20,
   staggerMax: 100,
+  avoidOverlap: false,
 };
 
 export interface FumeTuning {
+  render?: LyricRenderOverride;
   hidePrintSymbols: boolean;
   disableGeometricBackground: boolean;
   backgroundObjectOpacity: number;
@@ -423,6 +452,7 @@ export interface FumeTuning {
 }
 
 export const DEFAULT_FUME_TUNING: FumeTuning = {
+  render: { scale: "global", antialias: "global" },
   hidePrintSymbols: false,
   disableGeometricBackground: true,
   backgroundObjectOpacity: 0.5,
@@ -439,6 +469,12 @@ export interface CladdaghTuning {
   ellipseTiltDeg: number;
   showAxisLine: boolean;
   letterSpacingOffset: number;
+  /** Ring center offset in percent of the stage width and height, respectively. */
+  positionX?: number;
+  positionY?: number;
+  showTranslation?: boolean;
+  translationScale?: number;
+  translationLetterSpacingOffset?: number;
 }
 
 export const DEFAULT_CLADDAGH_TUNING: CladdaghTuning = {
@@ -447,6 +483,11 @@ export const DEFAULT_CLADDAGH_TUNING: CladdaghTuning = {
   ellipseTiltDeg: 45,
   showAxisLine: true,
   letterSpacingOffset: 0,
+  positionX: 0,
+  positionY: 0,
+  showTranslation: false,
+  translationScale: 1,
+  translationLetterSpacingOffset: 0,
 };
 
 export type CappellaEmojiPackSource = "builtin" | "custom";
@@ -479,6 +520,7 @@ export const DEFAULT_TILT_TUNING: TiltTuning = {
 };
 
 export interface PendoloTuning {
+  render?: LyricRenderOverride;
   arcRadius: number;
   arcAngleDeg: number;
   wheelCenterX: number;
@@ -489,9 +531,17 @@ export interface PendoloTuning {
   showCenterGradient?: boolean;
   showCoverOnWatchFace?: boolean;
   enableLineGlow?: boolean;
+  mirrorLayout?: boolean;
+  tiltDeg?: number;
+  tiltAxisDeg?: number;
+  parallaxDepth?: number;
+  hubView?: boolean;
+  hubViewHeight?: number;
+  hubViewBack?: number;
 }
 
 export const DEFAULT_PENDOLO_TUNING: PendoloTuning = {
+  render: { scale: "global", antialias: "global" },
   arcRadius: 0.42,
   arcAngleDeg: 100,
   wheelCenterX: 0,
@@ -502,11 +552,19 @@ export const DEFAULT_PENDOLO_TUNING: PendoloTuning = {
   showCenterGradient: true,
   showCoverOnWatchFace: false,
   enableLineGlow: false,
+  mirrorLayout: false,
+  tiltDeg: 0,
+  tiltAxisDeg: 0,
+  parallaxDepth: 1,
+  hubView: false,
+  hubViewHeight: 1.4,
+  hubViewBack: 1.2,
 };
 
 export type SonnetOuterFrameMode = "none" | "frame" | "full";
 
 export interface SonnetTuning {
+  render?: LyricRenderOverride;
   cameraIntensity: number;
   typographyMotion: number;
   mgDensity: number;
@@ -537,6 +595,7 @@ export interface SonnetTuning {
 }
 
 export const DEFAULT_SONNET_TUNING: SonnetTuning = {
+  render: { scale: "global", antialias: "global" },
   cameraIntensity: 1,
   typographyMotion: 1,
   mgDensity: 1,
@@ -582,6 +641,7 @@ export const DEFAULT_TEMPERA_LAYER_IMAGE: Omit<TemperaLayerImage, "id" | "name">
 };
 
 export interface TemperaTuning {
+  render?: LyricRenderOverride;
   cameraIntensity: number;
   glyphMotion: number;
   /** Keep each source lyric line in one shot instead of slicing it into half-phrases. */
@@ -608,6 +668,7 @@ export interface TemperaTuning {
 }
 
 export const DEFAULT_TEMPERA_TUNING: TemperaTuning = {
+  render: { scale: "global", antialias: "global" },
   cameraIntensity: 1,
   glyphMotion: 1,
   wholeLineLyrics: false,
@@ -667,6 +728,7 @@ export interface HanabiTuning {
   collage: number;
   /** 画质：均衡 / 省电降低烟花辉光的分辨率（字与全屏辉光仍按满分辨率），省电再少画一些环境粒子。 */
   renderQuality: HanabiRenderQuality;
+  render?: LyricRenderOverride;
 }
 
 export type HanabiRenderQuality = "full" | "balanced" | "low";
@@ -689,6 +751,7 @@ export const DEFAULT_HANABI_TUNING: HanabiTuning = {
   sky: 0.85,
   collage: 1,
   renderQuality: "full",
+  render: { scale: "global", antialias: "global" },
 };
 
 // Diorama's camera STYLE (calm/standard/chaotic) is not part of its tuning: like every other
@@ -751,6 +814,7 @@ export const DIORAMA_PARTICLE_GLOW_INTENSITY_MAX = 1.5;
 export const DIORAMA_PARTICLE_GLOW_INTENSITY_STEP = 0.05;
 
 export interface DioramaTuning {
+  render?: LyricRenderOverride;
   cameraSpeed: number;
   motionAmount: number;
   audioReactivity: number;
@@ -788,6 +852,7 @@ export interface DioramaTuning {
 }
 
 export const DEFAULT_DIORAMA_TUNING: DioramaTuning = {
+  render: { scale: "global", antialias: "global" },
   cameraSpeed: 1,
   motionAmount: 1,
   audioReactivity: 1,
@@ -819,9 +884,10 @@ export type NomandBackgroundEffect =
 export type LatentBackgroundDisplayMode = "dithering" | "mesh" | "both";
 export type LatentBackgroundColorSource = "cover-theme" | "cover-only";
 export type MonetAudioStyle = "bar" | "line";
-export type MonetPortraitSource = "cover" | "custom";
+export type MonetPortraitSource = "cover" | "custom" | "none";
+export type MonetChromeVisibility = "auto" | "always" | "hidden";
 export type BuiltinVisualizerBackgroundMode =
-  "common" | "monet" | "nomand" | "latent" | "url" | "sora" | "rhine";
+  "common" | "monet" | "nomand" | "latent" | "url" | "sora" | "rhine" | "facet";
 export type VisualizerBackgroundMode = BuiltinVisualizerBackgroundMode | (string & {});
 
 export interface UrlBackgroundItem {
@@ -904,8 +970,10 @@ export interface LatentBackgroundTuning {
 }
 
 export interface MonetTuning {
+  render?: LyricRenderOverride;
   keywordColoringEnabled: boolean;
   showDescription: boolean;
+  descriptionVisibility?: MonetChromeVisibility;
   showAudioVisualization: boolean;
   audioStyle: MonetAudioStyle;
   fontScale: number;
@@ -913,6 +981,9 @@ export interface MonetTuning {
   portraitOffsetX?: number;
   portraitStyle?: "square" | "rectangular";
   showPortraitDragHanger?: boolean;
+  portraitHangerVisibility?: MonetChromeVisibility;
+  mirrorLayout?: boolean;
+  customDescription?: string;
 }
 
 export const DEFAULT_MONET_BACKGROUND_TUNING: MonetBackgroundTuning = {
@@ -987,8 +1058,10 @@ export const DEFAULT_LATENT_BACKGROUND_TUNING: LatentBackgroundTuning = {
 };
 
 export const DEFAULT_MONET_TUNING: MonetTuning = {
+  render: { scale: "global", antialias: "global" },
   keywordColoringEnabled: true,
   showDescription: true,
+  descriptionVisibility: "auto",
   showAudioVisualization: true,
   audioStyle: "bar",
   fontScale: 1.2,
@@ -996,6 +1069,9 @@ export const DEFAULT_MONET_TUNING: MonetTuning = {
   portraitOffsetX: 0,
   portraitStyle: "square",
   showPortraitDragHanger: true,
+  portraitHangerVisibility: "auto",
+  mirrorLayout: false,
+  customDescription: "",
 };
 
 export interface StoredCappellaEmojiImage {
@@ -1323,6 +1399,7 @@ export interface AudioBands {
 // renderer code (types only), so the settings store can still read them from here.
 export * from "./components/visualizer/machi/types";
 export * from "./components/visualizer/nebbia/types";
+export type { MetaphorTuning } from "@/types/lyrics/folia/metaphor";
 
 // Zilux2-derived visualizers (room, vinyl, poem) keep their types in types/lyrics/zilux and defaults in lib/lyrics/zilux.
 export type { PoemTuning } from "@/types/lyrics/zilux/poem";

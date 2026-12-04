@@ -16,7 +16,7 @@
   <a href="https://vdoonnridu.apifox.cn/">后端 API</a>
 </p>
 
-[![Stars](https://img.shields.io/github/stars/MT-SUPER-POWER/Scopify?style=flat)](https://github.com/MT-SUPER-POWER/Scopify/stargazers) [![Version](https://img.shields.io/github/v/release/MT-SUPER-POWER/Scopify)](https://github.com/MT-SUPER-POWER/Scopify/releases) [![License](https://img.shields.io/github/license/MT-SUPER-POWER/Scopify)](https://github.com/MT-SUPER-POWER/Scopify/blob/master/license) [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/MT-SUPER-POWER/Scopify) [![CI](https://github.com/MT-SUPER-POWER/Scopify/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/MT-SUPER-POWER/Scopify/actions/workflows/ci.yml) [![Latest completed release build](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FMT-SUPER-POWER%2FScopify%2Factions%2Fworkflows%2Frelease.yml%2Fruns%3Fstatus%3Dcompleted%26per_page%3D1&query=%24.workflow_runs%5B0%5D.conclusion&label=Build%20and%20Release&logo=github&cacheSeconds=300)](https://github.com/MT-SUPER-POWER/Scopify/actions/workflows/release.yml)
+[![Stars](https://img.shields.io/github/stars/MT-SUPER-POWER/Scopify?style=flat)](https://github.com/MT-SUPER-POWER/Scopify/stargazers) [![Version](https://img.shields.io/github/v/release/MT-SUPER-POWER/Scopify)](https://github.com/MT-SUPER-POWER/Scopify/releases) [![License](https://img.shields.io/github/license/MT-SUPER-POWER/Scopify)](https://github.com/MT-SUPER-POWER/Scopify/blob/master/license) [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/MT-SUPER-POWER/Scopify) [![CI](https://github.com/MT-SUPER-POWER/Scopify/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/MT-SUPER-POWER/Scopify/actions/workflows/ci.yml) [![Latest completed release build](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FMT-SUPER-POWER%2FScopify%2Factions%2Fworkflows%2Fpublish.yml%2Fruns%3Fstatus%3Dcompleted%26per_page%3D1&query=%24.workflow_runs%5B0%5D.conclusion&label=Build%20and%20Release&logo=github&cacheSeconds=300)](https://github.com/MT-SUPER-POWER/Scopify/actions/workflows/publish.yml)
 
 </div>
 
@@ -31,15 +31,6 @@
 支持网页端与客户端，由于设备有限，目前仅保证 `Windows` 和 `MacOS` 系统的适配，App 开发中。
 
 ## 客户端下载与安装
-
-前往 [GitHub Releases](https://github.com/MT-SUPER-POWER/Scopify/releases) 获取适合当前系统的安装包：
-
-| 平台 | 架构 | 安装包格式 | 适用机型 |
-| :-- | :-- | :-- | :-- |
-| <img src="docs/img/platforms/apple.png" width="16" height="16" alt="macOS" /> **macOS** | Apple Silicon (`arm64`) | `.dmg` / `.zip` | Apple Silicon Mac（推荐） |
-| <img src="docs/img/platforms/apple.png" width="16" height="16" alt="macOS" /> **macOS** | Intel (`x64`) | `.dmg` / `.zip` | Intel 处理器 Mac |
-| <img src="docs/img/platforms/windows.png" width="16" height="16" alt="Windows" /> **Windows** | 64 位 (`x64`) | `.exe` | Intel / AMD 处理器（绝大多数用户推荐） |
-| <img src="docs/img/platforms/windows.png" width="16" height="16" alt="Windows" /> **Windows** | ARM64 | `.exe` | ARM 架构 Windows 设备 |
 
 > [!NOTE] **macOS 首次安装提示“对系统有害”或“已损坏”的处理方法：**
 >
@@ -62,7 +53,7 @@
 5. Docker: 部署部分
 6. Axios + TanStack Query: 后端通讯统一管理部分
 7. Zustand: 前端状态管理
-8. Eslint + Prettier + Husky: 代码格式化约束 + Git 提交规范
+8. Oxlint + Prettier + Husky: 代码格式化约束 + Git 提交规范
 9. Framer-Motion: 动画框架
 10. TanStack-Virtual: 虚拟列表
 11. WebGL: 歌词舞台可视化
@@ -99,7 +90,8 @@ repo/
 2. [Netease Cloud Music API Enhanced](https://github.com/neteasecloudmusicapienhanced/api-enhanced)
 3. [SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next)
 4. [Rhine](https://github.com/LBEILC/RhineLabUI)
-5. [Zilux2](https://github.com/KaFuuChino2006/Zilux2)
+5. [QQ Music API](https://github.com/yakult-green-tea/qq-music-api)
+6. [Zilux2](https://github.com/KaFuuChino2006/Zilux2)
 
 ### 参考文档
 
@@ -228,7 +220,7 @@ mindmap
 
 ## 版本号规则
 
-> 版本号的发布规则 `x.y.z`
+> 版本号的发布规则 `x.y.z`；Beta 使用 `x.y.z-beta.N`，发布入口与操作见 [Desktop 发布管理](docs/publishing.md)。
 
 - `x`: 重大更新，可能包含不兼容的 API 修改
 - `y`: 次要更新，添加了新功能，但保持向后兼容

@@ -1,4 +1,8 @@
 {
+  "menu.syncData": "同步帳號資料",
+  "menu.syncing": "正在同步…",
+  "toast.syncSuccess": "帳號資料已同步",
+  "toast.syncFailed": "同步帳號資料失敗",
   "menu.notifications": "通知",
   "menu.friends": "好友",
   "menu.profile": "個人主頁",
@@ -18,5 +22,8 @@
   "edit.gender": "性別",
   "edit.genderPrivate": "保密",
   "edit.genderMale": "男",
-  "edit.genderFemale": "女"
+  "edit.genderFemale": "女",
+  "accounts.title": "帳號與平台",
+  "accounts.signedIn": "已登入",
+  "accounts.notLoggedIn": "未登入"
 }

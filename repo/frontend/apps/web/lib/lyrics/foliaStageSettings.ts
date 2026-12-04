@@ -24,7 +24,15 @@ import {
   TEMPERA_MAX_LAYER_IMAGES,
   type TemperaLayerImage,
 } from "@/components/lyrics/folia/src/types";
+import {
+  DEFAULT_LYRIC_RENDER_QUALITY,
+  normalizeLyricRenderOverride,
+  normalizeLyricRenderQuality,
+} from "@/components/lyrics/folia/src/utils/lyricRenderQuality";
 import { normalizeMachiTuning } from "@/components/lyrics/folia/src/components/visualizer/machi/machiTuning";
+import { DEFAULT_METAPHOR_TUNING, normalizeMetaphorTuning } from "@/lib/lyrics/metaphorTuning";
+import { normalizePrismaTuning } from "@/lib/lyrics/prisma/tuning";
+import { DEFAULT_PRISMA_TUNING } from "@/types/lyrics/prisma/model";
 import { normalizeNebbiaTuning } from "@/components/lyrics/folia/src/components/visualizer/nebbia/nebbiaTuning";
 import { normalizePoemTuning } from "@/lib/lyrics/zilux/poemTuning";
 import { normalizeRoomTuning } from "@/lib/lyrics/zilux/roomTuning";
@@ -36,11 +44,22 @@ import {
   normalizeFoliaStageThemes,
 } from "@scopify/ui/folia";
 import type { FoliaStageSettings } from "@/types/lyrics/folia/stage";
+import {
+  DEFAULT_SUBTITLE_OVERLAY_LAYOUT,
+  parseSubtitleOverlayLayout,
+} from "@/lib/lyrics/subtitleOverlayLayout";
+import { DEFAULT_FACET_BACKGROUND_TUNING } from "@/constants/facetBackground";
 import { DEFAULT_RHINE_BACKGROUND_TUNING } from "@/constants/rhineBackground";
+import {
+  MONET_CUSTOM_DESCRIPTION_MAX_LENGTH,
+  resolveMonetChromeVisibility,
+} from "./folia/monetAppearance";
 
 const NUMERIC_RANGES = {
   "background.rhine.tuning.strength": [0, 2],
   "background.rhine.tuning.overlayOpacity": [0, 0.85],
+  "background.facet.tuning.strength": [0, 2],
+  "background.facet.tuning.overlayOpacity": [0, 0.85],
   "background.common.opacity": [0, 1],
   "background.latent.tuning.ditheringAudioSpeed": [0, 2],
   "background.latent.tuning.ditheringOpacity": [0, 1],
@@ -79,6 +98,10 @@ const NUMERIC_RANGES = {
   "tunings.cadenza.widthRatio": [0.3, 1],
   "tunings.classic.breathingFloatMultiplier": [0, 2],
   "tunings.classic.wordSpacing": [0, 2],
+  "tunings.claddagh.positionX": [-40, 40],
+  "tunings.claddagh.positionY": [-40, 40],
+  "tunings.claddagh.translationScale": [0.5, 2],
+  "tunings.claddagh.translationLetterSpacingOffset": [-5, 20],
   "tunings.claddagh.ellipseTiltDeg": [0, 60],
   "tunings.claddagh.focusScaleRatio": [0, 1.5],
   "tunings.claddagh.letterSpacingOffset": [-5, 20],
@@ -103,6 +126,11 @@ const NUMERIC_RANGES = {
   "tunings.monet.portraitOffsetX": [-150, 0],
   "tunings.partita.staggerMax": [0, 180],
   "tunings.partita.staggerMin": [0, 180],
+  "tunings.pendolo.hubViewBack": [0.2, 3],
+  "tunings.pendolo.hubViewHeight": [0.4, 3],
+  "tunings.pendolo.parallaxDepth": [0, 2],
+  "tunings.pendolo.tiltAxisDeg": [-90, 90],
+  "tunings.pendolo.tiltDeg": [-70, 70],
   "tunings.sonnet.cameraIntensity": [0, 2],
   "tunings.sonnet.mgDensity": [0, 2],
   "tunings.sonnet.postProcessContrast": [0, 1],
@@ -145,11 +173,13 @@ const STRING_ENUMS = {
   animationIntensity: ["calm", "normal", "chaotic"],
   "background.latent.tuning.colorSource": ["cover-theme", "cover-only"],
   "background.latent.tuning.displayMode": ["dithering", "mesh", "both"],
-  "background.mode": ["common", "monet", "nomand", "latent", "url", "sora", "rhine"],
+  "background.mode": ["common", "monet", "nomand", "latent", "url", "sora", "rhine", "facet"],
   "background.rhine.tuning.colorMode": ["auto", "light", "dark"],
   "background.rhine.tuning.quality": ["performance", "original", "high"],
-  "background.rhine.tuning.rhythmStyle": ["legacy", "wave", "lift", "beat"],
+  "background.rhine.tuning.rhythmStyle": ["still", "breath", "legacy", "wave", "lift", "beat"],
   "background.rhine.tuning.frameRate": ["30", "60"],
+  "background.facet.tuning.quality": ["performance", "balanced", "high"],
+  "background.facet.tuning.frameRate": ["30", "60"],
   "background.monet.tuning.backgroundLayout": ["full-overlay", "half-pane-gradient"],
   "background.monet.tuning.backgroundSource": ["cover-derived", "uploaded-global"],
   "background.monet.tuning.backgroundWashColorMode": ["theme", "custom"],
@@ -166,11 +196,13 @@ const STRING_ENUMS = {
     "fume",
     "hanabi",
     "machi",
+    "metaphor",
     "monet",
     "nebbia",
     "partita",
     "pendolo",
     "poem",
+    "prisma",
     "room",
     "sonnet",
     "still",
@@ -188,7 +220,7 @@ const STRING_ENUMS = {
   "tunings.hanabi.colorMode": ["theme", "vivid", "mixed"],
   "tunings.hanabi.renderQuality": ["full", "balanced", "low"],
   "tunings.monet.audioStyle": ["bar", "line"],
-  "tunings.monet.portraitSource": ["cover", "custom"],
+  "tunings.monet.portraitSource": ["cover", "custom", "none"],
   "tunings.monet.portraitStyle": ["square", "rectangular"],
   "tunings.sonnet.outerFrameMode": ["none", "frame", "full"],
   "tunings.tempera.colorMode": ["duo", "mono", "gradient"],
@@ -215,6 +247,7 @@ export function createDefaultFoliaStageSettings(): FoliaStageSettings {
       nomand: { tuning: structuredClone(DEFAULT_NOMAND_BACKGROUND_TUNING) },
       sora: { tuning: structuredClone(DEFAULT_SORA_BACKGROUND_TUNING) },
       rhine: { tuning: structuredClone(DEFAULT_RHINE_BACKGROUND_TUNING) },
+      facet: { tuning: structuredClone(DEFAULT_FACET_BACKGROUND_TUNING) },
       url: { items: [], selectedId: null },
     },
     fontFamily: null,
@@ -225,6 +258,7 @@ export function createDefaultFoliaStageSettings(): FoliaStageSettings {
     hideTranslationSubtitle: false,
     lyricOffsetMs: 0,
     mode: "classic",
+    progressBarChorusMarker: true,
     showSubtitleTranslation: true,
     sonnetPerformanceWarningDismissed: false,
     subtitleContentMode: "translation",
@@ -234,11 +268,14 @@ export function createDefaultFoliaStageSettings(): FoliaStageSettings {
     subtitleFontScale: 1,
     subtitleFontStyle: "sans",
     subtitleOverlayBackground: true,
+    subtitleOverlayLayout: DEFAULT_SUBTITLE_OVERLAY_LAYOUT,
     subtitleOverlayOpacity: 0.6,
+    subtitleUpcomingLyricsBlur: true,
     themeId: "monochrome",
     themeRecentIds: [],
     themes: createBuiltinFoliaStageThemes(),
     themeVariant: "dark",
+    lyricRenderQuality: { ...DEFAULT_LYRIC_RENDER_QUALITY },
     tunings: {
       cadenza: structuredClone(DEFAULT_CADENZA_TUNING),
       cappella: structuredClone(DEFAULT_CAPPELLA_TUNING),
@@ -248,11 +285,13 @@ export function createDefaultFoliaStageSettings(): FoliaStageSettings {
       fume: structuredClone(DEFAULT_FUME_TUNING),
       hanabi: structuredClone(DEFAULT_HANABI_TUNING),
       machi: structuredClone(DEFAULT_MACHI_TUNING),
+      metaphor: structuredClone(DEFAULT_METAPHOR_TUNING),
       monet: structuredClone(DEFAULT_MONET_TUNING),
       nebbia: structuredClone(DEFAULT_NEBBIA_TUNING),
       partita: structuredClone(DEFAULT_PARTITA_TUNING),
       pendolo: structuredClone(DEFAULT_PENDOLO_TUNING),
       poem: structuredClone(DEFAULT_POEM_TUNING),
+      prisma: structuredClone(DEFAULT_PRISMA_TUNING),
       room: structuredClone(DEFAULT_ROOM_TUNING),
       sonnet: structuredClone(DEFAULT_SONNET_TUNING),
       tempera: structuredClone(DEFAULT_TEMPERA_TUNING),
@@ -270,7 +309,7 @@ export function normalizeFoliaStageSettings(
   const defaults = createDefaultFoliaStageSettings();
   const normalizedFallback = fallback ? normalizeAgainstSchema(fallback, defaults, "") : defaults;
   const normalized = normalizeAgainstSchema(
-    withThemeLibraryMigration(withLegacyAliases(candidate)),
+    withRhineRhythmMigration(withThemeLibraryMigration(withLegacyAliases(candidate))),
     normalizedFallback,
     "",
   );
@@ -309,6 +348,10 @@ function normalizeAgainstSchema(
 ): FoliaStageSettings;
 function normalizeAgainstSchema<T>(candidate: unknown, schema: T, path: string): T;
 function normalizeAgainstSchema<T>(candidate: unknown, schema: T, path: string): T {
+  if (path === "subtitleOverlayLayout") {
+    return (parseSubtitleOverlayLayout(candidate) ?? schema) as T;
+  }
+
   if (
     path === "fontFamily" ||
     path === "subtitleFontFamily" ||
@@ -367,6 +410,22 @@ function normalizeAgainstSchema<T>(candidate: unknown, schema: T, path: string):
     return (candidate === undefined ? schema : normalizePoemTuning(candidate)) as T;
   }
 
+  if (path === "tunings.metaphor") {
+    return (candidate === undefined ? schema : normalizeMetaphorTuning(candidate)) as T;
+  }
+
+  if (path === "tunings.prisma") {
+    return (candidate === undefined ? schema : normalizePrismaTuning(candidate)) as T;
+  }
+
+  if (path === "lyricRenderQuality") {
+    return (candidate === undefined ? schema : normalizeLyricRenderQuality(candidate)) as T;
+  }
+
+  if (path.startsWith("tunings.") && path.endsWith(".render")) {
+    return (candidate === undefined ? schema : normalizeLyricRenderOverride(candidate)) as T;
+  }
+
   if (path === "tunings.tempera.layerImages") {
     return (
       Array.isArray(candidate)
@@ -403,12 +462,38 @@ function normalizeAgainstSchema<T>(candidate: unknown, schema: T, path: string):
 
   if (isRecord(schema)) {
     const source = isRecord(candidate) ? candidate : {};
-    return Object.fromEntries(
+    const normalized = Object.fromEntries(
       Object.entries(schema).map(([key, value]) => {
         const childPath = path ? `${path}.${key}` : key;
         return [key, normalizeAgainstSchema(source[key], value, childPath)];
       }),
-    ) as T;
+    );
+    if (path === "tunings.monet") {
+      const descriptionVisibility = resolveMonetChromeVisibility(
+        source.descriptionVisibility,
+        source.showDescription,
+        resolveMonetChromeVisibility(schema.descriptionVisibility, schema.showDescription),
+      );
+      const portraitHangerVisibility = resolveMonetChromeVisibility(
+        source.portraitHangerVisibility,
+        source.showPortraitDragHanger,
+        resolveMonetChromeVisibility(
+          schema.portraitHangerVisibility,
+          schema.showPortraitDragHanger,
+        ),
+      );
+      normalized.descriptionVisibility = descriptionVisibility;
+      normalized.showDescription = descriptionVisibility !== "hidden";
+      normalized.portraitHangerVisibility = portraitHangerVisibility;
+      normalized.showPortraitDragHanger = portraitHangerVisibility !== "hidden";
+      if (typeof normalized.customDescription === "string") {
+        normalized.customDescription = normalized.customDescription.slice(
+          0,
+          MONET_CUSTOM_DESCRIPTION_MAX_LENGTH,
+        );
+      }
+    }
+    return normalized as T;
   }
 
   return schema;
@@ -467,11 +552,41 @@ function withLegacyAliases(candidate: unknown): unknown {
     typeof candidate.showTranslation === "boolean"
       ? { ...candidate, showSubtitleTranslation: candidate.showTranslation }
       : candidate;
-  if (normalized.subtitleContentMode !== undefined) return normalized;
-  if (typeof normalized.showSubtitleTranslation !== "boolean") return normalized;
+  const contentMode =
+    normalized.subtitleContentMode ??
+    (typeof normalized.showSubtitleTranslation === "boolean"
+      ? normalized.showSubtitleTranslation
+        ? "translation"
+        : "none"
+      : undefined);
   return {
     ...normalized,
-    subtitleContentMode: normalized.showSubtitleTranslation ? "translation" : "none",
+    subtitleContentMode: contentMode,
+    subtitleOverlayLayout:
+      normalized.subtitleOverlayLayout ??
+      (contentMode === "both" ? "romanization+translation" : contentMode),
+  };
+}
+
+/** Rhine's music and breathing switches became styles of their own; the switches decided what was running. */
+function withRhineRhythmMigration(candidate: unknown): unknown {
+  if (!isRecord(candidate) || !isRecord(candidate.background)) return candidate;
+  const rhine = candidate.background.rhine;
+  if (!isRecord(rhine) || !isRecord(rhine.tuning) || rhine.tuning.musicEnabled !== false) {
+    return candidate;
+  }
+  return {
+    ...candidate,
+    background: {
+      ...candidate.background,
+      rhine: {
+        ...rhine,
+        tuning: {
+          ...rhine.tuning,
+          rhythmStyle: rhine.tuning.breathingEnabled === false ? "still" : "breath",
+        },
+      },
+    },
   };
 }
 

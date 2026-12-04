@@ -1,5 +1,5 @@
 "use client";
-import { Heart, ListMusic, ListPlus, Pause, Play } from "lucide-react";
+import { Heart, HeartOff, ListMusic, ListPlus, NotebookPen, Pause, Play } from "lucide-react";
 import {
   ContextMenuContent,
   ContextMenuGroup,
@@ -10,6 +10,7 @@ import { CreatePlaylistFromTracksDialog } from "@/components/shared/CreatePlayli
 import { SongNavigationMenuItems } from "@/components/shared/SongNavigationMenuItems";
 import { SongPlaylistMenuItems } from "@/components/shared/SongPlaylistMenuItems";
 import { SongRemovalMenuItems } from "@/components/shared/SongRemovalMenuItems";
+import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
 import { useSongContextMenuActions } from "@/hooks/song/useSongContextMenuActions";
 import type { SongContextMenuActionsProps } from "@/types/song/contextMenuComponents";
 
@@ -25,6 +26,7 @@ export function SongContextMenuActions(actions: SongContextMenuActionsProps) {
     handlePlay,
     handleLike,
     handleAddToQueue,
+    handleAddToScratchpad,
   } = model;
   const {
     isContextMenuOpen,
@@ -36,6 +38,11 @@ export function SongContextMenuActions(actions: SongContextMenuActionsProps) {
     onSimilarSongs,
     song,
   } = actions;
+  const { capabilities } = useActiveProvider();
+  const canLike = isLogin && capabilities.has("track.like");
+  const canManagePlaylists = isLogin && capabilities.has("playlist.manage");
+  const removeFromLiked = isMulti ? allTargetLiked : isLiked;
+  const LikeIcon = removeFromLiked ? HeartOff : Heart;
   return (
     <>
       {isContextMenuOpen && (
@@ -59,24 +66,30 @@ export function SongContextMenuActions(actions: SongContextMenuActionsProps) {
                   : t("contextMenu.addToQueue")}
               </ContextMenuItem>
             )}
+            <ContextMenuItem onSelect={handleAddToScratchpad}>
+              <NotebookPen className="mr-2 size-4" />
+              {isMulti
+                ? t("contextMenu.addSelectedToScratchpad", { count: targetSongs.length })
+                : t("contextMenu.addToScratchpad")}
+            </ContextMenuItem>
             {!isMulti && song.voiceId === undefined && onSimilarSongs && (
               <ContextMenuItem onSelect={() => requestAnimationFrame(onSimilarSongs)}>
                 <ListMusic className="mr-2 size-4" />
                 {t("song.similar.action")}
               </ContextMenuItem>
             )}
-            {isLogin && (
+            {canLike && (
               <ContextMenuItem onClick={handleLike}>
-                <Heart className="mr-2 size-4" />
+                <LikeIcon className="mr-2 size-4" />
                 {isMulti
-                  ? `${allTargetLiked ? "取消喜欢" : "喜欢"} (${targetSongs.length} 首)`
-                  : t(isLiked ? "contextMenu.removeFromLiked" : "contextMenu.addToLiked")}
+                  ? `${removeFromLiked ? "取消喜欢" : "喜欢"} (${targetSongs.length} 首)`
+                  : t(removeFromLiked ? "contextMenu.removeFromLiked" : "contextMenu.addToLiked")}
               </ContextMenuItem>
             )}
           </ContextMenuGroup>
-          {(isLogin || !isMulti) && <ContextMenuSeparator />}
+          {(canManagePlaylists || !isMulti) && <ContextMenuSeparator />}
           <ContextMenuGroup>
-            {isLogin && <SongPlaylistMenuItems actions={actions} model={model} />}
+            {canManagePlaylists && <SongPlaylistMenuItems actions={actions} model={model} />}
             {!isMulti && <SongNavigationMenuItems actions={actions} model={model} />}
           </ContextMenuGroup>
           {!isMulti && <SongRemovalMenuItems actions={actions} model={model} />}

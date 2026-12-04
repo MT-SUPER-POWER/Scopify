@@ -1,6 +1,9 @@
 "use client";
 
+import { DEFAULT_METAPHOR_TUNING } from "@/lib/lyrics/metaphorTuning";
 import { useMemo } from "react";
+
+import { DEFAULT_PRISMA_TUNING } from "@/types/lyrics/prisma/model";
 
 import {
   DEFAULT_CADENZA_TUNING,
@@ -31,6 +34,7 @@ import {
 import { hasVisualizerTuningMode } from "@/components/lyrics/folia/src/components/visualizer/tuningRegistry";
 import type { VisualizerBackgroundActions } from "@/components/lyrics/folia/src/components/visualizer/backgrounds/definition";
 import { useLyricStageStore } from "@/store/module/lyrics";
+import { DEFAULT_SUBTITLE_OVERLAY_LAYOUT } from "@/lib/lyrics/subtitleOverlayLayout";
 import { useTranslation } from "react-i18next";
 
 import type { FoliaStageAssets } from "@/types/lyrics/folia/assets";
@@ -99,6 +103,10 @@ export function useFoliaStageSettingsPanel(
       rhine: {
         onResetTuning: () => settings.resetBackgroundTuning("rhine"),
         onTuningChange: settings.patchRhineBackground,
+      },
+      facet: {
+        onResetTuning: () => settings.resetBackgroundTuning("facet"),
+        onTuningChange: settings.patchFacetBackground,
       },
       monet: {
         onResetTuning: () => settings.resetBackgroundTuning("monet"),
@@ -177,6 +185,8 @@ export function useFoliaStageSettingsPanel(
     hanabiTuning: settings.tunings.hanabi ?? DEFAULT_HANABI_TUNING,
     machiTuning: settings.tunings.machi ?? DEFAULT_MACHI_TUNING,
     nebbiaTuning: settings.tunings.nebbia ?? DEFAULT_NEBBIA_TUNING,
+    metaphorTuning: settings.tunings.metaphor ?? DEFAULT_METAPHOR_TUNING,
+    prismaTuning: settings.tunings.prisma ?? DEFAULT_PRISMA_TUNING,
     hideTranslationSubtitle: settings.hideTranslationSubtitle,
     isDaylight,
     isLoadingCappellaCustomAvatarPack: assets.isLoadingCappellaCustomAvatarPack,
@@ -220,6 +230,10 @@ export function useFoliaStageSettingsPanel(
       settings.patchTuning("machi", patch),
     onNebbiaTuningChange: (patch: Partial<typeof DEFAULT_NEBBIA_TUNING>) =>
       settings.patchTuning("nebbia", patch),
+    onMetaphorTuningChange: (patch: Partial<typeof DEFAULT_METAPHOR_TUNING>) =>
+      settings.patchTuning("metaphor", patch),
+    onPrismaTuningChange: (patch: Partial<typeof DEFAULT_PRISMA_TUNING>) =>
+      settings.patchTuning("prisma", patch),
     onImportCappellaCustomAvatar: assets.importCappellaCustomAvatar,
     onImportCappellaCustomEmojiPack: assets.importCappellaCustomEmojiPack,
     onMonetTuningChange: (patch: Partial<typeof DEFAULT_MONET_TUNING>) =>
@@ -257,7 +271,9 @@ export function useFoliaStageSettingsPanel(
         subtitleFontScale: 1,
         subtitleFontStyle: "sans",
         subtitleOverlayBackground: true,
+        subtitleOverlayLayout: DEFAULT_SUBTITLE_OVERLAY_LAYOUT,
         subtitleOverlayOpacity: 0.6,
+        subtitleUpcomingLyricsBlur: true,
       }),
     onResetVisualizerTuning: resetCurrentTuning,
     onSectionChange,

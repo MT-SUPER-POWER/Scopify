@@ -15,6 +15,7 @@ import {
   type HanabiTuning,
   type MachiTuning,
   type NebbiaTuning,
+  type MetaphorTuning,
   type Line,
   type MonetPortraitImage,
   type MonetTuning,
@@ -30,6 +31,7 @@ import {
   type VinylTuning,
   type VisualizerMode,
 } from "../../types";
+import type { PrismaTuning } from "@/types/lyrics/prisma/model";
 import type { VisualizerTuningBundle } from "./tuningRegistry";
 import type { VisualizerBackgroundConfig } from "./backgrounds/definition";
 
@@ -52,6 +54,8 @@ export type VisualizerTuningKind =
   | "hanabi"
   | "machi"
   | "nebbia"
+  | "metaphor"
+  | "prisma"
   | "room"
   | "vinyl"
   | "poem";
@@ -119,6 +123,10 @@ export interface VisualizerSharedProps {
   onMachiTuningChange?: (patch: Partial<MachiTuning>) => void;
   nebbiaTuning?: NebbiaTuning;
   onNebbiaTuningChange?: (patch: Partial<NebbiaTuning>) => void;
+  metaphorTuning?: MetaphorTuning;
+  onMetaphorTuningChange?: (patch: Partial<MetaphorTuning>) => void;
+  prismaTuning?: PrismaTuning;
+  onPrismaTuningChange?: (patch: Partial<PrismaTuning>) => void;
   roomTuning?: RoomTuning;
   onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
   vinylTuning?: VinylTuning;
@@ -178,6 +186,10 @@ export interface VisualizerSettingsPanelProps {
   onMachiTuningChange?: (patch: Partial<MachiTuning>) => void;
   nebbiaTuning?: NebbiaTuning;
   onNebbiaTuningChange?: (patch: Partial<NebbiaTuning>) => void;
+  metaphorTuning?: MetaphorTuning;
+  onMetaphorTuningChange?: (patch: Partial<MetaphorTuning>) => void;
+  prismaTuning?: PrismaTuning;
+  onPrismaTuningChange?: (patch: Partial<PrismaTuning>) => void;
   roomTuning?: RoomTuning;
   onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
   vinylTuning?: VinylTuning;
@@ -208,6 +220,7 @@ export interface VisualizerSettingsResetProps {
   resetHanabiTuning?: () => void;
   resetMachiTuning?: () => void;
   resetNebbiaTuning?: () => void;
+  resetPrismaTuning?: () => void;
   resetRoomTuning?: () => void;
   resetVinylTuning?: () => void;
   resetPoemTuning?: () => void;
@@ -220,6 +233,7 @@ export interface VisualizerSettingsResetProps {
   setDraftHanabiTuning?: (tuning: HanabiTuning) => void;
   setDraftMachiTuning?: (tuning: MachiTuning) => void;
   setDraftNebbiaTuning?: (tuning: NebbiaTuning) => void;
+  setDraftPrismaTuning?: (tuning: PrismaTuning) => void;
   setDraftRoomTuning?: (tuning: RoomTuning) => void;
   setDraftVinylTuning?: (tuning: VinylTuning) => void;
   setDraftPoemTuning?: (tuning: PoemTuning) => void;
@@ -233,6 +247,18 @@ export interface VisualizerRegistryEntry {
   previewSeed: string;
   previewStartOffset: number;
   tuningKind: VisualizerTuningKind;
+  /**
+   * Work started while the main window sits idle, so the style's first mount does not wait for it
+   * (雾笺: nebbia/nebbiaShaderWarmup.ts compiles its shaders in the background). It must not block the
+   * main thread for long, and it should import its code lazily. Run by prewarmVisualizers.ts.
+   */
+  prewarm?: () => void;
+  /**
+   * True when `prewarm` also runs for a style that is not the saved one, once the page is idle: for a
+   * cost that otherwise lands on the first switch to the style (雾笺's cold shader compile, which can
+   * outlast the switch's wait for the first frame). Only for a style whose first switch is slow.
+   */
+  prewarmWhenIdle?: boolean;
   render: (props: VisualizerSharedProps) => React.ReactElement;
   renderSettingsPanel?: (props: VisualizerSettingsPanelProps) => React.ReactNode;
   renderQuickControls?: (props: VisualizerSettingsPanelProps) => React.ReactNode;

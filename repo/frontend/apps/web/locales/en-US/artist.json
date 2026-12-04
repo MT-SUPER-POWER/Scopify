@@ -1,4 +1,5 @@
 {
+  "songs.title": "All Songs",
   "page.invalidId": "Invalid Artist ID",
   "hero.verified": "Verified Artist",
   "hero.listeners": "{{count}} listeners",

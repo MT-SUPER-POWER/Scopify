@@ -7,6 +7,15 @@ export interface LatticeCamera {
   y: number;
   scale: number;
 }
+export interface LatticeCameraOptions {
+  /** Starts at scale 1 with the world origin in the middle of the pane, and centres without the header inset. */
+  centered?: boolean;
+  /** Scale limits for zooming; defaults to 0.2 - 2. */
+  minScale?: number;
+  maxScale?: number;
+  /** Called with every camera the wall applies, including drag and inertia frames. */
+  onFrame?: (camera: LatticeCamera) => void;
+}
 export interface LatticeViewport {
   width: number;
   height: number;
@@ -76,6 +85,8 @@ export interface LatticePointerOptions {
   apply: (camera: LatticeCamera, force?: boolean) => void;
   stop: () => void;
   reducedMotion: boolean | null;
+  /** Ctrl/Cmd + wheel (and trackpad pinch) zoom about the pointer. */
+  zoom: (factor: number, clientX: number, clientY: number) => void;
 }
 
 export type WallDirection = "up" | "down" | "left" | "right";
@@ -87,16 +98,30 @@ export type Axis = {
   crossSize: "height" | "width";
   sign: 1 | -1;
 };
+/** Immersive alternatives to the track table; each one takes over the whole content pane. */
+export type PlaylistViewMode = "lattice" | "grid" | "radio";
+
 export interface LatticePreferences {
   followCurrent: boolean;
   lightsOff: boolean;
+  currentNumberOnly: boolean;
+  radioHideUpcoming: boolean;
+  /** The immersive view the header button and shortcuts open. */
+  viewMode: PlaylistViewMode;
+  /** Whether the page was last left in an immersive view; the next page then opens straight into it. */
+  immersive: boolean;
   setFollowCurrent: (value: boolean) => void;
   setLightsOff: (value: boolean) => void;
+  setCurrentNumberOnly: (value: boolean) => void;
+  setRadioHideUpcoming: (value: boolean) => void;
+  setViewMode: (value: PlaylistViewMode) => void;
+  setImmersive: (value: boolean) => void;
 }
 
-/** Opens or closes the lattice view of the playlist page that is currently mounted. */
+/** Opens or closes the immersive view of the playlist page that is currently mounted. */
 export interface LatticeViewController {
-  open: () => void;
+  /** Without a mode, opens the remembered one. Switching modes while open is allowed. */
+  open: (mode?: PlaylistViewMode) => void;
   close: () => void;
 }
 

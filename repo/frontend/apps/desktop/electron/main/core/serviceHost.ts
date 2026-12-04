@@ -29,6 +29,7 @@ import { initializeTaskbarProgressService } from "@main/service/playback/taskbar
 import type { TaskbarProgressService } from "@/types/service/playback/taskbarProgress";
 import { desktopConfig } from "@main/constants";
 import { brokerLog, wallpaperLog } from "@main/utils/logger";
+import { initThumbarButtons } from "@main/utils/thumbarButtons";
 import { registerIpcHandlers } from "@main/ipc";
 import { initializeUpdater } from "@main/service/updates";
 import { getDesktopLyricWindow, initializeDesktopLyricCompanion } from "@main/window/desktopLyric";
@@ -39,7 +40,7 @@ import {
 import { getTaskbarLyricWindow, initializeTaskbarLyricCompanion } from "@main/window/taskbarLyric";
 import { initializeLoginWindow } from "@main/window/login";
 import { keepMainWindowRendering } from "@main/window/mainWindow";
-import { getTrayWindow, initTray, trayWindow } from "@main/window/tray";
+import { getTrayWindow, initTray } from "@main/window/tray";
 import { initMacTray } from "@main/window/macTray";
 
 /** Owns every capability whose lifetime is attached to the main BrowserWindow. */
@@ -85,8 +86,15 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
       playback: playbackGateway,
       window,
     });
+    initThumbarButtons(window, () => !wallpaperDriver?.isWallpaperActive());
 
-    registerIpcHandlers(window, options.discordPresence, options.backendController, mcpRuntime);
+    registerIpcHandlers(
+      window,
+      options.discordPresence,
+      options.backendController,
+      options.qqBackendController,
+      mcpRuntime,
+    );
     initializeDesktopIconVisibilityService(window, {
       getControllerWindow: controllerWindow.getWindow,
     });

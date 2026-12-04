@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import {
   ArrowUpRight,
   Heart,
+  HeartOff,
   Pause,
   Play,
   Repeat,
@@ -20,6 +21,7 @@ import { useTranslation } from "react-i18next";
 
 import { isPersonalFmPlaybackSource } from "@/constants/personalFm";
 import type { LatticePlaybackControlsProps } from "@/types/playlist/latticeComponents";
+import { playbackTrackId } from "@/lib/player/trackIdentity";
 import { LatticeProgress } from "./LatticeProgress";
 
 const transportButton =
@@ -30,6 +32,8 @@ export function LatticePlaybackControls({
   current,
   revealed,
   onPlay,
+  onDislikeTrack,
+  className,
 }: LatticePlaybackControlsProps) {
   const { t } = useTranslation();
   const playback = usePlaybackProjection();
@@ -49,7 +53,10 @@ export function LatticePlaybackControls({
   };
   return (
     <div
-      className="group/chrome absolute inset-x-10 bottom-8 z-2 cursor-auto text-white motion-reduce:**:transition-none"
+      className={cn(
+        "group/chrome absolute inset-x-10 bottom-8 z-2 cursor-auto text-white motion-reduce:**:transition-none",
+        className,
+      )}
       data-lattice-controls=""
       data-revealed={revealed}
     >
@@ -57,7 +64,7 @@ export function LatticePlaybackControls({
         <button
           type="button"
           className={cn(transportButton, "size-14 opacity-100 [&_svg]:size-[34px]")}
-          aria-label={`${t(playing ? "ui.pause" : "ui.play")} ${track.name}`}
+          aria-label={`${t(playing ? "ui.pause" : "ui.play")} ${track.title}`}
           onClick={() => onPlay(track)}
         >
           {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
@@ -88,6 +95,18 @@ export function LatticePlaybackControls({
           >
             <Heart fill={current && playback.liked ? "currentColor" : "none"} />
           </button>
+          {onDislikeTrack && (
+            <button
+              type="button"
+              className={transportButton}
+              disabled={!canControl}
+              aria-label={t("contextMenu.recommendLess")}
+              title={t("contextMenu.recommendLess")}
+              onClick={onDislikeTrack}
+            >
+              <HeartOff />
+            </button>
+          )}
           {!personalFm && (
             <button
               type="button"
@@ -140,7 +159,11 @@ export function LatticePlaybackControls({
           <ArrowUpRight />
         </button>
       </div>
-      <LatticeProgress current={current} trackId={track.id} durationMs={track.dt} />
+      <LatticeProgress
+        current={current}
+        trackId={playbackTrackId(track)}
+        durationMs={track.durationMs}
+      />
     </div>
   );
 }

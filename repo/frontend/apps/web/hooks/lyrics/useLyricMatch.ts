@@ -4,8 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { getLyric } from "@/lib/api/music";
-import { searchSongs } from "@/lib/api/search";
+import { getNeteaseLyricSource } from "@/lib/lyrics/musicLyrics";
+import { searchSongs } from "@/lib/providers/netease/api/search";
 import {
   clearLyricMatchOverride,
   getLyricMatchOverride,
@@ -14,6 +14,7 @@ import {
   setLyricSourceSelection,
 } from "@/lib/cache/playbackCache";
 import {
+  buildLyricMatchAliasQuery,
   buildLyricMatchQuery,
   hasUsableNeteaseLyric,
   sortLyricMatchCandidates,
@@ -25,8 +26,19 @@ import { useTranslation } from "react-i18next";
 
 import { usePlayerStore } from "@/store/module/player";
 import type { LyricMatchOverride } from "@/types/lyrics/model";
+import { useCurrentNeteaseSong } from "@/hooks/player/useCurrentNeteaseSong";
 
 const CANDIDATE_LIMIT = 15;
+
+function matchSearchOptions(keyword: string) {
+  return {
+    queryKey: musicQueryKeys.search.matchCandidates(keyword, CANDIDATE_LIMIT),
+    queryFn: async ({ signal }: { signal: AbortSignal }) =>
+      toLyricMatchCandidates(
+        (await searchSongs(keyword, CANDIDATE_LIMIT, 0, signal)).data?.data?.resources ?? [],
+      ),
+  };
+}
 
 /**
  * 「匹配歌词」：为当前歌曲搜索候选曲目、预览所选曲目的歌词，并把它存为这首歌的歌词。
@@ -36,7 +48,7 @@ const CANDIDATE_LIMIT = 15;
 export function useLyricMatch(isOpen: boolean) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const song = usePlayerStore((state) => state.currentSongDetail);
+  const song = useCurrentNeteaseSong();
   const [openedFor, setOpenedFor] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [keyword, setKeyword] = useState("");
@@ -63,18 +75,28 @@ export function useLyricMatch(isOpen: boolean) {
   });
 
   const searchQuery = useQuery({
-    queryKey: musicQueryKeys.search.matchCandidates(keyword, CANDIDATE_LIMIT),
-    queryFn: async () =>
-      toLyricMatchCandidates(
-        (await searchSongs(keyword, CANDIDATE_LIMIT)).data?.data?.resources ?? [],
-      ),
+    ...matchSearchOptions(keyword),
     enabled: isOpen && keyword.length > 0,
   });
+  const primaryCandidates = searchQuery.data;
+  const aliasKeyword =
+    song && primaryCandidates && keyword === buildLyricMatchQuery(song)
+      ? buildLyricMatchAliasQuery(song, primaryCandidates)
+      : "";
+  const searchAlias = aliasKeyword.length > 0 && aliasKeyword !== keyword;
+  const aliasQuery = useQuery({
+    ...matchSearchOptions(aliasKeyword),
+    enabled: isOpen && searchAlias,
+  });
+  const aliasCandidates = searchAlias ? aliasQuery.data : undefined;
 
-  const candidates = useMemo(
-    () => sortLyricMatchCandidates(searchQuery.data ?? [], song),
-    [searchQuery.data, song],
-  );
+  const candidates = useMemo(() => {
+    const unique = new Map(primaryCandidates?.map((candidate) => [candidate.id, candidate]));
+    for (const candidate of aliasCandidates ?? []) {
+      if (!unique.has(candidate.id)) unique.set(candidate.id, candidate);
+    }
+    return sortLyricMatchCandidates([...unique.values()], song);
+  }, [aliasCandidates, primaryCandidates, song]);
   // 没手动选过，或选中的那首不在这次结果里时，默认选最匹配的第一首
   const selectedCandidate =
     candidates.find((candidate) => candidate.id === pickedId) ?? candidates[0] ?? null;
@@ -82,7 +104,7 @@ export function useLyricMatch(isOpen: boolean) {
   const previewId = selectedCandidate?.id ?? 0;
   const previewQuery = useQuery({
     queryKey: musicQueryKeys.lyrics.matchPreview(previewId),
-    queryFn: async () => adaptNeteaseLyric((await getLyric(previewId)).data),
+    queryFn: async () => adaptNeteaseLyric(await getNeteaseLyricSource(previewId)),
     enabled: isOpen && selectedCandidate !== null,
   });
 
@@ -102,22 +124,22 @@ export function useLyricMatch(isOpen: boolean) {
 
     setIsApplying(true);
     try {
-      const response = await getLyric(selectedCandidate.id);
-      if (!hasUsableNeteaseLyric(response.data)) {
+      const lyric = await getNeteaseLyricSource(selectedCandidate.id);
+      if (!hasUsableNeteaseLyric(lyric)) {
         toast.error(t("lyrics.match.noLyrics"));
         return false;
       }
 
       const nextOverride: LyricMatchOverride = {
         candidate: selectedCandidate,
-        lyric: response.data,
+        lyric,
         matchedAt: Date.now(),
       };
       await Promise.all([
         setLyricMatchOverride(song.id, nextOverride),
         setLyricSourceSelection(song.id, "online"),
       ]);
-      usePlayerStore.getState().setLyric(response.data);
+      usePlayerStore.getState().setLyric(lyric);
       setOverride(song.id, nextOverride);
       // 歌词面板的「来源」随之切回在线
       void queryClient.invalidateQueries({ queryKey: musicQueryKeys.lyrics.source(song.id) });
@@ -138,9 +160,9 @@ export function useLyricMatch(isOpen: boolean) {
     setIsApplying(true);
     try {
       await clearLyricMatchOverride(song.id);
-      const response = await getLyric(song.id);
-      await setCachedLyric(song.id, response.data);
-      usePlayerStore.getState().setLyric(response.data);
+      const lyric = await getNeteaseLyricSource(song.id);
+      await setCachedLyric(song.id, lyric);
+      usePlayerStore.getState().setLyric(lyric);
       setOverride(song.id, null);
       toast.success(t("lyrics.match.restored"));
     } catch (error) {
@@ -155,8 +177,14 @@ export function useLyricMatch(isOpen: boolean) {
     applyMatch,
     candidates,
     isApplying,
-    isLoading: searchQuery.isFetching,
-    isSearchError: searchQuery.data === undefined && searchQuery.isError,
+    isLoading:
+      candidates.length === 0 && (searchQuery.isFetching || (searchAlias && aliasQuery.isFetching)),
+    isSearchError:
+      (primaryCandidates === undefined && searchQuery.isError) ||
+      (searchAlias &&
+        candidates.length === 0 &&
+        aliasCandidates === undefined &&
+        aliasQuery.isError),
     isPreviewError: previewQuery.data === undefined && previewQuery.isError,
     isPreviewLoading: previewQuery.isFetching && previewQuery.data === undefined,
     isPreviewPureMusic: previewQuery.data?.isPureMusic ?? false,
@@ -165,7 +193,7 @@ export function useLyricMatch(isOpen: boolean) {
     query,
     restoreOriginalLyrics,
     retryPreview: () => void previewQuery.refetch(),
-    retrySearch: () => void searchQuery.refetch(),
+    retrySearch: () => void (searchAlias ? aliasQuery.refetch() : searchQuery.refetch()),
     search,
     selectedCandidate,
     setQuery,

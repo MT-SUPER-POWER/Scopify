@@ -1,6 +1,6 @@
 {
   "name": "@scopify/docs",
-  "version": "3.3.2",
+  "version": "4.10.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,19 +9,20 @@
     "deploy": "vercel deploy --prod --project scopify-docs",
     "deploy:preview": "vercel deploy --project scopify-docs",
     "generate:landing-font": "bun scripts/generate-landing-font.ts",
-    "generate:shadcn-guides": "bun scripts/generate-shadcn-component-guides.mjs",
-    "sync:shadcn-docs": "bun scripts/sync-shadcn-component-docs.mjs",
-    "sync:shadcn-reference": "bun scripts/sync-shadcn-reference-data.mjs",
+    "generate:shadcn-guides": "bun scripts/generate-shadcn-component-guides.ts",
+    "sync:shadcn-docs": "bun scripts/sync-shadcn-component-docs.ts",
+    "sync:shadcn-reference": "bun scripts/sync-shadcn-reference-data.ts",
     "start": "next start --port 9191",
     "test": "bun test ./tests",
     "typecheck": "next typegen && tsc --noEmit --incremental --tsBuildInfoFile .cache/typecheck.tsbuildinfo",
-    "lint": "eslint . --max-warnings 0 --no-warn-ignored"
+    "lint": "oxlint --deny-warnings"
   },
   "dependencies": {
     "@chenglou/pretext": "^0.0.8",
     "@paper-design/shaders": "^0.0.80",
     "@paper-design/shaders-react": "^0.0.80",
     "@react-three/fiber": "^9.6.1",
+    "@scopify/music-domain": "workspace:*",
     "@scopify/ui": "workspace:*",
     "framer-motion": "12.42.2",
     "fumadocs-core": "16.17.5",
@@ -46,8 +47,6 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@types/three": "^0.185.1",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "16.1.6",
     "lucide-react": "^1.58.0",
     "next": "16.1.6",
     "prettier": "^3.9.6",

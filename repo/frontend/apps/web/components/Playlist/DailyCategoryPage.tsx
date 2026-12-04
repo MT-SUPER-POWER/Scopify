@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { PlaylistContent } from "@/components/Playlist/PlaylistContent";
+import { PlaylistViewLoading } from "@/components/Playlist/lattice/PlaylistViewLoading";
 import { PlaylistPageSkeleton } from "@/components/Playlist/PlaylistPageSkeleton";
 import { DailyCategorySelector } from "@/components/Playlist/DailyCategorySelector";
 import { DailyRecommendationSwitch } from "@/components/Playlist/DailyRecommendationSwitch";
@@ -12,6 +13,7 @@ import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { useUserStore } from "@/store";
 import { useTranslation } from "react-i18next";
 import { useI18nStore } from "@/store/module/i18n";
+import { adaptNeteaseTrack } from "@/lib/providers/netease/adapters/track";
 import { pruneSongDetail } from "@/types/song/api";
 import type { DailyCategoryPageBodyProps } from "@/types/playlist/components";
 
@@ -41,8 +43,17 @@ function DailyCategoryPageBody({ accountId }: DailyCategoryPageBodyProps) {
     : "/playlist/?isDailyRecommend=true";
   const date = new Date().toISOString().slice(0, 10);
   const query = useDailyCategorySongs(accountId, date);
-  const tracks = useMemo(() => query.data?.dailySongs.map(pruneSongDetail) ?? [], [query.data]);
-  if (!query.data) return <PlaylistPageSkeleton />;
+  const tracks = useMemo(
+    () => query.data?.dailySongs.map((song) => adaptNeteaseTrack(pruneSongDetail(song))) ?? [],
+    [query.data],
+  );
+  if (!query.data)
+    return (
+      <>
+        <PlaylistPageSkeleton />
+        <PlaylistViewLoading />
+      </>
+    );
   const title = locale === "en-US" ? "Style recommendations" : "风格推荐";
   return (
     <PlaylistContent

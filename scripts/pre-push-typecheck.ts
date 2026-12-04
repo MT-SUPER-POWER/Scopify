@@ -4,7 +4,9 @@
  *
  * 提交时不做类型检查，保持 commit 轻快；推送前业务基本定型，集中一次修完类型问题。
  * 读取 git 传入的推送范围（stdin：<local ref> <local sha> <remote ref> <remote sha>），
+ * docs 经路径别名直接编译 Web 源码，不在包依赖图里，Web 有改动时显式带上 docs。
  * 新分支以 origin 默认分支的 merge-base 为起点。根目录 tsconfig 或锁文件变化时检查全部工作区。
+ * 推送 tag 代表发布或版本归档，不具备分支的 merge-base 差异语境，必须全量检查全部工作区。
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -14,6 +16,8 @@ const ZERO_SHA = /^0+$/;
 const TYPECHECKABLE = /\.(ts|tsx|mts|cts|json)$/;
 const WORKSPACE = /^(repo\/frontend\/(?:apps|packages)\/[^/]+)\//;
 const GLOBAL_INPUTS = new Set(["tsconfig.json", "pnpm-lock.yaml", "package.json"]);
+/** Workspaces that compile another workspace's source through path aliases, so `...<pkg>` misses them. */
+const SOURCE_CONSUMERS: Record<string, string[]> = { "@scopify/web": ["@scopify/docs"] };
 
 const root = process.cwd();
 
@@ -33,8 +37,12 @@ function resolveBase(localSha: string, remoteSha: string) {
 export function collectPushedFiles(input: string) {
   const files = new Set<string>();
   for (const line of input.split("\n")) {
-    const [, localSha, , remoteSha] = line.trim().split(/\s+/);
+    const [localRef, localSha, remoteRef, remoteSha] = line.trim().split(/\s+/);
     if (!localSha || !remoteSha || ZERO_SHA.test(localSha)) continue;
+    // 推送 tag 代表发布或版本归档，不具备分支的 merge-base 差异语境，必须全量检查
+    if (localRef?.startsWith("refs/tags/") || remoteRef?.startsWith("refs/tags/")) {
+      return null;
+    }
     const base = resolveBase(localSha, remoteSha);
     const diff = base ? git("diff", "--name-only", base, localSha) : null;
     // 找不到比较起点时无法缩小范围，按全量检查处理。
@@ -54,6 +62,9 @@ export function selectTypecheckPackages(files: Iterable<string>) {
     if (!manifestPath || !existsSync(manifestPath)) continue;
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
     if (manifest.scripts?.typecheck) packages.add(manifest.name);
+  }
+  for (const name of [...packages]) {
+    for (const consumer of SOURCE_CONSUMERS[name] ?? []) packages.add(consumer);
   }
   return packages;
 }

@@ -24,6 +24,8 @@ export const DESKTOP_FOLIA_VISUALIZER_OPTIONS = [
   { labelKey: "folia.ui.visualizerHanabi", value: "hanabi" },
   { labelKey: "folia.ui.visualizerMachi", value: "machi" },
   { labelKey: "folia.ui.visualizerNebbia", value: "nebbia" },
+  { labelKey: "folia.ui.visualizerMetaphor", value: "metaphor" },
+  { labelKey: "folia.ui.visualizerPrisma", value: "prisma" },
   { labelKey: "folia.ui.visualizerRoom", value: "room" },
   { labelKey: "folia.ui.visualizerVinyl", value: "vinyl" },
   { labelKey: "folia.ui.visualizerPoem", value: "poem" },
@@ -37,6 +39,7 @@ export const DESKTOP_FOLIA_BACKGROUND_OPTIONS = [
   { labelKey: "folia.options.visualizerBackgroundModeUrl", value: "url" },
   { labelKey: "folia.options.visualizerBackgroundModeSora", value: "sora" },
   { labelKey: "folia.options.visualizerBackgroundModeRhine", value: "rhine" },
+  { labelKey: "folia.options.visualizerBackgroundModeFacet", value: "facet" },
 ] as const satisfies readonly { labelKey: string; value: VisualizerBackgroundMode }[];
 
 export const DESKTOP_FOLIA_ANIMATION_OPTIONS = [

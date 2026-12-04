@@ -106,6 +106,7 @@ export interface DesktopBridge<TLyrics = unknown> {
   testDesktopNotification(): Promise<boolean>;
   onNotificationsChanged(callback: (snapshot: NotificationSnapshot) => void): Unsubscribe;
   getBackendStatus(): Promise<DesktopBackendStatus>;
+  getQqBackendStatus(): Promise<DesktopBackendStatus>;
   checkForUpdates(): Promise<AppUpdateState>;
   clearCache(request: ClearDesktopCacheRequest): Promise<DesktopCacheStats>;
   clearPageCache(): Promise<PageCacheStats>;
@@ -144,6 +145,7 @@ export interface DesktopBridge<TLyrics = unknown> {
   getDiscordPresenceStatus(): Promise<DiscordPresenceStatus>;
   getHostConfig(): Promise<DesktopHostConfig>;
   getHostname(): Promise<string>;
+  getDisplayRefreshRate(): Promise<number | null>;
   getBridgeInfo(): Promise<DesktopBridgeInfo>;
   getLogDirectory(): Promise<string>;
   getMcpClientConfiguration(): Promise<McpClientConfiguration>;
@@ -166,6 +168,8 @@ export interface DesktopBridge<TLyrics = unknown> {
   getVideoExportCaptureSource(): Promise<DesktopVideoExportSource | null>;
   loginSuccess(): void;
   minimizeApp(): void;
+  /** 缩到任务栏，区别于 `minimizeApp` 的隐藏到托盘。 */
+  minimizeMainWindow(): void;
   navigateTo(path: string): void;
   onControlAudio(callback: (action: "next" | "prev" | "toggle-play") => void): Unsubscribe;
   onDesktopLyricCommand(callback: (command: DesktopLyricCommand) => void): Unsubscribe;
@@ -192,6 +196,7 @@ export interface DesktopBridge<TLyrics = unknown> {
   onNavigate(callback: (path: string) => void): Unsubscribe;
   onUpdateStatusChanged(callback: (status: AppUpdateState) => void): Unsubscribe;
   onBackendStatusChanged(callback: (status: DesktopBackendStatus) => void): Unsubscribe;
+  onQqBackendStatusChanged(callback: (status: DesktopBackendStatus) => void): Unsubscribe;
   openLoginWindow(): void;
   publishAudioFeatureFrame(frame: AudioFeatureFrameV1): boolean;
   publishDiscordPresenceSnapshot(snapshot: DiscordPresenceSnapshot): Promise<DiscordPresenceStatus>;
@@ -202,6 +207,10 @@ export interface DesktopBridge<TLyrics = unknown> {
   reloadMainWindow(): void;
   restartMcp(): Promise<McpStatus>;
   restartBackend(): Promise<DesktopBackendStatus>;
+  restartQqBackend(): Promise<DesktopBackendStatus>;
+  /** Stops the built-in API for this session; the saved config is unchanged. */
+  stopBackend(): Promise<DesktopBackendStatus>;
+  stopQqBackend(): Promise<DesktopBackendStatus>;
   rotateMcpCredential(): Promise<McpClientConfiguration>;
   testMcpConnection(): Promise<McpConnectionTestResult>;
   retryDesktopPlaybackWallpaper(): Promise<DesktopPlaybackWallpaperModel>;

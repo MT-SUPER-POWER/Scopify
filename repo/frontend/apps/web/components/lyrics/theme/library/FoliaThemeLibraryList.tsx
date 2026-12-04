@@ -1,0 +1,117 @@
+"use client";
+
+import { PanelLeftClose, PanelLeftOpen, Plus, RotateCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
+import { FoliaThemeLibraryItem } from "@/components/lyrics/theme/library/FoliaThemeLibraryItem";
+import { createFoliaStageTheme } from "@scopify/ui/folia";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { useLyricStageStore } from "@/store/module/lyrics";
+import type { FoliaThemeLibraryListProps } from "@/types/lyrics/components";
+
+export function FoliaThemeLibraryList({
+  activeThemeId,
+  collapsed,
+  isDirty,
+  onSelectTheme,
+  onToggleCollapsed,
+  selectedThemeId,
+}: FoliaThemeLibraryListProps) {
+  const { t } = useTranslation();
+  const restoreBuiltinThemes = useLyricStageStore((state) => state.restoreBuiltinThemes);
+  const addTheme = useLyricStageStore((state) => state.addTheme);
+  const themes = useLyricStageStore((state) => state.themes);
+
+  const selectTheme = (id: string) => {
+    onSelectTheme(id);
+  };
+
+  const createTheme = () => {
+    const seed = themes.find((theme) => theme.id === selectedThemeId) ?? themes[0];
+    const theme = createFoliaStageTheme(String(t("folia.options.customTheme")), seed);
+    addTheme(theme);
+    selectTheme(theme.id);
+  };
+
+  const restoreThemes = () => {
+    restoreBuiltinThemes();
+    const restored = useLyricStageStore.getState().themes;
+    if (!restored.some((theme) => theme.id === selectedThemeId)) {
+      selectTheme(restored[0].id);
+    }
+  };
+
+  return (
+    <aside
+      className={`flex h-full min-h-0 flex-col border border-[var(--st-line)] bg-[var(--st-card)] ${collapsed ? "items-center rounded-xl p-1.5" : "rounded-xl p-3"}`}
+    >
+      <div
+        className={`flex items-center gap-1 ${collapsed ? "mb-2 justify-center" : "mb-3 w-full justify-between"}`}
+      >
+        {!collapsed ? (
+          <span className="text-sm font-semibold">{t("folia.options.themeLibrary")}</span>
+        ) : null}
+        <div className="flex items-center gap-1">
+          {collapsed ? (
+            <button
+              aria-label={String(t("folia.options.expandThemeLibrary"))}
+              className="flex size-8 items-center justify-center rounded-lg opacity-70 transition hover:bg-[var(--st-fill)] hover:opacity-100"
+              onClick={onToggleCollapsed}
+              title={String(t("folia.options.expandThemeLibrary"))}
+              type="button"
+            >
+              <PanelLeftOpen size={14} />
+            </button>
+          ) : (
+            <>
+              <button
+                className="flex size-8 items-center justify-center rounded-lg opacity-60 transition hover:bg-[var(--st-fill)] hover:opacity-100 disabled:opacity-30"
+                disabled={isDirty}
+                onClick={restoreThemes}
+                title={String(t("folia.options.restoreBuiltinThemes"))}
+                type="button"
+              >
+                <RotateCcw size={14} />
+              </button>
+              <button
+                className="flex size-8 items-center justify-center rounded-lg bg-white/10 transition hover:bg-white/20 disabled:opacity-30"
+                disabled={isDirty}
+                onClick={createTheme}
+                title={String(t("folia.options.createTheme"))}
+                type="button"
+              >
+                <Plus size={15} />
+              </button>
+              <button
+                aria-label={String(t("folia.options.collapseThemeLibrary"))}
+                className="flex size-8 items-center justify-center rounded-lg opacity-60 transition hover:bg-[var(--st-fill)] hover:opacity-100"
+                onClick={onToggleCollapsed}
+                title={String(t("folia.options.collapseThemeLibrary"))}
+                type="button"
+              >
+                <PanelLeftClose size={14} />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <ScrollArea className={`min-h-0 flex-1 ${collapsed ? "w-full" : "pr-1"}`}>
+        <div className={`space-y-1.5 pb-3 ${collapsed ? "px-0.5" : ""}`}>
+          {themes.map((theme) => {
+            return (
+              <FoliaThemeLibraryItem
+                activeThemeId={activeThemeId}
+                collapsed={collapsed}
+                key={theme.id}
+                onSelect={() => selectTheme(theme.id)}
+                selected={theme.id === selectedThemeId}
+                theme={theme}
+              />
+            );
+          })}
+        </div>
+      </ScrollArea>
+    </aside>
+  );
+}

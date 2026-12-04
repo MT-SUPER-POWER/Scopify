@@ -2,10 +2,13 @@
 
 import { ListMusic, LocateFixed } from "lucide-react";
 import { useRef } from "react";
+import { PopoverArrow } from "@scopify/ui/scopify/components/popover-arrow";
 
 import { PlayerQueueList } from "@/components/player/PlayerQueueList";
+import { QueueRadioWallButton } from "@/components/Playlist/lattice/QueueRadioWallButton";
 import { ShortcutHint } from "@/components/shortcuts/ShortcutHint";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { PLAYBAR_POPOVER_PLACEMENT } from "@/constants/playerBar";
 import { useNowPlayingPanelVisibility } from "@/hooks/ui/useNowPlayingPanelVisibility";
 import { cn } from "@/lib/utils";
 import {
@@ -77,8 +80,8 @@ export const QueuePopover = () => {
         </Tooltip>
       </TooltipProvider>
       <PopoverContent
-        align="end"
-        className="w-96 border border-content/10 bg-surface-elevated p-0 text-content shadow-2xl"
+        {...PLAYBAR_POPOVER_PLACEMENT}
+        className="w-96 border border-content/10 bg-surface-elevated p-0 text-content shadow-2xl [--popover-arrow-border:color-mix(in_srgb,var(--foreground)_10%,transparent)] [--popover-arrow-fill:var(--secondary)]"
       >
         <div
           data-track-drag-chrome
@@ -90,16 +93,20 @@ export const QueuePopover = () => {
               {t("queue.totalSongs", { count: queue.length })}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => queueListRef.current?.scrollToCurrent()}
-            className="rounded-full p-2 text-content-muted transition-colors hover:bg-content/10 hover:text-content"
-            title={t("queue.locateCurrent")}
-          >
-            <LocateFixed className="size-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            {queue.length > 0 && <QueueRadioWallButton />}
+            <button
+              type="button"
+              onClick={() => queueListRef.current?.scrollToCurrent()}
+              className="rounded-full p-2 text-content-muted transition-colors hover:bg-content/10 hover:text-content"
+              title={t("queue.locateCurrent")}
+            >
+              <LocateFixed className="size-4" />
+            </button>
+          </div>
         </div>
         <PlayerQueueList ref={queueListRef} isOpen={open} />
+        <PopoverArrow />
       </PopoverContent>
     </Popover>
   );

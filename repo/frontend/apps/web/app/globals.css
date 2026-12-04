@@ -4,7 +4,6 @@
 @import "@scopify/ui/theme.css";
 @import "@scopify/ui/scopify/components/folia-panel/folia-panel.css";
 @import "@scopify/ui/scopify/components/folia-studio/studio.css";
-@import "../components/lyrics/foliaStudio.css";
 
 @source "../../../packages/ui/shadcn/components";
 @source "../../../packages/ui/scopify/components";
@@ -30,6 +29,11 @@
   .folia-cursor-auto-hidden,
   .folia-cursor-auto-hidden * {
     cursor: none !important;
+  }
+
+  /* 全屏歌词舞台完全盖住页面时，跳过被盖区域的样式、布局和绘制。 */
+  html[data-lyric-stage-covers] [data-under-lyric-stage] {
+    content-visibility: hidden;
   }
 
   /* 给 ShadCN 的 DropdownMenu Label 使用的浅色文字样式 */
@@ -309,4 +313,18 @@ img,
 
 .tsqd-text-logo-container {
   cursor: pointer;
+}
+
+@keyframes radio-card-unveil-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes radio-card-focus-clear {
+  to {
+    filter: blur(0) saturate(1);
+    opacity: 0;
+    transform: scale(1);
+  }
 }

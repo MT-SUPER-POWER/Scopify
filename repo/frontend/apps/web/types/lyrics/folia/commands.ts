@@ -13,6 +13,7 @@ export type FoliaLyricToggleSetting =
   | "hideTranslationSubtitle"
   | "showHarmonySubtitle"
   | "harmonySubtitleBackground"
+  | "progressBarChorusMarker"
   | "subtitleOverlayBackground";
 
 export type FoliaCommandAction =
@@ -28,6 +29,7 @@ export type FoliaCommandAction =
   | { kind: "lyric-content"; mode: SubtitleContentMode }
   | { kind: "theme" }
   | { kind: "visualizer"; mode: LyricVisualizerMode }
+  | { kind: "nebbia-cycle"; control: "behind" | "glass" }
   | { kind: "stage-panel" };
 
 export interface FoliaCommandEntry {
