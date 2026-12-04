@@ -1,5 +1,9 @@
 import React from "react";
-import { FoliaQuickChip } from "@scopify/ui/scopify/components/folia-panel/controls";
+import { Disc3 } from "lucide-react";
+import {
+  FoliaQuickChip,
+  FoliaQuickToggle,
+} from "@scopify/ui/scopify/components/folia-panel/controls";
 import VinylSettingsPanel, {
   VINYL_MOTION_LABEL_KEYS,
   VINYL_PRESET_LABEL_KEYS,
@@ -49,11 +53,13 @@ export default defineVisualizer({
           title={`${t("folia.options.vinylLyricMotion")}: ${motionLabel}`}
           onClick={() => onTuningChange({ lyricMotion: nextMotion })}
         />
-        <FoliaQuickChip
-          label={t("folia.options.vinylShowArm")}
+        <FoliaQuickToggle
           active={tuning.showArm}
-          onClick={() => onTuningChange({ showArm: !tuning.showArm })}
-        />
+          label={t("folia.options.vinylShowArm")}
+          onToggle={() => onTuningChange({ showArm: !tuning.showArm })}
+        >
+          <Disc3 size={14} />
+        </FoliaQuickToggle>
       </>
     );
   },

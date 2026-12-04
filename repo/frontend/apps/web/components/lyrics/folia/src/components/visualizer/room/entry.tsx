@@ -1,5 +1,9 @@
 import React from "react";
-import { FoliaQuickChip } from "@scopify/ui/scopify/components/folia-panel/controls";
+import { Layers } from "lucide-react";
+import {
+  FoliaQuickChip,
+  FoliaQuickToggle,
+} from "@scopify/ui/scopify/components/folia-panel/controls";
 import RoomSettingsPanel, {
   ROOM_PRESET_LABEL_KEYS,
 } from "@/components/lyrics/zilux/RoomSettingsPanel";
@@ -34,11 +38,13 @@ export default defineVisualizer({
           title={`${t("folia.options.roomPreset")}: ${presetLabel}`}
           onClick={() => onTuningChange({ preset: nextPreset })}
         />
-        <FoliaQuickChip
-          label={t("folia.options.roomRugVisible")}
+        <FoliaQuickToggle
           active={tuning.rugVisible}
-          onClick={() => onTuningChange({ rugVisible: !tuning.rugVisible })}
-        />
+          label={t("folia.options.roomRugVisible")}
+          onToggle={() => onTuningChange({ rugVisible: !tuning.rugVisible })}
+        >
+          <Layers size={14} />
+        </FoliaQuickToggle>
       </>
     );
   },
