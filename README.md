@@ -73,6 +73,7 @@ repo/
 │   └── packages/
 │       └── desktop-contract/    # Web 与 Electron 之间的类型化契约
 └── backend/
+│   ├── qq-music-api/
     └── api-enhanced/            # NetEase API 后端（submodule）
 ```
 
