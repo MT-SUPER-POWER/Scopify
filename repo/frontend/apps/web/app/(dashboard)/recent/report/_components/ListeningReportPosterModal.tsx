@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Loader2, Share2, X } from "lucide-react";
+import { ChevronDown, Download, Loader2, Share2 } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useRef } from "react";
 
@@ -32,10 +32,10 @@ export function ListeningReportPosterModal({
         <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-201 outline-none">
           <Dialog.Title className="sr-only">{monthChineseName}听歌小票</Dialog.Title>
           <Dialog.Close
-            aria-label="关闭"
-            className="fixed top-5 right-5 z-10 grid size-9 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-hidden"
+            aria-label="关闭预览"
+            className="absolute top-6 left-[calc(1.5rem_+_env(titlebar-area-x,0px))] z-10 grid size-10 place-items-center rounded-full bg-black/40 text-white/80 backdrop-blur-md transition-colors [-webkit-app-region:no-drag] hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-hidden"
           >
-            <X className="size-5" />
+            <ChevronDown className="size-5" />
           </Dialog.Close>
 
           <ListeningReportReceiptViewer
