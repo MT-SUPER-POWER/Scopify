@@ -1,0 +1,160 @@
+/*
+ * Adapted from Zilux2 (https://github.com/KaFuuChino2006/Zilux2, MIT License).
+ */
+.zl-room-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--zlr-bg, #7fd6bd);
+  isolation: isolate;
+  font-family: var(--zlr-font, system-ui, sans-serif);
+}
+
+.zlr-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zlr-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--zlr-grain, 0.055);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+
+.zlr-words {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.zlr-line {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.zlr-word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  white-space: pre;
+  will-change: transform, opacity;
+  font-family: var(--zlr-font, system-ui, sans-serif);
+  font-weight: var(--zlr-weight, 900);
+  letter-spacing: var(--zlr-track, 0.004em);
+  color: var(--zlr-c0, #fff9f2);
+  text-shadow:
+    0 2px 22px rgba(255, 255, 255, 0.2),
+    0 12px 32px rgba(19, 83, 66, 0.22);
+}
+
+.zlr-word.is-seekable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.zlr-word[data-state="1"] {
+  color: var(--zlr-c1, #fffdfa);
+}
+
+.zlr-word[data-state="2"] {
+  color: var(--zlr-c2, #ffffff);
+  text-shadow:
+    var(--zlr-glow-shadow, 0 0 22px rgba(255, 255, 255, 0.55), 0 0 64px rgba(255, 255, 255, 0.26)),
+    0 12px 32px rgba(19, 83, 66, 0.24);
+}
+
+.zlr-titlecard {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: 2;
+  transform: translate(-50%, -50%) translateY(14px) scale(0.985);
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  max-width: 76%;
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.05s cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.zlr-titlecard.is-on {
+  opacity: 1;
+  transform: translate(-50%, -50%) translateY(0) scale(1);
+}
+
+.zlr-titlecard.is-empty {
+  display: none;
+}
+
+.zlr-titlecard-kicker {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.46em;
+  text-indent: 0.46em;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 15px;
+  opacity: 0.9;
+}
+
+.zlr-titlecard-name {
+  display: block;
+  font-family: var(--zlr-font, system-ui, sans-serif);
+  font-weight: var(--zlr-weight, 900);
+  letter-spacing: 0.05em;
+  line-height: 1.16;
+  color: var(--zlr-c0, #fff9f2);
+  text-shadow:
+    0 4px 26px rgba(20, 70, 58, 0.26),
+    0 18px 60px rgba(20, 70, 58, 0.18);
+}
+
+.zlr-titlecard-artist {
+  display: block;
+  margin-top: 14px;
+  font-size: 14px;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  color: rgba(255, 255, 255, 0.8);
+  opacity: 0.92;
+}
+
+.zlr-empty {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  color: var(--zlr-c0, #fff9f2);
+}
+
+.zlr-empty.is-on {
+  opacity: 0.82;
+}
+
+.zlr-empty-main {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.zlr-empty-sub {
+  font-size: 13px;
+  opacity: 0.72;
+}
