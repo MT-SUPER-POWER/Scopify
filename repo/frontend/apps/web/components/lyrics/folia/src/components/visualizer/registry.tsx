@@ -12,10 +12,13 @@ import monetEntry from "./monet/entry";
 import nebbiaEntry from "./nebbia/entry";
 import partitaEntry from "./partita/entry";
 import pendoloEntry from "./pendolo/entry";
+import poemEntry from "./poem/entry";
+import roomEntry from "./room/entry";
 import sonnetEntry from "./sonnet/entry";
 import stillEntry from "./still/entry";
 import temperaEntry from "./tempera/entry";
 import tiltEntry from "./tilt/entry";
+import vinylEntry from "./vinyl/entry";
 import archiveEntry from "./archive/entry";
 
 export type {
@@ -41,10 +44,13 @@ const visualizerEntryModules: Record<string, VisualizerEntryModule> = {
   "./nebbia/entry.tsx": { default: nebbiaEntry },
   "./partita/entry.tsx": { default: partitaEntry },
   "./pendolo/entry.tsx": { default: pendoloEntry },
+  "./poem/entry.tsx": { default: poemEntry },
+  "./room/entry.tsx": { default: roomEntry },
   "./sonnet/entry.tsx": { default: sonnetEntry },
   "./still/entry.tsx": { default: stillEntry },
   "./tempera/entry.tsx": { default: temperaEntry },
   "./tilt/entry.tsx": { default: tiltEntry },
+  "./vinyl/entry.tsx": { default: vinylEntry },
 };
 
 const buildVisualizerRegistry = (modules: Record<string, VisualizerEntryModule>) => {

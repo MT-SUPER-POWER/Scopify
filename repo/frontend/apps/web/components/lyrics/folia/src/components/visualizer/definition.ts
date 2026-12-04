@@ -20,11 +20,14 @@ import {
   type MonetTuning,
   type PartitaTuning,
   type PendoloTuning,
+  type PoemTuning,
+  type RoomTuning,
   type SonnetTuning,
   type SubtitleContentMode,
   type TemperaTuning,
   type Theme,
   type TiltTuning,
+  type VinylTuning,
   type VisualizerMode,
 } from "../../types";
 import type { VisualizerTuningBundle } from "./tuningRegistry";
@@ -48,7 +51,10 @@ export type VisualizerTuningKind =
   | "tempera"
   | "hanabi"
   | "machi"
-  | "nebbia";
+  | "nebbia"
+  | "room"
+  | "vinyl"
+  | "poem";
 
 export interface VisualizerSharedProps {
   currentTime: MotionValue<number>;
@@ -112,6 +118,12 @@ export interface VisualizerSharedProps {
   onMachiTuningChange?: (patch: Partial<MachiTuning>) => void;
   nebbiaTuning?: NebbiaTuning;
   onNebbiaTuningChange?: (patch: Partial<NebbiaTuning>) => void;
+  roomTuning?: RoomTuning;
+  onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
+  vinylTuning?: VinylTuning;
+  onVinylTuningChange?: (patch: Partial<VinylTuning>) => void;
+  poemTuning?: PoemTuning;
+  onPoemTuningChange?: (patch: Partial<PoemTuning>) => void;
 }
 
 export interface VisualizerSettingsPanelProps {
@@ -165,6 +177,12 @@ export interface VisualizerSettingsPanelProps {
   onMachiTuningChange?: (patch: Partial<MachiTuning>) => void;
   nebbiaTuning?: NebbiaTuning;
   onNebbiaTuningChange?: (patch: Partial<NebbiaTuning>) => void;
+  roomTuning?: RoomTuning;
+  onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
+  vinylTuning?: VinylTuning;
+  onVinylTuningChange?: (patch: Partial<VinylTuning>) => void;
+  poemTuning?: PoemTuning;
+  onPoemTuningChange?: (patch: Partial<PoemTuning>) => void;
   /** Closes the player panel the controls sit in: for a control that opens something on the player page itself (Machi's viewfinder bar). */
   onClosePanel?: () => void;
   /** Mark slider drag start so onChange only updates draft. */
@@ -189,6 +207,9 @@ export interface VisualizerSettingsResetProps {
   resetHanabiTuning?: () => void;
   resetMachiTuning?: () => void;
   resetNebbiaTuning?: () => void;
+  resetRoomTuning?: () => void;
+  resetVinylTuning?: () => void;
+  resetPoemTuning?: () => void;
   setDraftCadenzaTuning?: (tuning: CadenzaTuning) => void;
   setDraftFumeTuning?: (tuning: FumeTuning) => void;
   setDraftCladdaghTuning?: (tuning: CladdaghTuning) => void;
@@ -198,6 +219,9 @@ export interface VisualizerSettingsResetProps {
   setDraftHanabiTuning?: (tuning: HanabiTuning) => void;
   setDraftMachiTuning?: (tuning: MachiTuning) => void;
   setDraftNebbiaTuning?: (tuning: NebbiaTuning) => void;
+  setDraftRoomTuning?: (tuning: RoomTuning) => void;
+  setDraftVinylTuning?: (tuning: VinylTuning) => void;
+  setDraftPoemTuning?: (tuning: PoemTuning) => void;
 }
 
 export interface VisualizerRegistryEntry {

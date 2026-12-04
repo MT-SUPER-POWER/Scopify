@@ -14,10 +14,13 @@ import {
   DEFAULT_NEBBIA_TUNING,
   DEFAULT_MONET_TUNING,
   DEFAULT_PENDOLO_TUNING,
+  DEFAULT_POEM_TUNING,
   DEFAULT_PARTITA_TUNING,
+  DEFAULT_ROOM_TUNING,
   DEFAULT_SONNET_TUNING,
   DEFAULT_TEMPERA_TUNING,
   DEFAULT_TILT_TUNING,
+  DEFAULT_VINYL_TUNING,
   type Theme,
 } from "@/components/lyrics/folia/src/types";
 import { getFoliaStageTheme, THEME_PRESETS } from "@scopify/ui/folia";
@@ -182,8 +185,11 @@ export function useFoliaStageSettingsPanel(
     monetPortraitImage: assets.monetPortraitImage,
     monetTuning: settings.tunings.monet ?? DEFAULT_MONET_TUNING,
     pendoloTuning: settings.tunings.pendolo ?? DEFAULT_PENDOLO_TUNING,
+    poemTuning: settings.tunings.poem ?? DEFAULT_POEM_TUNING,
+    roomTuning: settings.tunings.room ?? DEFAULT_ROOM_TUNING,
     sonnetTuning: settings.tunings.sonnet ?? DEFAULT_SONNET_TUNING,
     temperaTuning: settings.tunings.tempera ?? DEFAULT_TEMPERA_TUNING,
+    vinylTuning: settings.tunings.vinyl ?? DEFAULT_VINYL_TUNING,
     onCadenzaTuningChange: (patch: Partial<typeof DEFAULT_CADENZA_TUNING>) =>
       settings.patchTuning("cadenza", patch),
     onCappellaTuningChange: (patch: Partial<typeof DEFAULT_CAPPELLA_TUNING>) =>
@@ -222,10 +228,16 @@ export function useFoliaStageSettingsPanel(
       settings.patchTuning("partita", patch),
     onPendoloTuningChange: (patch: Partial<typeof DEFAULT_PENDOLO_TUNING>) =>
       settings.patchTuning("pendolo", patch),
+    onPoemTuningChange: (patch: Partial<typeof DEFAULT_POEM_TUNING>) =>
+      settings.patchTuning("poem", patch),
+    onRoomTuningChange: (patch: Partial<typeof DEFAULT_ROOM_TUNING>) =>
+      settings.patchTuning("room", patch),
     onSonnetTuningChange: (patch: Partial<typeof DEFAULT_SONNET_TUNING>) =>
       settings.patchTuning("sonnet", patch),
     onTemperaTuningChange: (patch: Partial<typeof DEFAULT_TEMPERA_TUNING>) =>
       settings.patchTuning("tempera", patch),
+    onVinylTuningChange: (patch: Partial<typeof DEFAULT_VINYL_TUNING>) =>
+      settings.patchTuning("vinyl", patch),
     onResetCommonSettings: () =>
       settings.patchSettings({
         fontFamily: null,

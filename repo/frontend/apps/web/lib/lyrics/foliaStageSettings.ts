@@ -14,15 +14,21 @@ import {
   DEFAULT_NOMAND_BACKGROUND_TUNING,
   DEFAULT_SORA_BACKGROUND_TUNING,
   DEFAULT_PENDOLO_TUNING,
+  DEFAULT_POEM_TUNING,
   DEFAULT_PARTITA_TUNING,
+  DEFAULT_ROOM_TUNING,
   DEFAULT_SONNET_TUNING,
   DEFAULT_TEMPERA_TUNING,
   DEFAULT_TILT_TUNING,
+  DEFAULT_VINYL_TUNING,
   TEMPERA_MAX_LAYER_IMAGES,
   type TemperaLayerImage,
 } from "@/components/lyrics/folia/src/types";
 import { normalizeMachiTuning } from "@/components/lyrics/folia/src/components/visualizer/machi/machiTuning";
 import { normalizeNebbiaTuning } from "@/components/lyrics/folia/src/components/visualizer/nebbia/nebbiaTuning";
+import { normalizePoemTuning } from "@/lib/lyrics/zilux/poemTuning";
+import { normalizeRoomTuning } from "@/lib/lyrics/zilux/roomTuning";
+import { normalizeVinylTuning } from "@/lib/lyrics/zilux/vinylTuning";
 import {
   createBuiltinFoliaStageThemes,
   createFoliaStageTheme,
@@ -164,10 +170,13 @@ const STRING_ENUMS = {
     "nebbia",
     "partita",
     "pendolo",
+    "poem",
+    "room",
     "sonnet",
     "still",
     "tempera",
     "tilt",
+    "vinyl",
   ],
   subtitleContentMode: ["translation", "romanization", "both", "none"],
   subtitleFontStyle: ["sans", "serif", "mono"],
@@ -243,9 +252,12 @@ export function createDefaultFoliaStageSettings(): FoliaStageSettings {
       nebbia: structuredClone(DEFAULT_NEBBIA_TUNING),
       partita: structuredClone(DEFAULT_PARTITA_TUNING),
       pendolo: structuredClone(DEFAULT_PENDOLO_TUNING),
+      poem: structuredClone(DEFAULT_POEM_TUNING),
+      room: structuredClone(DEFAULT_ROOM_TUNING),
       sonnet: structuredClone(DEFAULT_SONNET_TUNING),
       tempera: structuredClone(DEFAULT_TEMPERA_TUNING),
       tilt: structuredClone(DEFAULT_TILT_TUNING),
+      vinyl: structuredClone(DEFAULT_VINYL_TUNING),
     },
     visualizerOpacity: 1,
   };
@@ -341,6 +353,18 @@ function normalizeAgainstSchema<T>(candidate: unknown, schema: T, path: string):
 
   if (path === "tunings.nebbia") {
     return (candidate === undefined ? schema : normalizeNebbiaTuning(candidate)) as T;
+  }
+
+  if (path === "tunings.room") {
+    return (candidate === undefined ? schema : normalizeRoomTuning(candidate)) as T;
+  }
+
+  if (path === "tunings.vinyl") {
+    return (candidate === undefined ? schema : normalizeVinylTuning(candidate)) as T;
+  }
+
+  if (path === "tunings.poem") {
+    return (candidate === undefined ? schema : normalizePoemTuning(candidate)) as T;
   }
 
   if (path === "tunings.tempera.layerImages") {

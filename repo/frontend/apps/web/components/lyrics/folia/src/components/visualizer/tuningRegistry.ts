@@ -11,9 +11,12 @@ import type {
   MonetTuning,
   PartitaTuning,
   PendoloTuning,
+  PoemTuning,
+  RoomTuning,
   SonnetTuning,
   TemperaTuning,
   TiltTuning,
+  VinylTuning,
   VisualizerMode,
 } from "../../types";
 import type { VisualizerSharedProps } from "./definition";
@@ -29,9 +32,12 @@ import monetTuning from "./monet/tuning";
 import nebbiaTuning from "./nebbia/tuning";
 import partitaTuning from "./partita/tuning";
 import pendoloTuning from "./pendolo/tuning";
+import poemTuning from "./poem/tuning";
+import roomTuning from "./room/tuning";
 import sonnetTuning from "./sonnet/tuning";
 import temperaTuning from "./tempera/tuning";
 import tiltTuning from "./tilt/tuning";
+import vinylTuning from "./vinyl/tuning";
 
 // src/components/visualizer/tuningRegistry.ts
 // Pure-data registry for transporting heterogeneous visualizer tuning without importing renderers.
@@ -51,6 +57,9 @@ export interface VisualizerTuningMap {
   hanabi: HanabiTuning;
   machi: MachiTuning;
   nebbia: NebbiaTuning;
+  room: RoomTuning;
+  vinyl: VinylTuning;
+  poem: PoemTuning;
 }
 
 export type VisualizerTuningMode = keyof VisualizerTuningMap;
@@ -93,9 +102,12 @@ const tuningModules: Record<string, VisualizerTuningModule> = {
   "./nebbia/tuning.ts": { default: nebbiaTuning as VisualizerTuningAdapter },
   "./partita/tuning.ts": { default: partitaTuning as VisualizerTuningAdapter },
   "./pendolo/tuning.ts": { default: pendoloTuning as VisualizerTuningAdapter },
+  "./poem/tuning.ts": { default: poemTuning as VisualizerTuningAdapter },
+  "./room/tuning.ts": { default: roomTuning as VisualizerTuningAdapter },
   "./sonnet/tuning.ts": { default: sonnetTuning as VisualizerTuningAdapter },
   "./tempera/tuning.ts": { default: temperaTuning as VisualizerTuningAdapter },
   "./tilt/tuning.ts": { default: tiltTuning as VisualizerTuningAdapter },
+  "./vinyl/tuning.ts": { default: vinylTuning as VisualizerTuningAdapter },
 };
 const adapters = Object.values(tuningModules).map((module) => module.default);
 const adaptersByMode = new Map<VisualizerTuningMode, VisualizerTuningAdapter>();

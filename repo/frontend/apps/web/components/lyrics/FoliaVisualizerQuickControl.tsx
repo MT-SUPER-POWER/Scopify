@@ -49,6 +49,12 @@ export function FoliaVisualizerQuickControl({
     onMachiTuningChange: (patch) => settings.patchTuning("machi", patch),
     nebbiaTuning: settings.tunings.nebbia,
     onNebbiaTuningChange: (patch) => settings.patchTuning("nebbia", patch),
+    roomTuning: settings.tunings.room,
+    onRoomTuningChange: (patch) => settings.patchTuning("room", patch),
+    vinylTuning: settings.tunings.vinyl,
+    onVinylTuningChange: (patch) => settings.patchTuning("vinyl", patch),
+    poemTuning: settings.tunings.poem,
+    onPoemTuningChange: (patch) => settings.patchTuning("poem", patch),
     onClosePanel,
   };
   return getVisualizerRegistryEntry(settings.mode).renderQuickControls?.(props);

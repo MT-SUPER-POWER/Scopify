@@ -1323,3 +1323,11 @@ export interface AudioBands {
 // renderer code (types only), so the settings store can still read them from here.
 export * from "./components/visualizer/machi/types";
 export * from "./components/visualizer/nebbia/types";
+
+// Zilux2-derived visualizers (room, vinyl, poem) keep their types in types/lyrics/zilux and defaults in lib/lyrics/zilux.
+export type { PoemTuning } from "@/types/lyrics/zilux/poem";
+export type { RoomTuning } from "@/types/lyrics/zilux/room";
+export type { VinylTuning } from "@/types/lyrics/zilux/vinyl";
+export { DEFAULT_POEM_TUNING } from "@/lib/lyrics/zilux/poemTuning";
+export { DEFAULT_ROOM_TUNING } from "@/lib/lyrics/zilux/roomTuning";
+export { DEFAULT_VINYL_TUNING } from "@/lib/lyrics/zilux/vinylTuning";

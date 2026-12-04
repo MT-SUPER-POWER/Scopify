@@ -46,6 +46,9 @@ export const FOLIA_VISUALIZER_ICONS: Record<LyricVisualizerMode, IconType> = {
   hanabi: PiShootingStar,
   machi: PiStorefront,
   nebbia: PiCloudRain,
+  room: PiCube,
+  vinyl: PiCirclesThree,
+  poem: PiWaveform,
 };
 
 const visualizerIconsByCommand = new Map(
