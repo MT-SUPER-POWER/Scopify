@@ -2,9 +2,11 @@
 
 import { IconPhoto, IconPlayerPlayFilled } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useReportSongPlayback } from "@/hooks/listeningReport/useReportSongPlayback";
 import { useMediaQuery } from "@/hooks/ui/useMediaQuery";
+import { toAppLocale } from "@/lib/i18n";
 import {
   buildListeningReportNarrative,
   extractHeroCovers,
@@ -29,21 +31,20 @@ export function ListeningReportStoryHero({
   selectedWeekKey,
   summary,
 }: ListeningReportStoryHeroProps) {
+  const { t, i18n } = useTranslation();
+  const locale = toAppLocale(i18n.language);
   const [isPosterOpen, setIsPosterOpen] = useState(false);
   const { playSong, playingSongId } = useReportSongPlayback();
   const showCoverCollage = useMediaQuery("(min-width: 640px)");
   const narrative = useMemo(
-    () => buildListeningReportNarrative(summary, selectedMonth),
-    [selectedMonth, summary],
+    () => buildListeningReportNarrative(summary, selectedMonth, locale),
+    [locale, selectedMonth, summary],
   );
 
   const covers = useMemo(() => extractHeroCovers(summary), [summary]);
   const featuredSongId = summary.topSong?.songId;
   const isPlayingFeaturedSong = featuredSongId !== undefined && playingSongId === featuredSongId;
-  const headlineLines =
-    period === "month"
-      ? narrative.headline.replace("听成", "\n听成").split("\n")
-      : [narrative.headline];
+  const headlineLines = narrative.headline.split("\n");
   const reportYear = summary.reportYear ?? selectedMonth.year;
   const reportMonth = summary.reportMonth ?? selectedMonth.month;
   const attendanceTarget =
@@ -128,14 +129,16 @@ export function ListeningReportStoryHero({
                   {hours}
                 </span>
                 <span className="text-sm font-black tracking-tight text-content lg:text-2xl">
-                  小时
+                  {t("library.listeningReport.unit.hours")}
                 </span>
               </>
             ) : null}
             <span className="text-4xl font-black tracking-tight text-content lg:text-6xl">
               {remainingMinutes || (hours === 0 ? 0 : 0)}
             </span>
-            <span className="text-sm font-black tracking-tight text-content lg:text-2xl">分钟</span>
+            <span className="text-sm font-black tracking-tight text-content lg:text-2xl">
+              {t("library.listeningReport.unit.minutes")}
+            </span>
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3 lg:mt-8">
@@ -148,12 +151,12 @@ export function ListeningReportStoryHero({
               <IconPlayerPlayFilled className="size-4" />
               <span>
                 {isPlayingFeaturedSong
-                  ? "正在准备代表曲"
+                  ? t("library.listeningReport.hero.preparingTrack")
                   : period === "month"
-                    ? "播放本月代表曲"
+                    ? t("library.listeningReport.hero.playMonthTrack")
                     : period === "week"
-                      ? "播放本周代表曲"
-                      : "播放年度代表曲"}
+                      ? t("library.listeningReport.hero.playWeekTrack")
+                      : t("library.listeningReport.hero.playYearTrack")}
               </span>
             </button>
             <button
@@ -162,7 +165,7 @@ export function ListeningReportStoryHero({
               className="inline-flex h-11 items-center gap-2 rounded-full border border-border/80 bg-surface-elevated/60 px-6 text-sm font-bold whitespace-nowrap text-content backdrop-blur-md transition-all hover:scale-102 hover:border-brand/40 hover:bg-surface-elevated active:scale-98"
             >
               <IconPhoto className="size-4" stroke={2} />
-              <span>生成海报</span>
+              <span>{t("library.listeningReport.hero.generatePoster")}</span>
             </button>
           </div>
         </div>

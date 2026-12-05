@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   PolarAngleAxis,
   PolarGrid,
@@ -23,18 +24,22 @@ function RadarTooltipContent({
   active?: boolean;
   payload?: Array<{ payload?: { fullLabel?: string; percentage?: number } }>;
 }) {
+  const { t } = useTranslation();
   if (!active || !payload?.[0]?.payload) return null;
   const data = payload[0].payload;
 
   return (
     <div className="rounded-xl border border-brand/40 bg-surface-overlay/95 px-3 py-1.5 text-xs shadow-floating backdrop-blur-md">
       <p className="font-bold text-content">{data.fullLabel}</p>
-      <p className="mt-0.5 font-semibold text-brand">占比 {data.percentage}%</p>
+      <p className="mt-0.5 font-semibold text-brand">
+        {t("library.listeningReport.radar.percentage", { percentage: data.percentage ?? 0 })}
+      </p>
     </div>
   );
 }
 
 export function ListeningReportTimeOfDayRadar({ summary }: ListeningReportTimeOfDayRadarProps) {
+  const { t } = useTranslation();
   const dominantPeriod = useMemo(() => {
     if (summary.timeOfDayDistributions.length === 0) return null;
     return summary.timeOfDayDistributions.reduce((peak, item) =>
@@ -49,20 +54,17 @@ export function ListeningReportTimeOfDayRadar({ summary }: ListeningReportTimeOf
 
   const radarData = useMemo(() => {
     return LISTENING_REPORT_ORDERED_PERIOD_KEYS.map((key) => {
-      const config = LISTENING_REPORT_TIME_OF_DAY_META[key] ?? {
-        label: key,
-        order: 0,
-        timeRange: "",
-      };
+      const config = LISTENING_REPORT_TIME_OF_DAY_META[key];
+      const label = t(config.labelKey);
       const percentage = timeOfDayMap.get(key) ?? 0;
       return {
-        fullLabel: `${config.label} (${config.timeRange})`,
+        fullLabel: `${label} (${config.timeRange})`,
         percentage,
-        period: config.label,
+        period: label,
         periodKey: key,
       };
     });
-  }, [timeOfDayMap]);
+  }, [t, timeOfDayMap]);
 
   return (
     <div className="relative flex min-h-95 flex-col justify-between overflow-hidden rounded-3xl border border-border/60 bg-surface-raised/40 p-6 sm:p-7">
@@ -95,7 +97,7 @@ export function ListeningReportTimeOfDayRadar({ summary }: ListeningReportTimeOf
               }}
               fill="var(--color-brand, #22c55e)"
               fillOpacity={0.35}
-              name="占比"
+              name={t("library.listeningReport.radar.seriesName")}
               stroke="var(--color-brand, #22c55e)"
               strokeWidth={1.5}
             />
@@ -106,11 +108,7 @@ export function ListeningReportTimeOfDayRadar({ summary }: ListeningReportTimeOf
       {/* 极简底部：时段分布胶囊 */}
       <div className="grid grid-cols-3 gap-2 border-t border-border/40 pt-4 sm:grid-cols-6">
         {LISTENING_REPORT_ORDERED_PERIOD_KEYS.map((key) => {
-          const config = LISTENING_REPORT_TIME_OF_DAY_META[key] ?? {
-            label: key,
-            order: 0,
-            timeRange: "",
-          };
+          const config = LISTENING_REPORT_TIME_OF_DAY_META[key];
           const percentage = timeOfDayMap.get(key) ?? 0;
           const isDominant = dominantPeriod?.period === key;
 
@@ -123,7 +121,7 @@ export function ListeningReportTimeOfDayRadar({ summary }: ListeningReportTimeOf
                   : "bg-surface-elevated/40 text-content-muted"
               }`}
             >
-              <span className="text-[10px] font-semibold">{config.label}</span>
+              <span className="text-[10px] font-semibold">{t(config.labelKey)}</span>
               <span className="text-xs font-black text-content">{percentage}%</span>
             </div>
           );

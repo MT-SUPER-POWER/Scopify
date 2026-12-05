@@ -39,7 +39,7 @@ const VISUALIZER_GLYPHS: Record<string, ReactNode> = {
       <path d="M15 17h4.5" opacity="0.45" />
     </>
   ),
-  cappella: (
+  huayu: (
     <>
       <rect x="3" y="5" width="12" height="6" rx="3" />
       <rect x="9" y="13.5" width="12" height="6" rx="3" opacity="0.5" />
@@ -124,6 +124,19 @@ const VISUALIZER_GLYPHS: Record<string, ReactNode> = {
       <path d="M16 14h4" opacity="0.55" />
     </>
   ),
+  poem: (
+    <>
+      <path d="M3 7c4 2 8-2 12 0s4 2 6 0" opacity="0.4" />
+      <path d="M5 12h14" />
+      <path d="M7 16.5h10" opacity="0.5" />
+    </>
+  ),
+  room: (
+    <>
+      <path d="M9.5 20L3 20l5.5-8.5h7L21 20h-6.5" opacity="0.5" />
+      <path d="M6 6.5h5M13 8.5h5M8 10h4" />
+    </>
+  ),
   sonnet: (
     <>
       <path d="M4 7V4.5h2.5M17.5 4.5H20V7M20 17v2.5h-2.5M6.5 19.5H4V17" />
@@ -148,6 +161,12 @@ const VISUALIZER_GLYPHS: Record<string, ReactNode> = {
     <>
       <path d="M4 9h16" />
       <path d="M5 16.5l14-3" opacity="0.55" />
+    </>
+  ),
+  wenflash: (
+    <>
+      <rect x="4" y="6" width="9" height="12" rx="1" opacity="0.3" />
+      <path d="M13 4.5L7.5 13h5L11 19.5l5.5-8.5h-5L13 4.5z" />
     </>
   ),
 };

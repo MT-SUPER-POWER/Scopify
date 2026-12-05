@@ -7,20 +7,23 @@ import { DEFAULT_PRISMA_TUNING } from "@/types/lyrics/prisma/model";
 
 import {
   DEFAULT_CADENZA_TUNING,
-  DEFAULT_CAPPELLA_TUNING,
   DEFAULT_CLASSIC_TUNING,
   DEFAULT_CLADDAGH_TUNING,
   DEFAULT_DIORAMA_TUNING,
   DEFAULT_FUME_TUNING,
   DEFAULT_HANABI_TUNING,
+  DEFAULT_HUAYU_TUNING,
   DEFAULT_MACHI_TUNING,
   DEFAULT_NEBBIA_TUNING,
   DEFAULT_MONET_TUNING,
   DEFAULT_PENDOLO_TUNING,
+  DEFAULT_POEM_TUNING,
   DEFAULT_PARTITA_TUNING,
+  DEFAULT_ROOM_TUNING,
   DEFAULT_SONNET_TUNING,
   DEFAULT_TEMPERA_TUNING,
   DEFAULT_TILT_TUNING,
+  DEFAULT_WENFLASH_TUNING,
   type Theme,
 } from "@/components/lyrics/folia/src/types";
 import { getFoliaStageTheme, THEME_PRESETS } from "@scopify/ui/folia";
@@ -167,11 +170,9 @@ export function useFoliaStageSettingsPanel(
     backgroundConfig: { ...settings.background, customImage: assets.monetBackgroundImage },
     builtinFontOptions,
     cadenzaTuning: settings.tunings.cadenza ?? DEFAULT_CADENZA_TUNING,
-    cappellaCustomAvatarImages: assets.cappellaCustomAvatarImages,
-    cappellaCustomEmojiImages: assets.cappellaCustomEmojiImages,
-    cappellaTuning: settings.tunings.cappella ?? DEFAULT_CAPPELLA_TUNING,
     classicTuning: settings.tunings.classic ?? DEFAULT_CLASSIC_TUNING,
     claddaghTuning: settings.tunings.claddagh ?? DEFAULT_CLADDAGH_TUNING,
+    huayuTuning: settings.tunings.huayu ?? DEFAULT_HUAYU_TUNING,
     controlCardBg: "var(--st-card)",
     dioramaTuning: settings.tunings.diorama ?? DEFAULT_DIORAMA_TUNING,
     fontScale: settings.fontScale,
@@ -186,20 +187,19 @@ export function useFoliaStageSettingsPanel(
     prismaTuning: settings.tunings.prisma ?? DEFAULT_PRISMA_TUNING,
     hideTranslationSubtitle: settings.hideTranslationSubtitle,
     isDaylight,
-    isLoadingCappellaCustomAvatarPack: assets.isLoadingCappellaCustomAvatarPack,
-    isLoadingCappellaCustomEmojiPack: assets.isLoadingCappellaCustomEmojiPack,
     isLoadingMonetPortraitImage: assets.isLoadingMonetPortraitImage,
     monetPortraitImage: assets.monetPortraitImage,
     monetTuning: settings.tunings.monet ?? DEFAULT_MONET_TUNING,
     pendoloTuning: settings.tunings.pendolo ?? DEFAULT_PENDOLO_TUNING,
+    poemTuning: settings.tunings.poem ?? DEFAULT_POEM_TUNING,
+    roomTuning: settings.tunings.room ?? DEFAULT_ROOM_TUNING,
     sonnetTuning: settings.tunings.sonnet ?? DEFAULT_SONNET_TUNING,
     temperaTuning: settings.tunings.tempera ?? DEFAULT_TEMPERA_TUNING,
+    wenflashTuning: settings.tunings.wenflash ?? DEFAULT_WENFLASH_TUNING,
     onCadenzaTuningChange: (patch: Partial<typeof DEFAULT_CADENZA_TUNING>) =>
       settings.patchTuning("cadenza", patch),
-    onCappellaTuningChange: (patch: Partial<typeof DEFAULT_CAPPELLA_TUNING>) =>
-      settings.patchTuning("cappella", patch),
-    onClearCappellaCustomAvatar: assets.clearCappellaCustomAvatar,
-    onClearCappellaCustomEmojiPack: assets.clearCappellaCustomEmojiPack,
+    onHuayuTuningChange: (patch: Partial<typeof DEFAULT_HUAYU_TUNING>) =>
+      settings.patchTuning("huayu", patch),
     onClearMonetPortraitImage: assets.clearMonetPortraitImage,
     onClassicTuningChange: (patch: Partial<typeof DEFAULT_CLASSIC_TUNING>) =>
       settings.patchTuning("classic", patch),
@@ -228,18 +228,22 @@ export function useFoliaStageSettingsPanel(
       settings.patchTuning("metaphor", patch),
     onPrismaTuningChange: (patch: Partial<typeof DEFAULT_PRISMA_TUNING>) =>
       settings.patchTuning("prisma", patch),
-    onImportCappellaCustomAvatar: assets.importCappellaCustomAvatar,
-    onImportCappellaCustomEmojiPack: assets.importCappellaCustomEmojiPack,
     onMonetTuningChange: (patch: Partial<typeof DEFAULT_MONET_TUNING>) =>
       settings.patchTuning("monet", patch),
     onPartitaTuningChange: (patch: Partial<typeof DEFAULT_PARTITA_TUNING>) =>
       settings.patchTuning("partita", patch),
     onPendoloTuningChange: (patch: Partial<typeof DEFAULT_PENDOLO_TUNING>) =>
       settings.patchTuning("pendolo", patch),
+    onPoemTuningChange: (patch: Partial<typeof DEFAULT_POEM_TUNING>) =>
+      settings.patchTuning("poem", patch),
+    onRoomTuningChange: (patch: Partial<typeof DEFAULT_ROOM_TUNING>) =>
+      settings.patchTuning("room", patch),
     onSonnetTuningChange: (patch: Partial<typeof DEFAULT_SONNET_TUNING>) =>
       settings.patchTuning("sonnet", patch),
     onTemperaTuningChange: (patch: Partial<typeof DEFAULT_TEMPERA_TUNING>) =>
       settings.patchTuning("tempera", patch),
+    onWenflashTuningChange: (patch: Partial<typeof DEFAULT_WENFLASH_TUNING>) =>
+      settings.patchTuning("wenflash", patch),
     onResetCommonSettings: () =>
       settings.patchSettings({
         fontFamily: null,

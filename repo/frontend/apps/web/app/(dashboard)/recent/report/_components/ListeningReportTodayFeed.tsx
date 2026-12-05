@@ -31,7 +31,7 @@ export function ListeningReportTodayFeed({ songs }: ListeningReportTodayFeedProp
           <div>
             <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-brand uppercase">
               <Radio className="size-3.5 animate-pulse" />
-              <span>实时声音</span>
+              <span>{t("library.listeningReport.todayFeedBadge")}</span>
             </div>
             <h2
               id="listening-report-today-feed-title"

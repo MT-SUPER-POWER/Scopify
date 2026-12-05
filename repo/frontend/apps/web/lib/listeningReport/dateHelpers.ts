@@ -1,3 +1,6 @@
+import { translate } from "@/lib/i18n";
+import type { AppLocale } from "@/types/settings/config";
+
 /**
  * Generates the list of available past weeks (e.g. past 12 weeks) for week-by-week historical reporting.
  */
@@ -10,7 +13,63 @@ export interface WeekOption {
   weekIndex: number;
 }
 
-export function getAvailableWeeks(count = 12): WeekOption[] {
+export function getLocalizedMonthName(month: number, locale: AppLocale = "zh-CN"): string {
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    return translate(locale, "library.listeningReport.narrative.thisMonthFallback");
+  }
+  return new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(2024, month - 1, 1)),
+  );
+}
+
+function formatMonthDay(date: Date, locale: AppLocale): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: locale === "en-US" ? "short" : "numeric",
+  }).format(date);
+}
+
+export function createMonthOption(
+  year: number,
+  month: number,
+  isCurrent: boolean,
+  locale: AppLocale = "zh-CN",
+): MonthOption {
+  const key = `${year}-${String(month).padStart(2, "0")}`;
+  const monthText =
+    locale === "en-US"
+      ? new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(
+          new Date(Date.UTC(year, month - 1, 1)),
+        )
+      : month;
+
+  const label = isCurrent
+    ? translate(locale, "library.listeningReport.currentMonthLabel", { month: monthText, year })
+    : translate(locale, "library.listeningReport.monthYearLabel", { month: monthText, year });
+
+  if (isCurrent) {
+    return {
+      endTime: undefined,
+      isCurrent: true,
+      key,
+      label,
+      month,
+      year,
+    };
+  }
+
+  const lastDay = new Date(year, month, 0).getDate();
+  return {
+    endTime: new Date(year, month - 1, lastDay, 0, 0, 0, 0).getTime(),
+    isCurrent: false,
+    key,
+    label,
+    month,
+    year,
+  };
+}
+
+export function getAvailableWeeks(count = 12, locale: AppLocale = "zh-CN"): WeekOption[] {
   const now = new Date();
   const currentDay = now.getDay(); // 0 (Sun) - 6 (Sat)
   // In NetEase, weekly report cycle cuts off at Saturday 00:00:00
@@ -27,7 +86,7 @@ export function getAvailableWeeks(count = 12): WeekOption[] {
 
   const options: WeekOption[] = [];
 
-  // Option 0: Current ongoing week (本周)
+  // Option 0: Current ongoing week
   const currentSunday = new Date(lastSaturday.getTime() + 1 * 24 * 60 * 60 * 1000);
   const curSunMonth = currentSunday.getMonth() + 1;
   const curSunDate = currentSunday.getDate();
@@ -38,7 +97,7 @@ export function getAvailableWeeks(count = 12): WeekOption[] {
     endTime: undefined,
     isCurrent: true,
     key: "current-week",
-    label: "本周",
+    label: translate(locale, "library.listeningReport.currentWeek"),
     subLabel: `${curSunMonth}.${curSunDate} - ${curNowMonth}.${curNowDate}`,
     weekIndex: 0,
   });
@@ -51,12 +110,10 @@ export function getAvailableWeeks(count = 12): WeekOption[] {
     const satYear = saturday.getFullYear();
     const satMonth = saturday.getMonth() + 1;
     const satDate = saturday.getDate();
-    const sunMonth = sunday.getMonth() + 1;
-    const sunDate = sunday.getDate();
 
     const key = `${satYear}-${String(satMonth).padStart(2, "0")}-${String(satDate).padStart(2, "0")}`;
-    const label = `${sunMonth}月${sunDate}日 - ${satMonth}月${satDate}日`;
-    const subLabel = `${satYear}年 · 周六结算`;
+    const label = `${formatMonthDay(sunday, locale)} - ${formatMonthDay(saturday, locale)}`;
+    const subLabel = translate(locale, "library.listeningReport.weekSettled", { year: satYear });
 
     options.push({
       endTime: saturday.getTime(),
@@ -83,7 +140,7 @@ export interface MonthOption {
   year: number;
 }
 
-export function getAvailableMonths(count = 12): MonthOption[] {
+export function getAvailableMonths(count = 12, locale: AppLocale = "zh-CN"): MonthOption[] {
   const now = new Date();
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth() + 1; // 1-12
@@ -99,49 +156,34 @@ export function getAvailableMonths(count = 12): MonthOption[] {
       year -= 1;
     }
 
-    const isCurrent = i === 0;
-    const key = `${year}-${String(month).padStart(2, "0")}`;
-    const label = `${year}年${month}月`;
-
-    if (isCurrent) {
-      options.push({
-        endTime: undefined,
-        isCurrent: true,
-        key,
-        label: `${label} (本月)`,
-        month,
-        year,
-      });
-    } else {
-      // 每月最后一天 0 点的时间戳
-      // new Date(year, month, 0) gives the last day of the given month
-      const lastDay = new Date(year, month, 0).getDate();
-      const endTimestamp = new Date(year, month - 1, lastDay, 0, 0, 0, 0).getTime();
-
-      options.push({
-        endTime: endTimestamp,
-        isCurrent: false,
-        key,
-        label,
-        month,
-        year,
-      });
-    }
+    options.push(createMonthOption(year, month, i === 0, locale));
   }
 
   return options;
 }
 
 /**
- * Formats duration in minutes into a human-friendly string (e.g. "2 小时 35 分钟" or "45 分钟").
+ * Formats duration in minutes into a localized human-friendly string.
  */
-export function formatMinutesText(minutes: number | null | undefined): string {
-  if (minutes === null || minutes === undefined || minutes <= 0) return "0 分钟";
+export function formatMinutesText(
+  minutes: number | null | undefined,
+  locale: AppLocale = "zh-CN",
+): string {
+  if (minutes === null || minutes === undefined || minutes <= 0) {
+    return translate(locale, "library.listeningReport.duration.minutesOnly", { minutes: 0 });
+  }
   const hrs = Math.floor(minutes / 60);
   const mins = minutes % 60;
-  if (hrs === 0) return `${mins} 分钟`;
-  if (mins === 0) return `${hrs} 小时`;
-  return `${hrs} 小时 ${mins} 分钟`;
+  if (hrs === 0) {
+    return translate(locale, "library.listeningReport.duration.minutesOnly", { minutes: mins });
+  }
+  if (mins === 0) {
+    return translate(locale, "library.listeningReport.duration.hoursOnly", { hours: hrs });
+  }
+  return translate(locale, "library.listeningReport.duration.hoursAndMinutes", {
+    hours: hrs,
+    minutes: mins,
+  });
 }
 
 export interface MonthCalendarDay {

@@ -17,7 +17,7 @@ export const LANDING_STAGE_SCENES: Readonly<Record<string, LandingStageScene>> =
   fume: { accent: "#f2c38b", verse: ["名字像烟，", "升起来又散开。"] },
   claddagh: { accent: "#79eec0", verse: ["副歌绕回来，", "像一枚戒指扣上。"] },
   archive: { accent: "#d8c39d", verse: ["听过的每一首，", "都整齐地归档。"] },
-  cappella: { accent: "#ffb08a", verse: ["你一句，我一句，", "整间屋子都在唱。"] },
+  huayu: { accent: "#ffb08a", verse: ["你一句，我一句，", "整段对话都在唱。"] },
   pendolo: { accent: "#e8c77a", verse: ["钟摆来回，", "每一拍都算数。"] },
   monet: { accent: "#8fb0ff", verse: ["把这一秒，", "画成睡莲的颜色。"] },
   nebbia: { accent: "#9fd4e8", verse: ["车窗起了雾，", "指尖写下这一句。"] },

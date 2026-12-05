@@ -21,14 +21,7 @@ export function FoliaVisualizerSettingsSection({ model: m }: FoliaVisualSettings
   if (m.visualizerMode === "partita") return <FoliaPartitaSettingsSection model={m} />;
   return (
     <div className="folia-studio-tuning space-y-6">
-      {m.visualizerEntry.renderSettingsPanel?.({
-        ...m,
-        cappellaCustomEmojiCount: m.cappellaCustomEmojiImages.length,
-        hasCappellaCustomEmojiPack: m.cappellaCustomEmojiImages.length > 0,
-        isCappellaCustomEmojiPackLoading: m.isLoadingCappellaCustomEmojiPack,
-        hasCappellaCustomAvatar: m.cappellaCustomAvatarImages.length > 0,
-        isCappellaCustomAvatarLoading: m.isLoadingCappellaCustomAvatarPack,
-      }) ??
+      {m.visualizerEntry.renderSettingsPanel?.(m) ??
         (!qualityMode && (
           <p className="text-sm text-[color:var(--st-t2)]">{m.visualizerEntry.labelFallback}</p>
         ))}

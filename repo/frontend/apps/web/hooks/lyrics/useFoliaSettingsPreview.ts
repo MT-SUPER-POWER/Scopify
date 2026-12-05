@@ -72,6 +72,7 @@ export function useFoliaSettingsPreview(paused = false, restartToken = 0) {
     audioPower,
     currentLineIndex,
     currentTime,
+    durationSeconds: FOLIA_SETTINGS_PREVIEW_DURATION_SECONDS,
     lines: FOLIA_SETTINGS_PREVIEW_LINES,
     lyricCurrentTime,
     ...FOLIA_SETTINGS_PREVIEW_CONTENT,

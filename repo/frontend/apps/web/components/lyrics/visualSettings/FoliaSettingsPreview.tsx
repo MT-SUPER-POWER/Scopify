@@ -74,6 +74,7 @@ export function FoliaSettingsPreview({
           songTitle={preview.title}
           songArtist={preview.artist}
           songAlbum={preview.album}
+          songDurationSeconds={preview.durationSeconds}
           coverUrl={preview.coverUrl}
           seed={preview.seed}
           staticMode={false}
@@ -102,12 +103,12 @@ export function FoliaSettingsPreview({
           harmonySubtitleBackground={settings.harmonySubtitleBackground}
           showHarmonySubtitle={settings.showHarmonySubtitle}
           paused={isPreviewPaused}
-          cappellaCustomAvatarImages={assets.cappellaCustomAvatarImages}
-          cappellaCustomEmojiImages={assets.cappellaCustomEmojiImages}
           monetPortraitImage={assets.monetPortraitImage}
           visualizerTunings={settings.tunings}
           onCladdaghTuningChange={(patch) => settings.patchTuning("claddagh", patch)}
+          onHuayuTuningChange={(patch) => settings.patchTuning("huayu", patch)}
           onMonetTuningChange={(patch) => settings.patchTuning("monet", patch)}
+          onWenflashTuningChange={(patch) => settings.patchTuning("wenflash", patch)}
         />
       </div>
 

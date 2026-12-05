@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { LISTENING_REPORT_PILLAR_COLORS } from "@/constants/listeningReport";
 import { getMonthHeatmapGrid, type MonthHeatmapDay } from "@/lib/listeningReport/dateHelpers";
@@ -12,6 +13,7 @@ export function ListeningReportIsometricHeatmap({
   reportMonth,
   reportYear,
 }: ListeningReportIsometricHeatmapProps) {
+  const { t } = useTranslation();
   const [hoveredDay, setHoveredDay] = useState<MonthHeatmapDay | null>(null);
 
   const year = reportYear ?? new Date().getFullYear();
@@ -88,7 +90,7 @@ export function ListeningReportIsometricHeatmap({
       {/* 2.5D Isometric SVG 画布 */}
       <div className="relative my-auto flex w-full items-center justify-center">
         <svg
-          aria-label="收听热力图"
+          aria-label={t("library.listeningReport.heatmap.ariaLabel")}
           className="h-60 w-full max-w-md overflow-visible select-none sm:h-68"
           viewBox="0 0 280 190"
         >
@@ -153,8 +155,10 @@ export function ListeningReportIsometricHeatmap({
             <p className="font-bold text-content">{hoveredDay.fullDate}</p>
             <p className="mt-0.5 font-semibold text-brand">
               {hoveredDay.hasListened
-                ? `收听 ${hoveredDay.durationMinutes} 分钟`
-                : "当日无收听记录"}
+                ? t("library.listeningReport.heatmap.listenedMinutes", {
+                    minutes: hoveredDay.durationMinutes,
+                  })
+                : t("library.listeningReport.heatmap.noActivity")}
             </p>
           </div>
         ) : null}
@@ -166,22 +170,30 @@ export function ListeningReportIsometricHeatmap({
           <div>
             <div className="flex items-baseline gap-1">
               <span className="text-base font-black text-brand">{streaks.longest}</span>
-              <span className="text-[10px] font-bold text-content-muted">天</span>
+              <span className="text-[10px] font-bold text-content-muted">
+                {t("library.listeningReport.unit.days")}
+              </span>
             </div>
-            <p className="text-[10px] font-semibold text-content-muted">最长连续</p>
+            <p className="text-[10px] font-semibold text-content-muted">
+              {t("library.listeningReport.heatmap.longestStreak")}
+            </p>
           </div>
           <div className="h-5 w-px bg-border/60" />
           <div>
             <div className="flex items-baseline gap-1">
               <span className="text-base font-black text-content">{heatmap.totalActiveDays}</span>
-              <span className="text-[10px] font-bold text-content-muted">天</span>
+              <span className="text-[10px] font-bold text-content-muted">
+                {t("library.listeningReport.unit.days")}
+              </span>
             </div>
-            <p className="text-[10px] font-semibold text-content-muted">累计出勤</p>
+            <p className="text-[10px] font-semibold text-content-muted">
+              {t("library.listeningReport.heatmap.totalActiveDays")}
+            </p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 pb-1 text-xs font-semibold text-content-muted">
-          <span className="text-[10px]">少</span>
+          <span className="text-[10px]">{t("library.listeningReport.heatmap.less")}</span>
           {[0, 1, 2, 3, 4].map((lvl) => (
             <span
               key={`legend-${lvl}`}
@@ -189,7 +201,7 @@ export function ListeningReportIsometricHeatmap({
               style={{ backgroundColor: LISTENING_REPORT_PILLAR_COLORS[lvl]?.top }}
             />
           ))}
-          <span className="text-[10px]">多</span>
+          <span className="text-[10px]">{t("library.listeningReport.heatmap.more")}</span>
         </div>
       </div>
     </div>

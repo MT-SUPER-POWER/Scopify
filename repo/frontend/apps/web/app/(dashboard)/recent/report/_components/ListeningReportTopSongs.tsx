@@ -2,11 +2,13 @@
 
 import { IconHeadphones, IconPlayerPlayFilled, IconRepeat } from "@tabler/icons-react";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useReportSongPlayback } from "@/hooks/listeningReport/useReportSongPlayback";
 import type { ListeningReportTopSongsProps } from "@/types/listeningReport/components";
 
 export function ListeningReportTopSongs({ rankList, summary }: ListeningReportTopSongsProps) {
+  const { t } = useTranslation();
   const { playSong, playingSongId } = useReportSongPlayback();
   const topSong = summary.topSong;
   const topSongId = topSong?.songId;
@@ -16,13 +18,15 @@ export function ListeningReportTopSongs({ rankList, summary }: ListeningReportTo
         ? rankList.slice(0, 5).map((song, index) => ({
             artists: (song.artists ?? []).map((artist) => artist.artistName).join(" / "),
             coverUrl: song.picUrl,
-            playCountText: `${song.playCount} 次收听`,
+            playCountText: t("library.listeningReport.topSongs.playCount", {
+              count: song.playCount,
+            }),
             rank: index + 1,
             songId: song.songId,
             songName: song.songName,
           }))
         : summary.topSongsList.slice(0, 5),
-    [rankList, summary.topSongsList],
+    [rankList, summary.topSongsList, t],
   );
 
   if (!topSong && songs.length === 0) return null;
@@ -39,16 +43,18 @@ export function ListeningReportTopSongs({ rankList, summary }: ListeningReportTo
               id="listening-report-songs-title"
               className="text-3xl font-black tracking-[-0.035em] text-content sm:text-4xl"
             >
-              你反复回到的声音
+              {t("library.listeningReport.topSongs.title")}
             </h2>
             <p className="mt-2 text-sm text-content-muted">
-              有些旋律不只是播放过，而是你在这段时间里一再的归宿。
+              {t("library.listeningReport.topSongs.subtitle")}
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs font-semibold text-content-muted">
             <IconRepeat className="size-4 text-brand" stroke={1.8} />
             <span>
-              {summary.songCount ? `${summary.songCount} 首歌构成了这段记忆` : "本期高频回响"}
+              {summary.songCount
+                ? t("library.listeningReport.topSongs.memoryCount", { count: summary.songCount })
+                : t("library.listeningReport.topSongs.frequentEchoes")}
             </span>
           </div>
         </div>
@@ -71,7 +77,7 @@ export function ListeningReportTopSongs({ rankList, summary }: ListeningReportTo
                 {topSongId ? (
                   <button
                     type="button"
-                    aria-label={`播放 ${topSong.title}`}
+                    aria-label={`${t("library.listeningReport.playAction")} ${topSong.title}`}
                     onClick={() => void playSong(topSongId)}
                     disabled={playingSongId === topSongId}
                     className="absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-brand transition-transform hover:scale-105 active:scale-95 disabled:opacity-50"
@@ -84,10 +90,10 @@ export function ListeningReportTopSongs({ rankList, summary }: ListeningReportTo
               <div className="flex min-w-0 flex-1 flex-col justify-center">
                 <span className="text-xs font-bold tracking-wider text-brand uppercase">
                   {summary.period === "month"
-                    ? "本月最常听"
+                    ? t("library.listeningReport.topSongs.mostPlayedMonth")
                     : summary.period === "week"
-                      ? "本周最常听"
-                      : "年度最常听"}
+                      ? t("library.listeningReport.topSongs.mostPlayedWeek")
+                      : t("library.listeningReport.topSongs.mostPlayedYear")}
                 </span>
                 <h3 className="mt-1.5 truncate text-xl font-black tracking-tight text-content lg:text-2xl">
                   {topSong.title}
@@ -101,7 +107,7 @@ export function ListeningReportTopSongs({ rankList, summary }: ListeningReportTo
                   <p className="mt-2 text-sm font-bold text-brand">{topSong.details[0].primary}</p>
                 ) : null}
                 <p className="mt-2 text-xs leading-relaxed text-content-muted">
-                  在这个时间里，它是你最熟悉的声音与归宿。
+                  {t("library.listeningReport.topSongs.featuredNote")}
                 </p>
               </div>
             </article>
@@ -141,7 +147,7 @@ export function ListeningReportTopSongs({ rankList, summary }: ListeningReportTo
                 ) : null}
                 <button
                   type="button"
-                  aria-label={`播放 ${song.songName}`}
+                  aria-label={`${t("library.listeningReport.playAction")} ${song.songName}`}
                   onClick={() => void playSong(song.songId)}
                   disabled={playingSongId === song.songId}
                   className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/80 text-content-muted opacity-100 transition-all hover:border-brand hover:bg-brand hover:text-brand-foreground focus-visible:opacity-100 disabled:opacity-40 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"

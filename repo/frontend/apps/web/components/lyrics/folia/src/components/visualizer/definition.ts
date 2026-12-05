@@ -4,15 +4,13 @@ import type { TranslationKey } from "@/lib/i18n";
 import type { TranslateFn } from "@/types/i18n/model";
 import {
   type AudioBands,
-  type CappellaAvatarImage,
-  type CappellaEmojiImage,
-  type CappellaTuning,
   type CadenzaTuning,
   type ClassicTuning,
   type CladdaghTuning,
   type DioramaTuning,
   type FumeTuning,
   type HanabiTuning,
+  type HuayuTuning,
   type MachiTuning,
   type NebbiaTuning,
   type MetaphorTuning,
@@ -21,12 +19,15 @@ import {
   type MonetTuning,
   type PartitaTuning,
   type PendoloTuning,
+  type PoemTuning,
+  type RoomTuning,
   type SonnetTuning,
   type SubtitleContentMode,
   type TemperaTuning,
   type Theme,
   type TiltTuning,
   type VisualizerMode,
+  type WenflashTuning,
 } from "../../types";
 import type { PrismaTuning } from "@/types/lyrics/prisma/model";
 import type { VisualizerTuningBundle } from "./tuningRegistry";
@@ -41,7 +42,7 @@ export type VisualizerTuningKind =
   | "partita"
   | "fume"
   | "claddagh"
-  | "cappella"
+  | "huayu"
   | "tilt"
   | "monet"
   | "diorama"
@@ -52,7 +53,10 @@ export type VisualizerTuningKind =
   | "machi"
   | "nebbia"
   | "metaphor"
-  | "prisma";
+  | "prisma"
+  | "room"
+  | "poem"
+  | "wenflash";
 
 export interface VisualizerSharedProps {
   currentTime: MotionValue<number>;
@@ -67,6 +71,7 @@ export interface VisualizerSharedProps {
   songTitle?: string | null;
   songArtist?: string | null;
   songAlbum?: string | null;
+  songDurationSeconds?: number;
   coverUrl?: string | null;
   temperaLayerImageAssets?: { id: string; name: string; url: string }[];
   seed?: string | number;
@@ -96,9 +101,8 @@ export interface VisualizerSharedProps {
   fumeTuning?: FumeTuning;
   claddaghTuning?: CladdaghTuning;
   onCladdaghTuningChange?: (patch: Partial<CladdaghTuning>) => void;
-  cappellaTuning?: CappellaTuning;
-  cappellaCustomEmojiImages?: CappellaEmojiImage[];
-  cappellaCustomAvatarImages?: CappellaAvatarImage[];
+  huayuTuning?: HuayuTuning;
+  onHuayuTuningChange?: (patch: Partial<HuayuTuning>) => void;
   tiltTuning?: TiltTuning;
   dioramaTuning?: DioramaTuning;
   monetTuning?: MonetTuning;
@@ -120,6 +124,12 @@ export interface VisualizerSharedProps {
   onMetaphorTuningChange?: (patch: Partial<MetaphorTuning>) => void;
   prismaTuning?: PrismaTuning;
   onPrismaTuningChange?: (patch: Partial<PrismaTuning>) => void;
+  roomTuning?: RoomTuning;
+  onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
+  poemTuning?: PoemTuning;
+  onPoemTuningChange?: (patch: Partial<PoemTuning>) => void;
+  wenflashTuning?: WenflashTuning;
+  onWenflashTuningChange?: (patch: Partial<WenflashTuning>) => void;
 }
 
 export interface VisualizerSettingsPanelProps {
@@ -138,19 +148,8 @@ export interface VisualizerSettingsPanelProps {
   onFumeTuningChange?: (patch: Partial<FumeTuning>) => void;
   claddaghTuning?: CladdaghTuning;
   onCladdaghTuningChange?: (patch: Partial<CladdaghTuning>) => void;
-  cappellaTuning?: CappellaTuning;
-  cappellaCustomEmojiImages?: CappellaEmojiImage[];
-  onCappellaTuningChange?: (patch: Partial<CappellaTuning>) => void;
-  cappellaCustomEmojiCount?: number;
-  hasCappellaCustomEmojiPack?: boolean;
-  isCappellaCustomEmojiPackLoading?: boolean;
-  onImportCappellaCustomEmojiPack?: (files: File[]) => Promise<{ ok: boolean; error?: string }>;
-  onClearCappellaCustomEmojiPack?: () => Promise<void> | void;
-  cappellaCustomAvatarImages?: CappellaAvatarImage[];
-  onImportCappellaCustomAvatar?: (files: File[]) => Promise<{ ok: boolean; error?: string }>;
-  onClearCappellaCustomAvatar?: () => Promise<void> | void;
-  hasCappellaCustomAvatar?: boolean;
-  isCappellaCustomAvatarLoading?: boolean;
+  huayuTuning?: HuayuTuning;
+  onHuayuTuningChange?: (patch: Partial<HuayuTuning>) => void;
   tiltTuning?: TiltTuning;
   onTiltTuningChange?: (patch: Partial<TiltTuning>) => void;
   dioramaTuning?: DioramaTuning;
@@ -177,6 +176,12 @@ export interface VisualizerSettingsPanelProps {
   onMetaphorTuningChange?: (patch: Partial<MetaphorTuning>) => void;
   prismaTuning?: PrismaTuning;
   onPrismaTuningChange?: (patch: Partial<PrismaTuning>) => void;
+  roomTuning?: RoomTuning;
+  onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
+  poemTuning?: PoemTuning;
+  onPoemTuningChange?: (patch: Partial<PoemTuning>) => void;
+  wenflashTuning?: WenflashTuning;
+  onWenflashTuningChange?: (patch: Partial<WenflashTuning>) => void;
   /** Closes the player panel the controls sit in: for a control that opens something on the player page itself (Machi's viewfinder bar). */
   onClosePanel?: () => void;
   /** Mark slider drag start so onChange only updates draft. */
@@ -191,7 +196,7 @@ export interface VisualizerSettingsResetProps {
   resetPartitaTuning?: () => void;
   resetFumeTuning?: () => void;
   resetCladdaghTuning?: () => void;
-  resetCappellaTuning?: () => void;
+  resetHuayuTuning?: () => void;
   resetTiltTuning?: () => void;
   resetDioramaTuning?: () => void;
   resetMonetTuning?: () => void;
@@ -202,6 +207,9 @@ export interface VisualizerSettingsResetProps {
   resetMachiTuning?: () => void;
   resetNebbiaTuning?: () => void;
   resetPrismaTuning?: () => void;
+  resetRoomTuning?: () => void;
+  resetPoemTuning?: () => void;
+  resetWenflashTuning?: () => void;
   setDraftCadenzaTuning?: (tuning: CadenzaTuning) => void;
   setDraftFumeTuning?: (tuning: FumeTuning) => void;
   setDraftCladdaghTuning?: (tuning: CladdaghTuning) => void;
@@ -212,6 +220,10 @@ export interface VisualizerSettingsResetProps {
   setDraftMachiTuning?: (tuning: MachiTuning) => void;
   setDraftNebbiaTuning?: (tuning: NebbiaTuning) => void;
   setDraftPrismaTuning?: (tuning: PrismaTuning) => void;
+  setDraftRoomTuning?: (tuning: RoomTuning) => void;
+  setDraftHuayuTuning?: (tuning: HuayuTuning) => void;
+  setDraftPoemTuning?: (tuning: PoemTuning) => void;
+  setDraftWenflashTuning?: (tuning: WenflashTuning) => void;
 }
 
 export interface VisualizerRegistryEntry {

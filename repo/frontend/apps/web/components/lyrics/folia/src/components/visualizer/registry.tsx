@@ -1,23 +1,26 @@
 import { type VisualizerMode } from "../../types";
 import { type VisualizerEntryModule, type VisualizerRegistryEntry } from "./definition";
 import cadenzaEntry from "./cadenza/entry";
-import cappellaEntry from "./cappella/entry";
 import claddaghEntry from "./claddagh/entry";
 import classicEntry from "./classic/entry";
 import dioramaEntry from "./diorama/entry";
 import fumeEntry from "./fume/entry";
 import hanabiEntry from "./hanabi/entry";
+import huayuEntry from "./huayu/entry";
 import machiEntry from "./machi/entry";
 import metaphorEntry from "./metaphor/entry";
 import monetEntry from "./monet/entry";
 import nebbiaEntry from "./nebbia/entry";
 import partitaEntry from "./partita/entry";
 import pendoloEntry from "./pendolo/entry";
+import poemEntry from "./poem/entry";
+import roomEntry from "./room/entry";
 import sonnetEntry from "./sonnet/entry";
 import stillEntry from "./still/entry";
 import prismaEntry from "./prisma/entry";
 import temperaEntry from "./tempera/entry";
 import tiltEntry from "./tilt/entry";
+import wenflashEntry from "./wenflash/entry";
 import archiveEntry from "./archive/entry";
 
 export type {
@@ -32,23 +35,26 @@ export type {
 const visualizerEntryModules: Record<string, VisualizerEntryModule> = {
   "./archive/entry.tsx": { default: archiveEntry },
   "./cadenza/entry.tsx": { default: cadenzaEntry },
-  "./cappella/entry.tsx": { default: cappellaEntry },
   "./claddagh/entry.tsx": { default: claddaghEntry },
   "./classic/entry.tsx": { default: classicEntry },
   "./diorama/entry.tsx": { default: dioramaEntry },
   "./fume/entry.tsx": { default: fumeEntry },
   "./hanabi/entry.tsx": { default: hanabiEntry },
+  "./huayu/entry.tsx": { default: huayuEntry },
   "./machi/entry.tsx": { default: machiEntry },
   "./metaphor/entry.tsx": { default: metaphorEntry },
   "./monet/entry.tsx": { default: monetEntry },
   "./nebbia/entry.tsx": { default: nebbiaEntry },
   "./partita/entry.tsx": { default: partitaEntry },
   "./pendolo/entry.tsx": { default: pendoloEntry },
+  "./poem/entry.tsx": { default: poemEntry },
   "./prisma/entry.tsx": { default: prismaEntry },
+  "./room/entry.tsx": { default: roomEntry },
   "./sonnet/entry.tsx": { default: sonnetEntry },
   "./still/entry.tsx": { default: stillEntry },
   "./tempera/entry.tsx": { default: temperaEntry },
   "./tilt/entry.tsx": { default: tiltEntry },
+  "./wenflash/entry.tsx": { default: wenflashEntry },
 };
 
 const buildVisualizerRegistry = (modules: Record<string, VisualizerEntryModule>) => {

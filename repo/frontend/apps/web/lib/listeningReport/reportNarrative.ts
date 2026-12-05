@@ -1,5 +1,9 @@
-import type { MonthOption } from "@/lib/listeningReport/dateHelpers";
-import { LISTENING_REPORT_MONTH_NAMES } from "@/constants/listeningReport";
+import { translate, type TranslationKey } from "@/lib/i18n";
+import {
+  formatMinutesText,
+  getLocalizedMonthName,
+  type MonthOption,
+} from "@/lib/listeningReport/dateHelpers";
 import type { ListeningReportPeriod } from "@/types/listeningReport/api";
 import type { ListeningReportSummary } from "@/types/listeningReport/model";
 import type {
@@ -7,31 +11,35 @@ import type {
   ListeningReportFooterSummary,
   ListeningReportNarrative,
 } from "@/types/listeningReport/narrative";
+import type { AppLocale } from "@/types/settings/config";
 
-const TIME_OF_DAY_COPY: Record<string, Omit<ListeningReportDominantTimeOfDay, "period">> = {
+const TIME_OF_DAY_COPY_KEYS: Record<
+  string,
+  { labelKey: TranslationKey; sentenceKey: TranslationKey }
+> = {
   afternoon: {
-    label: "午后",
-    sentence: "午后的声音，最常陪你把日子听得更松一点。",
+    labelKey: "library.listeningReport.narrative.timeOfDay.afternoon.label",
+    sentenceKey: "library.listeningReport.narrative.timeOfDay.afternoon.sentence",
   },
   deep_night: {
-    label: "深夜",
-    sentence: "深夜还亮着的那一刻，音乐知道你还没说完的话。",
+    labelKey: "library.listeningReport.narrative.timeOfDay.deep_night.label",
+    sentenceKey: "library.listeningReport.narrative.timeOfDay.deep_night.sentence",
   },
   early_morning: {
-    label: "清晨",
-    sentence: "清晨的声音，最常陪你开启新的一天。",
+    labelKey: "library.listeningReport.narrative.timeOfDay.early_morning.label",
+    sentenceKey: "library.listeningReport.narrative.timeOfDay.early_morning.sentence",
   },
   morning: {
-    label: "上午",
-    sentence: "上午的旋律，替你把一天慢慢调到合适的节奏。",
+    labelKey: "library.listeningReport.narrative.timeOfDay.morning.label",
+    sentenceKey: "library.listeningReport.narrative.timeOfDay.morning.sentence",
   },
   night: {
-    label: "夜晚",
-    sentence: "夜晚是你的聆听主场，音乐陪你把一天轻轻收好。",
+    labelKey: "library.listeningReport.narrative.timeOfDay.night.label",
+    sentenceKey: "library.listeningReport.narrative.timeOfDay.night.sentence",
   },
   noon: {
-    label: "中午",
-    sentence: "中午的片刻，音乐替你留住一点自己的时间。",
+    labelKey: "library.listeningReport.narrative.timeOfDay.noon.label",
+    sentenceKey: "library.listeningReport.narrative.timeOfDay.noon.sentence",
   },
 };
 
@@ -42,12 +50,6 @@ const TIME_OF_DAY_ORDER: Record<string, number> = {
   afternoon: 3,
   night: 4,
   deep_night: 5,
-};
-
-const FALLBACK_TIME_OF_DAY: ListeningReportDominantTimeOfDay = {
-  label: "每个时刻",
-  period: null,
-  sentence: "音乐在每个时刻，陪你成为自己。",
 };
 
 function cleanText(value: string | null | undefined): string | null {
@@ -83,10 +85,6 @@ function getReportDate(
   };
 }
 
-function getMonthName(month: number): string {
-  return LISTENING_REPORT_MONTH_NAMES[month - 1] ?? "这个月";
-}
-
 function getDaysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
@@ -106,7 +104,7 @@ function getDateParts(timestamp: number | null | undefined) {
   const date = new Date(normalizedTimestamp);
   if (Number.isNaN(date.getTime())) return null;
 
-  const parts = new Intl.DateTimeFormat("zh-CN", {
+  const parts = new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "numeric",
     timeZone: "Asia/Shanghai",
@@ -125,41 +123,56 @@ function getDateParts(timestamp: number | null | undefined) {
 function formatDate(
   parts: { day: number; month: number; year: number },
   includeYear: boolean,
+  locale: AppLocale,
 ): string {
-  return `${includeYear ? `${parts.year} 年 ` : ""}${parts.month} 月 ${parts.day} 日`;
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: locale === "en-US" ? "short" : "numeric",
+    timeZone: "UTC",
+    ...(includeYear ? { year: "numeric" } : {}),
+  }).format(new Date(Date.UTC(parts.year, parts.month - 1, parts.day)));
 }
 
 function getWeekDateLabel(
   summary: ListeningReportSummary | null | undefined,
   fallbackMonth: MonthOption,
+  locale: AppLocale,
 ): string {
   const start = getDateParts(summary?.startTime);
   const end = getDateParts(summary?.endTime);
 
   if (start && end) {
     const includeStartYear = start.year !== end.year;
-    return `${formatDate(start, includeStartYear)} — ${formatDate(end, true)}`;
+    return `${formatDate(start, includeStartYear, locale)} — ${formatDate(end, true, locale)}`;
   }
-  if (start) return formatDate(start, true);
-  if (end) return formatDate(end, true);
+  if (start) return formatDate(start, true, locale);
+  if (end) return formatDate(end, true, locale);
 
-  return `${fallbackMonth.year} 年 ${fallbackMonth.month} 月`;
+  return translate(locale, "library.listeningReport.monthYearLabel", {
+    month: getLocalizedMonthName(fallbackMonth.month, locale),
+    year: fallbackMonth.year,
+  });
 }
 
 function getDateLabel(
   period: ListeningReportPeriod,
   summary: ListeningReportSummary | null | undefined,
   fallbackMonth: MonthOption,
+  locale: AppLocale,
 ): string {
   const { month, year } = getReportDate(summary, fallbackMonth);
 
-  if (period === "year") return `${year} 年`;
-  if (period === "week") return getWeekDateLabel(summary, fallbackMonth);
-  return `${year} 年 ${month} 月`;
+  if (period === "year") return translate(locale, "library.listeningReport.yearLabel", { year });
+  if (period === "week") return getWeekDateLabel(summary, fallbackMonth, locale);
+  return translate(locale, "library.listeningReport.monthYearLabel", {
+    month: locale === "en-US" ? getLocalizedMonthName(month, locale) : month,
+    year,
+  });
 }
 
 function getDominantTimeOfDay(
   summary: ListeningReportSummary | null | undefined,
+  locale: AppLocale,
 ): ListeningReportDominantTimeOfDay {
   const candidates = (summary?.timeOfDayDistributions ?? [])
     .filter(
@@ -177,18 +190,28 @@ function getDominantTimeOfDay(
       );
     });
   const dominant = candidates[0];
-  if (!dominant) return FALLBACK_TIME_OF_DAY;
-
-  const copy = TIME_OF_DAY_COPY[dominant.period];
-  if (!copy) {
+  if (!dominant) {
     return {
-      label: "某个时刻",
-      period: dominant.period,
-      sentence: "在某个时刻，音乐总会恰好陪在你身边。",
+      label: translate(locale, "library.listeningReport.narrative.timeOfDay.fallback.label"),
+      period: null,
+      sentence: translate(locale, "library.listeningReport.narrative.timeOfDay.fallback.sentence"),
     };
   }
 
-  return { ...copy, period: dominant.period };
+  const copyKeys = TIME_OF_DAY_COPY_KEYS[dominant.period];
+  if (!copyKeys) {
+    return {
+      label: translate(locale, "library.listeningReport.narrative.timeOfDay.unknown.label"),
+      period: dominant.period,
+      sentence: translate(locale, "library.listeningReport.narrative.timeOfDay.unknown.sentence"),
+    };
+  }
+
+  return {
+    label: translate(locale, copyKeys.labelKey),
+    period: dominant.period,
+    sentence: translate(locale, copyKeys.sentenceKey),
+  };
 }
 
 function getDurationMinutes(summary: ListeningReportSummary | null | undefined): number | null {
@@ -198,68 +221,98 @@ function getDurationMinutes(summary: ListeningReportSummary | null | undefined):
     : null;
 }
 
-/** Formats an API duration into a concise Chinese duration label. */
-export function formatListeningReportDuration(minutes: number | null | undefined): string {
-  if (typeof minutes !== "number" || !Number.isFinite(minutes) || minutes <= 0) return "0 分钟";
-
-  const totalMinutes = Math.round(minutes);
-  const hours = Math.floor(totalMinutes / 60);
-  const remainingMinutes = totalMinutes % 60;
-  const parts = [
-    hours > 0 ? `${hours} 小时` : null,
-    remainingMinutes > 0 ? `${remainingMinutes} 分钟` : null,
-  ].filter((part): part is string => part !== null);
-
-  return parts.join(" ") || "0 分钟";
+/** Formats an API duration into a concise localized duration label. */
+export function formatListeningReportDuration(
+  minutes: number | null | undefined,
+  locale: AppLocale = "zh-CN",
+): string {
+  return formatMinutesText(minutes, locale);
 }
 
-function getDurationLabel(summary: ListeningReportSummary | null | undefined): string {
+function getDurationLabel(
+  summary: ListeningReportSummary | null | undefined,
+  locale: AppLocale,
+): string {
   const durationMinutes = getDurationMinutes(summary);
   if (durationMinutes !== null && durationMinutes > 0) {
-    return formatListeningReportDuration(durationMinutes);
+    return formatListeningReportDuration(durationMinutes, locale);
   }
-  return cleanText(summary?.durationText) ?? "0 分钟";
+  return (
+    cleanText(summary?.durationText) ??
+    translate(locale, "library.listeningReport.duration.minutesOnly", { minutes: 0 })
+  );
 }
 
 function getMonthSubtitle(
   summary: ListeningReportSummary | null | undefined,
   year: number,
   month: number,
+  locale: AppLocale,
 ): string {
   const activeDays = summary?.activeDays;
-  if (isPositiveInteger(activeDays) && activeDays >= getDaysInMonth(year, month)) {
-    return `${getDaysInMonth(year, month)} 天里，你从未让音乐缺席。`;
+  const daysInMonth = getDaysInMonth(year, month);
+  if (isPositiveInteger(activeDays) && activeDays >= daysInMonth) {
+    return translate(locale, "library.listeningReport.narrative.subtitle.monthFull", {
+      days: daysInMonth,
+    });
   }
-  if (isPositiveInteger(activeDays)) return `这个月，你在 ${activeDays} 天里为自己按下播放。`;
-  return "这一段时间，音乐一直在替你收集生活的回声。";
+  if (isPositiveInteger(activeDays)) {
+    return translate(locale, "library.listeningReport.narrative.subtitle.monthActive", {
+      days: activeDays,
+    });
+  }
+  return translate(locale, "library.listeningReport.narrative.subtitle.monthDefault");
 }
 
-function getWeekSubtitle(summary: ListeningReportSummary | null | undefined): string {
+function getWeekSubtitle(
+  summary: ListeningReportSummary | null | undefined,
+  locale: AppLocale,
+): string {
   const activeDays = summary?.activeDays;
-  if (isPositiveInteger(activeDays) && activeDays >= 7) return "7 天里，音乐从未缺席。";
-  if (isPositiveInteger(activeDays)) return `这一周，你在 ${activeDays} 天里让音乐陪在身边。`;
-  return "这一周，留一点时间给你喜欢的声音。";
+  if (isPositiveInteger(activeDays) && activeDays >= 7) {
+    return translate(locale, "library.listeningReport.narrative.subtitle.weekFull");
+  }
+  if (isPositiveInteger(activeDays)) {
+    return translate(locale, "library.listeningReport.narrative.subtitle.weekActive", {
+      days: activeDays,
+    });
+  }
+  return translate(locale, "library.listeningReport.narrative.subtitle.weekDefault");
 }
 
-function getYearSubtitle(summary: ListeningReportSummary | null | undefined): string {
+function getYearSubtitle(
+  summary: ListeningReportSummary | null | undefined,
+  locale: AppLocale,
+): string {
   const activeDays = summary?.activeDays;
   if (isPositiveInteger(activeDays) && activeDays >= 365) {
-    return `${activeDays} 天里，音乐始终在场。`;
+    return translate(locale, "library.listeningReport.narrative.subtitle.yearFull", {
+      days: activeDays,
+    });
   }
-  if (isPositiveInteger(activeDays)) return `这一年，你让音乐陪了自己 ${activeDays} 天。`;
-  return "这一年，音乐替你记下了许多没有说出口的瞬间。";
+  if (isPositiveInteger(activeDays)) {
+    return translate(locale, "library.listeningReport.narrative.subtitle.yearActive", {
+      days: activeDays,
+    });
+  }
+  return translate(locale, "library.listeningReport.narrative.subtitle.yearDefault");
 }
 
 function getAchievementLabel(
   period: ListeningReportPeriod,
   summary: ListeningReportSummary | null | undefined,
+  locale: AppLocale,
 ): string {
   const apiAchievement = cleanText(summary?.title);
   if (apiAchievement) return apiAchievement;
 
-  if (period === "week") return "这一周的声音切片";
-  if (period === "year") return "一整年的声音地图";
-  return "属于你的声音形状";
+  if (period === "week") {
+    return translate(locale, "library.listeningReport.narrative.achievement.week");
+  }
+  if (period === "year") {
+    return translate(locale, "library.listeningReport.narrative.achievement.year");
+  }
+  return translate(locale, "library.listeningReport.narrative.achievement.month");
 }
 
 /**
@@ -270,43 +323,49 @@ function getAchievementLabel(
 export function buildListeningReportNarrative(
   summary: ListeningReportSummary | null | undefined,
   fallbackMonth: MonthOption,
+  locale: AppLocale = "zh-CN",
 ): ListeningReportNarrative {
   const period = getReportPeriod(summary);
   const { month, year } = getReportDate(summary, fallbackMonth);
-  const monthName = getMonthName(month);
+  const monthName = getLocalizedMonthName(month, locale);
 
   if (period === "week") {
     return {
-      achievementLabel: getAchievementLabel(period, summary),
-      dateLabel: getDateLabel(period, summary, fallbackMonth),
-      dominantTimeOfDay: getDominantTimeOfDay(summary),
-      durationLabel: getDurationLabel(summary),
-      eyebrow: "这一周的听歌回顾",
-      headline: "这一周，你和音乐一起把日子过得有声。",
-      subtitle: getWeekSubtitle(summary),
+      achievementLabel: getAchievementLabel(period, summary, locale),
+      dateLabel: getDateLabel(period, summary, fallbackMonth, locale),
+      dominantTimeOfDay: getDominantTimeOfDay(summary, locale),
+      durationLabel: getDurationLabel(summary, locale),
+      eyebrow: translate(locale, "library.listeningReport.narrative.eyebrow.week"),
+      headline: translate(locale, "library.listeningReport.narrative.headline.week"),
+      subtitle: getWeekSubtitle(summary, locale),
     };
   }
 
   if (period === "year") {
     return {
-      achievementLabel: getAchievementLabel(period, summary),
-      dateLabel: getDateLabel(period, summary, fallbackMonth),
-      dominantTimeOfDay: getDominantTimeOfDay(summary),
-      durationLabel: getDurationLabel(summary),
-      eyebrow: `${year} 年的听歌回顾`,
-      headline: "这一年，你把日子听成了一首长歌。",
-      subtitle: getYearSubtitle(summary),
+      achievementLabel: getAchievementLabel(period, summary, locale),
+      dateLabel: getDateLabel(period, summary, fallbackMonth, locale),
+      dominantTimeOfDay: getDominantTimeOfDay(summary, locale),
+      durationLabel: getDurationLabel(summary, locale),
+      eyebrow: translate(locale, "library.listeningReport.narrative.eyebrow.year", { year }),
+      headline: translate(locale, "library.listeningReport.narrative.headline.year"),
+      subtitle: getYearSubtitle(summary, locale),
     };
   }
 
   return {
-    achievementLabel: getAchievementLabel(period, summary),
-    dateLabel: getDateLabel(period, summary, fallbackMonth),
-    dominantTimeOfDay: getDominantTimeOfDay(summary),
-    durationLabel: getDurationLabel(summary),
-    eyebrow: `${year}年${monthName}的声音档案`,
-    headline: `${monthName}，你把时间听成了自己的形状`,
-    subtitle: getMonthSubtitle(summary, year, month),
+    achievementLabel: getAchievementLabel(period, summary, locale),
+    dateLabel: getDateLabel(period, summary, fallbackMonth, locale),
+    dominantTimeOfDay: getDominantTimeOfDay(summary, locale),
+    durationLabel: getDurationLabel(summary, locale),
+    eyebrow: translate(locale, "library.listeningReport.narrative.eyebrow.month", {
+      month: monthName,
+      year,
+    }),
+    headline: translate(locale, "library.listeningReport.narrative.headline.month", {
+      month: monthName,
+    }),
+    subtitle: getMonthSubtitle(summary, year, month, locale),
   };
 }
 
@@ -314,167 +373,228 @@ function generatePersonalizedOutroNarrative(
   period: ListeningReportPeriod,
   summary: ListeningReportSummary | null | undefined,
   dateInfo: { month: number; monthName: string; year: number },
+  locale: AppLocale,
 ): { quote: string; subQuote: string } {
   const topSongName = summary?.topSong?.title?.trim();
   const topArtistName =
     summary?.topArtist?.title?.trim() || summary?.topArtistsList[0]?.artistName?.trim();
   const topGenre =
     summary?.topStyle?.genreName?.trim() || summary?.topStylesList[0]?.genreName?.trim();
-  const timeOfDay = getDominantTimeOfDay(summary);
-  const timeLabel = timeOfDay.label || "每个时刻";
+  const timeOfDay = getDominantTimeOfDay(summary, locale);
+  const timeLabel =
+    timeOfDay.label ||
+    translate(locale, "library.listeningReport.narrative.timeOfDay.fallback.label");
   const timePeriod = timeOfDay.period;
   const isNight = timePeriod === "night" || timePeriod === "deep_night";
   const isMorning = timePeriod === "morning" || timePeriod === "early_morning";
   const isAfternoon = timePeriod === "afternoon" || timePeriod === "noon";
   const activeDays = summary?.activeDays ?? 0;
 
-  // 1. 周报（Week）
+  // 1. Week
   if (period === "week") {
-    const quote = "旋律把日子过得有声，下一周见。";
+    const quote = translate(locale, "library.listeningReport.narrative.outro.weekQuote");
 
-    // 结合代表歌曲 + 歌手
     if (topSongName && topArtistName) {
       if (isNight) {
         return {
           quote,
-          subQuote: `夜深人静的时刻，耳机里循环的《${topSongName}》替你收拢了许多心绪。感谢${topArtistName}的歌声，让这一周有了安稳的落点。`,
+          subQuote: translate(
+            locale,
+            "library.listeningReport.narrative.outro.weekSongArtistNight",
+            { artist: topArtistName, song: topSongName },
+          ),
         };
       }
       if (isMorning) {
         return {
           quote,
-          subQuote: `清晨与上午的晨光里，伴着《${topSongName}》与${topArtistName}的歌声，你把这一周的日常过得格外有声。生活往前走，音乐一直在身边。`,
+          subQuote: translate(
+            locale,
+            "library.listeningReport.narrative.outro.weekSongArtistMorning",
+            { artist: topArtistName, song: topSongName },
+          ),
         };
       }
       if (isAfternoon) {
         return {
           quote,
-          subQuote: `午后漫过窗台的阳光里，${topArtistName}的《${topSongName}》替你把快节奏的日子慢慢调松。生活向前，好声音一直都在。`,
+          subQuote: translate(
+            locale,
+            "library.listeningReport.narrative.outro.weekSongArtistAfternoon",
+            { artist: topArtistName, song: topSongName },
+          ),
         };
       }
       return {
         quote,
-        subQuote: `伴着${topArtistName}的歌声与一再播放的《${topSongName}》，这一周的日常有了专属的温暖注脚。下一周，继续有声。`,
+        subQuote: translate(
+          locale,
+          "library.listeningReport.narrative.outro.weekSongArtistDefault",
+          { artist: topArtistName, song: topSongName },
+        ),
       };
     }
 
-    // 结合代表歌手 + 音乐风格/时段
     if (topArtistName && topGenre) {
       if (isNight) {
         return {
           quote,
-          subQuote: `深夜的静谧里，${topArtistName}的${topGenre}旋律替你收拢了一整天的疲惫与思绪。生活往前走，好声音始终陪在身边。`,
+          subQuote: translate(
+            locale,
+            "library.listeningReport.narrative.outro.weekArtistGenreNight",
+            { artist: topArtistName, genre: topGenre },
+          ),
         };
       }
       return {
         quote,
-        subQuote: `${timeLabel}的轻快时光，伴着${topArtistName}的歌声与${topGenre}的节拍，替你把这一周的日常过得格外有声。下一周见。`,
+        subQuote: translate(
+          locale,
+          "library.listeningReport.narrative.outro.weekArtistGenreDefault",
+          { artist: topArtistName, genre: topGenre, timeLabel },
+        ),
       };
     }
 
-    // 结合音乐风格 + 时段
     if (topGenre) {
       if (isNight) {
         return {
           quote,
-          subQuote: `深夜的微光与${topGenre}的流淌旋律，替你收拢了这一周奔波的心绪。音乐一直在，好声音一直在身边。`,
+          subQuote: translate(locale, "library.listeningReport.narrative.outro.weekGenreNight", {
+            genre: topGenre,
+          }),
         };
       }
       return {
         quote,
-        subQuote: `${timeLabel}的轻快时光，伴着${topGenre}律动的节拍，替你把这一周的日常过得格外有声。生活往前走，音乐一直在身边。`,
+        subQuote: translate(locale, "library.listeningReport.narrative.outro.weekGenreDefault", {
+          genre: topGenre,
+          timeLabel,
+        }),
       };
     }
 
-    // 结合全勤/高活跃天数
     if (activeDays >= 7) {
       return {
         quote,
-        subQuote: `整整 7 天里，音乐从未在你的生活里缺席。那些熟悉的旋律一直陪你把平凡的日常过得有声有色。下一周见。`,
+        subQuote: translate(locale, "library.listeningReport.narrative.outro.weekFullAttendance"),
       };
     }
 
     return {
       quote,
-      subQuote: `${timeLabel}的微光与流动的旋律，替你把这一周的日常过得格外有声。生活往前走，音乐一直在身边。`,
+      subQuote: translate(locale, "library.listeningReport.narrative.outro.weekDefault", {
+        timeLabel,
+      }),
     };
   }
 
-  // 2. 月报（Month）
+  // 2. Month
   if (period === "month") {
-    const quote = "每个月，都是一段独特的声响记忆。";
-    const monthName = dateInfo.monthName;
+    const quote = translate(locale, "library.listeningReport.narrative.outro.monthQuote");
+    const { monthName } = dateInfo;
 
     if (topArtistName && topSongName) {
       return {
         quote,
-        subQuote: `${monthName}的日子里，${topArtistName}的《${topSongName}》最常替你留住片刻属于自己的时间。下个月，继续在歌声里相遇。`,
+        subQuote: translate(locale, "library.listeningReport.narrative.outro.monthArtistSong", {
+          artist: topArtistName,
+          month: monthName,
+          song: topSongName,
+        }),
       };
     }
 
     if (topArtistName && topGenre) {
       return {
         quote,
-        subQuote: `${monthName}的时光里，${topArtistName}的歌声与${topGenre}的旋律，已化作这一程生活独特的底色。下个月，继续在歌声里相见。`,
+        subQuote: translate(locale, "library.listeningReport.narrative.outro.monthArtistGenre", {
+          artist: topArtistName,
+          genre: topGenre,
+          month: monthName,
+        }),
       };
     }
 
     if (topGenre) {
       return {
         quote,
-        subQuote: `${monthName}的${timeLabel}与${topGenre}，已化作这一程生活里独特的底色。下个月，继续在歌声里相遇。`,
+        subQuote: translate(locale, "library.listeningReport.narrative.outro.monthGenre", {
+          genre: topGenre,
+          month: monthName,
+          timeLabel,
+        }),
       };
     }
 
     return {
       quote,
-      subQuote: `${monthName}的每一个音乐瞬间，都已化作生活里独特的底色。下个月，继续在歌声里相遇。`,
+      subQuote: translate(locale, "library.listeningReport.narrative.outro.monthDefault", {
+        month: monthName,
+      }),
     };
   }
 
-  // 3. 年报（Year）
-  const quote = "一整年的声响，都是时光给你的回信。";
+  // 3. Year
+  const quote = translate(locale, "library.listeningReport.narrative.outro.yearQuote");
   if (topArtistName && topSongName) {
     return {
       quote,
-      subQuote: `在这一年奔波与驻足的旅途中，《${topSongName}》与${topArtistName}的歌声始终在耳边陪伴。新的一年，愿好歌常伴。`,
+      subQuote: translate(locale, "library.listeningReport.narrative.outro.yearArtistSong", {
+        artist: topArtistName,
+        song: topSongName,
+      }),
     };
   }
 
   if (topGenre) {
     return {
       quote,
-      subQuote: `在 ${dateInfo.year} 年的每一段旅途中，${topGenre}与那些熟悉的旋律始终替你记下生活的真实回声。新的一年，愿旋律常在。`,
+      subQuote: translate(locale, "library.listeningReport.narrative.outro.yearGenre", {
+        genre: topGenre,
+        year: dateInfo.year,
+      }),
     };
   }
 
   return {
     quote,
-    subQuote: `在 ${dateInfo.year} 年的每一段旅途中，感谢那些熟悉的旋律，始终替你记下生活的真实回声。新的一年，愿好歌常伴。`,
+    subQuote: translate(locale, "library.listeningReport.narrative.outro.yearDefault", {
+      year: dateInfo.year,
+    }),
   };
 }
 
 export function buildListeningReportFooterSummary(
   summary: ListeningReportSummary | null | undefined,
   fallbackMonth: MonthOption,
+  locale: AppLocale = "zh-CN",
 ): ListeningReportFooterSummary {
   const period = getReportPeriod(summary);
   const { month, year } = getReportDate(summary, fallbackMonth);
-  const monthName = getMonthName(month);
+  const monthName = getLocalizedMonthName(month, locale);
 
-  const { quote, subQuote } = generatePersonalizedOutroNarrative(period, summary, {
-    month,
-    monthName,
-    year,
-  });
+  const { quote, subQuote } = generatePersonalizedOutroNarrative(
+    period,
+    summary,
+    {
+      month,
+      monthName,
+      year,
+    },
+    locale,
+  );
 
   let brandingText = "";
   if (period === "week") {
-    brandingText = `Scopify 声音周报 · ${year}年`;
+    brandingText = translate(locale, "library.listeningReport.narrative.branding.week", { year });
   } else if (period === "year") {
-    brandingText = `Scopify 声音年报 · ${year}年度声音印记`;
+    brandingText = translate(locale, "library.listeningReport.narrative.branding.year", { year });
   } else {
-    brandingText = `Scopify 声音月报 · ${year}年${month}月`;
+    brandingText = translate(locale, "library.listeningReport.narrative.branding.month", {
+      month: locale === "en-US" ? monthName : month,
+      year,
+    });
   }
 
   const coverUrl = summary?.topSong?.imageUrl || summary?.wallpaperUrls[0] || null;
@@ -487,15 +607,18 @@ export function buildListeningReportFooterSummary(
   };
 }
 
-export function buildTopSongSentiment(summary: ListeningReportSummary | null | undefined): string {
-  const dominantTime = getDominantTimeOfDay(summary);
+export function buildTopSongSentiment(
+  summary: ListeningReportSummary | null | undefined,
+  locale: AppLocale = "zh-CN",
+): string {
+  const dominantTime = getDominantTimeOfDay(summary, locale);
   if (dominantTime.period === "night" || dominantTime.period === "deep_night") {
-    return "在万籁俱寂的夜色里，它最常替你收拢心绪。";
+    return translate(locale, "library.listeningReport.narrative.sentiment.night");
   }
   if (dominantTime.period === "early_morning" || dominantTime.period === "morning") {
-    return "在这个时间里，它总是在第一时间唤醒你的情绪。";
+    return translate(locale, "library.listeningReport.narrative.sentiment.morning");
   }
-  return "在这个时间里，它是你最熟悉不过的声音与归宿。";
+  return translate(locale, "library.listeningReport.narrative.sentiment.default");
 }
 
 export function extractHeroCovers(summary: ListeningReportSummary | null | undefined): string[] {

@@ -89,11 +89,18 @@ export function FoliaPresentationSurface({
 
   if (!layers.background && !layers.lyrics) return null;
 
+  const songDurationSeconds =
+    bridge.durationSeconds > 0
+      ? bridge.durationSeconds
+      : track?.durationMs
+        ? track.durationMs / 1_000
+        : undefined;
   const sharedProps = {
     alwaysShowBackButton: false,
     background: lyricBackground,
     backgroundStaticMode: staticMode,
     coverUrl: track?.artworkUrl ?? null,
+    songDurationSeconds,
     songTitle: track?.title ?? null,
     isDaylight,
     onBack,
@@ -154,6 +161,7 @@ export function FoliaPresentationSurface({
           songTitle={track?.title ?? null}
           songArtist={track?.artistNames.join(", ") ?? null}
           songAlbum={track?.albumTitle ?? null}
+          songDurationSeconds={songDurationSeconds}
           coverUrl={track?.artworkUrl ?? null}
           seed={sharedProps.seed}
           staticMode={staticMode}
@@ -174,14 +182,14 @@ export function FoliaPresentationSurface({
           subtitleContentMode={settings.subtitleContentMode}
           paused={!bridge.isPlaying}
           onBack={onBack}
-          cappellaCustomAvatarImages={assets.cappellaCustomAvatarImages}
-          cappellaCustomEmojiImages={assets.cappellaCustomEmojiImages}
           monetPortraitImage={assets.monetPortraitImage}
           onLyricLineSeek={onLyricLineSeek}
           visualizerTunings={settings.tunings}
           onCladdaghTuningChange={(patch) => settings.patchTuning("claddagh", patch)}
+          onHuayuTuningChange={(patch) => settings.patchTuning("huayu", patch)}
           onMonetTuningChange={(patch) => settings.patchTuning("monet", patch)}
           onMachiTuningChange={(patch) => settings.patchTuning("machi", patch)}
+          onWenflashTuningChange={(patch) => settings.patchTuning("wenflash", patch)}
         />
       ) : (
         <VisualizerShell

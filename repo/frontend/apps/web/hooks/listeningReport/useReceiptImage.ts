@@ -2,6 +2,7 @@
 
 import { domToCanvas } from "modern-screenshot";
 import { useState, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 const EXPORT_SCALE = 3;
@@ -39,6 +40,7 @@ function toBlob(canvas: HTMLCanvasElement) {
  * print-in clip and glare, so the image is always the flat, fully printed slip.
  */
 export function useReceiptImage(paper: RefObject<HTMLElement | null>, fileName: string) {
+  const { t } = useTranslation();
   const [isExporting, setIsExporting] = useState(false);
 
   async function render() {
@@ -64,7 +66,7 @@ export function useReceiptImage(paper: RefObject<HTMLElement | null>, fileName: 
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       console.error("[ListeningReport] receipt export failed", error);
-      toast.error("小票图片生成失败，请稍后再试");
+      toast.error(t("library.listeningReport.receipt.exportFailed"));
     } finally {
       setIsExporting(false);
     }
@@ -90,7 +92,7 @@ export function useReceiptImage(paper: RefObject<HTMLElement | null>, fileName: 
       }
       // Desktop browsers and Electron have no file share sheet: hand the image to the clipboard.
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      toast.success("小票图片已复制，粘贴即可发送给朋友");
+      toast.success(t("library.listeningReport.receipt.copiedToClipboard"));
     });
 
   return { isExporting, save, share };

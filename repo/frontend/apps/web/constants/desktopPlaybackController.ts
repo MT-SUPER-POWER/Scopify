@@ -16,7 +16,7 @@ export const DESKTOP_FOLIA_VISUALIZER_OPTIONS = [
   { labelKey: "folia.ui.visualizerCladdagh", value: "claddagh" },
   { labelKey: "folia.ui.visualizerMonet", value: "monet" },
   { labelKey: "folia.ui.visualizerPendolo", value: "pendolo" },
-  { labelKey: "folia.ui.visualizerCappella", value: "cappella" },
+  { labelKey: "folia.ui.visualizerHuayu", value: "huayu" },
   { labelKey: "folia.ui.visualizerDiorama", value: "diorama" },
   { labelKey: "folia.ui.visualizerSonnet", value: "sonnet" },
   { labelKey: "folia.ui.visualizerStill", value: "still" },
@@ -26,6 +26,9 @@ export const DESKTOP_FOLIA_VISUALIZER_OPTIONS = [
   { labelKey: "folia.ui.visualizerNebbia", value: "nebbia" },
   { labelKey: "folia.ui.visualizerMetaphor", value: "metaphor" },
   { labelKey: "folia.ui.visualizerPrisma", value: "prisma" },
+  { labelKey: "folia.ui.visualizerRoom", value: "room" },
+  { labelKey: "folia.ui.visualizerPoem", value: "poem" },
+  { labelKey: "folia.ui.visualizerWenflash", value: "wenflash" },
 ] as const satisfies readonly { labelKey: string; value: LyricVisualizerMode }[];
 
 export const DESKTOP_FOLIA_BACKGROUND_OPTIONS = [

@@ -9,7 +9,7 @@ import {
   PiCirclesThree,
   PiFrameCorners,
   PiMetronome,
-  PiMicrophoneStage,
+  PiChatCircleDots,
   PiCube,
   PiFlower,
   PiTextT,
@@ -25,6 +25,7 @@ import {
   PiShootingStar,
   PiStorefront,
   PiCloudRain,
+  PiLightning,
 } from "react-icons/pi";
 import type { IconType } from "react-icons";
 import type { LyricVisualizerMode } from "@/types/lyrics/model";
@@ -39,7 +40,7 @@ export const FOLIA_VISUALIZER_ICONS: Record<LyricVisualizerMode, IconType> = {
   claddagh: PiCirclesThree,
   monet: PiFrameCorners,
   pendolo: PiMetronome,
-  cappella: PiMicrophoneStage,
+  huayu: PiChatCircleDots,
   diorama: PiCube,
   sonnet: PiFlower,
   still: PiTextT,
@@ -48,6 +49,9 @@ export const FOLIA_VISUALIZER_ICONS: Record<LyricVisualizerMode, IconType> = {
   machi: PiStorefront,
   nebbia: PiCloudRain,
   prisma: PiSparkle,
+  room: PiCube,
+  poem: PiWaveform,
+  wenflash: PiLightning,
 };
 
 const visualizerIconsByCommand = new Map(

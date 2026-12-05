@@ -1,17 +1,4 @@
-export const LISTENING_REPORT_MONTH_NAMES = [
-  "一月",
-  "二月",
-  "三月",
-  "四月",
-  "五月",
-  "六月",
-  "七月",
-  "八月",
-  "九月",
-  "十月",
-  "十一月",
-  "十二月",
-] as const;
+import type { TranslationKey } from "@/lib/i18n";
 
 export const LISTENING_REPORT_ORDERED_PERIOD_KEYS = [
   "early_morning",
@@ -22,14 +9,41 @@ export const LISTENING_REPORT_ORDERED_PERIOD_KEYS = [
   "deep_night",
 ] as const;
 
-export const LISTENING_REPORT_TIME_OF_DAY_META = {
-  afternoon: { label: "下午", order: 3, timeRange: "14:00 - 18:00" },
-  deep_night: { label: "深夜", order: 5, timeRange: "23:00 - 05:00" },
-  early_morning: { label: "清晨", order: 0, timeRange: "05:00 - 09:00" },
-  morning: { label: "早晨", order: 1, timeRange: "09:00 - 12:00" },
-  night: { label: "夜晚", order: 4, timeRange: "18:00 - 23:00" },
-  noon: { label: "中午", order: 2, timeRange: "12:00 - 14:00" },
-} as const;
+export const LISTENING_REPORT_TIME_OF_DAY_META: Record<
+  (typeof LISTENING_REPORT_ORDERED_PERIOD_KEYS)[number],
+  { labelKey: TranslationKey; order: number; timeRange: string }
+> = {
+  afternoon: {
+    labelKey: "library.listeningReport.timeOfDayShort.afternoon",
+    order: 3,
+    timeRange: "14:00 - 18:00",
+  },
+  deep_night: {
+    labelKey: "library.listeningReport.timeOfDayShort.deep_night",
+    order: 5,
+    timeRange: "23:00 - 05:00",
+  },
+  early_morning: {
+    labelKey: "library.listeningReport.timeOfDayShort.early_morning",
+    order: 0,
+    timeRange: "05:00 - 09:00",
+  },
+  morning: {
+    labelKey: "library.listeningReport.timeOfDayShort.morning",
+    order: 1,
+    timeRange: "09:00 - 12:00",
+  },
+  night: {
+    labelKey: "library.listeningReport.timeOfDayShort.night",
+    order: 4,
+    timeRange: "18:00 - 23:00",
+  },
+  noon: {
+    labelKey: "library.listeningReport.timeOfDayShort.noon",
+    order: 2,
+    timeRange: "12:00 - 14:00",
+  },
+};
 
 export const LISTENING_REPORT_PILLAR_HEIGHTS: Record<number, number> = {
   0: 0,
