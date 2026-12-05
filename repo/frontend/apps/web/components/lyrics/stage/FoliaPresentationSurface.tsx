@@ -182,12 +182,11 @@ export function FoliaPresentationSurface({
           subtitleContentMode={settings.subtitleContentMode}
           paused={!bridge.isPlaying}
           onBack={onBack}
-          cappellaCustomAvatarImages={assets.cappellaCustomAvatarImages}
-          cappellaCustomEmojiImages={assets.cappellaCustomEmojiImages}
           monetPortraitImage={assets.monetPortraitImage}
           onLyricLineSeek={onLyricLineSeek}
           visualizerTunings={settings.tunings}
           onCladdaghTuningChange={(patch) => settings.patchTuning("claddagh", patch)}
+          onHuayuTuningChange={(patch) => settings.patchTuning("huayu", patch)}
           onMonetTuningChange={(patch) => settings.patchTuning("monet", patch)}
           onMachiTuningChange={(patch) => settings.patchTuning("machi", patch)}
         />

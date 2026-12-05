@@ -40,8 +40,6 @@ export function FoliaStyleThumbnail({ mode, theme, assets }: FoliaStyleThumbnail
           visualizerTunings={tunings}
           songDurationSeconds={FOLIA_SETTINGS_PREVIEW_DURATION_SECONDS}
           coverUrl={FOLIA_SETTINGS_PREVIEW_CONTENT.coverUrl}
-          cappellaCustomAvatarImages={assets.cappellaCustomAvatarImages}
-          cappellaCustomEmojiImages={assets.cappellaCustomEmojiImages}
           monetPortraitImage={assets.monetPortraitImage}
         />
       </span>

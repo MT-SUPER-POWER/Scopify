@@ -3,14 +3,19 @@ import type { Line } from "@/components/lyrics/folia/src/types";
 import { hasVisualizerTuningMode } from "@/components/lyrics/folia/src/components/visualizer/tuningRegistry";
 import { normalizeFoliaStageSettings } from "@/lib/lyrics/foliaStageSettings";
 import { extractZiluxKeywords, matchZiluxKeyword } from "@/lib/lyrics/zilux/keywords";
+import {
+  buildHuayuShapeSequence,
+  DEFAULT_HUAYU_TUNING,
+  normalizeHuayuTuning,
+} from "@/lib/lyrics/zilux/huayuTuning";
 import { poemActiveIndex, poemCamera } from "@/lib/lyrics/zilux/poemMotion";
 import { DEFAULT_POEM_TUNING, normalizePoemTuning } from "@/lib/lyrics/zilux/poemTuning";
 import { DEFAULT_ROOM_TUNING, normalizeRoomTuning } from "@/lib/lyrics/zilux/roomTuning";
 import { adaptFoliaLinesToZiluxSong, normalizeAudioEnergy } from "@/lib/lyrics/zilux/songAdapter";
 
 describe("Zilux visualizers registration", () => {
-  it("registers room and poem in tuning registry", () => {
-    for (const mode of ["room", "poem"] as const) {
+  it("registers huayu, room, and poem in tuning registry", () => {
+    for (const mode of ["huayu", "room", "poem"] as const) {
       expect(hasVisualizerTuningMode(mode)).toBe(true);
     }
   });
@@ -162,22 +167,53 @@ describe("Zilux tuning & stage settings normalization", () => {
       silkIntensity: 1.5,
       lineSpacing: 0.75,
     });
+    expect(
+      normalizeHuayuTuning({
+        fontScale: 9,
+        visibleCount: 1,
+        bubbleStyle: "invalid",
+        avatarLeftText: "话语测试",
+        avatarLeftImage: "http://evil.example/a.png",
+        randomShapes: undefined,
+      }),
+    ).toEqual({
+      ...DEFAULT_HUAYU_TUNING,
+      fontScale: 1.7,
+      visibleCount: 3,
+      avatarLeftText: "话语",
+      avatarLeftImage: "",
+      randomShapes: true,
+    });
   });
 
-  it("persists and normalizes room and poem modes inside FoliaStageSettings", () => {
+  it("generates deterministic huayu shape sequences from randomShapes pool", () => {
+    const seqA = buildHuayuShapeSequence(DEFAULT_HUAYU_TUNING, 8, () => 0.42);
+    const seqB = buildHuayuShapeSequence(DEFAULT_HUAYU_TUNING, 8, () => 0.42);
+    expect(seqA).toHaveLength(8);
+    expect(seqA).toEqual(seqB);
+  });
+
+  it("persists and normalizes huayu, room, and poem modes and migrates legacy cappella", () => {
     const normalized = normalizeFoliaStageSettings({
-      mode: "room",
+      mode: "huayu",
       tunings: {
+        huayu: { bubbleStyle: "cream", visibleCount: 8, chatWindow: false },
         room: { preset: "sakura", spread: 1.3 },
         poem: { paletteMode: "theme", glow: 1.1 },
       },
     });
 
-    expect(normalized.mode).toBe("room");
+    expect(normalized.mode).toBe("huayu");
+    expect(normalized.tunings.huayu?.bubbleStyle).toBe("cream");
+    expect(normalized.tunings.huayu?.visibleCount).toBe(8);
+    expect(normalized.tunings.huayu?.chatWindow).toBe(false);
     expect(normalized.tunings.room?.preset).toBe("sakura");
     expect(normalized.tunings.room?.spread).toBe(1.3);
     expect(normalized.tunings.poem?.paletteMode).toBe("theme");
     expect(normalized.tunings.poem?.glow).toBe(1.1);
+
+    const legacyCappella = normalizeFoliaStageSettings({ mode: "cappella" });
+    expect(legacyCappella.mode).toBe("huayu");
 
     const legacyVinyl = normalizeFoliaStageSettings({ mode: "vinyl" });
     expect(legacyVinyl.mode).toBe("classic");

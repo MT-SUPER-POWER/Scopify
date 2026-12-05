@@ -10,7 +10,7 @@ export const FOLIA_VISUALIZER_DESCRIPTIONS: Record<LyricVisualizerMode, string> 
   claddagh: "围绕歌词构建的环形演出",
   monet: "封面、立绘与歌词的组合画面",
   pendolo: "摆动节奏与动态歌词",
-  cappella: "头像、表情与歌词的组合演出",
+  huayu: "聊天记录与逐字跟唱气泡，支持待播列表与实时互动输入",
   diorama: "场景式空间歌词演出",
   sonnet: "多层色彩与歌词视觉效果",
   still: "静态歌词排版",

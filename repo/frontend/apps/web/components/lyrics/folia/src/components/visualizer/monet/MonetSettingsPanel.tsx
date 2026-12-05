@@ -342,7 +342,7 @@ export const MonetSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
           className="text-xs font-semibold tracking-wider uppercase opacity-65"
           style={{ color: theme.accentColor }}
         >
-          {t("folia.options.cappellaAvatarSource")}
+          {t("folia.options.monetPortraitSection")}
         </div>
 
         <PresetGroup

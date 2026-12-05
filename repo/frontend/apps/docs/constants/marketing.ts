@@ -77,7 +77,7 @@ export const LANDING_VISUALIZER_MODES: readonly LandingVisualizerMode[] = [
   { label: "浮名", value: "fume" },
   { label: "回环", value: "claddagh" },
   { label: "档案", value: "archive" },
-  { label: "群唱", value: "cappella" },
+  { label: "话语", value: "huayu" },
   { label: "时计", value: "pendolo" },
   { label: "莫奈", value: "monet" },
   { label: "雾笺", value: "nebbia" },

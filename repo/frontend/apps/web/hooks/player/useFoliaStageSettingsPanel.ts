@@ -7,12 +7,12 @@ import { DEFAULT_PRISMA_TUNING } from "@/types/lyrics/prisma/model";
 
 import {
   DEFAULT_CADENZA_TUNING,
-  DEFAULT_CAPPELLA_TUNING,
   DEFAULT_CLASSIC_TUNING,
   DEFAULT_CLADDAGH_TUNING,
   DEFAULT_DIORAMA_TUNING,
   DEFAULT_FUME_TUNING,
   DEFAULT_HANABI_TUNING,
+  DEFAULT_HUAYU_TUNING,
   DEFAULT_MACHI_TUNING,
   DEFAULT_NEBBIA_TUNING,
   DEFAULT_MONET_TUNING,
@@ -169,11 +169,9 @@ export function useFoliaStageSettingsPanel(
     backgroundConfig: { ...settings.background, customImage: assets.monetBackgroundImage },
     builtinFontOptions,
     cadenzaTuning: settings.tunings.cadenza ?? DEFAULT_CADENZA_TUNING,
-    cappellaCustomAvatarImages: assets.cappellaCustomAvatarImages,
-    cappellaCustomEmojiImages: assets.cappellaCustomEmojiImages,
-    cappellaTuning: settings.tunings.cappella ?? DEFAULT_CAPPELLA_TUNING,
     classicTuning: settings.tunings.classic ?? DEFAULT_CLASSIC_TUNING,
     claddaghTuning: settings.tunings.claddagh ?? DEFAULT_CLADDAGH_TUNING,
+    huayuTuning: settings.tunings.huayu ?? DEFAULT_HUAYU_TUNING,
     controlCardBg: "var(--st-card)",
     dioramaTuning: settings.tunings.diorama ?? DEFAULT_DIORAMA_TUNING,
     fontScale: settings.fontScale,
@@ -188,8 +186,6 @@ export function useFoliaStageSettingsPanel(
     prismaTuning: settings.tunings.prisma ?? DEFAULT_PRISMA_TUNING,
     hideTranslationSubtitle: settings.hideTranslationSubtitle,
     isDaylight,
-    isLoadingCappellaCustomAvatarPack: assets.isLoadingCappellaCustomAvatarPack,
-    isLoadingCappellaCustomEmojiPack: assets.isLoadingCappellaCustomEmojiPack,
     isLoadingMonetPortraitImage: assets.isLoadingMonetPortraitImage,
     monetPortraitImage: assets.monetPortraitImage,
     monetTuning: settings.tunings.monet ?? DEFAULT_MONET_TUNING,
@@ -200,10 +196,8 @@ export function useFoliaStageSettingsPanel(
     temperaTuning: settings.tunings.tempera ?? DEFAULT_TEMPERA_TUNING,
     onCadenzaTuningChange: (patch: Partial<typeof DEFAULT_CADENZA_TUNING>) =>
       settings.patchTuning("cadenza", patch),
-    onCappellaTuningChange: (patch: Partial<typeof DEFAULT_CAPPELLA_TUNING>) =>
-      settings.patchTuning("cappella", patch),
-    onClearCappellaCustomAvatar: assets.clearCappellaCustomAvatar,
-    onClearCappellaCustomEmojiPack: assets.clearCappellaCustomEmojiPack,
+    onHuayuTuningChange: (patch: Partial<typeof DEFAULT_HUAYU_TUNING>) =>
+      settings.patchTuning("huayu", patch),
     onClearMonetPortraitImage: assets.clearMonetPortraitImage,
     onClassicTuningChange: (patch: Partial<typeof DEFAULT_CLASSIC_TUNING>) =>
       settings.patchTuning("classic", patch),
@@ -232,8 +226,6 @@ export function useFoliaStageSettingsPanel(
       settings.patchTuning("metaphor", patch),
     onPrismaTuningChange: (patch: Partial<typeof DEFAULT_PRISMA_TUNING>) =>
       settings.patchTuning("prisma", patch),
-    onImportCappellaCustomAvatar: assets.importCappellaCustomAvatar,
-    onImportCappellaCustomEmojiPack: assets.importCappellaCustomEmojiPack,
     onMonetTuningChange: (patch: Partial<typeof DEFAULT_MONET_TUNING>) =>
       settings.patchTuning("monet", patch),
     onPartitaTuningChange: (patch: Partial<typeof DEFAULT_PARTITA_TUNING>) =>

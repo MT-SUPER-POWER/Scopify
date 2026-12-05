@@ -1,11 +1,11 @@
 import {
   DEFAULT_CADENZA_TUNING,
-  DEFAULT_CAPPELLA_TUNING,
   DEFAULT_CLASSIC_TUNING,
   DEFAULT_CLADDAGH_TUNING,
   DEFAULT_DIORAMA_TUNING,
   DEFAULT_FUME_TUNING,
   DEFAULT_HANABI_TUNING,
+  DEFAULT_HUAYU_TUNING,
   DEFAULT_LATENT_BACKGROUND_TUNING,
   DEFAULT_MACHI_TUNING,
   DEFAULT_MONET_BACKGROUND_TUNING,
@@ -33,6 +33,7 @@ import { DEFAULT_METAPHOR_TUNING, normalizeMetaphorTuning } from "@/lib/lyrics/m
 import { normalizePrismaTuning } from "@/lib/lyrics/prisma/tuning";
 import { DEFAULT_PRISMA_TUNING } from "@/types/lyrics/prisma/model";
 import { normalizeNebbiaTuning } from "@/components/lyrics/folia/src/components/visualizer/nebbia/nebbiaTuning";
+import { normalizeHuayuTuning } from "@/lib/lyrics/zilux/huayuTuning";
 import { normalizePoemTuning } from "@/lib/lyrics/zilux/poemTuning";
 import { normalizeRoomTuning } from "@/lib/lyrics/zilux/roomTuning";
 import {
@@ -187,12 +188,12 @@ const STRING_ENUMS = {
   mode: [
     "archive",
     "cadenza",
-    "cappella",
     "claddagh",
     "classic",
     "diorama",
     "fume",
     "hanabi",
+    "huayu",
     "machi",
     "metaphor",
     "monet",
@@ -210,8 +211,6 @@ const STRING_ENUMS = {
   subtitleContentMode: ["translation", "romanization", "both", "none"],
   subtitleFontStyle: ["sans", "serif", "mono"],
   themeVariant: ["dark", "light"],
-  "tunings.cappella.avatarSource": ["cover", "builtin", "color", "custom"],
-  "tunings.cappella.emojiPackSource": ["builtin", "custom"],
   "tunings.diorama.geometryVisibility.mode": ["clouds", "corridor"],
   "tunings.fume.cameraTrackingMode": ["stepped", "smooth"],
   "tunings.hanabi.colorMode": ["theme", "vivid", "mixed"],
@@ -275,12 +274,12 @@ export function createDefaultFoliaStageSettings(): FoliaStageSettings {
     lyricRenderQuality: { ...DEFAULT_LYRIC_RENDER_QUALITY },
     tunings: {
       cadenza: structuredClone(DEFAULT_CADENZA_TUNING),
-      cappella: structuredClone(DEFAULT_CAPPELLA_TUNING),
       classic: structuredClone(DEFAULT_CLASSIC_TUNING),
       claddagh: structuredClone(DEFAULT_CLADDAGH_TUNING),
       diorama: structuredClone(DEFAULT_DIORAMA_TUNING),
       fume: structuredClone(DEFAULT_FUME_TUNING),
       hanabi: structuredClone(DEFAULT_HANABI_TUNING),
+      huayu: structuredClone(DEFAULT_HUAYU_TUNING),
       machi: structuredClone(DEFAULT_MACHI_TUNING),
       metaphor: structuredClone(DEFAULT_METAPHOR_TUNING),
       monet: structuredClone(DEFAULT_MONET_TUNING),
@@ -392,6 +391,10 @@ function normalizeAgainstSchema<T>(candidate: unknown, schema: T, path: string):
 
   if (path === "tunings.nebbia") {
     return (candidate === undefined ? schema : normalizeNebbiaTuning(candidate)) as T;
+  }
+
+  if (path === "tunings.huayu") {
+    return (candidate === undefined ? schema : normalizeHuayuTuning(candidate)) as T;
   }
 
   if (path === "tunings.room") {
@@ -553,6 +556,7 @@ function withLegacyAliases(candidate: unknown): unknown {
       : undefined);
   return {
     ...normalized,
+    mode: normalized.mode === "cappella" ? "huayu" : normalized.mode,
     subtitleContentMode: contentMode,
     subtitleOverlayLayout:
       normalized.subtitleOverlayLayout ??

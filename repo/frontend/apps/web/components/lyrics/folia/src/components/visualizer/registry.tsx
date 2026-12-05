@@ -1,12 +1,12 @@
 import { type VisualizerMode } from "../../types";
 import { type VisualizerEntryModule, type VisualizerRegistryEntry } from "./definition";
 import cadenzaEntry from "./cadenza/entry";
-import cappellaEntry from "./cappella/entry";
 import claddaghEntry from "./claddagh/entry";
 import classicEntry from "./classic/entry";
 import dioramaEntry from "./diorama/entry";
 import fumeEntry from "./fume/entry";
 import hanabiEntry from "./hanabi/entry";
+import huayuEntry from "./huayu/entry";
 import machiEntry from "./machi/entry";
 import metaphorEntry from "./metaphor/entry";
 import monetEntry from "./monet/entry";
@@ -34,12 +34,12 @@ export type {
 const visualizerEntryModules: Record<string, VisualizerEntryModule> = {
   "./archive/entry.tsx": { default: archiveEntry },
   "./cadenza/entry.tsx": { default: cadenzaEntry },
-  "./cappella/entry.tsx": { default: cappellaEntry },
   "./claddagh/entry.tsx": { default: claddaghEntry },
   "./classic/entry.tsx": { default: classicEntry },
   "./diorama/entry.tsx": { default: dioramaEntry },
   "./fume/entry.tsx": { default: fumeEntry },
   "./hanabi/entry.tsx": { default: hanabiEntry },
+  "./huayu/entry.tsx": { default: huayuEntry },
   "./machi/entry.tsx": { default: machiEntry },
   "./metaphor/entry.tsx": { default: metaphorEntry },
   "./monet/entry.tsx": { default: monetEntry },
