@@ -240,7 +240,19 @@ function cloneGitHubRepo(source: string): { repoDir: string; cleanup: () => void
   const tempRoot = mkdtempSync(join(tmpdir(), "scopify-skill-src-"));
   const repoDir = join(tempRoot, "repo");
   const result = Bun.spawnSync(
-    ["git", "clone", "--depth", "1", "--single-branch", cloneUrl, repoDir],
+    [
+      "git",
+      "clone",
+      "-c",
+      "core.autocrlf=false",
+      "-c",
+      "core.eol=lf",
+      "--depth",
+      "1",
+      "--single-branch",
+      cloneUrl,
+      repoDir,
+    ],
     {
       stdout: "pipe",
       stderr: "pipe",
@@ -373,14 +385,18 @@ export function installSkillDirectory(sourceDir: string, destinationDir: string)
   }
 }
 
-function resolveSourceSkillDir(sourceRoot: string, skillPath: string) {
+function resolveSourceSkillDir(sourceRoot: string, name: string, skillPath: string) {
   const relDir = toPosixPath(dirname(skillPath));
   const candidate = relDir === "." ? sourceRoot : join(sourceRoot, relDir);
   const skillMd = join(candidate, "SKILL.md");
-  if (!lstatSync(skillMd, { throwIfNoEntry: false })?.isFile()) {
-    throw new Error(`上游缺少 ${skillPath}`);
+  if (lstatSync(skillMd, { throwIfNoEntry: false })?.isFile()) {
+    return { dir: candidate, resolvedSkillPath: skillPath };
   }
-  return candidate;
+  const relocated = discoverSkillsInDirectory(sourceRoot).find((item) => item.name === name);
+  if (relocated) {
+    return { dir: relocated.directory, resolvedSkillPath: relocated.skillPath };
+  }
+  throw new Error(`上游缺少 ${skillPath}`);
 }
 
 /** Compare local skills/ against skills-lock.json and optionally against upstream sources. */
@@ -470,8 +486,8 @@ export function checkExternalSkills(
       }
 
       try {
-        const upstreamDir = resolveSourceSkillDir(snapshot.dir, item.skillPath);
-        const upstreamHash = computeSkillDirectoryHash(upstreamDir);
+        const resolved = resolveSourceSkillDir(snapshot.dir, name, item.skillPath);
+        const upstreamHash = computeSkillDirectoryHash(resolved.dir);
         const versionChanged =
           item.sourceType === "npm" &&
           snapshot.version !== undefined &&
@@ -516,9 +532,17 @@ export function checkExternalSkills(
   }
 }
 
+export type ExternalSyncOutcome = {
+  updated: Array<{ name: string; hash: string; version?: string }>;
+  failed: Array<{ name: string; error: string }>;
+};
+
 /** Sync or upgrade selected locked external skills into skills/ and update skills-lock.json. */
-export function applyExternalSkillUpdates(root: string, targetNames: readonly string[]) {
-  if (!targetNames.length) return [];
+export function applyExternalSkillUpdates(
+  root: string,
+  targetNames: readonly string[],
+): ExternalSyncOutcome {
+  if (!targetNames.length) return { updated: [], failed: [] };
   const lock = readSkillsLock(root);
   const skillsRoot = join(root, "skills");
   const selected = targetNames.filter((name) => Boolean(lock.skills[name]));
@@ -528,52 +552,66 @@ export function applyExternalSkillUpdates(root: string, targetNames: readonly st
       .map((name) => lock.skills[name].source),
   );
 
-  const clonedRepos = new Map<string, { repoDir: string; cleanup: () => void }>();
-  const updated: Array<{ name: string; hash: string; version?: string }> = [];
+  const clonedRepos = new Map<string, { repoDir?: string; error?: string; cleanup?: () => void }>();
+  const updated: ExternalSyncOutcome["updated"] = [];
+  const failed: ExternalSyncOutcome["failed"] = [];
 
   try {
     for (const source of githubSources) {
-      clonedRepos.set(source, cloneGitHubRepo(source));
+      try {
+        clonedRepos.set(source, cloneGitHubRepo(source));
+      } catch (error) {
+        clonedRepos.set(source, {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     }
 
     for (const name of selected) {
-      if (!isValidSkillName(name)) {
-        throw new Error(`非法 Skill 名称：${name}`);
-      }
-      const entry = lock.skills[name];
-      let sourceRoot: string;
-      let upstreamVersion: string | undefined;
-
-      if (entry.sourceType === "github") {
-        const cloned = clonedRepos.get(entry.source);
-        if (!cloned) throw new Error(`未找到 ${entry.source} 的临时仓库`);
-        sourceRoot = cloned.repoDir;
-      } else {
-        sourceRoot = join(root, "node_modules", ...entry.source.split("/"));
-        const pkgJson = join(sourceRoot, "package.json");
-        if (lstatSync(pkgJson, { throwIfNoEntry: false })?.isFile()) {
-          const parsed = JSON.parse(readFileSync(pkgJson, "utf8")) as { version?: unknown };
-          if (typeof parsed.version === "string") upstreamVersion = parsed.version;
+      try {
+        if (!isValidSkillName(name)) {
+          throw new Error(`非法 Skill 名称：${name}`);
         }
+        const entry = lock.skills[name];
+        let sourceRoot: string;
+        let upstreamVersion: string | undefined;
+
+        if (entry.sourceType === "github") {
+          const cloned = clonedRepos.get(entry.source);
+          if (!cloned || cloned.error || !cloned.repoDir) {
+            throw new Error(cloned?.error ?? `未找到 ${entry.source} 的临时仓库`);
+          }
+          sourceRoot = cloned.repoDir;
+        } else {
+          sourceRoot = join(root, "node_modules", ...entry.source.split("/"));
+          const pkgJson = join(sourceRoot, "package.json");
+          if (lstatSync(pkgJson, { throwIfNoEntry: false })?.isFile()) {
+            const parsed = JSON.parse(readFileSync(pkgJson, "utf8")) as { version?: unknown };
+            if (typeof parsed.version === "string") upstreamVersion = parsed.version;
+          }
+        }
+
+        const resolved = resolveSourceSkillDir(sourceRoot, name, entry.skillPath);
+        const nextHash = computeSkillDirectoryHash(resolved.dir);
+        installSkillDirectory(resolved.dir, join(skillsRoot, name));
+
+        lock.skills[name] = {
+          ...entry,
+          skillPath: resolved.resolvedSkillPath,
+          computedHash: nextHash,
+          ...(upstreamVersion ? { version: upstreamVersion } : {}),
+        };
+        updated.push({ name, hash: nextHash, version: upstreamVersion });
+      } catch (error) {
+        failed.push({ name, error: error instanceof Error ? error.message : String(error) });
       }
-
-      const upstreamDir = resolveSourceSkillDir(sourceRoot, entry.skillPath);
-      const nextHash = computeSkillDirectoryHash(upstreamDir);
-      installSkillDirectory(upstreamDir, join(skillsRoot, name));
-
-      lock.skills[name] = {
-        ...entry,
-        computedHash: nextHash,
-        ...(upstreamVersion ? { version: upstreamVersion } : {}),
-      };
-      updated.push({ name, hash: nextHash, version: upstreamVersion });
     }
 
-    writeSkillsLock(root, lock);
-    return updated;
+    if (updated.length > 0) writeSkillsLock(root, lock);
+    return { updated, failed };
   } finally {
     for (const cloned of clonedRepos.values()) {
-      cloned.cleanup();
+      cloned.cleanup?.();
     }
   }
 }

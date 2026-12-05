@@ -508,8 +508,18 @@ async function syncMissingExternalSkills(tools: ToolTarget[]) {
 
   const s = spinner();
   s.start("正在拉取外部 Skills...");
-  const synced = applyExternalSkillUpdates(root, chosen);
-  s.stop(`已同步 ${synced.length} 个外部 Skills 到 skills/`);
+  const { updated, failed } = applyExternalSkillUpdates(root, chosen);
+  s.stop(`已同步 ${updated.length} 个外部 Skills 到 skills/`);
+
+  if (failed.length) {
+    note(
+      failed.map((item) => `${item.name}: ${item.error}`).join("\n"),
+      "以下外部 Skills 未能同步",
+    );
+  }
+  if (!updated.length) {
+    return outro("未同步任何外部 Skill。");
+  }
 
   const shouldLink = await confirm({
     message: "是否立即把刚同步的 Skills 分配给 AI 工具？",
@@ -518,7 +528,7 @@ async function syncMissingExternalSkills(tools: ToolTarget[]) {
   if (!isCancel(shouldLink) && shouldLink) {
     await distributeSkills(
       tools,
-      synced.map((item) => item.name),
+      updated.map((item) => item.name),
     );
   } else {
     outro("外部 Skills 同步完成。");
@@ -584,8 +594,14 @@ async function checkAndUpgradeExternalSkills() {
 
   const applySpinner = spinner();
   applySpinner.start("正在更新外部 Skills...");
-  const updated = applyExternalSkillUpdates(root, chosen);
+  const { updated, failed } = applyExternalSkillUpdates(root, chosen);
   applySpinner.stop(`已更新 ${updated.length} 个外部 Skills`);
+  if (failed.length) {
+    note(
+      failed.map((item) => `${item.name}: ${item.error}`).join("\n"),
+      "以下外部 Skills 更新失败",
+    );
+  }
   outro("可通过 git diff skills/ 审阅上游变更内容。");
 }
 
@@ -814,13 +830,20 @@ function runSyncCommand() {
     console.log("skills-lock.json 中的外部 Skills 已全部存在于 skills/。");
     return;
   }
-  const synced = applyExternalSkillUpdates(
+  const { updated, failed } = applyExternalSkillUpdates(
     root,
     missing.map((item) => item.name),
   );
-  console.log(
-    `已同步 ${synced.length} 个外部 Skills 到 skills/: ${synced.map((s) => s.name).join(", ")}`,
-  );
+  if (updated.length) {
+    console.log(
+      `已同步 ${updated.length} 个外部 Skills 到 skills/: ${updated.map((s) => s.name).join(", ")}`,
+    );
+  }
+  if (failed.length) {
+    for (const item of failed) {
+      console.warn(`跳过 ${item.name}：${item.error}`);
+    }
+  }
 }
 
 try {
