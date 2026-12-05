@@ -28,7 +28,6 @@ import {
   type TemperaTuning,
   type Theme,
   type TiltTuning,
-  type VinylTuning,
   type VisualizerMode,
 } from "../../types";
 import type { PrismaTuning } from "@/types/lyrics/prisma/model";
@@ -57,7 +56,6 @@ export type VisualizerTuningKind =
   | "metaphor"
   | "prisma"
   | "room"
-  | "vinyl"
   | "poem";
 
 export interface VisualizerSharedProps {
@@ -129,8 +127,6 @@ export interface VisualizerSharedProps {
   onPrismaTuningChange?: (patch: Partial<PrismaTuning>) => void;
   roomTuning?: RoomTuning;
   onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
-  vinylTuning?: VinylTuning;
-  onVinylTuningChange?: (patch: Partial<VinylTuning>) => void;
   poemTuning?: PoemTuning;
   onPoemTuningChange?: (patch: Partial<PoemTuning>) => void;
 }
@@ -192,8 +188,6 @@ export interface VisualizerSettingsPanelProps {
   onPrismaTuningChange?: (patch: Partial<PrismaTuning>) => void;
   roomTuning?: RoomTuning;
   onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
-  vinylTuning?: VinylTuning;
-  onVinylTuningChange?: (patch: Partial<VinylTuning>) => void;
   poemTuning?: PoemTuning;
   onPoemTuningChange?: (patch: Partial<PoemTuning>) => void;
   /** Closes the player panel the controls sit in: for a control that opens something on the player page itself (Machi's viewfinder bar). */
@@ -222,7 +216,6 @@ export interface VisualizerSettingsResetProps {
   resetNebbiaTuning?: () => void;
   resetPrismaTuning?: () => void;
   resetRoomTuning?: () => void;
-  resetVinylTuning?: () => void;
   resetPoemTuning?: () => void;
   setDraftCadenzaTuning?: (tuning: CadenzaTuning) => void;
   setDraftFumeTuning?: (tuning: FumeTuning) => void;
@@ -235,7 +228,6 @@ export interface VisualizerSettingsResetProps {
   setDraftNebbiaTuning?: (tuning: NebbiaTuning) => void;
   setDraftPrismaTuning?: (tuning: PrismaTuning) => void;
   setDraftRoomTuning?: (tuning: RoomTuning) => void;
-  setDraftVinylTuning?: (tuning: VinylTuning) => void;
   setDraftPoemTuning?: (tuning: PoemTuning) => void;
 }
 

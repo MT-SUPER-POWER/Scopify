@@ -27,7 +27,6 @@ export const DESKTOP_FOLIA_VISUALIZER_OPTIONS = [
   { labelKey: "folia.ui.visualizerMetaphor", value: "metaphor" },
   { labelKey: "folia.ui.visualizerPrisma", value: "prisma" },
   { labelKey: "folia.ui.visualizerRoom", value: "room" },
-  { labelKey: "folia.ui.visualizerVinyl", value: "vinyl" },
   { labelKey: "folia.ui.visualizerPoem", value: "poem" },
 ] as const satisfies readonly { labelKey: string; value: LyricVisualizerMode }[];
 

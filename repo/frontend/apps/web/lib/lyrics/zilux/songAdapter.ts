@@ -134,7 +134,7 @@ function adaptWords(line: Line, timeMs: number, durationMs: number): ZiluxWordTi
 
 /**
  * Converts Scopify's Folia Line[] (seconds) and presentation metadata into the
- * millisecond-based ZiluxSongInput consumed by Room, Vinyl, and Poem scenes.
+ * millisecond-based ZiluxSongInput consumed by Room and Poem scenes.
  */
 export function adaptFoliaLinesToZiluxSong(params: AdaptFoliaSongParams): ZiluxSongInput {
   const {

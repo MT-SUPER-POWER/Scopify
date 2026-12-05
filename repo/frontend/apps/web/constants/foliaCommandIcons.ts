@@ -49,7 +49,6 @@ export const FOLIA_VISUALIZER_ICONS: Record<LyricVisualizerMode, IconType> = {
   nebbia: PiCloudRain,
   prisma: PiSparkle,
   room: PiCube,
-  vinyl: PiCirclesThree,
   poem: PiWaveform,
 };
 

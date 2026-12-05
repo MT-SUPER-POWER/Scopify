@@ -16,7 +16,6 @@ import type {
   SonnetTuning,
   TemperaTuning,
   TiltTuning,
-  VinylTuning,
   VisualizerMode,
 } from "../../types";
 import type { MetaphorTuning } from "@/types/lyrics/folia/metaphor";
@@ -41,7 +40,6 @@ import roomTuning from "./room/tuning";
 import sonnetTuning from "./sonnet/tuning";
 import temperaTuning from "./tempera/tuning";
 import tiltTuning from "./tilt/tuning";
-import vinylTuning from "./vinyl/tuning";
 
 // src/components/visualizer/tuningRegistry.ts
 // Pure-data registry for transporting heterogeneous visualizer tuning without importing renderers.
@@ -64,7 +62,6 @@ export interface VisualizerTuningMap {
   nebbia: NebbiaTuning;
   prisma: PrismaTuning;
   room: RoomTuning;
-  vinyl: VinylTuning;
   poem: PoemTuning;
 }
 
@@ -115,7 +112,6 @@ const tuningModules: Record<string, VisualizerTuningModule> = {
   "./sonnet/tuning.ts": { default: sonnetTuning as VisualizerTuningAdapter },
   "./tempera/tuning.ts": { default: temperaTuning as VisualizerTuningAdapter },
   "./tilt/tuning.ts": { default: tiltTuning as VisualizerTuningAdapter },
-  "./vinyl/tuning.ts": { default: vinylTuning as VisualizerTuningAdapter },
 };
 const adapters = Object.values(tuningModules).map((module) => module.default);
 const adaptersByMode = new Map<VisualizerTuningMode, VisualizerTuningAdapter>();

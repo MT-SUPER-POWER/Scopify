@@ -163,14 +163,6 @@ const VISUALIZER_GLYPHS: Record<string, ReactNode> = {
       <path d="M5 16.5l14-3" opacity="0.55" />
     </>
   ),
-  vinyl: (
-    <>
-      <circle cx="12" cy="10" r="6" />
-      <circle cx="12" cy="10" r="1.8" fill="currentColor" stroke="none" />
-      <path d="M18.5 5.5L15 11" opacity="0.65" />
-      <path d="M6 19.5h12" />
-    </>
-  ),
 };
 
 const BACKGROUND_GLYPHS: Record<string, ReactNode> = {

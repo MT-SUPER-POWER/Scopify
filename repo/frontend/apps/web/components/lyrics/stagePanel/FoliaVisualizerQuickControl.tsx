@@ -55,8 +55,6 @@ export function FoliaVisualizerQuickControl({
     onPrismaTuningChange: (patch) => settings.patchTuning("prisma", patch),
     roomTuning: settings.tunings.room,
     onRoomTuningChange: (patch) => settings.patchTuning("room", patch),
-    vinylTuning: settings.tunings.vinyl,
-    onVinylTuningChange: (patch) => settings.patchTuning("vinyl", patch),
     poemTuning: settings.tunings.poem,
     onPoemTuningChange: (patch) => settings.patchTuning("poem", patch),
     onClosePanel,

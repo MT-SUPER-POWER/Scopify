@@ -20,7 +20,6 @@ import {
   DEFAULT_SONNET_TUNING,
   DEFAULT_TEMPERA_TUNING,
   DEFAULT_TILT_TUNING,
-  DEFAULT_VINYL_TUNING,
   TEMPERA_MAX_LAYER_IMAGES,
   type TemperaLayerImage,
 } from "@/components/lyrics/folia/src/types";
@@ -36,7 +35,6 @@ import { DEFAULT_PRISMA_TUNING } from "@/types/lyrics/prisma/model";
 import { normalizeNebbiaTuning } from "@/components/lyrics/folia/src/components/visualizer/nebbia/nebbiaTuning";
 import { normalizePoemTuning } from "@/lib/lyrics/zilux/poemTuning";
 import { normalizeRoomTuning } from "@/lib/lyrics/zilux/roomTuning";
-import { normalizeVinylTuning } from "@/lib/lyrics/zilux/vinylTuning";
 import {
   createBuiltinFoliaStageThemes,
   createFoliaStageTheme,
@@ -208,7 +206,6 @@ const STRING_ENUMS = {
     "still",
     "tempera",
     "tilt",
-    "vinyl",
   ],
   subtitleContentMode: ["translation", "romanization", "both", "none"],
   subtitleFontStyle: ["sans", "serif", "mono"],
@@ -296,7 +293,6 @@ export function createDefaultFoliaStageSettings(): FoliaStageSettings {
       sonnet: structuredClone(DEFAULT_SONNET_TUNING),
       tempera: structuredClone(DEFAULT_TEMPERA_TUNING),
       tilt: structuredClone(DEFAULT_TILT_TUNING),
-      vinyl: structuredClone(DEFAULT_VINYL_TUNING),
     },
     visualizerOpacity: 1,
   };
@@ -400,10 +396,6 @@ function normalizeAgainstSchema<T>(candidate: unknown, schema: T, path: string):
 
   if (path === "tunings.room") {
     return (candidate === undefined ? schema : normalizeRoomTuning(candidate)) as T;
-  }
-
-  if (path === "tunings.vinyl") {
-    return (candidate === undefined ? schema : normalizeVinylTuning(candidate)) as T;
   }
 
   if (path === "tunings.poem") {

@@ -7,11 +7,10 @@ import { poemActiveIndex, poemCamera } from "@/lib/lyrics/zilux/poemMotion";
 import { DEFAULT_POEM_TUNING, normalizePoemTuning } from "@/lib/lyrics/zilux/poemTuning";
 import { DEFAULT_ROOM_TUNING, normalizeRoomTuning } from "@/lib/lyrics/zilux/roomTuning";
 import { adaptFoliaLinesToZiluxSong, normalizeAudioEnergy } from "@/lib/lyrics/zilux/songAdapter";
-import { DEFAULT_VINYL_TUNING, normalizeVinylTuning } from "@/lib/lyrics/zilux/vinylTuning";
 
 describe("Zilux visualizers registration", () => {
-  it("registers room, vinyl, and poem in tuning registry", () => {
-    for (const mode of ["room", "vinyl", "poem"] as const) {
+  it("registers room and poem in tuning registry", () => {
+    for (const mode of ["room", "poem"] as const) {
       expect(hasVisualizerTuningMode(mode)).toBe(true);
     }
   });
@@ -147,22 +146,12 @@ describe("Zilux song adapter & audio normalization", () => {
 });
 
 describe("Zilux tuning & stage settings normalization", () => {
-  it("clamps invalid Room, Vinyl, and Poem tuning inputs to safe bounds", () => {
+  it("clamps invalid Room and Poem tuning inputs to safe bounds", () => {
     expect(
       normalizeRoomTuning({ preset: "invalid", spread: 99, neighborLines: 5, rugVisible: "no" }),
     ).toEqual({
       ...DEFAULT_ROOM_TUNING,
       spread: 1.5,
-    });
-
-    expect(
-      normalizeVinylTuning({ preset: "wine", lyricMotion: "spin", rpm: 200, dust: -10 }),
-    ).toEqual({
-      ...DEFAULT_VINYL_TUNING,
-      preset: "wine",
-      lyricMotion: "spin",
-      rpm: 78,
-      dust: 0,
     });
 
     expect(
@@ -175,23 +164,22 @@ describe("Zilux tuning & stage settings normalization", () => {
     });
   });
 
-  it("persists and normalizes room, vinyl, and poem modes inside FoliaStageSettings", () => {
+  it("persists and normalizes room and poem modes inside FoliaStageSettings", () => {
     const normalized = normalizeFoliaStageSettings({
-      mode: "vinyl",
+      mode: "room",
       tunings: {
         room: { preset: "sakura", spread: 1.3 },
-        vinyl: { preset: "midnight", lyricMotion: "wave", rpm: 45 },
         poem: { paletteMode: "theme", glow: 1.1 },
       },
     });
 
-    expect(normalized.mode).toBe("vinyl");
+    expect(normalized.mode).toBe("room");
     expect(normalized.tunings.room?.preset).toBe("sakura");
     expect(normalized.tunings.room?.spread).toBe(1.3);
-    expect(normalized.tunings.vinyl?.preset).toBe("midnight");
-    expect(normalized.tunings.vinyl?.lyricMotion).toBe("wave");
-    expect(normalized.tunings.vinyl?.rpm).toBe(45);
     expect(normalized.tunings.poem?.paletteMode).toBe("theme");
     expect(normalized.tunings.poem?.glow).toBe(1.1);
+
+    const legacyVinyl = normalizeFoliaStageSettings({ mode: "vinyl" });
+    expect(legacyVinyl.mode).toBe("classic");
   });
 });
