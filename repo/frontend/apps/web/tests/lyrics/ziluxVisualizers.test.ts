@@ -12,10 +12,24 @@ import { poemActiveIndex, poemCamera } from "@/lib/lyrics/zilux/poemMotion";
 import { DEFAULT_POEM_TUNING, normalizePoemTuning } from "@/lib/lyrics/zilux/poemTuning";
 import { DEFAULT_ROOM_TUNING, normalizeRoomTuning } from "@/lib/lyrics/zilux/roomTuning";
 import { adaptFoliaLinesToZiluxSong, normalizeAudioEnergy } from "@/lib/lyrics/zilux/songAdapter";
+import { impactSpringDamping } from "@/lib/lyrics/zilux/wenflash/impactSpeedDamping";
+import {
+  DEFAULT_WENFLASH_TUNING,
+  normalizeWenflashTuning,
+  wenflashArrangement,
+  wenflashStructureSignature,
+  withWenflashConfig,
+} from "@/lib/lyrics/zilux/wenflash/wenflashConfig";
+import { wenflashEasedCycles } from "@/lib/lyrics/zilux/wenflash/wenflashPhase";
+import { compileTemperaProgram } from "@/lib/lyrics/zilux/wenflash/wenflashProgram";
+import {
+  buildWenflashRollTrack,
+  sampleWenflashRoll,
+} from "@/lib/lyrics/zilux/wenflash/wenflashRollTrack";
 
 describe("Zilux visualizers registration", () => {
-  it("registers huayu, room, and poem in tuning registry", () => {
-    for (const mode of ["huayu", "room", "poem"] as const) {
+  it("registers huayu, room, poem, and wenflash in tuning registry", () => {
+    for (const mode of ["huayu", "room", "poem", "wenflash"] as const) {
       expect(hasVisualizerTuningMode(mode)).toBe(true);
     }
   });
@@ -217,5 +231,118 @@ describe("Zilux tuning & stage settings normalization", () => {
 
     const legacyVinyl = normalizeFoliaStageSettings({ mode: "vinyl" });
     expect(legacyVinyl.mode).toBe("classic");
+
+    const wenflashStage = normalizeFoliaStageSettings({
+      mode: "wenflash",
+      tunings: {
+        wenflash: { arrangement: "vertical", chance: 65, letterboxPercent: 18 },
+      },
+    });
+    expect(wenflashStage.mode).toBe("wenflash");
+    expect(wenflashStage.tunings.wenflash?.arrangement).toBe("vertical");
+    expect(wenflashStage.tunings.wenflash?.chance).toBe(65);
+    expect(wenflashStage.tunings.wenflash?.letterboxPercent).toBe(18);
+  });
+});
+
+describe("Wenflash tuning, isolation, and motion math", () => {
+  it("normalizes bounds and enforces coupled Wenflash tuning invariants", () => {
+    const normalized = normalizeWenflashTuning({
+      sizeMin: 2.5,
+      sizeMax: 1.5,
+      mixedLyrics: true,
+      splitLyrics: false,
+      invertEveryMin: 8,
+      invertEveryMax: 3,
+      letterboxPercent: 90,
+      phraseSize: 20,
+      chance: -15,
+    });
+    expect(normalized.sizeMin).toBe(2.5);
+    expect(normalized.sizeMax).toBe(2.5);
+    expect(normalized.mixedLyrics).toBe(true);
+    expect(normalized.splitLyrics).toBe(true);
+    expect(normalized.invertEveryMin).toBe(8);
+    expect(normalized.invertEveryMax).toBe(8);
+    expect(normalized.letterboxPercent).toBe(30);
+    expect(normalized.phraseSize).toBe(8);
+    expect(normalized.chance).toBe(0);
+  });
+
+  it("keeps structural signature stable for live-only edits and sensitive to layout changes", () => {
+    const liveOnly = normalizeWenflashTuning({
+      ...DEFAULT_WENFLASH_TUNING,
+      chance: 12,
+      flashCount: 6,
+      glowStrength: 150,
+      cameraSteps: 12,
+    });
+    const layoutEdit = normalizeWenflashTuning({
+      ...DEFAULT_WENFLASH_TUNING,
+      arrangement: "graphic",
+    });
+    expect(wenflashStructureSignature(liveOnly)).toBe(
+      wenflashStructureSignature(DEFAULT_WENFLASH_TUNING),
+    );
+    expect(wenflashStructureSignature(layoutEdit)).not.toBe(
+      wenflashStructureSignature(DEFAULT_WENFLASH_TUNING),
+    );
+  });
+
+  it("isolates active Wenflash config per invocation scope", () => {
+    const first = normalizeWenflashTuning({ ...DEFAULT_WENFLASH_TUNING, arrangement: "vertical" });
+    const second = normalizeWenflashTuning({ ...DEFAULT_WENFLASH_TUNING, arrangement: "graphic" });
+    const seen = withWenflashConfig(first, 1, () => {
+      const inner = withWenflashConfig(second, 2, () => wenflashArrangement());
+      return { outerAfter: wenflashArrangement(), inner };
+    });
+    expect(seen).toEqual({ outerAfter: "vertical", inner: "graphic" });
+  });
+
+  it("computes deterministic eased cycles, impact damping, and roll tracks", () => {
+    const running = wenflashEasedCycles(0.5, 1, 1, 1);
+    const braked = wenflashEasedCycles(3, 1, 1, 1);
+    const settled = wenflashEasedCycles(10, 1, 1, 1);
+    expect(running).toBeCloseTo(0.5, 5);
+    expect(braked).toBeCloseTo(1 + 1 / 3, 5);
+    expect(settled).toBeCloseTo(braked, 5);
+
+    const lowSpeed = impactSpringDamping(100, 62, 700);
+    const highSpeed = impactSpringDamping(3000, 62, 700);
+    expect(lowSpeed.amplitude).toBe(1);
+    expect(highSpeed.amplitude).toBeLessThan(lowSpeed.amplitude);
+
+    const lines: Line[] = [
+      {
+        startTime: 1,
+        endTime: 3,
+        fullText: "闪烁的光",
+        words: [
+          { text: "闪", startTime: 1, endTime: 1.5 },
+          { text: "烁", startTime: 1.5, endTime: 2 },
+          { text: "的", startTime: 2, endTime: 2.5 },
+          { text: "光", startTime: 2.5, endTime: 3 },
+        ],
+      },
+      {
+        startTime: 3.5,
+        endTime: 5.5,
+        fullText: "落在夜空",
+        words: [
+          { text: "落", startTime: 3.5, endTime: 4 },
+          { text: "在", startTime: 4, endTime: 4.5 },
+          { text: "夜", startTime: 4.5, endTime: 5 },
+          { text: "空", startTime: 5, endTime: 5.5 },
+        ],
+      },
+    ];
+    const program = compileTemperaProgram(lines, "wenflash-test", {
+      shortPhrases: true,
+      phraseSize: 2,
+    });
+    expect(program.paragraphs.length).toBeGreaterThan(0);
+    const track = buildWenflashRollTrack(program, 0.4, 0.2);
+    expect(track.length).toBeGreaterThan(1);
+    expect(Number.isFinite(sampleWenflashRoll(track, 2.2))).toBe(true);
   });
 });

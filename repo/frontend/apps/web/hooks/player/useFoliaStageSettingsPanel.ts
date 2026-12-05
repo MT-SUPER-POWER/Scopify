@@ -23,6 +23,7 @@ import {
   DEFAULT_SONNET_TUNING,
   DEFAULT_TEMPERA_TUNING,
   DEFAULT_TILT_TUNING,
+  DEFAULT_WENFLASH_TUNING,
   type Theme,
 } from "@/components/lyrics/folia/src/types";
 import { getFoliaStageTheme, THEME_PRESETS } from "@scopify/ui/folia";
@@ -194,6 +195,7 @@ export function useFoliaStageSettingsPanel(
     roomTuning: settings.tunings.room ?? DEFAULT_ROOM_TUNING,
     sonnetTuning: settings.tunings.sonnet ?? DEFAULT_SONNET_TUNING,
     temperaTuning: settings.tunings.tempera ?? DEFAULT_TEMPERA_TUNING,
+    wenflashTuning: settings.tunings.wenflash ?? DEFAULT_WENFLASH_TUNING,
     onCadenzaTuningChange: (patch: Partial<typeof DEFAULT_CADENZA_TUNING>) =>
       settings.patchTuning("cadenza", patch),
     onHuayuTuningChange: (patch: Partial<typeof DEFAULT_HUAYU_TUNING>) =>
@@ -240,6 +242,8 @@ export function useFoliaStageSettingsPanel(
       settings.patchTuning("sonnet", patch),
     onTemperaTuningChange: (patch: Partial<typeof DEFAULT_TEMPERA_TUNING>) =>
       settings.patchTuning("tempera", patch),
+    onWenflashTuningChange: (patch: Partial<typeof DEFAULT_WENFLASH_TUNING>) =>
+      settings.patchTuning("wenflash", patch),
     onResetCommonSettings: () =>
       settings.patchSettings({
         fontFamily: null,

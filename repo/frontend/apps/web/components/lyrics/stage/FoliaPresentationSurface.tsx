@@ -189,6 +189,7 @@ export function FoliaPresentationSurface({
           onHuayuTuningChange={(patch) => settings.patchTuning("huayu", patch)}
           onMonetTuningChange={(patch) => settings.patchTuning("monet", patch)}
           onMachiTuningChange={(patch) => settings.patchTuning("machi", patch)}
+          onWenflashTuningChange={(patch) => settings.patchTuning("wenflash", patch)}
         />
       ) : (
         <VisualizerShell

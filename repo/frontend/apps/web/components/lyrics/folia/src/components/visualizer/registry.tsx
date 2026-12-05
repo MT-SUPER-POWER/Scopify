@@ -20,6 +20,7 @@ import stillEntry from "./still/entry";
 import prismaEntry from "./prisma/entry";
 import temperaEntry from "./tempera/entry";
 import tiltEntry from "./tilt/entry";
+import wenflashEntry from "./wenflash/entry";
 import archiveEntry from "./archive/entry";
 
 export type {
@@ -53,6 +54,7 @@ const visualizerEntryModules: Record<string, VisualizerEntryModule> = {
   "./still/entry.tsx": { default: stillEntry },
   "./tempera/entry.tsx": { default: temperaEntry },
   "./tilt/entry.tsx": { default: tiltEntry },
+  "./wenflash/entry.tsx": { default: wenflashEntry },
 };
 
 const buildVisualizerRegistry = (modules: Record<string, VisualizerEntryModule>) => {

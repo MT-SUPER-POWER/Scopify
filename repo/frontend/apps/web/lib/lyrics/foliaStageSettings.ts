@@ -20,6 +20,7 @@ import {
   DEFAULT_SONNET_TUNING,
   DEFAULT_TEMPERA_TUNING,
   DEFAULT_TILT_TUNING,
+  DEFAULT_WENFLASH_TUNING,
   TEMPERA_MAX_LAYER_IMAGES,
   type TemperaLayerImage,
 } from "@/components/lyrics/folia/src/types";
@@ -36,6 +37,7 @@ import { normalizeNebbiaTuning } from "@/components/lyrics/folia/src/components/
 import { normalizeHuayuTuning } from "@/lib/lyrics/zilux/huayuTuning";
 import { normalizePoemTuning } from "@/lib/lyrics/zilux/poemTuning";
 import { normalizeRoomTuning } from "@/lib/lyrics/zilux/roomTuning";
+import { normalizeWenflashTuning } from "@/lib/lyrics/zilux/wenflash/wenflashConfig";
 import {
   createBuiltinFoliaStageThemes,
   createFoliaStageTheme,
@@ -207,6 +209,7 @@ const STRING_ENUMS = {
     "still",
     "tempera",
     "tilt",
+    "wenflash",
   ],
   subtitleContentMode: ["translation", "romanization", "both", "none"],
   subtitleFontStyle: ["sans", "serif", "mono"],
@@ -292,6 +295,7 @@ export function createDefaultFoliaStageSettings(): FoliaStageSettings {
       sonnet: structuredClone(DEFAULT_SONNET_TUNING),
       tempera: structuredClone(DEFAULT_TEMPERA_TUNING),
       tilt: structuredClone(DEFAULT_TILT_TUNING),
+      wenflash: structuredClone(DEFAULT_WENFLASH_TUNING),
     },
     visualizerOpacity: 1,
   };
@@ -403,6 +407,10 @@ function normalizeAgainstSchema<T>(candidate: unknown, schema: T, path: string):
 
   if (path === "tunings.poem") {
     return (candidate === undefined ? schema : normalizePoemTuning(candidate)) as T;
+  }
+
+  if (path === "tunings.wenflash") {
+    return (candidate === undefined ? schema : normalizeWenflashTuning(candidate)) as T;
   }
 
   if (path === "tunings.metaphor") {
