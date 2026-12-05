@@ -70,9 +70,6 @@ CONTEXT.md
 .codegraph/
 .claude/
 .agents/
-!/.agents/
-/.agents/*
-!/.agents/skills.json
 /.skill-tool-targets.json
 /.skill-tool-targets.json.*.tmp
 .gemini/
