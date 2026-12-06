@@ -13,6 +13,7 @@ export function CommandWorkspaceFmMatrix({
   onSelect,
 }: CommandWorkspaceFmMatrixProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     ref.current?.querySelector('[data-highlighted="true"]')?.scrollIntoView({ block: "nearest" });
   }, [highlightedId]);

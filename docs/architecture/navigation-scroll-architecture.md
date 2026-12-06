@@ -68,18 +68,18 @@ Sidebar、Queue、弹窗或编辑器内部的局部滚动区域。它不参与�
 
 ## 导航语义
 
-| 导航行为 | 目标位置 |
-| --- | --- |
-| `Link` / `router.push` | 新历史条目，从顶部开始 |
-| 查询参数 `push` | 新历史条目，从顶部开始 |
-| `router.replace` | 当前条目内容被替换，从顶部开始 |
-| 每日推荐切换 `dailyDate` | 曲目集合被替换，从顶部开始 |
-| 歌单内搜索、播放或随机模式 | 非导航交互，保持当前位置 |
-| 浏览器或 Header 后退 | 恢复目标历史条目的快照 |
-| 浏览器或 Header 前进 | 恢复目标历史条目的快照 |
-| 当前标签页刷新 | best effort；有效 session 快照可恢复，否则从顶部开始 |
-| 应用重启或新标签页 | 从顶部开始 |
-| Skeleton 恢复阶段的滚轮/触控板输入 | 暂不响应，不取消待处理恢复 |
+| 导航行为                           | 目标位置                                             |
+| ---------------------------------- | ---------------------------------------------------- |
+| `Link` / `router.push`             | 新历史条目，从顶部开始                               |
+| 查询参数 `push`                    | 新历史条目，从顶部开始                               |
+| `router.replace`                   | 当前条目内容被替换，从顶部开始                       |
+| 每日推荐切换 `dailyDate`           | 曲目集合被替换，从顶部开始                           |
+| 歌单内搜索、播放或随机模式         | 非导航交互，保持当前位置                             |
+| 浏览器或 Header 后退               | 恢复目标历史条目的快照                               |
+| 浏览器或 Header 前进               | 恢复目标历史条目的快照                               |
+| 当前标签页刷新                     | best effort；有效 session 快照可恢复，否则从顶部开始 |
+| 应用重启或新标签页                 | 从顶部开始                                           |
+| Skeleton 恢复阶段的滚轮/触控板输入 | 暂不响应，不取消待处理恢复                           |
 
 ## 目标结构
 
@@ -242,35 +242,35 @@ Header 不再接收 `HTMLDivElement`。协调器提供只读的 `isAtTop` 派生
 
 当前代码审计结果：
 
-| 消费者 | 当前行为 | 迁移后处理 |
-| --- | --- | --- |
-| Header | 只读取主 surface 的 `scrollTop` | 改读协调器派生的 `isAtTop` |
+| 消费者                             | 当前行为                        | 迁移后处理                              |
+| ---------------------------------- | ------------------------------- | --------------------------------------- |
+| Header                             | 只读取主 surface 的 `scrollTop` | 改读协调器派生的 `isAtTop`              |
 | playlist `useSmoothPlaylistScroll` | 持续写主 surface 的 `scrollTop` | 删除，由原生滚动与 Virtual adapter 协作 |
-| Lyrics Timeline | 写自己的 modal 容器 | 保持不变，属于 Nested Scroll Surface |
-| Queue virtualizers | 写自己的队列容器 | 保持不变，属于 Nested Scroll Surface |
+| Lyrics Timeline                    | 写自己的 modal 容器             | 保持不变，属于 Nested Scroll Surface    |
+| Queue virtualizers                 | 写自己的队列容器                | 保持不变，属于 Nested Scroll Surface    |
 
 目前没有其他 dashboard 页面直接写主 surface。迁移测试仍需逐页覆盖，防止 `scrollIntoView()` 等间接滚动在未来绕过协调器。
 
 ## 页面接入分类
 
-| 页面/区域 | 接入方式 |
-| --- | --- |
+| 页面/区域                                                  | 接入方式                                       |
+| ---------------------------------------------------------- | ---------------------------------------------- |
 | home、artist、album、profile、search、comment、me、setting | 默认 Pixel Restoration Adapter，页面代码零接入 |
-| playlist `TrackTable` | Virtual Collection Restoration Adapter |
-| Sidebar、Queue、Dialog、Lyrics Timeline、tray | 不接入，保留各自 ScrollArea 与生命周期 |
+| playlist `TrackTable`                                      | Virtual Collection Restoration Adapter         |
+| Sidebar、Queue、Dialog、Lyrics Timeline、tray              | 不接入，保留各自 ScrollArea 与生命周期         |
 
 ## 第三方技术决策
 
-| 技术 | 决策 | 理由 |
-| --- | --- | --- |
-| 浏览器 History API | 使用 | session-history entry 是正确的状态所有权位置 |
-| Next.js App Router | 保留 | 继续拥有 RSC、layout 和路由；统一关闭其隐式滚动 |
-| TanStack Virtual | 保留 | 已解决虚拟渲染，且提供索引/offset 定位能力 |
-| Radix/shadcn ScrollArea | route-owned 主 surface 与局部区域都保留 | 它解决原生滚动与外观；协调器负责历史条目恢复 |
-| 自定义平滑滚轮 hook | 移除 | 它是第二个滚动写入者，会与恢复竞争；使用平台原生滚动 |
-| TanStack Router / React Router | 不引入 | 为滚动恢复替换 Next 路由的成本和冲突远大于收益 |
-| 页面 Keep Alive 库 | 不引入 | 保留完整页面树会扩大内存、数据和副作用生命周期问题 |
-| 通用 Next 滚动恢复包 | 暂不引入 | 通常面向 window 或像素恢复，不能提供虚拟集合就绪协议 |
+| 技术                           | 决策                                    | 理由                                                 |
+| ------------------------------ | --------------------------------------- | ---------------------------------------------------- |
+| 浏览器 History API             | 使用                                    | session-history entry 是正确的状态所有权位置         |
+| Next.js App Router             | 保留                                    | 继续拥有 RSC、layout 和路由；统一关闭其隐式滚动      |
+| TanStack Virtual               | 保留                                    | 已解决虚拟渲染，且提供索引/offset 定位能力           |
+| Radix/shadcn ScrollArea        | route-owned 主 surface 与局部区域都保留 | 它解决原生滚动与外观；协调器负责历史条目恢复         |
+| 自定义平滑滚轮 hook            | 移除                                    | 它是第二个滚动写入者，会与恢复竞争；使用平台原生滚动 |
+| TanStack Router / React Router | 不引入                                  | 为滚动恢复替换 Next 路由的成本和冲突远大于收益       |
+| 页面 Keep Alive 库             | 不引入                                  | 保留完整页面树会扩大内存、数据和副作用生命周期问题   |
+| 通用 Next 滚动恢复包           | 暂不引入                                | 通常面向 window 或像素恢复，不能提供虚拟集合就绪协议 |
 
 第三方包只有在它能替代协调器内部的一块实现、且不扩大页面接口时才考虑；不得为了“少写代码”引入第二套导航状态所有者。
 
@@ -343,21 +343,21 @@ stateDiagram-v2
 
 ## 验证矩阵
 
-| 场景 | 预期 |
-| --- | --- |
-| 普通页面 A → B → 后退 | A 恢复离开前像素位置 |
-| A → B → 后退 → 前进 | A、B 分别恢复自己的历史条目位置 |
-| 同一 URL 两个历史条目 | 两个位置互不覆盖 |
-| 新 Link/push 进入旧 URL | 从顶部开始 |
-| playlist 数据立即命中缓存 | 恢复歌曲锚点与项内偏移 |
-| playlist 数据延迟 | 等待 ready 后恢复，不提前锁死在 0 |
-| playlist 数据延迟期间 | 保持 Skeleton，目标位置就绪后一次揭示 |
-| 锚点歌曲被删除 | fallback 像素 clamp 到合法位置 |
-| 快照过期或定位验证失败 | Skeleton 后台完成 fallback，静默揭示并记录诊断日志 |
-| Skeleton 恢复阶段用户滚动 | 不响应，不提前揭示错误位置 |
-| 快速连续导航 | 只有最后一个 navigation token 可写入 |
-| Sidebar/Queue/Modal 滚动 | 不被主协调器读取或修改 |
-| Electron 与 Web | 相同导航序列得到相同结果 |
+| 场景                      | 预期                                               |
+| ------------------------- | -------------------------------------------------- |
+| 普通页面 A → B → 后退     | A 恢复离开前像素位置                               |
+| A → B → 后退 → 前进       | A、B 分别恢复自己的历史条目位置                    |
+| 同一 URL 两个历史条目     | 两个位置互不覆盖                                   |
+| 新 Link/push 进入旧 URL   | 从顶部开始                                         |
+| playlist 数据立即命中缓存 | 恢复歌曲锚点与项内偏移                             |
+| playlist 数据延迟         | 等待 ready 后恢复，不提前锁死在 0                  |
+| playlist 数据延迟期间     | 保持 Skeleton，目标位置就绪后一次揭示              |
+| 锚点歌曲被删除            | fallback 像素 clamp 到合法位置                     |
+| 快照过期或定位验证失败    | Skeleton 后台完成 fallback，静默揭示并记录诊断日志 |
+| Skeleton 恢复阶段用户滚动 | 不响应，不提前揭示错误位置                         |
+| 快速连续导航              | 只有最后一个 navigation token 可写入               |
+| Sidebar/Queue/Modal 滚动  | 不被主协调器读取或修改                             |
+| Electron 与 Web           | 相同导航序列得到相同结果                           |
 
 ## 完成标准
 

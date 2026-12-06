@@ -58,6 +58,7 @@ type Size = { width: number; height: number };
 export function useFoliaMeasuredSize(ref: RefObject<HTMLElement | null>, dep?: unknown): Size {
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return undefined;
@@ -122,6 +123,7 @@ function FoliaPanelSurface({
     const frame = requestAnimationFrame(() => setIsStill(false));
     return () => cancelAnimationFrame(frame);
   }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [tabKey]);
@@ -138,7 +140,7 @@ function FoliaPanelSurface({
       exit={{ ...away, transition: kitTransition("move", reduced) }}
       data-still={isStill || undefined}
       onClick={(event) => event.stopPropagation()}
-      className="st-window scrollbar-none @container pointer-events-auto relative flex w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-x-hidden overflow-y-auto rounded-[20px] bg-[var(--pn-glass)] text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-[40px] backdrop-saturate-[1.3] [&[data-still]_*]:transition-none"
+      className="st-window @container pointer-events-auto relative flex w-[360px] max-w-[calc(100vw-2rem)] scrollbar-none flex-col overflow-x-hidden overflow-y-auto rounded-[20px] bg-[var(--pn-glass)] text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-[40px] backdrop-saturate-[1.3] [&[data-still]_*]:transition-none"
       style={
         {
           ...panelTokens(isDaylight, colors, reduced),
@@ -167,7 +169,7 @@ function FoliaPanelSurface({
         />
         <div
           ref={scrollRef}
-          className="st-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
+          className="st-scroll min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain"
           style={{ paddingTop: BODY_TOP_PX.under, paddingLeft: PADDING_PX }}
         >
           <div ref={contentRef} key={tabKey} className="st-page-in">

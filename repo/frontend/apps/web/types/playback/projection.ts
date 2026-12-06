@@ -40,7 +40,8 @@ export type PlaybackMessageRejectionReason =
   | "non-increasing-timeline-revision";
 
 export type PlaybackMessageApplyResult =
-  { accepted: true } | { accepted: false; detail?: string; reason: PlaybackMessageRejectionReason };
+  | { accepted: true }
+  | { accepted: false; detail?: string; reason: PlaybackMessageRejectionReason };
 
 export interface PlaybackReplicaOptions {
   clock: PlaybackClock;

@@ -22,7 +22,7 @@ export function ThemePrototypeTokenRow({
   };
 
   return (
-    <div className="group hover:bg-muted/50 -mx-1 flex items-center gap-2.5 rounded-lg px-2 py-0.5 transition-colors">
+    <div className="group -mx-1 flex items-center gap-2.5 rounded-lg px-2 py-0.5 transition-colors hover:bg-muted/50">
       <label
         className="relative flex size-7 shrink-0 cursor-pointer overflow-hidden rounded-md border shadow-sm"
         style={{ background: color }}
@@ -40,7 +40,7 @@ export function ThemePrototypeTokenRow({
         <input
           aria-invalid={!valid}
           aria-label={`${definition.group} ${definition.label}`}
-          className="bg-muted/50 text-muted-foreground focus:border-ring focus:text-foreground aria-invalid:border-destructive h-7 min-w-0 flex-1 rounded-md border px-2 font-mono text-xs outline-none"
+          className="h-7 min-w-0 flex-1 rounded-md border bg-muted/50 px-2 font-mono text-xs text-muted-foreground outline-none focus:border-ring focus:text-foreground aria-invalid:border-destructive"
           spellCheck={false}
           value={value}
           onChange={(event) => onChange(event.target.value.toLowerCase())}

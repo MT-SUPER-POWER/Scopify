@@ -15,7 +15,7 @@
     "start": "next start --port 9191",
     "test": "bun test ./tests",
     "typecheck": "next typegen && tsc --noEmit --incremental --tsBuildInfoFile .cache/typecheck.tsbuildinfo",
-    "lint": "oxlint --deny-warnings"
+    "lint": "biome lint --error-on-warnings ."
   },
   "dependencies": {
     "@chenglou/pretext": "^0.0.8",

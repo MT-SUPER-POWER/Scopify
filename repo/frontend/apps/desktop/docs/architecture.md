@@ -395,17 +395,17 @@ graph LR
 
 ### 5.2 MCP 9 项工具与权限矩阵
 
-| 工具名 | 权限门禁 | 幂等性 | 说明 |
-| :-- | :-- | :-- | :-- |
-| `get_playback_status` | `playback.read` | 是 (只读) | 获取当前播放阶段（playing/paused）、进度毫秒、总时长、音量 |
-| `get_now_playing` | `playback.read` | 是 (只读) | 获取当前曲目精简快照（仅保留 id、title、artistNames 与安全封面） |
-| `play` | `playback.control` | 否 (写操作) | 恢复播放，穿透至前端并等待音频就绪回执 |
-| `pause` | `playback.control` | 否 (写操作) | 暂停播放，穿透至前端并等待确认挂起回执 |
-| `toggle_playback` | `playback.control` | 否 (写操作) | 播放/暂停状态翻转 |
-| `next_track` | `playback.control` | 否 (写操作) | 切至下一首，等待真实切歌与首帧加载回执 |
-| `previous_track` | `playback.control` | 否 (写操作) | 切至上一首 |
-| `seek` | `playback.control` | 是 (入参幂等) | 跳转到指定毫秒进度（`positionMs: number`） |
-| `set_volume` | `playback.control` | 是 (入参幂等) | 调整播放音量（`volume: 0..100`） |
+| 工具名                | 权限门禁           | 幂等性        | 说明                                                             |
+| :-------------------- | :----------------- | :------------ | :--------------------------------------------------------------- |
+| `get_playback_status` | `playback.read`    | 是 (只读)     | 获取当前播放阶段（playing/paused）、进度毫秒、总时长、音量       |
+| `get_now_playing`     | `playback.read`    | 是 (只读)     | 获取当前曲目精简快照（仅保留 id、title、artistNames 与安全封面） |
+| `play`                | `playback.control` | 否 (写操作)   | 恢复播放，穿透至前端并等待音频就绪回执                           |
+| `pause`               | `playback.control` | 否 (写操作)   | 暂停播放，穿透至前端并等待确认挂起回执                           |
+| `toggle_playback`     | `playback.control` | 否 (写操作)   | 播放/暂停状态翻转                                                |
+| `next_track`          | `playback.control` | 否 (写操作)   | 切至下一首，等待真实切歌与首帧加载回执                           |
+| `previous_track`      | `playback.control` | 否 (写操作)   | 切至上一首                                                       |
+| `seek`                | `playback.control` | 是 (入参幂等) | 跳转到指定毫秒进度（`positionMs: number`）                       |
+| `set_volume`          | `playback.control` | 是 (入参幂等) | 调整播放音量（`volume: 0..100`）                                 |
 
 ---
 

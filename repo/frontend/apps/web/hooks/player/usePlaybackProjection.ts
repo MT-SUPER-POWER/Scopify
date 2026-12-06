@@ -21,6 +21,7 @@ export function usePlaybackPosition(enabled = true): number {
     (state) => PLAYBACK_PROGRESS_SAMPLE_INTERVAL_MS[state.progressRefreshRate],
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     setPositionMs(store.samplePositionMs());
     if (!enabled || projection.connection !== "connected" || !projection.isPlaying) return;

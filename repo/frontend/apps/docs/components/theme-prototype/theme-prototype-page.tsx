@@ -48,7 +48,7 @@ export function ThemePrototypePage() {
   }
 
   return (
-    <main className="bg-background text-foreground isolate flex h-svh min-w-[72rem] flex-col overflow-hidden">
+    <main className="isolate flex h-svh min-w-[72rem] flex-col overflow-hidden bg-background text-foreground">
       <ThemePrototypeHeader />
 
       <ResizablePanelGroup className="min-h-0 flex-1" orientation="horizontal">

@@ -90,8 +90,8 @@ export function usePlaybackMediaSource(
     const player = usePlayerStore.getState();
     return Boolean(
       player.currentSongUrl &&
-      mediaSourceLoadRevisionRef.current === player.playbackLoadRevision &&
-      audioEngine.isCurrentSource(player.currentSongUrl),
+        mediaSourceLoadRevisionRef.current === player.playbackLoadRevision &&
+        audioEngine.isCurrentSource(player.currentSongUrl),
     );
   }, [audioEngine]);
 

@@ -21,7 +21,7 @@ export function NotificationToolbar(props: NotificationToolbarProps) {
         <div
           role="group"
           aria-label={t("notifications.title")}
-          className="scrollbar-none flex min-w-0 flex-1 overflow-x-auto"
+          className="flex min-w-0 flex-1 scrollbar-none overflow-x-auto"
         >
           {filters.map((filter) => (
             <button

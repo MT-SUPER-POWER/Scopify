@@ -39,6 +39,7 @@ export function useMcpSettings(statusRefreshKey = 0) {
     return nextStatus;
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     let active = true;
 
@@ -51,6 +52,7 @@ export function useMcpSettings(statusRefreshKey = 0) {
     };
   }, [refreshStatus, statusRefreshKey]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     setConnectionTestResult(null);
   }, [statusRefreshKey]);

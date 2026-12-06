@@ -186,7 +186,7 @@ export function McpCapabilitiesModal({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="relative scrollbar-thin h-[min(78dvh,720px)] max-h-[calc(100dvh-2rem)] w-full max-w-[806px] [scrollbar-gutter:stable] overflow-y-auto rounded-2xl border border-border bg-surface-overlay px-5 pt-[18px] pb-10 text-content shadow-floating sm:px-18"
+            className="relative h-[min(78dvh,720px)] max-h-[calc(100dvh-2rem)] w-full max-w-[806px] scrollbar-thin [scrollbar-gutter:stable] overflow-y-auto rounded-2xl border border-border bg-surface-overlay px-5 pt-[18px] pb-10 text-content shadow-floating sm:px-18"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <header>

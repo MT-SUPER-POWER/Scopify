@@ -2,7 +2,12 @@ export type CacheScope = "page" | "playback";
 
 export type PageCacheCategory = "album" | "artist" | "daily" | "playlist" | "search" | "other";
 export type PlaybackCacheCategory =
-  "play-url" | "online-lyric" | "lyric-match" | "imported-lyric" | "lyric-source" | "other";
+  | "play-url"
+  | "online-lyric"
+  | "lyric-match"
+  | "imported-lyric"
+  | "lyric-source"
+  | "other";
 export type CacheCategory = PageCacheCategory | PlaybackCacheCategory;
 
 export interface CacheCategoryStats {

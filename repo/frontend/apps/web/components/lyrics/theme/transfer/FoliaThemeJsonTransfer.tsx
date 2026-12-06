@@ -76,6 +76,7 @@ export function FoliaThemeJsonTransfer({ onSelectTheme, theme }: FoliaThemeJsonT
     setJson("");
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   const readFile = useCallback(
     (files: FileList | null) => {
       const file = files?.[0];

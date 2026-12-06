@@ -163,6 +163,7 @@ export function FoliaPictureGrid<T extends string>({
   const seen = usePicturesInView(rootRef, values);
 
   // Brings the chosen picture into view, clear of the fade, and says whether more rows follow.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     const root = rootRef.current;
     const tile = root?.querySelector<HTMLElement>('[aria-checked="true"]');
@@ -299,6 +300,7 @@ export function FoliaPictureChecks<T extends string>({
   const [more, setMore] = useState(false);
   const on = new Set<string>(value);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (root) setMore(root.scrollHeight - root.scrollTop - root.clientHeight > 2);

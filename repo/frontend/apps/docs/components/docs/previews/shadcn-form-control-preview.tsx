@@ -30,7 +30,7 @@ export function ShadcnFormControlPreview({ name }: ShadcnPreviewProps) {
       return (
         <div className="w-full max-w-sm space-y-4">
           <Slider value={sliderValue} onValueChange={setSliderValue} max={100} step={1} />
-          <p className="text-muted-foreground text-center text-sm tabular-nums">
+          <p className="text-center text-sm text-muted-foreground tabular-nums">
             当前值：{sliderValue[0]}
           </p>
         </div>

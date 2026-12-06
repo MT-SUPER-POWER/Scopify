@@ -160,12 +160,12 @@ export const createStemMixerPlayer = async (
   const matches = () =>
     Boolean(
       loaded &&
-      element &&
-      node &&
-      !failed.has(node) &&
-      normalise(element.getAttribute("src")) === loaded &&
-      normalise(element.currentSrc) === loaded &&
-      element.playbackRate === 1,
+        element &&
+        node &&
+        !failed.has(node) &&
+        normalise(element.getAttribute("src")) === loaded &&
+        normalise(element.currentSrc) === loaded &&
+        element.playbackRate === 1,
     );
 
   const stopSounding = () => {

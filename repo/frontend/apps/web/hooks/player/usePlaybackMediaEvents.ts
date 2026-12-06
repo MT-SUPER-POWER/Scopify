@@ -24,6 +24,7 @@ export function usePlaybackMediaEvents(
   const lastStoreWriteRef = useRef(0);
   const refreshingFailedSourceSessionKeyRef = useRef<string | null>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     failedSourceRetrySessionKeyRef.current = null;
   }, [currentTrackKey]);

@@ -39,7 +39,7 @@ export function ThemePrototypeUpgradeCard() {
         </div>
         <div>
           <Label>Plan</Label>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             Select the plan that best fits your needs.
           </p>
           <RadioGroup className="mt-3 grid grid-cols-2 gap-3" defaultValue="starter">
@@ -71,7 +71,7 @@ export function ThemePrototypeAccountCard() {
         </div>
         <div className="relative flex items-center py-1">
           <span className="w-full border-t" />
-          <span className="bg-card text-muted-foreground absolute left-1/2 -translate-x-1/2 px-2 text-[10px] uppercase">
+          <span className="absolute left-1/2 -translate-x-1/2 bg-card px-2 text-[10px] text-muted-foreground uppercase">
             Or continue with
           </span>
         </div>
@@ -96,11 +96,11 @@ function Field({ label, placeholder, type = "text" }: ThemePrototypeFieldProps) 
 
 function Plan({ description, id, label }: ThemePrototypePlanProps) {
   return (
-    <Label className="has-[[data-state=checked]]:border-ring flex items-start gap-3 rounded-lg border p-3">
+    <Label className="flex items-start gap-3 rounded-lg border p-3 has-[[data-state=checked]]:border-ring">
       <RadioGroupItem id={id} value={id} />
       <span className="font-normal">
         <strong className="block font-medium">{label}</strong>
-        <span className="text-muted-foreground text-xs">{description}</span>
+        <span className="text-xs text-muted-foreground">{description}</span>
       </span>
     </Label>
   );

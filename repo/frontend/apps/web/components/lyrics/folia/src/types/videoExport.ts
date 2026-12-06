@@ -1,7 +1,13 @@
 // src/types/videoExport.ts
 // Shared video recording presets and status payloads for the Electron player.
 export type VideoExportStatus =
-  "idle" | "preparing" | "countdown" | "recording" | "finalizing" | "done" | "error";
+  | "idle"
+  | "preparing"
+  | "countdown"
+  | "recording"
+  | "finalizing"
+  | "done"
+  | "error";
 
 export interface VideoExportPreset {
   id: string;

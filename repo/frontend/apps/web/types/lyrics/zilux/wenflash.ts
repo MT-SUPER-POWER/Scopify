@@ -11,7 +11,14 @@ export type WenflashArrangement = "horizontal" | "vertical" | "mixed" | "graphic
 export type WenflashGraphicShape = "ring" | "wave" | "burst";
 export type WenflashLinePlacement = "follow" | "direction" | "random";
 export type WenflashLineDirection =
-  "south" | "southeast" | "east" | "northeast" | "north" | "northwest" | "west" | "southwest";
+  | "south"
+  | "southeast"
+  | "east"
+  | "northeast"
+  | "north"
+  | "northwest"
+  | "west"
+  | "southwest";
 export type WenflashLineDirectionMode = "fixed" | "rotate" | "random";
 export type WenflashEntryStyle = "wenflash" | "overlap" | "both";
 

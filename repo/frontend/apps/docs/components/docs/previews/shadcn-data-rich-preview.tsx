@@ -61,7 +61,7 @@ export function ShadcnDataRichPreview({ name }: ShadcnPreviewProps) {
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize={60}>
-            <div className="bg-muted/40 flex h-full items-center justify-center p-4">歌词详情</div>
+            <div className="flex h-full items-center justify-center bg-muted/40 p-4">歌词详情</div>
           </ResizablePanel>
         </ResizablePanelGroup>
       );

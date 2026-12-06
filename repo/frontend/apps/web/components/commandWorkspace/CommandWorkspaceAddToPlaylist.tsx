@@ -75,7 +75,7 @@ function PlaylistChoices() {
     return <p className="px-4 py-6 text-sm text-content-muted">{t("song.similar.noPlaylists")}</p>;
   }
   return (
-    <div className="scrollbar-thin max-h-[min(50vh,24rem)] space-y-0.5 overflow-y-auto p-2">
+    <div className="max-h-[min(50vh,24rem)] scrollbar-thin space-y-0.5 overflow-y-auto p-2">
       {ownPlaylists.map(({ playlist }) => (
         <button
           key={playlist.ref.id}

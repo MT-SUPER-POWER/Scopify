@@ -134,17 +134,17 @@ export function ListeningReportView() {
 
   const hasContent = Boolean(
     summary &&
-    isMonthDataMatching &&
-    (summary.activeDays !== null ||
-      summary.durationText !== null ||
-      summary.playDurationMinutes !== null ||
-      summary.songCount !== null ||
-      summary.topSong !== null ||
-      summary.topArtist !== null ||
-      summary.topStyle !== null ||
-      summary.dailyActivity.length > 0 ||
-      summary.timeOfDayDistributions.length > 0 ||
-      (supportsSongRank && songRankQuery.data && songRankQuery.data.length > 0)),
+      isMonthDataMatching &&
+      (summary.activeDays !== null ||
+        summary.durationText !== null ||
+        summary.playDurationMinutes !== null ||
+        summary.songCount !== null ||
+        summary.topSong !== null ||
+        summary.topArtist !== null ||
+        summary.topStyle !== null ||
+        summary.dailyActivity.length > 0 ||
+        summary.timeOfDayDistributions.length > 0 ||
+        (supportsSongRank && songRankQuery.data && songRankQuery.data.length > 0)),
   );
 
   return reportQuery.isError ? (

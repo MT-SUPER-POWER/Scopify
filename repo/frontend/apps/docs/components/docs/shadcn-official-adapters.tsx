@@ -141,7 +141,7 @@ export function ShadcnComponentSource({
       code={`// ${sourcePath}.tsx\n\n${source}`}
       hideCode
     >
-      <p className="text-muted-foreground text-sm">
+      <p className="text-sm text-muted-foreground">
         当前实现位于 <code>{sourcePath}.tsx</code>，请以 Scopify UI 包中的源码为准。
       </p>
     </ShadcnExample>

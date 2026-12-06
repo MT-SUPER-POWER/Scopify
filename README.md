@@ -38,6 +38,7 @@
 >
 > 1. 打开下载的 `.dmg` 镜像，**务必先将 `Scopify.app` 拖入系统的「应用程序」（Applications）目录**（切勿直接在只读 DMG 中双击运行）；
 > 2. 打开系统自带的「终端」（Terminal），粘贴并运行以下命令解除隔离：
+>
 >    ```bash
 >    sudo xattr -rd com.apple.quarantine /Applications/Scopify.app
 >    ```
@@ -53,7 +54,7 @@
 5. Docker: 部署部分
 6. Axios + TanStack Query: 后端通讯统一管理部分
 7. Zustand: 前端状态管理
-8. Oxlint + Prettier + Husky: 代码格式化约束 + Git 提交规范
+8. Biome + Husky: 代码格式化约束 + Git 提交规范
 9. Framer-Motion: 动画框架
 10. TanStack-Virtual: 虚拟列表
 11. WebGL: 歌词舞台可视化

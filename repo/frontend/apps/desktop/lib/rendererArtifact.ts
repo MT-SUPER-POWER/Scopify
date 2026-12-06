@@ -12,7 +12,8 @@ const MANIFEST_FILE = "renderer.manifest.json";
 const REQUIRED_RENDERER_ENTRIES = ["index.html"] as const;
 
 export type RendererArtifactVerification =
-  { manifest: RendererArtifactManifest; ok: true } | { message: string; ok: false };
+  | { manifest: RendererArtifactManifest; ok: true }
+  | { message: string; ok: false };
 
 function collectArtifactFiles(root: string, current = root): string[] {
   return readdirSync(current, { withFileTypes: true })

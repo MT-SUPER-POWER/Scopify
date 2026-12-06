@@ -3250,7 +3250,7 @@ export default interface Resources {
     empty: "暂无自定义配色";
     library: "我的配色";
     name: "配色名称";
-    new: "新建配色";
+    "new": "新建配色";
     playback: "填色与动画";
     previewHint: "场景、文字和播放仅用于预览。";
     saveAs: "另存为新配色";

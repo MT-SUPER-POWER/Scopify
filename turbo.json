@@ -81,7 +81,7 @@
     },
     "lint": {
       "dependsOn": ["^lint", "//#lint:architecture", "//#lint:packages", "//#lint:i18n"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/biome.json"]
     },
     "@scopify/desktop#lint": {
       "dependsOn": [
@@ -90,7 +90,7 @@
         "@scopify/desktop-contract#lint",
         "@scopify/notification-core#lint"
       ],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/biome.json"]
     },
     "test": {
       "dependsOn": ["^build"]

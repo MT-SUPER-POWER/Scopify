@@ -30,10 +30,15 @@ export const DEFAULT_DESKTOP_PLAYBACK_WALLPAPER_PREFERENCES = {
 } as const satisfies DesktopPlaybackWallpaperPreferences;
 
 export type DesktopPlaybackWallpaperPolicyReason =
-  "display-off" | "fullscreen" | "lock-screen" | "suspend";
+  | "display-off"
+  | "fullscreen"
+  | "lock-screen"
+  | "suspend";
 
 export type DesktopPlaybackWallpaperRecoveryReason =
-  "explorer-restarted" | "host-lost" | "renderer-crashed";
+  | "explorer-restarted"
+  | "host-lost"
+  | "renderer-crashed";
 
 export type DesktopPlaybackWallpaperStatus =
   | {

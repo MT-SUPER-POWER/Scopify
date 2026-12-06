@@ -217,6 +217,7 @@ const SoraBackground: React.FC<SoraBackgroundProps> = ({
         u_audio_sync_strength: currentTuning.audioSyncStrength,
       };
 
+      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
       gl.useProgram(programInfo.program);
       twgl.setBuffersAndAttributes(gl, programInfo, bufferInfo);
       twgl.setUniforms(programInfo, uniforms);

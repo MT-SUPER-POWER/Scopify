@@ -29,10 +29,10 @@
     "start": "next start",
     "typecheck": "pnpm run i18n:types && next typegen && tsc --noEmit --incremental --tsBuildInfoFile .cache/typecheck.tsbuildinfo",
     "test": "bun test --isolate",
-    "lint": "oxlint --deny-warnings",
-    "format": "prettier --write .",
+    "lint": "biome lint --error-on-warnings .",
+    "format": "biome lint --only=nursery/useTailwindSortedClasses --write . && biome format --write .",
     "i18n:audit": "x18n extract --list",
-    "i18n:types": "i18next-cli types --quiet && prettier --write types/i18n/resources.generated.d.ts",
+    "i18n:types": "i18next-cli types --quiet && biome format --write types/i18n/resources.generated.d.ts",
     "i18n:watch": "chokidar \"locales/zh-CN/*.json\" -c \"pnpm run i18n:types\""
   },
   "dependencies": {
@@ -108,8 +108,6 @@
     "next": "16.1.6",
     "next-themes": "^0.4.6",
     "picocolors": "1.1.1",
-    "prettier": "^3.9.6",
-    "prettier-plugin-tailwindcss": "^0.8.1",
     "radix-ui": "^1.6.5",
     "react": "19.2.3",
     "react-dom": "19.2.3",

@@ -14,9 +14,9 @@ export function AppUpdaterStatus({ state, onCheck, onDownload, onInstall }: AppU
     locale = useI18nStore((state) => state.locale);
   const hasTargetVersion = Boolean(
     state.version &&
-    (state.status === "available" ||
-      state.status === "downloading" ||
-      state.status === "downloaded"),
+      (state.status === "available" ||
+        state.status === "downloading" ||
+        state.status === "downloaded"),
   );
   const lastCheckedAt =
     typeof state.lastCheckedAt === "number" && Number.isFinite(state.lastCheckedAt)

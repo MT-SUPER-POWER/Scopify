@@ -33,8 +33,7 @@ export interface MusicTrackSource {
  * capability. Work only one platform has stays out and is reached behind a capability check.
  */
 export interface MusicProviderClient
-  extends
-    MusicTrackSource,
+  extends MusicTrackSource,
     MusicPlaybackSource,
     MusicPlaylistSource,
     MusicSearchSource,

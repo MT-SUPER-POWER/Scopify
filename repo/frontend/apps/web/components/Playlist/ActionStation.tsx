@@ -96,8 +96,8 @@ export default function PlaylistActions(props: PlaylistActionsProps) {
   const currentUserId = useUserStore((s) => s.user?.userId);
   const isOwnPlaylist = Boolean(
     currentUserId &&
-    playlistInfo?.creatorID &&
-    String(currentUserId) === String(playlistInfo.creatorID),
+      playlistInfo?.creatorID &&
+      String(currentUserId) === String(playlistInfo.creatorID),
   );
   // The quick collect button is NetEase's; the more menu adapts to the platform.
   const isNeteasePlaylist = playlistInfo?.ref?.provider === "netease";

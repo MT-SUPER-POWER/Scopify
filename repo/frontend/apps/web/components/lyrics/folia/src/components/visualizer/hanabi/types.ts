@@ -81,7 +81,15 @@ export type EnterFx =
 
 /** 被唱到时的强调。 */
 export type SingFx =
-  "none" | "bounce" | "flash" | "swell" | "shake" | "jump" | "glow" | "underline" | "color";
+  | "none"
+  | "bounce"
+  | "flash"
+  | "swell"
+  | "shake"
+  | "jump"
+  | "glow"
+  | "underline"
+  | "color";
 
 /** 退场。 */
 export type ExitFx =
@@ -256,7 +264,13 @@ export type OrnamentKind =
   | "glints"; // 字边缘的小光点（被唱到时沿字的轮廓跑一圈）
 
 export type OrnamentPlacement =
-  "glyphs" | "around" | "behind" | "corners" | "line-start" | "line-end" | "screen";
+  | "glyphs"
+  | "around"
+  | "behind"
+  | "corners"
+  | "line-start"
+  | "line-end"
+  | "screen";
 
 export interface OrnamentSpec {
   kind: OrnamentKind;
@@ -345,7 +359,15 @@ export interface AmbientLayer {
 // ─── 预设（镜头风格） ───────────────────────────────────────────────────
 
 export type PaletteRole =
-  "night" | "festival" | "pastel" | "mono" | "gold" | "neon" | "sakura" | "ocean" | "kawaii";
+  | "night"
+  | "festival"
+  | "pastel"
+  | "mono"
+  | "gold"
+  | "neon"
+  | "sakura"
+  | "ocean"
+  | "kawaii";
 
 export interface HanabiProfile {
   kind: string;

@@ -33,7 +33,7 @@
     "build:win": "turbo run package:win --filter=@scopify/desktop",
     "build:mac": "turbo run package:mac --filter=@scopify/desktop",
     "check": "pnpm run check:format && pnpm run check:architecture && pnpm run check:packages && pnpm run check:i18n",
-    "check:format": "prettier --check .",
+    "check:format": "biome format .",
     "check:architecture": "bun scripts/check-architecture.ts",
     "check:packages": "bun scripts/check-package-quality.ts",
     "check:i18n": "x18n check --strict",
@@ -47,9 +47,10 @@
     "lint:i18n": "x18n check --strict",
     "lint:staged": "lint-staged",
     "lint": "turbo run lint --filter=\"@scopify/*\"",
-    "format": "prettier --write ."
+    "format": "biome lint --only=nursery/useTailwindSortedClasses --write . && biome format --write ."
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@clack/prompts": "1.8.1",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
@@ -58,10 +59,6 @@
     "git-cliff": "^2.14.2",
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2",
-    "oxlint": "^1.94.0",
-    "prettier": "^3.9.9",
-    "prettier-plugin-markdown-compact-tables": "^1.0.0",
-    "prettier-plugin-tailwindcss": "^0.8.1",
     "turbo": "^2.11.10",
     "typescript": "^5.9.3"
   }

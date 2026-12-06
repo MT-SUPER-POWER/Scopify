@@ -14,6 +14,7 @@ export function useConversationScroll(messages: PrivateMessage[]) {
   function viewport() {
     return rootRef.current?.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]');
   }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     const element = viewport();
     if (!element) return;

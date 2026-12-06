@@ -1,4 +1,5 @@
 ---
+
 name: ui-package-boundaries
 description: Apply when adding, updating, extracting, or consuming shared UI primitives in repo/frontend/packages/ui, especially shadcn CLI components, Scopify extensions, component exports, and UI theme tokens. Keeps upstream shadcn code native while making extensions explicit.
 ---
@@ -90,9 +91,9 @@ Before completing a UI package change:
 
 ## Examples
 
-| Need | Correct home |
-| --- | --- |
-| A normal button using the global accent color | Native `shadcn` Button plus tokens |
-| A button with a loading icon that can be expressed by children/props | Native `shadcn` Button at the caller |
-| A playback action with queue-aware semantics and a distinct interaction model | `scopify/components/PlaybackButton` |
-| A like control connected to the current user's music library store | Web business component that composes shared UI |
+| Need                                                                          | Correct home                                   |
+| ----------------------------------------------------------------------------- | ---------------------------------------------- |
+| A normal button using the global accent color                                 | Native `shadcn` Button plus tokens             |
+| A button with a loading icon that can be expressed by children/props          | Native `shadcn` Button at the caller           |
+| A playback action with queue-aware semantics and a distinct interaction model | `scopify/components/PlaybackButton`            |
+| A like control connected to the current user's music library store            | Web business component that composes shared UI |

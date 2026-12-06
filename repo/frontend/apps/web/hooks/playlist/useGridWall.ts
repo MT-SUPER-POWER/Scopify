@@ -32,6 +32,7 @@ const writeFrame = (
 /** Endless hex card wall: the shared lattice camera plus a per-frame distance falloff written straight to the DOM. */
 export function useGridWall(trackCount: number) {
   // Cells are cached per track count so a card keeps its identity while the wall scrolls.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   const cache = useMemo(() => new Map<string, GridCell>(), [trackCount]); // eslint-disable-line react-hooks/exhaustive-deps
   const countRef = useRef(trackCount);
   countRef.current = trackCount;
@@ -71,6 +72,7 @@ export function useGridWall(trackCount: number) {
     [bounds, cache, trackCount, viewport],
   );
   // Drops cells nobody is looking at any more, so a long session cannot grow the cache without bound.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     if (cache.size > 4000) cache.clear();
   }, [cache, visible]);
@@ -87,6 +89,7 @@ export function useGridWall(trackCount: number) {
     [cameraRef, viewportRef],
   );
   // A card is positioned by writeFrame; once the visible set changes, recompute which one is centred.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     frameRef.current(cameraRef.current);
   }, [cameraRef, visible]);

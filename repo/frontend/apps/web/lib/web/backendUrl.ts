@@ -1,7 +1,8 @@
 import type { BackendAddress, BackendProtocol } from "@/types/settings/config";
 
 export type BackendConfigResolution =
-  { backend: BackendAddress; ok: true; url: string } | { message: string; ok: false };
+  | { backend: BackendAddress; ok: true; url: string }
+  | { message: string; ok: false };
 
 export type BackendBaseUrlResolution = { ok: true; url: string } | { message: string; ok: false };
 

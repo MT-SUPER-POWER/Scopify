@@ -201,7 +201,7 @@ function TrackContextMenuContent({
               <PlusCircle className="mr-4 size-4" />
               {t("contextMenu.addToPlaylist")}
             </ContextMenuSubTrigger>
-            <ContextMenuSubContent className="z-9999 scrollbar-thin max-h-72 max-w-80 overflow-y-auto">
+            <ContextMenuSubContent className="z-9999 max-h-72 max-w-80 scrollbar-thin overflow-y-auto">
               {ownPlaylists.length === 0 && (
                 <ContextMenuItem disabled>{t("song.similar.noPlaylists")}</ContextMenuItem>
               )}

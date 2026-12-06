@@ -151,12 +151,12 @@ Scopify 当前 web/desktop 的物理媒体仍是唯一的 `HTMLAudioElement`。`
 
 在 `repo/frontend/apps/web`、`repo/frontend/apps/desktop` 与 `desktop-contract` 的当前源码范围内，未发现产品 MCP Server、Agent 配置 adapter、插件 manifest/registry/host，或原生音频播放 module；`mcp/plugin/agent` 命中的是 ESLint 依赖、BrowserWindow `sandbox` 设置与歌词领域词，而非这些能力。这是一次基于源码树的否定性证据，不能代替对未来分支或外部工具的审计。
 
-| 主题 | SPlayer 的深 module | Scopify 已有资产 | 需要补的 seam，而非重复 owner |
-| --- | --- | --- | --- |
-| MCP | `McpRuntime` + endpoint adapter + tool facade | `PlaybackBroker`、版本化 playback contract、Authority | `PlaybackCommandGateway` 与 `NowPlayingQuery`，供 MCP 拿到受控命令/投影 |
-| Agent 接入 | `AgentDefinition` + config adapters | desktop runtime/preload 结构 | 可预览、可确认、可备份的 `AgentConfigAdapter`，而不是 UI 直接写文件 |
-| 插件 | Registry + host + capability adapters | runtime IPC、播放投影、音源/歌词 domain | versioned `PluginContract`、主进程 Registry、明确权限与受控 adapter |
-| 音频引擎 | Native `AudioPlayer` data plane | HTML media + Web Audio graph + feature protocol | 先抽 `BrowserAudioPipeline`；保留 `PlaybackMediaPort` 作为未来 native adapter 的物理播放 seam |
+| 主题       | SPlayer 的深 module                           | Scopify 已有资产                                      | 需要补的 seam，而非重复 owner                                                                 |
+| ---------- | --------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| MCP        | `McpRuntime` + endpoint adapter + tool facade | `PlaybackBroker`、版本化 playback contract、Authority | `PlaybackCommandGateway` 与 `NowPlayingQuery`，供 MCP 拿到受控命令/投影                       |
+| Agent 接入 | `AgentDefinition` + config adapters           | desktop runtime/preload 结构                          | 可预览、可确认、可备份的 `AgentConfigAdapter`，而不是 UI 直接写文件                           |
+| 插件       | Registry + host + capability adapters         | runtime IPC、播放投影、音源/歌词 domain               | versioned `PluginContract`、主进程 Registry、明确权限与受控 adapter                           |
+| 音频引擎   | Native `AudioPlayer` data plane               | HTML media + Web Audio graph + feature protocol       | 先抽 `BrowserAudioPipeline`；保留 `PlaybackMediaPort` 作为未来 native adapter 的物理播放 seam |
 
 ## 4. 建议的目标架构
 
@@ -253,26 +253,26 @@ Rust gate 必须同时满足四项：存在正式硬需求（Chromium 无法满�
 
 ## 5. 推荐落地顺序
 
-| 阶段 | 交付物 | 不变量与退出条件 |
-| --- | --- | --- |
-| 1. Browser Audio Pipeline | `BrowserAudioPipeline`、生命周期/拓扑测试、实际 FFT 频带计算；HTMLAudio 默认实现不变 | 一个 media graph、一个 feature source、Authority 不变；dispose 幂等且 AudioContext/graph 都可回收 |
-| 2. MCP V1 | `PlaybackCommandGateway`、main-only `AgentGateway`、loopback endpoint、session/credential/audit module；默认只读，控制必须显式授权 | Gateway 通过现有 command receipt 到 Authority；MCP 不直改 Zustand/DOM/队列，离线只返回 unavailable |
-| 3. Extension developer preview | versioned public contract、main Registry、每插件 host、`source.resolve` + schema settings/menu | 无任意 UI/Node/Electron/文件系统；grant matrix、超时、宿主崩溃、卸载 cleanup 和快照补发均有测试；不发布开放市场 |
-| 4. 硬化与 native spike | rotation/audit/signing/watchdog、原子 artifact；feature-flag `NativePlaybackMediaPort` spike | 来源/权限升级/回滚可验证；native 只能通过 Rust gate，不能承诺生产迁移 |
+| 阶段                           | 交付物                                                                                                                             | 不变量与退出条件                                                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1. Browser Audio Pipeline      | `BrowserAudioPipeline`、生命周期/拓扑测试、实际 FFT 频带计算；HTMLAudio 默认实现不变                                               | 一个 media graph、一个 feature source、Authority 不变；dispose 幂等且 AudioContext/graph 都可回收               |
+| 2. MCP V1                      | `PlaybackCommandGateway`、main-only `AgentGateway`、loopback endpoint、session/credential/audit module；默认只读，控制必须显式授权 | Gateway 通过现有 command receipt 到 Authority；MCP 不直改 Zustand/DOM/队列，离线只返回 unavailable              |
+| 3. Extension developer preview | versioned public contract、main Registry、每插件 host、`source.resolve` + schema settings/menu                                     | 无任意 UI/Node/Electron/文件系统；grant matrix、超时、宿主崩溃、卸载 cleanup 和快照补发均有测试；不发布开放市场 |
+| 4. 硬化与 native spike         | rotation/audit/signing/watchdog、原子 artifact；feature-flag `NativePlaybackMediaPort` spike                                       | 来源/权限升级/回滚可验证；native 只能通过 Rust gate，不能承诺生产迁移                                           |
 
 ## 6. 风险、取舍与验证
 
 ### 6.1 主要风险
 
-| 风险 | 影响 | 缓解与验证 |
-| --- | --- | --- |
-| MCP token/配置泄露 | 任意本机进程可能控制队列或读取播放信息 | per-client token、rotate/revoke、最小 capability、audit；测试无 key、错 key、旧 key、非 loopback Origin |
-| Agent 配置破坏 | 覆盖用户 Codex/Claude/Cursor 配置 | 解析 AST/JSONC、dry-run diff、原子备份、用户确认、恢复测试；绝不采用字符串盲追加 |
-| 插件供应链与 DoS | 恶意脚本、无限循环、隐私外传、共享 host 连坐 | 可信来源/签名、grant confirm、资源配额、watchdog、必要时一插件一进程；把“稳定性隔离”和“恶意代码安全”分开验收 |
-| 插件取消不彻底 | 超时后网络或计算仍持续 | public handler 接收 `AbortSignal`，HostProtocol 保证超时/卸载传播，验证 abort 真停止而非只忽略结果 |
-| 原生音频的发布/许可/平台成本 | 打包增大、崩溃面扩大、FFmpeg/DSP 许可与跨平台设备问题 | 在 spike 前完成依赖许可证与分发审计；Windows/macOS/Linux 分开验收，不以单平台成功外推 |
-| 双 Authority 或双频谱 | 时间回退、队列错写、重复 FFT/CPU | `NativePlaybackMediaPort` 仅替换物理播放 adapter；保留一个语义 Authority 和一个 analyser/feature source 注册表 |
-| Web Audio graph 生命周期/输出设备 | Provider 重建后的悬挂节点、资源泄露或设备语义不一致 | `BrowserAudioPipeline.dispose()` 断开/清理所有 node 并关闭或 suspend context；用 fake context、OfflineAudioContext 和 desktop E2E 覆盖 graph 与 `setSinkId` 组合 |
+| 风险                              | 影响                                                  | 缓解与验证                                                                                                                                                       |
+| --------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MCP token/配置泄露                | 任意本机进程可能控制队列或读取播放信息                | per-client token、rotate/revoke、最小 capability、audit；测试无 key、错 key、旧 key、非 loopback Origin                                                          |
+| Agent 配置破坏                    | 覆盖用户 Codex/Claude/Cursor 配置                     | 解析 AST/JSONC、dry-run diff、原子备份、用户确认、恢复测试；绝不采用字符串盲追加                                                                                 |
+| 插件供应链与 DoS                  | 恶意脚本、无限循环、隐私外传、共享 host 连坐          | 可信来源/签名、grant confirm、资源配额、watchdog、必要时一插件一进程；把“稳定性隔离”和“恶意代码安全”分开验收                                                     |
+| 插件取消不彻底                    | 超时后网络或计算仍持续                                | public handler 接收 `AbortSignal`，HostProtocol 保证超时/卸载传播，验证 abort 真停止而非只忽略结果                                                               |
+| 原生音频的发布/许可/平台成本      | 打包增大、崩溃面扩大、FFmpeg/DSP 许可与跨平台设备问题 | 在 spike 前完成依赖许可证与分发审计；Windows/macOS/Linux 分开验收，不以单平台成功外推                                                                            |
+| 双 Authority 或双频谱             | 时间回退、队列错写、重复 FFT/CPU                      | `NativePlaybackMediaPort` 仅替换物理播放 adapter；保留一个语义 Authority 和一个 analyser/feature source 注册表                                                   |
+| Web Audio graph 生命周期/输出设备 | Provider 重建后的悬挂节点、资源泄露或设备语义不一致   | `BrowserAudioPipeline.dispose()` 断开/清理所有 node 并关闭或 suspend context；用 fake context、OfflineAudioContext 和 desktop E2E 覆盖 graph 与 `setSinkId` 组合 |
 
 ### 6.2 测试矩阵
 

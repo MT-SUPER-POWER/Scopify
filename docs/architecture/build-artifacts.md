@@ -53,13 +53,13 @@ Renderer、宿主与不同 native 模块可以在依赖允许时并行。每个 
 
 在仓库根目录运行这些入口，由 Turbo 处理完整的依赖关系：
 
-| 命令 | 行为 |
-| --- | --- |
-| `pnpm run dev:desktop` | 先准备 Electron 和本机 wallpaper，再启动 Electron Vite；`pnpm run dev` 同时启动 Web |
-| `pnpm run sync:renderer` | 静态导出 Web 桌面页面并同步 Renderer |
-| `pnpm run build:desktop` | 编译宿主、准备应用目录（含 native）、同步并校验 Renderer，不生成安装包 |
-| `pnpm run package:win` / `pnpm run build:win` | 同一条完整 Windows 安装包任务图，包含 x64 / arm64 native |
-| `pnpm run package:mac` / `pnpm run build:mac` | 同一条完整 macOS 任务图，包含两个架构的 wallpaper |
+| 命令                                          | 行为                                                                                |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `pnpm run dev:desktop`                        | 先准备 Electron 和本机 wallpaper，再启动 Electron Vite；`pnpm run dev` 同时启动 Web |
+| `pnpm run sync:renderer`                      | 静态导出 Web 桌面页面并同步 Renderer                                                |
+| `pnpm run build:desktop`                      | 编译宿主、准备应用目录（含 native）、同步并校验 Renderer，不生成安装包              |
+| `pnpm run package:win` / `pnpm run build:win` | 同一条完整 Windows 安装包任务图，包含 x64 / arm64 native                            |
+| `pnpm run package:mac` / `pnpm run build:mac` | 同一条完整 macOS 任务图，包含两个架构的 wallpaper                                   |
 
 `build:win` 与 `build:mac` 是兼容入口，直接选择对应的 Turbo package 任务，不再串行调用两条构建命令。Desktop 删除旧 `predev` 生命周期脚本，开发前置关系也在 Turbo 中；直接运行工作区内部的叶子脚本不负责补齐依赖。
 

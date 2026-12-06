@@ -2,10 +2,20 @@ export type AudioEqualizerPresetId = "flat" | "lofi" | "radio" | "vinyl" | "voca
 export type AudioEqualizerCustomSlotId = "custom-1" | "custom-2" | "custom-3";
 export type AudioEqualizerUserPresetId = `user:${string}`;
 export type AudioEqualizerModeId =
-  AudioEqualizerPresetId | AudioEqualizerCustomSlotId | AudioEqualizerUserPresetId;
+  | AudioEqualizerPresetId
+  | AudioEqualizerCustomSlotId
+  | AudioEqualizerUserPresetId;
 export type AudioSettingsSurface = "equalizer" | "quality" | null;
 export type AudioEffectId =
-  "highpass" | "lowpass" | "drive" | "crush" | "wow" | "noise" | "width" | "space" | "punch";
+  | "highpass"
+  | "lowpass"
+  | "drive"
+  | "crush"
+  | "wow"
+  | "noise"
+  | "width"
+  | "space"
+  | "punch";
 export type AudioEffectSettings = Record<AudioEffectId, number>;
 export type AudioEffectGroupId = "filter" | "texture" | "space";
 

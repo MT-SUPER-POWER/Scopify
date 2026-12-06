@@ -63,7 +63,13 @@ export interface LandingStageScene {
 export type LandingPalette = readonly [base: string, deep: string, mid: string, glow: string];
 
 export type LandingChapterId =
-  "intro" | "verse" | "chorus" | "bridge" | "variation" | "echo" | "outro";
+  | "intro"
+  | "verse"
+  | "chorus"
+  | "bridge"
+  | "variation"
+  | "echo"
+  | "outro";
 
 /** 落地页把整页当作一首歌：每个章节对应歌曲里的一段，并带着自己的声场配色。 */
 export interface LandingChapter {

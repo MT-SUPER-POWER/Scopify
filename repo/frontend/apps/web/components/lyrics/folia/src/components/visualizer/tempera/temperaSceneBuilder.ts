@@ -78,8 +78,8 @@ const createTemperaTextFilter = (
 export const hasTemperaCreditsMetadata = (metadata: TemperaCreditsMetadata) =>
   Boolean(
     (metadata.title && metadata.title.trim()) ||
-    (metadata.artist && metadata.artist.trim()) ||
-    (metadata.album && metadata.album.trim()),
+      (metadata.artist && metadata.artist.trim()) ||
+      (metadata.album && metadata.album.trim()),
   );
 
 /** Asymptotic: always moving, never running away. */

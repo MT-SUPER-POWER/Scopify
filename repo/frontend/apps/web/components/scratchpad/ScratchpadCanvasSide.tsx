@@ -80,7 +80,6 @@ export const ScratchpadCanvasSide = memo(function ScratchpadCanvasSide({
                 visible.has(target.id) && "is-in-view",
                 target.holdsFocus && "is-current",
               )}
-
               onClick={() => jumpTo(target.top)}
             >
               <ScratchpadShape

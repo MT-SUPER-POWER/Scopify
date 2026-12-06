@@ -12,11 +12,11 @@ import { Switch } from "@scopify/ui/shadcn/components/switch";
 
 export function ThemePrototypeComponentsShowcase() {
   return (
-    <div className="bg-background text-foreground min-h-full p-6">
+    <div className="min-h-full bg-background p-6 text-foreground">
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Components</h1>
-          <p className="text-muted-foreground mt-1 text-sm">检查交互语义、层级和边界是否一致。</p>
+          <p className="mt-1 text-sm text-muted-foreground">检查交互语义、层级和边界是否一致。</p>
         </div>
 
         <section className="space-y-3">
@@ -37,13 +37,13 @@ export function ThemePrototypeComponentsShowcase() {
           <Card>
             <CardHeader>
               <CardTitle>Create an account</CardTitle>
-              <p className="text-muted-foreground text-sm">Enter your details to continue.</p>
+              <p className="text-sm text-muted-foreground">Enter your details to continue.</p>
             </CardHeader>
             <CardContent className="space-y-4">
               <label className="grid gap-2 text-sm">
                 Email
                 <div className="relative">
-                  <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                  <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input className="pl-9" placeholder="name@example.com" />
                 </div>
               </label>
@@ -58,13 +58,13 @@ export function ThemePrototypeComponentsShowcase() {
           <Card>
             <CardHeader>
               <CardTitle>Notifications</CardTitle>
-              <p className="text-muted-foreground text-sm">Choose what you want to receive.</p>
+              <p className="text-sm text-muted-foreground">Choose what you want to receive.</p>
             </CardHeader>
             <CardContent className="space-y-4">
               <label className="flex items-center justify-between gap-4 text-sm">
                 <span>
                   <strong className="block font-medium">Product updates</strong>
-                  <span className="text-muted-foreground text-xs">New components and releases</span>
+                  <span className="text-xs text-muted-foreground">New components and releases</span>
                 </span>
                 <Switch defaultChecked />
               </label>
@@ -72,7 +72,7 @@ export function ThemePrototypeComponentsShowcase() {
               <label className="flex items-center justify-between gap-4 text-sm">
                 <span>
                   <strong className="block font-medium">Activity</strong>
-                  <span className="text-muted-foreground text-xs">Weekly account summary</span>
+                  <span className="text-xs text-muted-foreground">Weekly account summary</span>
                 </span>
                 <Switch />
               </label>
@@ -90,12 +90,12 @@ export function ThemePrototypeComponentsShowcase() {
 
         <Card>
           <CardContent className="flex flex-wrap items-center gap-4 p-5">
-            <span className="bg-primary text-primary-foreground grid size-10 place-items-center rounded-full">
+            <span className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground">
               <Bell className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
               <strong className="block text-sm">Theme applied successfully</strong>
-              <span className="text-muted-foreground text-xs">
+              <span className="text-xs text-muted-foreground">
                 All Shadcn preview scopes now use this profile.
               </span>
             </span>

@@ -44,10 +44,10 @@ export const hasNeteasePureMusicFlag = (
 
   return Boolean(
     source.pureMusic ||
-    source.lrc?.pureMusic ||
-    source.yrc?.pureMusic ||
-    source.ytlrc?.pureMusic ||
-    source.tlyric?.pureMusic,
+      source.lrc?.pureMusic ||
+      source.yrc?.pureMusic ||
+      source.ytlrc?.pureMusic ||
+      source.tlyric?.pureMusic,
   );
 };
 

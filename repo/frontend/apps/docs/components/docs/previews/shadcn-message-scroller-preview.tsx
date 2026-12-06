@@ -23,7 +23,7 @@ export function ShadcnMessageScrollerPreview({ name }: ShadcnPreviewProps) {
               <MessageScrollerItem key={index} scrollAnchor={index === 7}>
                 <div
                   className={`max-w-[80%] rounded-xl px-3 py-2 text-sm ${
-                    index % 2 === 0 ? "bg-muted" : "bg-primary text-primary-foreground ml-auto"
+                    index % 2 === 0 ? "bg-muted" : "ml-auto bg-primary text-primary-foreground"
                   }`}
                 >
                   {index % 2 === 0

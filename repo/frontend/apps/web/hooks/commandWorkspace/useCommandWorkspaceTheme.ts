@@ -104,6 +104,7 @@ export function useCommandWorkspaceTheme({ onBack, onClose }: CommandWorkspaceTh
     [allItems, query],
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     listRef.current?.querySelector('[data-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [selectedIndex]);

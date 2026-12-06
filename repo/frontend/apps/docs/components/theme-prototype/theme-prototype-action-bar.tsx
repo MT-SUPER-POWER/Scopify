@@ -31,7 +31,7 @@ export function ThemePrototypeActionBar({
         <MoreVertical />
       </Button>
       <Separator className="mx-1 h-8" orientation="vertical" />
-      <div className="bg-muted flex rounded-full p-0.5">
+      <div className="flex rounded-full bg-muted p-0.5">
         <Button
           className="size-7 rounded-full"
           size="icon"

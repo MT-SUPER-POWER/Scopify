@@ -82,6 +82,7 @@ export function NowPlayingScratchpadView() {
     return () => window.clearTimeout(timer);
   }, [confirmClear]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     setConfirmClear(false);
   }, [entries.length, localHistory.length, panelTab]);

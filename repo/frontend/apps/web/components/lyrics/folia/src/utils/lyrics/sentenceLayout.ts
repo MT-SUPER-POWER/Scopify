@@ -254,6 +254,7 @@ class SentenceLayout implements LyricLayoutUnit {
     return false;
   }
 
+  // biome-ignore lint/correctness/noUnusedPrivateClassMembers: Keep the existing private member during the Biome migration.
   private static splitWesternPhrase(text: string): string[] {
     if (!hasCjkText(text) && text.length > 0) {
       const splitRegex = /(?<=\w[.,;:!?。，；：！？])(?=\s+\w)/;

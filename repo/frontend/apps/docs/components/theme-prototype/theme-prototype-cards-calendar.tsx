@@ -49,7 +49,7 @@ function CalendarCard() {
         ))}
         {DATES.map((date) => (
           <span
-            className="data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground grid size-7 place-items-center rounded-full"
+            className="grid size-7 place-items-center rounded-full data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground"
             data-selected={date === 5 || date === 13}
             key={date}
           >
@@ -81,7 +81,7 @@ function GoalCard() {
           </Button>
           <div className="text-center">
             <div className="text-4xl font-bold tabular-nums">{goal}</div>
-            <div className="text-muted-foreground text-[10px] uppercase">Calories/day</div>
+            <div className="text-[10px] text-muted-foreground uppercase">Calories/day</div>
           </div>
           <Button
             className="size-7 rounded-full"
@@ -95,7 +95,7 @@ function GoalCard() {
         <div className="flex h-20 items-end gap-1.5">
           {GOAL_BARS.map((height, index) => (
             <span
-              className="bg-primary flex-1 rounded-sm"
+              className="flex-1 rounded-sm bg-primary"
               key={`${height}-${index}`}
               style={{ height: `${height}%` }}
             />

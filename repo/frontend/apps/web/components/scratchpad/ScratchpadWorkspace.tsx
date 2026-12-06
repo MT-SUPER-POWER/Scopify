@@ -62,6 +62,7 @@ export default function ScratchpadWorkspace() {
     if (lyricsOpen) closeWorkspace();
   }, [closeWorkspace, lyricsOpen]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     setConfirmClear(false);
   }, [activeTab]);

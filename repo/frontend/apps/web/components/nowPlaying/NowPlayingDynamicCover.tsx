@@ -17,6 +17,7 @@ export function NowPlayingDynamicCover({ songId, isPlaying }: NowPlayingDynamicC
   const query = useSongDynamicCoverQuery(songId);
   const videoUrl = resolveDynamicCoverVideoUrl(query.data?.data);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;

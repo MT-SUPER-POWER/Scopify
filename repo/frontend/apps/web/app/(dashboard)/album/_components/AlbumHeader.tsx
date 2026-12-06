@@ -82,7 +82,7 @@ export function AlbumHeader({ info }: AlbumHeaderProps) {
             )}
             <ArtistInlineLinks
               artists={info.artists}
-              className="scrollbar-none min-w-0 overflow-x-auto text-[15px] font-bold"
+              className="min-w-0 scrollbar-none overflow-x-auto text-[15px] font-bold"
             />
           </div>
           <span className="hidden shrink-0 opacity-60 sm:inline">•</span>

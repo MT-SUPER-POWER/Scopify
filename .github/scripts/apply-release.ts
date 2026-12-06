@@ -39,7 +39,7 @@ if (process.argv.includes("--changelog")) {
   );
   execFileSync(
     process.execPath,
-    ["node_modules/prettier/bin/prettier.cjs", "--write", "docs/CHANGELOG.md"],
+    ["node_modules/@biomejs/biome/bin/biome", "format", "--write", "docs/CHANGELOG.md"],
     { stdio: "inherit" },
   );
 }

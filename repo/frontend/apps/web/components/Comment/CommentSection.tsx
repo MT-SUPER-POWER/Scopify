@@ -84,6 +84,7 @@ export function CommentSection({
     ? comments.filter((comment) => comment.id !== pinnedComment.id)
     : comments;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const target = loadMoreRef.current;
     if (!target) return;
@@ -195,7 +196,7 @@ export function CommentSection({
                       replyCount={pinnedReplyCount}
                       defaultExpanded={Boolean(
                         focusParentCommentId ||
-                        (focusCommentId && focusCommentId !== pinnedComment.id),
+                          (focusCommentId && focusCommentId !== pinnedComment.id),
                       )}
                       renderReply={(reply) =>
                         renderRow(reply, { compact: true, rootId: pinnedComment.id })

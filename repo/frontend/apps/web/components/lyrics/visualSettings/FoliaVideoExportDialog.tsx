@@ -73,6 +73,7 @@ export function FoliaVideoExportDialog({ isOpen, onClose, theme }: FoliaVideoExp
     await runtime.videoExport.restoreWindow();
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(
     () => () => {
       void cleanup();

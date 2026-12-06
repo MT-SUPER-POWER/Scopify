@@ -15,10 +15,24 @@ import type { BlockStyle, BurstKind, HanabiPalette } from "../types";
 // 坐标都在镜头容器里（与文字视图的本地坐标一致）；件都摆在字组包围盒外面或字的后面，不挡字。
 
 export type CollageRecipe =
-  "scrapbook" | "strips" | "echo" | "window" | "stickerbomb" | "quiet" | "bridge" | "opening";
+  | "scrapbook"
+  | "strips"
+  | "echo"
+  | "window"
+  | "stickerbomb"
+  | "quiet"
+  | "bridge"
+  | "opening";
 
 export type StickerShape =
-  "heart" | "star" | "sparkle" | "flower" | "cloud" | "ribbon" | "cat" | "bubble";
+  | "heart"
+  | "star"
+  | "sparkle"
+  | "flower"
+  | "cloud"
+  | "ribbon"
+  | "cat"
+  | "bubble";
 export type TapePattern = "stripe" | "dot" | "check";
 export type PatchPattern = "grid" | "dots" | "gingham" | "plain";
 /** 装饰带：电影胶片（齿孔 + 一格格粉彩画面）、剪切线（剪刀剪过去留下虚线）、蕾丝花边（波浪边 + 孔眼）。 */

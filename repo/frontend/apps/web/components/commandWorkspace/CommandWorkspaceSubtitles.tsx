@@ -31,7 +31,7 @@ export function CommandWorkspaceSubtitles({ onClose }: CommandWorkspaceNowPlayin
           <X className="size-4" />
         </button>
       </header>
-      <div className="scrollbar-thin max-h-[min(53vh,32rem)] overflow-y-auto">
+      <div className="max-h-[min(53vh,32rem)] scrollbar-thin overflow-y-auto">
         <FoliaSubtitleOverlaySettings />
       </div>
       <button

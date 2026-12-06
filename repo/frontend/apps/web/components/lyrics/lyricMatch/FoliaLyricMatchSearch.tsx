@@ -72,7 +72,7 @@ export function FoliaLyricMatchSearch({
         </form>
       </div>
 
-      <div className="scrollbar-thin min-h-0 flex-1 scrollbar-thumb-white/18 overflow-y-auto px-4 pb-4">
+      <div className="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-white/18 overflow-y-auto px-4 pb-4">
         <div className="space-y-1.5">
           <FoliaLyricMatchResults
             candidates={candidates}

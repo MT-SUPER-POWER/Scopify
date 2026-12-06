@@ -5,7 +5,15 @@ import type { MusicResourceRef } from "./identity";
  * serve a lower tier than asked for; tiers it does not know fall back to its best match.
  */
 export type MusicPlaybackQuality =
-  "standard" | "high" | "lossless" | "hires" | "master" | "dolby" | "vivid" | "spatial" | "sky";
+  | "standard"
+  | "high"
+  | "lossless"
+  | "hires"
+  | "master"
+  | "dolby"
+  | "vivid"
+  | "spatial"
+  | "sky";
 
 export interface MusicPlaybackRequest {
   quality: MusicPlaybackQuality;

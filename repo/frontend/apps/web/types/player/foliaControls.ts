@@ -57,10 +57,8 @@ export interface UseProgressChorusMarkerResult {
   chorusRanges: ProgressRangeMarker[];
 }
 
-export interface ExpandedFoliaCapsuleProps extends Omit<
-  CollapsedFoliaCapsuleProps,
-  "commandButton"
-> {
+export interface ExpandedFoliaCapsuleProps
+  extends Omit<CollapsedFoliaCapsuleProps, "commandButton"> {
   currentSong: { name: string } | null;
   playerState: PlayerState;
   canTogglePlay: boolean;

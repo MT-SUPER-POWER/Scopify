@@ -22,7 +22,10 @@ export interface PlaybackQueueSnapshot<T> {
 }
 
 export type PlaybackQueueEffect<T> =
-  { type: "none" } | { track: T; type: "play" } | { type: "stop" } | { type: "clear" };
+  | { type: "none" }
+  | { track: T; type: "play" }
+  | { type: "stop" }
+  | { type: "clear" };
 
 export interface PlaybackQueueTransition<T> {
   effect: PlaybackQueueEffect<T>;

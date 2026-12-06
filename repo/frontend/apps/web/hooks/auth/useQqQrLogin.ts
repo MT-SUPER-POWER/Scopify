@@ -43,6 +43,7 @@ export function useQqQrLogin({ channel, onSuccess }: QqQrLoginOptions) {
   const [qrStatusText, setQrStatusText] = useState<string>(t("login.qr.loading"));
   const [refreshKey, setRefreshKey] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;

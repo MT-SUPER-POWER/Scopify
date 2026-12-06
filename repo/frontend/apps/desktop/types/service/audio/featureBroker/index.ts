@@ -87,7 +87,13 @@ export interface SubscriberConnection {
 }
 
 export type PublisherDisconnectReason =
-  "disconnected" | "disposed" | "replaced" | "transport-error";
+  | "disconnected"
+  | "disposed"
+  | "replaced"
+  | "transport-error";
 
 export type SubscriberDisconnectReason =
-  "disconnected" | "disposed" | "replaced" | "transport-error";
+  | "disconnected"
+  | "disposed"
+  | "replaced"
+  | "transport-error";

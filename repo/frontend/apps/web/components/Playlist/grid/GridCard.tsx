@@ -71,7 +71,7 @@ export const GridCard = memo(function GridCard({
         <div
           ref={backRef}
           style={flipping ? { transform: "rotateY(180deg)" } : undefined}
-          className="flex size-full flex-col rounded-xl border border-border bg-card p-2.5 shadow-lg transition-shadow duration-300 backface-hidden group-hover/card:shadow-2xl group-data-[current=true]/card:border-foreground/20 group-data-[current=true]/card:bg-linear-to-b group-data-[current=true]/card:from-foreground/9 group-data-[current=true]/card:to-foreground/3 group-data-[current=true]/card:shadow-2xl group-data-[current=true]/card:shadow-black/40 group-data-[lights-off=true]/grid:not-group-data-[current=true]/card:brightness-50"
+          className="group-data-[lights-off=true]/grid:not-group-data-[current=true]/card:brightness-50 flex size-full flex-col rounded-xl border border-border bg-card p-2.5 shadow-lg transition-shadow duration-300 backface-hidden group-hover/card:shadow-2xl group-data-[current=true]/card:border-foreground/20 group-data-[current=true]/card:bg-linear-to-b group-data-[current=true]/card:from-foreground/9 group-data-[current=true]/card:to-foreground/3 group-data-[current=true]/card:shadow-2xl group-data-[current=true]/card:shadow-black/40"
         >
           <div className="relative aspect-square shrink-0 overflow-hidden rounded-lg bg-secondary">
             <Disc3
@@ -94,7 +94,7 @@ export const GridCard = memo(function GridCard({
               type="button"
               aria-label={`${t(playing ? "ui.pause" : "ui.play")} ${track.title}`}
               onClick={() => onPlay(cell.index)}
-              className="pointer-events-none absolute inset-0 m-auto grid size-14 place-items-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-[opacity,transform] duration-200 group-data-[centered=true]/card:pointer-events-auto group-data-[centered=true]/card:opacity-100 group-data-[current=true]/card:pointer-events-auto group-data-[current=true]/card:not-group-data-[playing=true]/card:opacity-100 group-data-[current=true]/card:group-hover/card:opacity-100 hover:scale-105 hover:bg-black/70 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white [&_svg]:size-6"
+              className="group-data-[current=true]/card:not-group-data-[playing=true]/card:opacity-100 pointer-events-none absolute inset-0 m-auto grid size-14 place-items-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-[opacity,transform] duration-200 group-data-[centered=true]/card:pointer-events-auto group-data-[centered=true]/card:opacity-100 group-data-[current=true]/card:pointer-events-auto group-data-[current=true]/card:group-hover/card:opacity-100 hover:scale-105 hover:bg-black/70 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white [&_svg]:size-6"
             >
               {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
             </button>

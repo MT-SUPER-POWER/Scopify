@@ -249,7 +249,15 @@ export interface CommandWorkspaceNowPlayingProps {
 }
 
 export type CommandWorkspaceFilterId =
-  "song" | "artist" | "album" | "playlist" | "podcast" | "episode" | "lyric" | "sheet" | "mv";
+  | "song"
+  | "artist"
+  | "album"
+  | "playlist"
+  | "podcast"
+  | "episode"
+  | "lyric"
+  | "sheet"
+  | "mv";
 
 export interface CommandWorkspaceSearchFilter {
   category: Exclude<Category, "All">;

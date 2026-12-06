@@ -134,10 +134,8 @@ export interface SearchLyricActionsProps {
   song: SongDetail;
 }
 
-export interface SearchLyricDialogProps extends Pick<
-  LyricCardProps,
-  "item" | "highlightKeyword" | "onPlay"
-> {
+export interface SearchLyricDialogProps
+  extends Pick<LyricCardProps, "item" | "highlightKeyword" | "onPlay"> {
   song: SongDetail;
   isPlaying: boolean;
 }

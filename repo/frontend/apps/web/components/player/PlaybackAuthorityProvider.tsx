@@ -212,9 +212,9 @@ export function PlaybackAuthorityProvider({
       const player = usePlayerStore.getState();
       return Boolean(
         audioEngine &&
-        player.currentSongUrl &&
-        mediaSourceLoadRevisionRef.current === player.playbackLoadRevision &&
-        audioEngine.isCurrentSource(player.currentSongUrl),
+          player.currentSongUrl &&
+          mediaSourceLoadRevisionRef.current === player.playbackLoadRevision &&
+          audioEngine.isCurrentSource(player.currentSongUrl),
       );
     },
     audioEngine,
@@ -310,6 +310,7 @@ export function PlaybackAuthorityProvider({
     transport: authorityTransport,
   });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const audio = audioRef.current;
     if (!authority || !audio || !audioEngine || !currentSongUrl) return;

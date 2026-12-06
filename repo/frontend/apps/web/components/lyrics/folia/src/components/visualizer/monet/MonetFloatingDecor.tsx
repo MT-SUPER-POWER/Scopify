@@ -83,7 +83,8 @@ const MonetFloatingDecor: React.FC<MonetFloatingDecorProps> = ({ theme, staticMo
   const renderParticleContent = (p: FloatingParticle) => {
     if (p.iconName) {
       const Icon = LucideIcons[p.iconName as keyof typeof LucideIcons] as
-        LucideIcons.LucideIcon | undefined;
+        | LucideIcons.LucideIcon
+        | undefined;
       if (Icon) {
         return (
           <Icon size={p.size} strokeWidth={1} absoluteStrokeWidth color={theme.secondaryColor} />

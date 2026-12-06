@@ -49,7 +49,7 @@ export function ThemePrototypeSwitcher() {
         </DialogHeader>
 
         <div className="space-y-5 p-5">
-          <div className="bg-muted flex w-fit rounded-full p-1">
+          <div className="flex w-fit rounded-full bg-muted p-1">
             <Button
               size="sm"
               variant={themePrototype.mode === "light" ? "secondary" : "ghost"}
@@ -72,7 +72,7 @@ export function ThemePrototypeSwitcher() {
 
               return (
                 <button
-                  className="hover:bg-muted flex w-full items-center gap-3 rounded-xl border p-3 text-left transition"
+                  className="flex w-full items-center gap-3 rounded-xl border p-3 text-left transition hover:bg-muted"
                   key={theme.id}
                   type="button"
                   onClick={() => themePrototype.applyTheme(theme.id)}
@@ -83,11 +83,11 @@ export function ThemePrototypeSwitcher() {
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{theme.name}</span>
-                    <span className="text-muted-foreground block truncate font-mono text-xs">
+                    <span className="block truncate font-mono text-xs text-muted-foreground">
                       {theme.id}
                     </span>
                   </span>
-                  {active ? <Check className="text-primary size-4" /> : null}
+                  {active ? <Check className="size-4 text-primary" /> : null}
                 </button>
               );
             })}

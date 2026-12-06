@@ -206,10 +206,10 @@ export default function RadioWall({
               reducedMotion={Boolean(reducedMotion)}
               showLyrics={Boolean(
                 current &&
-                centered &&
-                settled &&
-                (reducedMotion || entrySettled) &&
-                metrics.cardSize >= 170,
+                  centered &&
+                  settled &&
+                  (reducedMotion || entrySettled) &&
+                  metrics.cardSize >= 170,
               )}
               playlistId={playbackQueue ? null : sourceId}
               onPlay={trackIndex !== null ? () => playAt(trackIndex, true) : undefined}

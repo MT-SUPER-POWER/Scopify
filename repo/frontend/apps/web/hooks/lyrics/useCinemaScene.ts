@@ -19,6 +19,7 @@ export function useCinemaScene(
     latestInputs.current = inputs;
   }, [inputs]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     setStatus("idle");
     const container = containerRef.current;

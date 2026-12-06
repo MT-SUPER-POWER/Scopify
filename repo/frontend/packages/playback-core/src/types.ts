@@ -7,7 +7,15 @@
  */
 
 export type PlaybackQuality =
-  "standard" | "high" | "lossless" | "hires" | "dolby" | "vivid" | "spatial" | "sky" | "master";
+  | "standard"
+  | "high"
+  | "lossless"
+  | "hires"
+  | "dolby"
+  | "vivid"
+  | "spatial"
+  | "sky"
+  | "master";
 
 export type TrackLocator =
   | {
@@ -207,7 +215,14 @@ export interface AudioEngineAdapter {
 }
 
 export type PlaybackPhase =
-  "buffering" | "ended" | "error" | "idle" | "loading" | "paused" | "playing" | "resolving";
+  | "buffering"
+  | "ended"
+  | "error"
+  | "idle"
+  | "loading"
+  | "paused"
+  | "playing"
+  | "resolving";
 
 export interface PlaybackFailure {
   kind: "engine" | "output" | "source";

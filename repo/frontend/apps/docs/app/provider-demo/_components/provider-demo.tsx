@@ -32,7 +32,7 @@ export function ProviderDemo() {
       <header className="space-y-3">
         <Link
           href="/docs/multi-provider-demo"
-          className="text-muted-foreground text-sm underline underline-offset-4"
+          className="text-sm text-muted-foreground underline underline-offset-4"
         >
           查看类型边界与目录说明
         </Link>
@@ -40,10 +40,10 @@ export function ProviderDemo() {
           <h1 className="text-3xl font-semibold tracking-tight">一个播放器，两套身份</h1>
           <Badge variant="outline">类型拆分最小样本</Badge>
         </div>
-        <p className="text-muted-foreground max-w-3xl">
+        <p className="max-w-3xl text-muted-foreground">
           内容可以一起用，个人资产跟着身份走。切换两边身份、收藏样本歌曲，再观察侧栏和队列。
         </p>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           全部为虚构数据，仅在本页内存中模拟；刷新页面重置，不登录平台、不写入真实资产，也不播放实际音频。
         </p>
       </header>
@@ -61,7 +61,7 @@ export function ProviderDemo() {
             {identity.providerLabel}
           </Button>
         ))}
-        <span className="text-muted-foreground text-sm">
+        <span className="text-sm text-muted-foreground">
           两个来源始终保留，切换身份不移除内容。
         </span>
       </div>
@@ -88,17 +88,17 @@ export function ProviderDemo() {
                 </p>
                 {likedTracks.length ? (
                   likedTracks.map((track) => (
-                    <p key={musicResourceKey(track.ref)} className="text-muted-foreground text-sm">
+                    <p key={musicResourceKey(track.ref)} className="text-sm text-muted-foreground">
                       {track.title}
                     </p>
                   ))
                 ) : (
-                  <p className="text-muted-foreground text-sm">还未收藏样本歌曲。</p>
+                  <p className="text-sm text-muted-foreground">还未收藏样本歌曲。</p>
                 )}
               </div>
             </CardContent>
           </Card>
-          <p className="text-muted-foreground text-xs leading-relaxed">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             身份只控制个人歌单、喜欢和专属功能。切换到不支持云盘的身份时，云盘入口隐藏。
           </p>
         </aside>
@@ -151,7 +151,7 @@ export function ProviderDemo() {
                   </div>
                 ))
               ) : (
-                <p className="text-muted-foreground text-sm">从上方添加任一来源的歌曲。</p>
+                <p className="text-sm text-muted-foreground">从上方添加任一来源的歌曲。</p>
               )}
               <p className="pt-3 text-sm" role="status">
                 当前模拟曲目：{demo.playingItem?.track.title ?? "未选择"}
@@ -165,20 +165,20 @@ export function ProviderDemo() {
         <summary className="cursor-pointer font-medium">
           查看 API 类型 → 领域类型 → 界面类型
         </summary>
-        <p className="text-muted-foreground my-3 text-sm">
+        <p className="my-3 text-sm text-muted-foreground">
           两个原始歌曲的数字 ID 都是 101，但 QQ 用 MID
           定位，资源键不会冲突。领域歌曲不携带当前账号的红心、凭证或播放链接。
         </p>
         <div className="grid gap-4 text-xs lg:grid-cols-2">
           <div>
             <h3 className="mb-2 font-medium">平台 API 数据</h3>
-            <pre className="bg-muted overflow-auto rounded-lg p-4">
+            <pre className="overflow-auto rounded-lg bg-muted p-4">
               {JSON.stringify({ netease: DEMO_NETEASE_TRACK, qq: DEMO_QQ_TRACK }, null, 2)}
             </pre>
           </div>
           <div>
             <h3 className="mb-2 font-medium">共同的 MusicTrack</h3>
-            <pre className="bg-muted overflow-auto rounded-lg p-4">
+            <pre className="overflow-auto rounded-lg bg-muted p-4">
               {JSON.stringify(DEMO_TRACKS, null, 2)}
             </pre>
           </div>

@@ -48,8 +48,8 @@ macOS 双架构构建要求安装 `aarch64-apple-darwin` 和 `x86_64-apple-darwi
 
 Windows 上游来源与对应文件中的版权声明继续保留：
 
-| 模块 | 来源 | 许可证 |
-| --- | --- | --- |
-| `attach.rs` | Seelen UI `wallpaper_manager/{mod,handlers}.rs` | AGPL-3.0 |
-| `attach.rs` | Lively Wallpaper `DesktopUtil.cs` | GPL-3.0 |
-| `monitor.rs` | Lively `WinDesktopCore.cs` | GPL-3.0 |
+| 模块         | 来源                                            | 许可证   |
+| ------------ | ----------------------------------------------- | -------- |
+| `attach.rs`  | Seelen UI `wallpaper_manager/{mod,handlers}.rs` | AGPL-3.0 |
+| `attach.rs`  | Lively Wallpaper `DesktopUtil.cs`               | GPL-3.0  |
+| `monitor.rs` | Lively `WinDesktopCore.cs`                      | GPL-3.0  |

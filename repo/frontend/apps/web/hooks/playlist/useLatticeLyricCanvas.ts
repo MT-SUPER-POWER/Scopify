@@ -70,6 +70,7 @@ export function useLatticeLyricCanvas(
     input?.lines.some((line) => line.fullText.trim()) && failedKey !== songKey,
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const host = hostRef.current,
       initial = latest.current;

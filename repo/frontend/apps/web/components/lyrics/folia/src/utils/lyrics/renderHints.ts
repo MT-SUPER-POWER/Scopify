@@ -189,11 +189,11 @@ const hasExpectedRenderHints = (line: RenderHintLineLike, expected: LineRenderHi
 
   return Boolean(
     current &&
-    current.rawDuration === expected.rawDuration &&
-    current.timingClass === expected.timingClass &&
-    current.renderEndTime === expected.renderEndTime &&
-    current.lineTransitionMode === expected.lineTransitionMode &&
-    current.wordRevealMode === expected.wordRevealMode,
+      current.rawDuration === expected.rawDuration &&
+      current.timingClass === expected.timingClass &&
+      current.renderEndTime === expected.renderEndTime &&
+      current.lineTransitionMode === expected.lineTransitionMode &&
+      current.wordRevealMode === expected.wordRevealMode,
   );
 };
 

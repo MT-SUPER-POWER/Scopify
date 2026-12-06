@@ -30,6 +30,7 @@ export function LatticeProgress({ current, durationMs, trackId }: LatticeProgres
     enabled: current,
     songId: trackId,
   });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     seekRevision.current++;
     setPreviewMs(null);

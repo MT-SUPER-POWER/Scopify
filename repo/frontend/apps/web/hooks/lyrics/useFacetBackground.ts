@@ -112,6 +112,7 @@ export function useFacetBackground(props: FacetBackgroundProps) {
     };
   }, [coverUrl]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = canvas?.parentElement;

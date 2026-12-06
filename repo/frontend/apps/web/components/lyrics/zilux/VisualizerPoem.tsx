@@ -118,6 +118,7 @@ const VisualizerPoem: React.FC<VisualizerPoemProps> = (props) => {
   const loopAdapterRef = useRef(loopAdapter);
   loopAdapterRef.current = loopAdapter;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;

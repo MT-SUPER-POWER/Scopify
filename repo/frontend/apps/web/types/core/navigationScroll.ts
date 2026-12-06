@@ -26,7 +26,8 @@ export interface VirtualCollectionNavigationScrollSnapshot {
 }
 
 export type NavigationScrollSnapshot =
-  PixelNavigationScrollSnapshot | VirtualCollectionNavigationScrollSnapshot;
+  | PixelNavigationScrollSnapshot
+  | VirtualCollectionNavigationScrollSnapshot;
 
 export interface NavigationScrollSnapshotRecord {
   snapshot: NavigationScrollSnapshot;

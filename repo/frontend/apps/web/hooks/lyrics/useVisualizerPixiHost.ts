@@ -113,6 +113,7 @@ export const useVisualizerPixiHost = <TRuntime, TSong>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drainSong, hostRef, label, ...rebuildKey]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     void drainSong();
   }, [drainSong, song]);

@@ -38,10 +38,12 @@ export function FoliaTrackTitleNavigator({
     pendingTitle ?? (!confirming ? preview : null) ?? currentSong?.title ?? fallback;
 
   const currentKey = currentSong ? playerTrackKey(currentSong) : null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     setPendingTitle(null);
   }, [currentKey]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     if (!confirming) return;
     const timer = window.setTimeout(() => setConfirming(false), 1100);

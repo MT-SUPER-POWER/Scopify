@@ -117,6 +117,7 @@ export class PrismaRuntime {
   private power = 0;
   private vocal = 0;
   private lastFrameAt = 0;
+  // biome-ignore lint/correctness/noUnusedPrivateClassMembers: Keep the existing private member during the Biome migration.
   private glowPad = 0;
   private primary: Rgb = [255, 255, 255];
   private accent: Rgb = [255, 255, 255];

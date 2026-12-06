@@ -33,6 +33,7 @@ export function FoliaPanelQueue() {
   const currentIndex = queue.findIndex((song) => isSamePlayerTrack(song, currentSong));
 
   // Opens on the playing song, two rows below the top.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;

@@ -176,9 +176,11 @@ export const buildSonnetScene = (
     const mgBackgroundLayer = (mgLayer as any).bgLayer as import("pixi.js").Container | undefined;
     const mgGeoLayer = (mgLayer as any).geoLayer as import("pixi.js").Container | undefined;
     const mgParticleLayer = (mgLayer as any).particleLayer as
-      import("pixi.js").Container | undefined;
+      | import("pixi.js").Container
+      | undefined;
     const mgFixedGeoLayer = (mgLayer as any).fixedGeoLayer as
-      import("pixi.js").Container | undefined;
+      | import("pixi.js").Container
+      | undefined;
     mgLayer.visible = showBackgroundMg || showFixedGeo || showBackgroundDecor;
     if (mgBackgroundLayer) mgBackgroundLayer.visible = showBackgroundMg;
     if (mgGeoLayer) mgGeoLayer.visible = showBackgroundMg;

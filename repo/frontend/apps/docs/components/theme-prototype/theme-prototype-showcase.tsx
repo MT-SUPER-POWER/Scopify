@@ -12,13 +12,13 @@ import { Switch } from "@scopify/ui/shadcn/components/switch";
 
 export function ThemePrototypeShowcase() {
   return (
-    <div className="bg-background text-foreground min-h-full p-4 sm:p-6">
+    <div className="min-h-full bg-background p-4 text-foreground sm:p-6">
       <div className="mx-auto max-w-6xl space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Badge variant="secondary">Live preview</Badge>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight">Dashboard overview</h1>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               所有内容都在同一个 Shadcn 主题作用域中。
             </p>
           </div>
@@ -43,11 +43,11 @@ export function ThemePrototypeShowcase() {
             <Card key={String(label)}>
               <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">{String(label)}</CardTitle>
-                <Icon className="text-muted-foreground size-4" />
+                <Icon className="size-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-semibold">{String(value)}</div>
-                <p className="text-muted-foreground mt-1 text-xs">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {String(trend)} from last month
                 </p>
               </CardContent>
@@ -60,7 +60,7 @@ export function ThemePrototypeShowcase() {
             <CardHeader className="flex-row items-center justify-between">
               <div>
                 <CardTitle>Revenue</CardTitle>
-                <p className="text-muted-foreground mt-1 text-sm">Monthly performance</p>
+                <p className="mt-1 text-sm text-muted-foreground">Monthly performance</p>
               </div>
               <Button size="icon" variant="ghost" aria-label="更多">
                 <MoreHorizontal />
@@ -71,13 +71,13 @@ export function ThemePrototypeShowcase() {
                 {[36, 52, 45, 68, 62, 82, 74, 92, 70, 86, 78, 96].map((height, index) => (
                   <div className="flex h-full flex-1 items-end" key={`${height}-${index}`}>
                     <span
-                      className="bg-primary/85 hover:bg-primary w-full rounded-t-sm transition"
+                      className="w-full rounded-t-sm bg-primary/85 transition hover:bg-primary"
                       style={{ height: `${height}%` }}
                     />
                   </div>
                 ))}
               </div>
-              <div className="text-muted-foreground mt-3 flex justify-between text-xs">
+              <div className="mt-3 flex justify-between text-xs text-muted-foreground">
                 <span>Jan</span>
                 <span>Apr</span>
                 <span>Jul</span>
@@ -93,21 +93,21 @@ export function ThemePrototypeShowcase() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="relative">
-                <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input className="pl-9" placeholder="Search customers" />
               </div>
               <Separator />
               <label className="flex items-center justify-between gap-3 text-sm">
                 <span>
                   <strong className="block font-medium">Weekly report</strong>
-                  <span className="text-muted-foreground text-xs">Send every Monday</span>
+                  <span className="text-xs text-muted-foreground">Send every Monday</span>
                 </span>
                 <Switch defaultChecked />
               </label>
               <label className="flex items-center justify-between gap-3 text-sm">
                 <span>
                   <strong className="block font-medium">New activity</strong>
-                  <span className="text-muted-foreground text-xs">Show desktop alerts</span>
+                  <span className="text-xs text-muted-foreground">Show desktop alerts</span>
                 </span>
                 <Switch />
               </label>

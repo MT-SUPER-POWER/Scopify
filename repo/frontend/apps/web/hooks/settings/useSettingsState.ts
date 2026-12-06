@@ -482,8 +482,8 @@ export function useSettingsState() {
   );
   const requiresRestart = Boolean(
     config?.desktop &&
-    originalConfig?.desktop &&
-    checkRequiresRestart(config.desktop, originalConfig.desktop),
+      originalConfig?.desktop &&
+      checkRequiresRestart(config.desktop, originalConfig.desktop),
   );
 
   return {

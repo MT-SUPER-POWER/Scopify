@@ -22,6 +22,7 @@ export function useNotificationPreferences() {
   const hasChanges =
     !!preferences && JSON.stringify(preferences) !== JSON.stringify(store.snapshot?.preferences);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     setDraft(null);
     setTestResult(null);

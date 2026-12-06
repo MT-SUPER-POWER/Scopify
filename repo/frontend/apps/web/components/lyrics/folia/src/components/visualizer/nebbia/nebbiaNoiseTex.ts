@@ -49,6 +49,7 @@ export class NebbiaNoiseTex {
       // 画进这张时先从采样单元上卸下，不然算反馈环
       gl.activeTexture(gl.TEXTURE0 + this.tex.unit);
       gl.bindTexture(gl.TEXTURE_2D, null);
+      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
       gl.useProgram(prog);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb);
       gl.viewport(0, 0, this.w, this.h);

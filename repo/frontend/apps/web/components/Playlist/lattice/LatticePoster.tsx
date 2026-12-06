@@ -50,6 +50,7 @@ export const LatticePoster = memo(
     const [revealed, setRevealed] = useState(false);
     const [focusWithin, setFocusWithin] = useState(false);
     const [hovered, setHovered] = useState(false);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
     useEffect(() => {
       setRevealed(false);
     }, [expanded]);

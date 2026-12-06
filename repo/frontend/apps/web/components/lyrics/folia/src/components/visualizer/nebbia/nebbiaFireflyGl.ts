@@ -111,6 +111,7 @@ export class NebbiaFireflyGl {
   attach(prog: WebGLProgram, glowUnit: number, lit: boolean) {
     const { gl } = this;
     this.prog = prog;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(prog);
     this.uView = gl.getUniformLocation(prog, "uView");
     this.uHalo = gl.getUniformLocation(prog, "uHalo");
@@ -122,6 +123,7 @@ export class NebbiaFireflyGl {
   draw(data: Float32Array, count: number, W: number, H: number) {
     const { gl } = this;
     if (!this.prog || !count) return;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(this.prog);
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);

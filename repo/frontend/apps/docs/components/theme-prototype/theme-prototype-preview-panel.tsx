@@ -25,7 +25,7 @@ export function ThemePrototypePreviewPanel({
     <section
       className={
         fullscreen
-          ? "bg-background fixed inset-0 z-50 flex min-h-0 flex-col"
+          ? "fixed inset-0 z-50 flex min-h-0 flex-col bg-background"
           : "flex min-h-0 flex-1 flex-col"
       }
     >
@@ -70,7 +70,7 @@ export function ThemePrototypePreviewPanel({
         </div>
       </div>
 
-      <div className="bg-background min-h-0 flex-1 overflow-auto">
+      <div className="min-h-0 flex-1 overflow-auto bg-background">
         <ShadcnThemeScope className="min-h-full" draft={draft} mode={mode} themeId={themeId}>
           {activeTab === "cards" ? (
             <ThemePrototypeCardsShowcase />

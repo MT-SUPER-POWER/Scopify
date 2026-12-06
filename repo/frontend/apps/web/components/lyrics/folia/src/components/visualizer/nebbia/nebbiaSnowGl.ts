@@ -126,6 +126,7 @@ export class NebbiaSnowGl {
   attach(prog: WebGLProgram, glowUnit: number, behindUnit: number, lit: boolean) {
     const { gl } = this;
     this.prog = prog;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(prog);
     this.uView = gl.getUniformLocation(prog, "uView");
     this.uShift = gl.getUniformLocation(prog, "uShift");
@@ -155,6 +156,7 @@ export class NebbiaSnowGl {
   draw(data: Float32Array, count: number, W: number, H: number, shift: [number, number]) {
     const { gl } = this;
     if (!this.prog || !this.rows || !count) return;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(this.prog);
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);

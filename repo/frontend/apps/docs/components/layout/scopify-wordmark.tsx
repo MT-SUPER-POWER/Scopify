@@ -5,13 +5,13 @@ import type { ScopifyWordmarkProps } from "@/types/brand";
 
 export function ScopifyWordmark({ className = "w-28", tone = "auto" }: ScopifyWordmarkProps) {
   return (
-    <span aria-hidden="true" className={"inline-grid shrink-0 items-center " + className}>
+    <span aria-hidden="true" className={"inline-grid shrink-0 items-center" + className}>
       {tone !== "on-dark" && (
         <Image
           src={wordmarkOnLight}
           alt=""
           className={
-            "col-start-1 row-start-1 h-auto w-full" + (tone === "auto" ? " dark:hidden" : "")
+            "col-start-1 row-start-1 h-auto w-full" + (tone === "auto" ? "dark:hidden" : "")
           }
         />
       )}
@@ -20,7 +20,7 @@ export function ScopifyWordmark({ className = "w-28", tone = "auto" }: ScopifyWo
           src={wordmarkOnDark}
           alt=""
           className={
-            "col-start-1 row-start-1 h-auto w-full" + (tone === "auto" ? " hidden dark:block" : "")
+            "col-start-1 row-start-1 h-auto w-full" + (tone === "auto" ? "hidden dark:block" : "")
           }
         />
       )}

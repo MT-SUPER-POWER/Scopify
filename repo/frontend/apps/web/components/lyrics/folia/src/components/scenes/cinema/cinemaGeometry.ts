@@ -927,7 +927,7 @@ export const buildGlowPoints = (): GlowPoint[] => {
     state = (state * 16807) % 2147483647;
     return state / 2147483647;
   };
-  for (let count = 0; count < 170;) {
+  for (let count = 0; count < 170; ) {
     const z = lerp(PROSCENIUM.z + 1, bayZ(BAYS.count - 1), random());
     const nearest = Math.round((z - BAYS.first) / BAYS.pitch);
     if (Math.abs(z - bayZ(nearest)) < 0.45) continue;

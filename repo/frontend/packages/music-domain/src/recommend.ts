@@ -33,7 +33,8 @@ export interface MusicFeaturedArtist {
 
 /** One card on a feed shelf: a song to play or a playlist to open. */
 export type MusicFeedItem =
-  { kind: "track"; track: MusicTrack } | { kind: "playlist"; playlist: MusicPlaylist };
+  | { kind: "track"; track: MusicTrack }
+  | { kind: "playlist"; playlist: MusicPlaylist };
 
 /** What a feed shelf is, for the ones the app names itself because the platform gives no title. */
 export type MusicFeedShelfKind = "guessYouLike" | "platform";

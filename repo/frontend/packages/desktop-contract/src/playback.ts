@@ -4,7 +4,13 @@ export const PLAYBACK_VOLUME_MAX = 100 as const;
 export type PlaybackProtocolVersion = typeof PLAYBACK_PROTOCOL_VERSION;
 
 export type PlaybackPhase =
-  "idle" | "loading" | "playing" | "paused" | "buffering" | "ended" | "error";
+  | "idle"
+  | "loading"
+  | "playing"
+  | "paused"
+  | "buffering"
+  | "ended"
+  | "error";
 
 export type PlaybackConnectionState = "connecting" | "connected" | "disconnected";
 
@@ -60,7 +66,11 @@ export interface PlaybackClockAnchored extends PlaybackReliableMessageBase {
 }
 
 export type PlaybackTimelineDiscontinuityReason =
-  "seek" | "track-change" | "resume" | "replay" | "media-correction";
+  | "seek"
+  | "track-change"
+  | "resume"
+  | "replay"
+  | "media-correction";
 
 export interface PlaybackTimelineDiscontinued extends PlaybackReliableMessageBase {
   anchor: PlaybackClockAnchor;
@@ -91,10 +101,12 @@ export type PlaybackCommandReceipt =
   | { commandId: string; reason?: string; status: "unavailable" };
 
 export type PlaybackCommandValidationResult =
-  { command: PlaybackCommand; success: true } | { reason: string; success: false };
+  | { command: PlaybackCommand; success: true }
+  | { reason: string; success: false };
 
 export type PlaybackCommandReceiptValidationResult =
-  { receipt: PlaybackCommandReceipt; success: true } | { reason: string; success: false };
+  | { receipt: PlaybackCommandReceipt; success: true }
+  | { reason: string; success: false };
 
 export type PlaybackTransportRole = "authority" | "replica";
 
@@ -105,7 +117,10 @@ export interface PlaybackBootstrapRequest {
 export type PlaybackTransportControl = PlaybackBootstrapRequest;
 
 export type PlaybackTransportPayload<TLyrics = unknown> =
-  PlaybackCommand | PlaybackCommandReceipt | PlaybackMessage<TLyrics> | PlaybackTransportControl;
+  | PlaybackCommand
+  | PlaybackCommandReceipt
+  | PlaybackMessage<TLyrics>
+  | PlaybackTransportControl;
 
 export interface PlaybackProjection<TLyrics = unknown> extends PlaybackSessionState<TLyrics> {
   authorityId: string | null;
@@ -116,7 +131,8 @@ export interface PlaybackProjection<TLyrics = unknown> extends PlaybackSessionSt
 }
 
 export type PlaybackMessageValidationResult<TLyrics = unknown> =
-  { message: PlaybackMessage<TLyrics>; success: true } | { reason: string; success: false };
+  | { message: PlaybackMessage<TLyrics>; success: true }
+  | { reason: string; success: false };
 
 const PLAYBACK_PHASES: ReadonlySet<PlaybackPhase> = new Set([
   "idle",

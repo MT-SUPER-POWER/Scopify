@@ -505,6 +505,7 @@ export class PrismaGl {
   /** Works out where every shard of the batch is this frame. */
   computePaths(batch: PrismaGpuBatch, frame: PrismaFrameUniforms, voids: [boolean, boolean]) {
     const { gl, pathUniforms: u } = this;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(this.programs?.[0] ?? null);
     gl.uniform2f(u.u_view ?? null, this.width, this.height);
     gl.uniform1f(u.u_time ?? null, frame.time);
@@ -538,6 +539,7 @@ export class PrismaGl {
     toLayer: number,
   ) {
     const { gl, shardUniforms: u } = this;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(this.programs?.[1] ?? null);
     gl.enable(gl.CULL_FACE);
     gl.activeTexture(gl.TEXTURE0);
@@ -571,6 +573,7 @@ export class PrismaGl {
     always: boolean,
   ) {
     const { gl, glyphUniforms: u } = this;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(this.programs?.[2] ?? null);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.plates);

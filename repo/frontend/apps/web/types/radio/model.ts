@@ -20,10 +20,17 @@ export interface RadioProgramPlaybackProgressInput {
 }
 
 export type RadioProgramPlaybackProgress =
-  { kind: "complete" } | { kind: "none" } | { kind: "partial"; percentage: number };
+  | { kind: "complete" }
+  | { kind: "none" }
+  | { kind: "partial"; percentage: number };
 
 export type RadioTracklistColumnId =
-  "duration" | "index" | "playCount" | "progress" | "title" | "updatedAt";
+  | "duration"
+  | "index"
+  | "playCount"
+  | "progress"
+  | "title"
+  | "updatedAt";
 
 export type RadioTracklistResizableColumnId = Exclude<RadioTracklistColumnId, "index">;
 

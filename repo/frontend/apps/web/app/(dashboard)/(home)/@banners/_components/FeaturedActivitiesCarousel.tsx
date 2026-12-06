@@ -28,6 +28,7 @@ export function FeaturedActivitiesCarousel() {
     return [...banners.slice(-2), ...banners, ...banners.slice(0, 2)];
   }, [banners]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     setActiveIndex(0);
     setTrackPosition(2);
