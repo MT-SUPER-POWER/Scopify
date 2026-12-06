@@ -23,8 +23,9 @@ mock.module("@/components/Sidebar/SidebarSortablePlaylists", () => ({
     <div data-testid="saved-playlists">{playlists.length} saved playlists</div>
   ),
 }));
-const { SidebarPlaylistLibraryContent } =
-  await import("@/components/Sidebar/SidebarPlaylistLibraryContent");
+const { SidebarPlaylistLibraryContent } = await import(
+  "@/components/Sidebar/SidebarPlaylistLibraryContent"
+);
 const { SidebarPlaylistFailure } = await import("@/components/Sidebar/SidebarPlaylistFailure");
 void i18n.changeLanguage("zh-CN");
 

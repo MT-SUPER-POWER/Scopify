@@ -1,6 +1,12 @@
 export type NotificationCategory = "messages" | "interactions" | "reports" | "system";
 export type NotificationSource =
-  "private" | "comments" | "mentions" | "notices" | "daily" | "weekly" | "yearly";
+  | "private"
+  | "comments"
+  | "mentions"
+  | "notices"
+  | "daily"
+  | "weekly"
+  | "yearly";
 export type NotificationLocale = "zh-CN" | "zh-TW" | "en-US";
 
 export interface NotificationSocialContext {
@@ -13,7 +19,12 @@ export interface NotificationSocialContext {
 }
 
 export type NotificationCommentResourceKind =
-  "song" | "mv" | "playlist" | "album" | "voice" | "voice-list";
+  | "song"
+  | "mv"
+  | "playlist"
+  | "album"
+  | "voice"
+  | "voice-list";
 
 export type NotificationSocialTarget =
   | { kind: "profile" | "message"; userId: string }

@@ -84,7 +84,6 @@ const CommentItem: React.FC<CommentItemProps> = memo(({ trackKey, comment, canSe
   return (
     <li
       className={cn("scratchpad-comment", at !== undefined && "is-timed", editing && "is-editing")}
-
       data-comment-id={comment.id}
     >
       {at !== undefined ? (
@@ -141,7 +140,6 @@ const CommentItem: React.FC<CommentItemProps> = memo(({ trackKey, comment, canSe
           <button
             type="button"
             className={cn("scratchpad-icon-button", confirming && "is-confirming")}
-
             title={
               confirming
                 ? t("scratchpad.foliaMoment.confirmDelete")
@@ -180,6 +178,7 @@ const ScratchpadCommentList: React.FC<ScratchpadCommentListProps> = ({
   const hasTimed = sorted.some((comment) => comment.at !== undefined);
 
   const scrolledRef = useRef<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     if (!scrollToId || scrolledRef.current === scrollToId) return;
     const item = listRef.current?.querySelector(`[data-comment-id="${CSS.escape(scrollToId)}"]`);

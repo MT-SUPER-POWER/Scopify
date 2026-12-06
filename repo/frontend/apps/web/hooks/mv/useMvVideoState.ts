@@ -39,6 +39,7 @@ export function useMvVideoState(videoRef: RefObject<HTMLVideoElement | null>, sr
     [videoRef],
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;

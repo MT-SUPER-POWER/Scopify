@@ -28,9 +28,9 @@ Scopify Desktop 提供一个默认关闭的本地 MCP 服务，让 AI 客户端�
 
 ## 工具与权限
 
-| 权限 | 工具 |
-| --- | --- |
-| `playback.read` | `get_playback_status`、`get_now_playing` |
+| 权限               | 工具                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `playback.read`    | `get_playback_status`、`get_now_playing`                                                 |
 | `playback.control` | `play`、`pause`、`toggle_playback`、`next_track`、`previous_track`、`seek`、`set_volume` |
 
 `seek.positionMs` 使用毫秒；`set_volume.volume` 范围为 `0` 到 `100`。控制命令会等待 Renderer Authority 的真实回执，不会在请求刚发出时就报告成功。返回快照不包含 Cookie、播放 URL、本地路径、歌词正文或其他登录信息。

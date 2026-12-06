@@ -11,6 +11,7 @@ export function useSubtitlePreview(settings: LyricsPreviewSettings, palettePrevi
   const [sceneLayout, setSceneLayout] = useState<Partial<LyricsPreviewSettings>>(
     palettePreview ? { showTranslation: true } : {},
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(
     () => setSceneLayout(palettePreview ? { showTranslation: true } : {}),
     [settings.showTranslation, settings.autoCollapseChinese, palettePreview],
@@ -53,6 +54,7 @@ export function useSubtitlePreview(settings: LyricsPreviewSettings, palettePrevi
   const [visible, setVisible] = useState(true);
   const [loop, setLoop] = useState(true);
   const [playback, setPlayback] = useState<SubtitlePlayback>({ position: 0, startedAt: null });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     setPlayback({ position: 0, startedAt: performance.now() });
   }, [duration]);

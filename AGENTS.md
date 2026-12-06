@@ -10,15 +10,15 @@ Scopify 是 **Next.js App Router + Electron** 的网易云音乐客户端。根�
 
 本地在提交时运行暂存文件检查与轻量架构检查，在 push 前对本次推送改动的工作区运行类型检查。Agent 通常不 push，类型问题不会被任何本地钩子发现，所以 Agent 在**整项任务完成时**补一次受影响工作区的类型检查，过程中不做。全仓 lint 由开发者按需执行，并由 CI 兜底。不要把“提交前检查”理解为 Agent 必须额外执行一轮检查。
 
-- **正常提交即可**：只暂存本次任务文件，通过 `git commit` 触发 `.husky/pre-commit`，由 Turbo 的根任务 `lint:staged` 依赖 `lint:architecture` 后执行 `lint-staged`。暂存文件交给 Prettier 和所在工作区的 Oxlint；工作区依据自身 `package.json` 的 `lint` 声明自动识别。无需手动重复钩子检查。
+- **正常提交即可**：只暂存本次任务文件，通过 `git commit` 触发 `.husky/pre-commit`，由 Turbo 的根任务 `lint:staged` 依赖 `lint:architecture` 后执行 `lint-staged`。暂存源码与 Markdown 交给 Biome。无需手动重复钩子检查。
 - **推送前集中修类型**：`.husky/pre-push` 运行 `scripts/pre-push-typecheck.ts`，按推送范围找出改动到的工作区，经 Turbo 对它们及依赖它们的工作区运行增量 `typecheck`（Web 有改动时另带上通过路径别名编译 Web 源码的 docs）；根 `tsconfig.json`、`package.json`、锁文件变化或推送 tag 时检查全部工作区。提交时不做类型检查，被拦下时按下文“发现问题就修”处理。push 时不执行 lint 或 build；CI 独立执行全仓质量检查。
 - **任务完成时检查一次类型**：用户交给的整件事做完、准备报告完成之前，对本次任务改动到的工作区运行一次增量类型检查，无论是否提交、是否 push：`pnpm exec turbo run typecheck --filter=...<包名>`，改动跨几个工作区就加几个 `--filter`，`...` 会带上依赖它们的工作区；docs 通过路径别名直接编译 Web 源码，不在 `...` 的依赖图里，改了 Web 时另加 `--filter=@scopify/docs`；改了根 `tsconfig.json`、`package.json` 或锁文件时改用 `pnpm run typecheck`。检查读取工作区当前文件，未提交的改动也在内。
   - **只在完成时跑一次**：写代码过程中、每完成一步、每次 commit 之后都不跑；子步骤、单个 commit、阶段性汇报都不算“任务完成”。中途只在出现报错或用户要求时排查。同一会话里用户追加的后续修改，各自完成时再跑一次。
   - **发现问题就修**：检查报出的错误直接修，修完重跑同一条命令直到通过，不要把报错原样交还给用户；无论错误是否由本次改动引起，只要挡住了检查或 push 就一并修掉，并在报告里说明来源。修法要对症，不放宽规则、不加 `any` 或 `@ts-ignore` 糊过去；只有修复需要改动产品行为或做取舍时才先问用户。修复按正常提交流程单独追加 commit。
   - **可以省略的情况**：本次改动不含 TS/TSX/JSON（纯文档、样式表、Markdown），或任务已经 push 且 pre-push 类型检查通过。
-- **统一编排**：`pnpm run lint` 仅调用 Turbo，工作区 `lint` 通过 `^lint` 声明上游关系，架构检查与共享包脚本覆盖检查均由 `turbo.json` 组合。Desktop 的虚拟 lint 节点只依赖前端契约包，避免引入独立后端的 lint；不因此新增 Desktop Lint 或放宽既有规则。
+- **统一编排**：`pnpm run lint` 仅调用 Turbo，工作区 `lint` 通过 `^lint` 声明上游关系，架构检查与共享包脚本覆盖检查均由 `turbo.json` 组合。Desktop 的 lint 只依赖前端共享包和根检查，避免引入独立后端的 lint。
 - **钩子失败时再处理**：读取实际错误，修复问题后重新提交或推送；既有问题挡住了钩子同样就地修复并在报告中说明。不得跳过或禁用钩子（包括 `--no-verify`），也不得为了通过而放宽规则。
-- **禁止主动追加重复检查**：除“任务完成时检查一次类型”那一次外，无论阶段完成还是准备提交，都不要自行运行全仓或包级的 lint、TypeScript/typecheck、Prettier 检查、build，也不要手动重复提交钩子已覆盖的检查。用户明确要求某项检查时，才按指定范围执行。
+- **禁止主动追加重复检查**：除“任务完成时检查一次类型”那一次外，无论阶段完成还是准备提交，都不要自行运行全仓或包级的 lint、TypeScript/typecheck、格式检查、build，也不要手动重复提交钩子已覆盖的检查。用户明确要求某项检查时，才按指定范围执行。
 - **明确覆盖边界**：提交钩子不执行全仓 Lint 检查或 TypeScript 检查；pre-push 只检查受影响工作区的类型，且读取工作区当前文件（未提交的改动也会参与）。push 成功不代表全仓 lint 通过。全量 lint、类型检查、格式检查、测试与提交信息检查由 `.github/workflows/ci.yml` 兜底；只报告实际执行结果。
 - **测试按业务需要决定**：仅在本次业务逻辑确有必要时编写或运行小范围、针对性的单元测试；不要例行添加测试、运行全量测试或扩大验证范围。用户指定测试范围时遵循用户要求。
 - **适用于所有 Agent 和 Skill**：其他 Skill 中通用的“检查清单”“提交前验证”不构成额外运行上述检查的授权；在本仓库以本节为准。报告实际执行结果和未覆盖范围即可，不为补齐报告而追加检查。
@@ -27,11 +27,11 @@ Scopify 是 **Next.js App Router + Electron** 的网易云音乐客户端。根�
 
 ## Quick Start
 
-| 项 | 值 |
-| --- | --- |
-| 包管理器 | **pnpm**（12.x，见 `packageManager`） |
+| 项                | 值                                                  |
+| ----------------- | --------------------------------------------------- |
+| 包管理器          | **pnpm**（12.x，见 `packageManager`）               |
 | 脚本 / 测试运行时 | **bun**（>= 1.3.11，运行 `*.ts` 脚本与 `bun test`） |
-| Node | >= 20 |
+| Node              | >= 20                                               |
 
 ```bash
 pnpm install
@@ -90,12 +90,12 @@ Scopify/
 
 ### Web Path Aliases（`repo/frontend/apps/web/tsconfig.json`）
 
-| Alias | 路径 |
-| --- | --- |
-| `@/*` | `repo/frontend/apps/web/*` |
-| `@components/*` | `./components/*` |
-| `@store/*` | `./store/*` |
-| `@app-types/*` | `./types/*` |
+| Alias           | 路径                       |
+| --------------- | -------------------------- |
+| `@/*`           | `repo/frontend/apps/web/*` |
+| `@components/*` | `./components/*`           |
+| `@store/*`      | `./store/*`                |
+| `@app-types/*`  | `./types/*`                |
 
 优先使用 `@/types/...`、`@/lib/...`、`@/components/...`。
 
@@ -105,12 +105,12 @@ Scopify/
 
 不手写 changelog。`docs/CHANGELOG.md`、应用内 What's New 和 GitHub Release 都由 [git-cliff](https://git-cliff.org)（`cliff.toml`）从 commit 生成：
 
-| commit 类型 | 展示分组 |
-| --- | --- |
-| `feat` | 新增 |
-| `fix` | 修复 |
-| `perf` | 优化 |
-| 其他类型，或 scope 为 `ci` / `deps` / `release` | 不展示 |
+| commit 类型                                     | 展示分组 |
+| ----------------------------------------------- | -------- |
+| `feat`                                          | 新增     |
+| `fix`                                           | 修复     |
+| `perf`                                          | 优化     |
+| 其他类型，或 scope 为 `ci` / `deps` / `release` | 不展示   |
 
 - `feat` / `fix` / `perf` 的 subject 会原样给用户看，建议用中文写用户能感知的结果，工程细节放 body。
 - commitlint（husky `commit-msg` hook 与 PR CI）只检查 `type(scope): subject` 格式。
@@ -124,11 +124,11 @@ Scopify/
 
 前端代码结构的规范是三篇文档，新建或修改页面、组件、数据请求前先读对应的一篇：
 
-| 文档 | 内容 |
-| --- | --- |
-| [项目结构与拆分原理](skills/nextjs-project-structure/rules/architecture.md) | layout / slot / page / template 的分工、页面怎么拆、类型与 hooks 放哪 |
-| [组件规则](skills/nextjs-project-structure/rules/components.md) | `@scopify/ui`、`components/`、`_components/` 三层归属与升级规则 |
-| [数据请求与边界](skills/nextjs-project-structure/rules/data-and-boundaries.md) | 请求三层封装、Query 边界、状态协议、slot 与 Suspense |
+| 文档                                                                           | 内容                                                                  |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| [项目结构与拆分原理](skills/nextjs-project-structure/rules/architecture.md)    | layout / slot / page / template 的分工、页面怎么拆、类型与 hooks 放哪 |
+| [组件规则](skills/nextjs-project-structure/rules/components.md)                | `@scopify/ui`、`components/`、`_components/` 三层归属与升级规则       |
+| [数据请求与边界](skills/nextjs-project-structure/rules/data-and-boundaries.md) | 请求三层封装、Query 边界、状态协议、slot 与 Suspense                  |
 
 核心原则：**layout 决定放在哪，slot 决定放什么，page 只是随 URL 切换的那一块**；组件分三层：可抽象为最小复用案例的原子 Base 进 `@scopify/ui`（类似 shadcn 可拆解层次的跨路由基础）；Base 满足不了要求时、基于 Base 改造且多路由复用的业务组件进 `components/<领域>/`；页面特有、基于 Base 改造且不多路复用的小组件放路由专属 `_components/`（禁止跨路由导入）；拆分是因内容多且某一块集中表达一个独立功能，一切为了功能聚焦与清晰表达，不为拆而拆。
 

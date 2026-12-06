@@ -54,8 +54,8 @@ export const resolveSonnetCreditsFrame = (
 export const hasSonnetCreditsMetadata = (metadata: SonnetCreditsMetadata) =>
   Boolean(
     normalizeMetadata(metadata.title) ||
-    normalizeMetadata(metadata.artist) ||
-    normalizeMetadata(metadata.album),
+      normalizeMetadata(metadata.artist) ||
+      normalizeMetadata(metadata.album),
   );
 
 export const buildSonnetCreditsPoster = (

@@ -120,6 +120,7 @@ const VisualizerRoom: React.FC<VisualizerRoomProps> = (props) => {
 
   const { translationFontSize, upcomingFontSize } = resolveSubtitleFontSizes(subtitleFontScale);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;

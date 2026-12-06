@@ -17,12 +17,12 @@ export function ThemeTokenField({ definition, onChange, value }: ThemeTokenField
     !isColor || typeof CSS === "undefined" || value.length === 0 || CSS.supports("color", value);
 
   return (
-    <div className="bg-card/60 grid gap-2 rounded-lg border p-3">
+    <div className="grid gap-2 rounded-lg border bg-card/60 p-3">
       <div className="flex items-center justify-between gap-3">
         <Label htmlFor={definition.name} className="text-xs font-medium">
           {definition.label}
         </Label>
-        <code className="text-muted-foreground truncate text-[10px]">{definition.name}</code>
+        <code className="truncate text-[10px] text-muted-foreground">{definition.name}</code>
       </div>
       <div className="flex items-center gap-2">
         {isColor ? (
@@ -41,7 +41,7 @@ export function ThemeTokenField({ definition, onChange, value }: ThemeTokenField
           value={value}
         />
       </div>
-      {!isValid ? <span className="text-destructive text-[11px]">当前值不是有效颜色。</span> : null}
+      {!isValid ? <span className="text-[11px] text-destructive">当前值不是有效颜色。</span> : null}
     </div>
   );
 }

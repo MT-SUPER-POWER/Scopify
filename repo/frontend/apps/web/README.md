@@ -56,8 +56,8 @@ Scopify Web is a Next.js application that provides a modern music listening expe
 - `start` - Start production server
 - `typecheck` - Check TypeScript without emitting files
 - `test` - Run Web unit tests
-- `lint` - Run ESLint
-- `format` - Format code with Prettier
+- `lint` - Run Biome lint
+- `format` - Format code with Biome
 - `i18n:audit` - List hard-coded text candidates with x18n
 
 ### Internationalization

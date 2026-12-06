@@ -122,6 +122,7 @@ export function FoliaPopover({
   const [present, setPresent] = useState(open);
   if (open && !present) setPresent(true);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     setHost(anchorRef.current?.closest<HTMLElement>(".st-window") ?? null);
   }, [anchorRef, open]);

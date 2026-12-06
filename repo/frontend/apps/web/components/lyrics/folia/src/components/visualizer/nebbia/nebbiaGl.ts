@@ -182,6 +182,7 @@ export class NebbiaGl {
     const { main, fog, sprite, mask, bldFill, flake, firefly } = this.build.programs;
     this.mask.attach(mask);
     this.U = locate(gl, main, MAIN_UNIFORMS);
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(main);
     const [fogBlur, fogGlow, fogSharp] = this.fogGl.layers;
     const samplers: [string, Tex][] = [
@@ -207,6 +208,7 @@ export class NebbiaGl {
     if (flake)
       this.snow?.attach(flake, fogGlow.tex.unit, fogBlur.tex.unit, this.fogOK && !this.seeThrough);
     if (firefly) this.fireflies?.attach(firefly, fogGlow.tex.unit, this.fogOK && !this.seeThrough);
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(sprite);
     this.uView = gl.getUniformLocation(sprite, "uView");
     gl.uniform1i(gl.getUniformLocation(sprite, "uSprite"), this.sprite.unit);
@@ -246,6 +248,7 @@ export class NebbiaGl {
       [bldFill, this.B],
     ] as const) {
       if (!prog) continue;
+      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
       gl.useProgram(prog);
       gl.uniform3fv(L.uSky0, sky0);
       gl.uniform3fv(L.uSky1, sky1);
@@ -301,6 +304,7 @@ export class NebbiaGl {
         this.instData.set(inst);
         data = this.instData.subarray(0, inst.length);
       }
+      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
       gl.useProgram(this.build.programs.sprite);
       gl.bindVertexArray(this.spriteVao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.instBuf);
@@ -391,11 +395,13 @@ export class NebbiaGl {
         : NO_BUILDINGS;
     const noiseOn = this.noise.update(noise);
     if (fog && !this.seeThrough) {
+      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
       gl.useProgram(fog);
       this.setScene(this.F, u);
       this.setBuildings(this.F, buildings);
       this.fogGl.draw(this.uFogB);
     }
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(main);
     this.setScene(U, u);
     this.setBuildings(U, buildings);

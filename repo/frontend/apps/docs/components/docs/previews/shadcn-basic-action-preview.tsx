@@ -45,7 +45,7 @@ export function ShadcnBasicActionPreview({ name }: ShadcnPreviewProps) {
       );
     case "shadcn-kbd":
       return (
-        <div className="text-muted-foreground flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
           打开搜索
           <KbdGroup>
             <Kbd>Ctrl</Kbd>

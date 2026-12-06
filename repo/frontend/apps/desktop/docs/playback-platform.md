@@ -299,10 +299,10 @@ Windows 静态兜底是用户显式开启的辅助功能，按当前 Folia 背�
 
 通过梳理这四组核心适配器链路，可以看出 Scopify 现有非 MCP 架构的核心原则：
 
-| 适配器分类 | 隔离的边界（Seam） | 核心价值 |
-| :-- | :-- | :-- |
-| **`WebRuntime`** | UI 业务层 ↔ 运行环境宿主 | 一套前端代码，在 Chrome 标签页与 Electron 桌面内自动自适应，无条件分支侵入。 |
-| **`PlayableSourceAdapter`** | 播放队列 ↔ 音频源协议 | 隔离网易云特有的 URL 签名与 ReplayGain，未来扩展本地歌曲或第三方音源无需改动播放核心。 |
-| **`AudioEngineAdapter`** | 播放逻辑 ↔ 物理发声硬件 | 将复杂的 HTML5 Audio 事件和异步时序收敛在单一模块，上层只处理干净的 `loaded`、`playing` 状态。 |
-| **`PlaybackBrokerPort`** | 协议状态机 ↔ Electron IPC 通信 | 将 Electron 事件循环与核心通信逻辑解耦，使得复杂的多窗口同步算法可被纯内存单测全面覆盖。 |
-| **`WallpaperDriver`** | 视觉表现 ↔ Windows 系统底层 | 原生 Win32 挂载与脚本降级双保险，隔离操作系统底层的不稳定性。 |
+| 适配器分类                  | 隔离的边界（Seam）             | 核心价值                                                                                       |
+| :-------------------------- | :----------------------------- | :--------------------------------------------------------------------------------------------- |
+| **`WebRuntime`**            | UI 业务层 ↔ 运行环境宿主       | 一套前端代码，在 Chrome 标签页与 Electron 桌面内自动自适应，无条件分支侵入。                   |
+| **`PlayableSourceAdapter`** | 播放队列 ↔ 音频源协议          | 隔离网易云特有的 URL 签名与 ReplayGain，未来扩展本地歌曲或第三方音源无需改动播放核心。         |
+| **`AudioEngineAdapter`**    | 播放逻辑 ↔ 物理发声硬件        | 将复杂的 HTML5 Audio 事件和异步时序收敛在单一模块，上层只处理干净的 `loaded`、`playing` 状态。 |
+| **`PlaybackBrokerPort`**    | 协议状态机 ↔ Electron IPC 通信 | 将 Electron 事件循环与核心通信逻辑解耦，使得复杂的多窗口同步算法可被纯内存单测全面覆盖。       |
+| **`WallpaperDriver`**       | 视觉表现 ↔ Windows 系统底层    | 原生 Win32 挂载与脚本降级双保险，隔离操作系统底层的不稳定性。                                  |

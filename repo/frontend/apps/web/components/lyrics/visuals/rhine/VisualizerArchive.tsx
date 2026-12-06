@@ -135,7 +135,7 @@ export default function VisualizerArchive(props: VisualizerSharedProps) {
           </div>
           <header className="absolute inset-x-[7cqw] top-[7cqh] flex items-end justify-between gap-5 border-b border-(--archive-line) pb-[18px] [@container(max-height:520px)_and_(min-width:641px)]:top-[6cqh] [@container(max-height:520px)_and_(min-width:641px)]:pb-[10px] [@container(max-width:640px)]:pb-3">
             <div className="flex flex-col gap-1.5">
-              <strong className="leading-0.9 flex items-baseline gap-2.5 font-[family-name:Arial,sans-serif] text-[length:clamp(20px,2cqw,32px)] font-[750] tracking-[-0.06em]">
+              <strong className="leading-0.9 flex items-baseline gap-2.5 font-[family-name:Arial,sans-serif] font-[750] tracking-[-0.06em] text-[length:clamp(20px,2cqw,32px)]">
                 SCOPIFY
                 <span className="size-[7px] bg-(--archive-accent)" />
               </strong>
@@ -153,7 +153,7 @@ export default function VisualizerArchive(props: VisualizerSharedProps) {
             <motion.div className="shrink-0" style={{ clipPath: recordMotion.clipPath }}>
               <span className={labelClass}>01 / {t("folia.archive.record")}</span>
               <h2
-                className="leading-1.4 mt-[11px] mb-[5px] truncate text-[length:clamp(14px,1.5cqw,22px)] font-semibold [@container(max-height:520px)_and_(min-width:641px)]:mt-[5px]"
+                className="leading-1.4 mt-[11px] mb-[5px] truncate font-semibold text-[length:clamp(14px,1.5cqw,22px)] [@container(max-height:520px)_and_(min-width:641px)]:mt-[5px]"
                 title={songTitle ?? undefined}
               >
                 {songTitle || t("folia.archive.untitled")}
@@ -182,7 +182,7 @@ export default function VisualizerArchive(props: VisualizerSharedProps) {
               <div className="flex min-h-0 min-w-0 flex-1 flex-col items-stretch">
                 {/* Enter: opacity 0.9 → 0.63 and 5px rise; frozen while paused, dropped for reduced motion. */}
                 <div
-                  className="mb-[18px] h-6 shrink-0 animate-in text-[length:clamp(12px,1.2cqw,17px)] text-(--archive-muted) opacity-63 ease-[ease-out] animation-duration-650 fade-in-90 fill-mode-both slide-in-from-bottom-[5px] group-data-[paused=true]/archive:animation-paused group-data-[static=true]/archive:animate-none motion-reduce:animate-none [@container(max-height:520px)_and_(min-width:641px)]:hidden [@container(max-width:640px)]:mb-2.5"
+                  className="mb-[18px] h-6 shrink-0 animate-in text-(--archive-muted) text-[length:clamp(12px,1.2cqw,17px)] opacity-63 ease-[ease-out] animation-duration-650 fade-in-90 fill-mode-both slide-in-from-bottom-[5px] group-data-[paused=true]/archive:animation-paused group-data-[static=true]/archive:animate-none motion-reduce:animate-none [@container(max-height:520px)_and_(min-width:641px)]:hidden [@container(max-width:640px)]:mb-2.5"
                   key={`previous:${identity}`}
                 >
                   {previous ? (
@@ -206,7 +206,7 @@ export default function VisualizerArchive(props: VisualizerSharedProps) {
                 </div>
                 <motion.div
                   ref={viewportRef}
-                  className="leading-1.46 pointer-events-auto max-h-[28cqh] min-h-[1.5em] [scrollbar-width:thin] overflow-y-auto overscroll-contain text-[length:clamp(calc(23px*var(--archive-font-scale)),calc(3.15cqw*var(--archive-font-scale)),calc(54px*var(--archive-font-scale)))] tracking-[-0.035em] wrap-anywhere data-[long=true]:text-[length:clamp(calc(19px*var(--archive-font-scale)),calc(2.35cqw*var(--archive-font-scale)),calc(38px*var(--archive-font-scale)))] [@container(max-height:520px)_and_(min-width:641px)]:text-[length:calc(5.5cqh*var(--archive-font-scale))] [@container(max-width:640px)]:text-[length:calc(6.5cqw*var(--archive-font-scale))] [@container(max-width:640px)]:data-[long=true]:text-[length:calc(5cqw*var(--archive-font-scale))]"
+                  className="leading-1.46 pointer-events-auto max-h-[28cqh] min-h-[1.5em] [scrollbar-width:thin] overflow-y-auto overscroll-contain tracking-[-0.035em] wrap-anywhere text-[length:clamp(calc(23px*var(--archive-font-scale)),calc(3.15cqw*var(--archive-font-scale)),calc(54px*var(--archive-font-scale)))] data-[long=true]:text-[length:clamp(calc(19px*var(--archive-font-scale)),calc(2.35cqw*var(--archive-font-scale)),calc(38px*var(--archive-font-scale)))] [@container(max-height:520px)_and_(min-width:641px)]:text-[length:calc(5.5cqh*var(--archive-font-scale))] [@container(max-width:640px)]:text-[length:calc(6.5cqw*var(--archive-font-scale))] [@container(max-width:640px)]:data-[long=true]:text-[length:calc(5cqw*var(--archive-font-scale))]"
                   style={{ clipPath, y, opacity, fontWeight: resolveThemeFontWeight(theme, 600) }}
                   data-long={(active?.fullText.length ?? 0) > 48}
                 >
@@ -227,7 +227,7 @@ export default function VisualizerArchive(props: VisualizerSharedProps) {
                 </motion.div>
                 <div
                   key={`subtitle:${identity}`}
-                  className="leading-1.65 pointer-events-auto mt-[18px] max-h-[9cqh] min-h-[1.6em] shrink-0 [scrollbar-width:thin] overflow-y-auto text-[length:clamp(calc(12px*var(--archive-subtitle-scale)),calc(1.15cqw*var(--archive-subtitle-scale)),calc(19px*var(--archive-subtitle-scale)))] text-(--archive-muted) [@container(max-height:520px)_and_(min-width:641px)]:mt-2 [@container(max-width:640px)]:mt-3"
+                  className="leading-1.65 pointer-events-auto mt-[18px] max-h-[9cqh] min-h-[1.6em] shrink-0 [scrollbar-width:thin] overflow-y-auto text-(--archive-muted) text-[length:clamp(calc(12px*var(--archive-subtitle-scale)),calc(1.15cqw*var(--archive-subtitle-scale)),calc(19px*var(--archive-subtitle-scale)))] [@container(max-height:520px)_and_(min-width:641px)]:mt-2 [@container(max-width:640px)]:mt-3"
                   style={{
                     fontFamily: resolveThemeTranslationFontStack(props.subtitleTheme ?? theme),
                     opacity: props.subtitleOverlayOpacity ?? 1,
@@ -235,7 +235,7 @@ export default function VisualizerArchive(props: VisualizerSharedProps) {
                 >
                   {subtitle || "\u00a0"}
                 </div>
-                <div className="mt-[22px] shrink-0 text-[length:clamp(11px,1cqw,15px)] text-(--archive-muted) opacity-80 [@container(max-height:520px)_and_(min-width:641px)]:hidden [@container(max-width:640px)]:mt-[15px]">
+                <div className="mt-[22px] shrink-0 text-(--archive-muted) text-[length:clamp(11px,1cqw,15px)] opacity-80 [@container(max-height:520px)_and_(min-width:641px)]:hidden [@container(max-width:640px)]:mt-[15px]">
                   {next ? (
                     onLyricLineSeek ? (
                       <button

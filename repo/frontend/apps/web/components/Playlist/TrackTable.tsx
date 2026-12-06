@@ -242,6 +242,7 @@ export default function TracklistTable({
     return () => primaryScrollSurface.removeEventListener("scroll", syncStickyState);
   }, [primaryScrollSurface, stickyHeaderTop]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     const tableBody = tableBodyRef.current;
     if (virtualizationDisabled || !primaryScrollSurface || !tableBody) {

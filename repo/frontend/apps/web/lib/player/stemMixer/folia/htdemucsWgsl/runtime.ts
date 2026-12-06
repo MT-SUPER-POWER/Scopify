@@ -125,6 +125,7 @@ export class HtdemucsWgsl {
     private readonly device: GPUDevice,
     private readonly steps: Step[],
     private readonly mixBuffer: GPUBuffer,
+    // biome-ignore lint/correctness/noUnusedPrivateClassMembers: Keep the existing private member during the Biome migration.
     private readonly outBuffer: GPUBuffer,
     private readonly owned: GPUBuffer[],
     graphKey: string,

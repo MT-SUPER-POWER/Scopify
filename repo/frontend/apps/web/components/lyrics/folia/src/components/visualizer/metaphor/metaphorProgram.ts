@@ -8,7 +8,14 @@ import type { MetaphorComposition } from "./metaphorLayout";
 // 同一首歌每次都一样。画面完全由播放时间决定，拖进度、暂停、导出都对。镜头具体的位置由 metaphorCamera.ts 按排版算。
 
 export type MetaphorShotKind =
-  "wide" | "close" | "follow" | "macro" | "dutch" | "void" | "pullback" | "pushin";
+  | "wide"
+  | "close"
+  | "follow"
+  | "macro"
+  | "dutch"
+  | "void"
+  | "pullback"
+  | "pushin";
 export type MetaphorTransition = "cut" | "flood" | "smash";
 
 export interface MetaphorShot {

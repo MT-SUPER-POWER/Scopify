@@ -1,4 +1,12 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -57,4 +65,6 @@ for (const mod of nativeModules) {
   }
 }
 
-console.log(`[prepare-app] Prepared Desktop package app directory with native modules: ${packagedAppRoot}`);
+console.log(
+  `[prepare-app] Prepared Desktop package app directory with native modules: ${packagedAppRoot}`,
+);

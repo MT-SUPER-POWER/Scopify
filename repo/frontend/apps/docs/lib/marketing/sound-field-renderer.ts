@@ -68,6 +68,7 @@ export function createSoundFieldRenderer(canvas: HTMLCanvasElement): SoundFieldR
   gl.enableVertexAttribArray(positionLocation);
   gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 
+  // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
   gl.useProgram(program);
   const uniforms = Object.fromEntries(
     UNIFORM_NAMES.map((name) => [name, gl.getUniformLocation(program, name)]),

@@ -45,7 +45,8 @@
   &:hover::-webkit-scrollbar-thumb,
   &::-webkit-scrollbar-thumb:hover {
     background-color: rgb(
-      from var(--scrollbar-thumb, var(--scrollbar-thumb-default)) r g b / calc(alpha* 1.8)
+      from var(--scrollbar-thumb, var(--scrollbar-thumb-default)) r g b /
+      calc(alpha * 1.8)
     );
   }
 }

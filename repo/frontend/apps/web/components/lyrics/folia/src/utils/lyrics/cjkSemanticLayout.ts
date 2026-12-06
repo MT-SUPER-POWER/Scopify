@@ -133,13 +133,13 @@ const hasAttachedTrailingPunctuation = (unit: LyricLayoutUnit) => {
   const lastWord = unit.words[unit.words.length - 1];
   return Boolean(
     lastWord &&
-    isStickyTrailingPunctuationUnit({
-      text: lastWord.text,
-      words: [lastWord],
-      startTime: lastWord.startTime,
-      endTime: lastWord.endTime,
-      isSemantic: false,
-    }),
+      isStickyTrailingPunctuationUnit({
+        text: lastWord.text,
+        words: [lastWord],
+        startTime: lastWord.startTime,
+        endTime: lastWord.endTime,
+        isSemantic: false,
+      }),
   );
 };
 

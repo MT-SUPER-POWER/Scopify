@@ -105,6 +105,7 @@ export class NebbiaMaskGl {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (segs.count && this.prog) {
+      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
       gl.useProgram(this.prog);
       gl.bindVertexArray(this.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);

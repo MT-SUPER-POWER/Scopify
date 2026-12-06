@@ -161,6 +161,7 @@ export function ScratchpadCanvas<E extends CanvasEntry>({
     });
   }, [groupOf]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     const element = scrollRef.current;
     if (!element) return;
@@ -180,6 +181,7 @@ export function ScratchpadCanvas<E extends CanvasEntry>({
     return () => observer.disconnect();
   }, [spacing]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     const next = new Map<string, number>();
     for (const group of groups) {

@@ -41,8 +41,8 @@ export function ShadcnOverlayFlyoutPreview({ name }: ShadcnPreviewProps) {
               </Avatar>
               <div className="space-y-1">
                 <p className="font-medium">周杰伦</p>
-                <p className="text-muted-foreground text-sm">华语流行音乐创作歌手</p>
-                <p className="text-muted-foreground text-xs">热门歌曲 50 首</p>
+                <p className="text-sm text-muted-foreground">华语流行音乐创作歌手</p>
+                <p className="text-xs text-muted-foreground">热门歌曲 50 首</p>
               </div>
             </div>
           </HoverCardContent>

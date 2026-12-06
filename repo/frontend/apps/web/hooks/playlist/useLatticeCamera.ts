@@ -131,6 +131,7 @@ export function useLatticeCamera({
     },
     [apply, centered, reducedMotion, stop],
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   const zoom = useCallback(
     (factor: number, clientX?: number, clientY?: number) => {
       const field = fieldRef.current;
@@ -148,6 +149,7 @@ export function useLatticeCamera({
     [apply, fieldRef, maxScale, minScale],
   );
   /** Button and key zoom: eases towards the target instead of jumping. */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   const zoomBy = useCallback(
     (factor: number) => {
       stop();

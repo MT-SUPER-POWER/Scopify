@@ -65,6 +65,7 @@ export function useSortableListDrag({
   const activeRef = useRef<UniqueIdentifier | null>(null);
   const pointerRef = useRef<TrackDragPoint | null>(null);
   const tracksDragging = useAppDragStore((state) => state.isDragging);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     if (activeId === null || !tracksDragging) return;
     document.body.dataset.trackDragging = "true";

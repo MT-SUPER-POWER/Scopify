@@ -12,7 +12,7 @@ export function ThemePrototypeHeader() {
       <Link className="flex items-center gap-2" href="/docs/shadcn">
         <Image alt="Scopify" className="size-6 rounded-full" src={scopifyLogo} />
         <span className="font-bold">Scopify Theme Lab</span>
-        <span className="bg-muted text-muted-foreground ml-1 rounded-full px-2 py-0.5 text-[9px] font-semibold tracking-wider">
+        <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-[9px] font-semibold tracking-wider text-muted-foreground">
           PROTOTYPE
         </span>
       </Link>
@@ -23,7 +23,7 @@ export function ThemePrototypeHeader() {
             UI Library
           </Link>
         </Button>
-        <span className="bg-border h-8 w-px" />
+        <span className="h-8 w-px bg-border" />
         <Button asChild className="gap-2" size="sm" variant="outline">
           <Link href="/docs/scopify">
             <PanelsTopLeft className="size-4" />

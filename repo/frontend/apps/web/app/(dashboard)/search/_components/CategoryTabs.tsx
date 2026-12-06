@@ -44,7 +44,7 @@ export function CategoryTabs() {
   return (
     <div
       onWheel={handleWheel}
-      className="mb-8 scrollbar-thin flex items-center gap-2 overflow-x-auto pb-2"
+      className="mb-8 flex scrollbar-thin items-center gap-2 overflow-x-auto pb-2"
     >
       {getAvailableSearchCategories(capabilities).map((cat) => (
         <button

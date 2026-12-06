@@ -266,12 +266,12 @@ export function Mermaid({ chart, src }: MermaidProps) {
   // If there's an error parsing the chart, render a fallback alert
   if (error) {
     return (
-      <div className="border-destructive/30 bg-destructive/5 my-6 overflow-hidden rounded-xl border p-4 text-sm">
-        <div className="text-destructive flex items-center gap-2 font-medium">
+      <div className="my-6 overflow-hidden rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
+        <div className="flex items-center gap-2 font-medium text-destructive">
           <AlertCircle className="size-4 shrink-0" />
           <span>Mermaid 图表渲染失败</span>
         </div>
-        <p className="text-muted-foreground mt-2 font-mono text-xs">{error}</p>
+        <p className="mt-2 font-mono text-xs text-muted-foreground">{error}</p>
         <pre className="bg-fd-secondary/60 text-fd-foreground mt-3 overflow-x-auto rounded-lg p-3 font-mono text-xs">
           {cleanChart}
         </pre>
@@ -350,7 +350,7 @@ export function Mermaid({ chart, src }: MermaidProps) {
         <div
           role="dialog"
           aria-modal="true"
-          className="bg-fd-background/95 animate-in fade-in fixed inset-0 z-50 flex flex-col backdrop-blur-xl duration-200"
+          className="bg-fd-background/95 fixed inset-0 z-50 flex animate-in flex-col backdrop-blur-xl duration-200 fade-in"
         >
           {/* Header Controls */}
           <div className="border-fd-border flex h-14 shrink-0 items-center justify-between border-b px-6">

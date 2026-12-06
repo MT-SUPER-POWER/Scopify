@@ -5,7 +5,11 @@ import type { GraphemeTiming } from "../../../utils/lyrics/graphemeTiming";
 // Public, renderer-independent contracts for the deterministic Sonnet PV program.
 export type SonnetParagraphKind = "breath" | "verse" | "lift" | "chorus" | "break" | "outro";
 export type SonnetParagraphBoundary =
-  "song-start" | "time-gap" | "metadata" | "duration-cap" | "line-cap";
+  | "song-start"
+  | "time-gap"
+  | "metadata"
+  | "duration-cap"
+  | "line-cap";
 export type SonnetShotKind =
   | "editorial-column"
   | "type-impact"

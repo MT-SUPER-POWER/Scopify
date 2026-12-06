@@ -56,6 +56,7 @@ export function useFlipReveal<Item>(
       openGate.current(),
     );
   }, [fieldRef, planned]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const plan = planRef.current;
     if (!plan) return;

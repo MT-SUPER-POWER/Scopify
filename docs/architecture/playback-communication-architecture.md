@@ -93,18 +93,18 @@ flowchart LR
 
 ### 当前模块与职责冲突
 
-| 当前模块 | 当前职责 | 结构问题 |
-| --- | --- | --- |
-| `MainLayout.tsx` | 持有真实 `<audio>`，分发时间和 seek DOM Event | 正确拥有真实时钟，但没有统一 Authority 接口 |
-| `usePlayerStore` | 歌曲、队列、播放状态、音量和歌词 | 被当作播放真相，但不持有真实音频位置 |
-| `useTimeStore` | 每隔数秒保存位置以便恢复 | 粗粒度 Resume Checkpoint 被误用为实时位置 |
-| `PlayerCommandHandler` | BroadcastChannel 状态与命令、媒体控制、DOM Event 转发 | 一个浅模块同时承担传输、状态选择和命令执行 |
-| `remotePlayerState.ts` | 选择、去重、发布跨窗口快照 | 快照缺少会话、顺序、采样时刻和突变语义 |
-| `useRemotePlayerController` | 接收 BroadcastChannel 并发送命令 | UI 直接了解传输，并维护一份独立播放状态 |
-| `useDesktopLyricPublisher` | 构建桌面歌词与壁纸快照 | 与 BroadcastChannel 重复发布同一字段 |
-| `useDesktopLyricSnapshot` | 接收快照并本地推进时间 | 拥有一套窗口特有时钟 |
-| `useDesktopWallpaperFoliaPlayback` | 接收呈现、推进时间、驱动 Folia 和频谱 | 拥有第二套窗口特有时钟和跳变猜测 |
-| Electron Wallpaper 模块 | 保存呈现并向壁纸、控制器扇出 | 被迫承载播放状态，和窗口生命周期耦合 |
+| 当前模块                           | 当前职责                                              | 结构问题                                    |
+| ---------------------------------- | ----------------------------------------------------- | ------------------------------------------- |
+| `MainLayout.tsx`                   | 持有真实 `<audio>`，分发时间和 seek DOM Event         | 正确拥有真实时钟，但没有统一 Authority 接口 |
+| `usePlayerStore`                   | 歌曲、队列、播放状态、音量和歌词                      | 被当作播放真相，但不持有真实音频位置        |
+| `useTimeStore`                     | 每隔数秒保存位置以便恢复                              | 粗粒度 Resume Checkpoint 被误用为实时位置   |
+| `PlayerCommandHandler`             | BroadcastChannel 状态与命令、媒体控制、DOM Event 转发 | 一个浅模块同时承担传输、状态选择和命令执行  |
+| `remotePlayerState.ts`             | 选择、去重、发布跨窗口快照                            | 快照缺少会话、顺序、采样时刻和突变语义      |
+| `useRemotePlayerController`        | 接收 BroadcastChannel 并发送命令                      | UI 直接了解传输，并维护一份独立播放状态     |
+| `useDesktopLyricPublisher`         | 构建桌面歌词与壁纸快照                                | 与 BroadcastChannel 重复发布同一字段        |
+| `useDesktopLyricSnapshot`          | 接收快照并本地推进时间                                | 拥有一套窗口特有时钟                        |
+| `useDesktopWallpaperFoliaPlayback` | 接收呈现、推进时间、驱动 Folia 和频谱                 | 拥有第二套窗口特有时钟和跳变猜测            |
+| Electron Wallpaper 模块            | 保存呈现并向壁纸、控制器扇出                          | 被迫承载播放状态，和窗口生命周期耦合        |
 
 ### 已确认的回退根因
 
@@ -177,17 +177,17 @@ flowchart LR
 
 ## 模块职责
 
-| 模块 | 运行位置 | 负责 | 持有 | 明确不负责 |
-| --- | --- | --- | --- | --- |
-| Playback Authority | 第一阶段主 Renderer | 操作真实音频、串行执行命令、创建会话、发布可靠状态与时钟 | Authority ID、Playback Session、真实播放阶段、Clock Anchor、sequence、timeline revision | Electron 窗口、主题、壁纸偏好、UI |
-| Playback Contract | `desktop-contract` 纯 TS 包 | 定义版本化消息、命令、投影和运行时校验 | 无状态 | React、Electron 对象、传输实现 |
-| Playback Broker | Electron Main | 授权连接、缓存/请求 Bootstrap、保持顺序、重放最新状态、路由并超时命令 | 最新可靠消息、Authority 连接状态、Replica 注册表、有界 pending command | 推算时间、执行播放命令、修改状态 |
-| Playback Replica | 每个 Renderer | 验证和应用消息、拒绝旧消息、本地推进时钟、平滑校准、生成 Projection | 当前 Authority、Session、revision、Clock Anchor、连接状态 | 直接访问 `<audio>`、直接调用 IPC、猜测 seek |
-| Playback Transport Adapter | 进程内与 Electron 两种实现 | 传递可靠消息和命令，管理连接生命周期 | 临时连接状态 | 理解播放业务语义 |
-| Playback React Adapter | Web 与伴随 Renderer | 把 Replica 暴露为 hooks、MotionValue 和命令函数 | React 订阅 | 时钟算法、消息排序、IPC |
-| Resume Checkpoint Adapter | 主 Renderer 本地持久化 | 保存可恢复位置与音量，Authority 启动时一次读取 | 粗粒度恢复数据 | 实时播放时间、跨窗口同步 |
-| Audio Spectrum Stream | Authority 与可视 Renderer | 发送最新频谱和频段能量 | 最多一帧 | 可靠状态、命令、歌词、重放 |
-| Companion Window Host | Electron Main | 创建、隐藏、恢复伴随窗口和管理壁纸策略 | 窗口与壁纸生命周期 | Playback State 与播放时钟 |
+| 模块                       | 运行位置                    | 负责                                                                  | 持有                                                                                    | 明确不负责                                  |
+| -------------------------- | --------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Playback Authority         | 第一阶段主 Renderer         | 操作真实音频、串行执行命令、创建会话、发布可靠状态与时钟              | Authority ID、Playback Session、真实播放阶段、Clock Anchor、sequence、timeline revision | Electron 窗口、主题、壁纸偏好、UI           |
+| Playback Contract          | `desktop-contract` 纯 TS 包 | 定义版本化消息、命令、投影和运行时校验                                | 无状态                                                                                  | React、Electron 对象、传输实现              |
+| Playback Broker            | Electron Main               | 授权连接、缓存/请求 Bootstrap、保持顺序、重放最新状态、路由并超时命令 | 最新可靠消息、Authority 连接状态、Replica 注册表、有界 pending command                  | 推算时间、执行播放命令、修改状态            |
+| Playback Replica           | 每个 Renderer               | 验证和应用消息、拒绝旧消息、本地推进时钟、平滑校准、生成 Projection   | 当前 Authority、Session、revision、Clock Anchor、连接状态                               | 直接访问 `<audio>`、直接调用 IPC、猜测 seek |
+| Playback Transport Adapter | 进程内与 Electron 两种实现  | 传递可靠消息和命令，管理连接生命周期                                  | 临时连接状态                                                                            | 理解播放业务语义                            |
+| Playback React Adapter     | Web 与伴随 Renderer         | 把 Replica 暴露为 hooks、MotionValue 和命令函数                       | React 订阅                                                                              | 时钟算法、消息排序、IPC                     |
+| Resume Checkpoint Adapter  | 主 Renderer 本地持久化      | 保存可恢复位置与音量，Authority 启动时一次读取                        | 粗粒度恢复数据                                                                          | 实时播放时间、跨窗口同步                    |
+| Audio Spectrum Stream      | Authority 与可视 Renderer   | 发送最新频谱和频段能量                                                | 最多一帧                                                                                | 可靠状态、命令、歌词、重放                  |
+| Companion Window Host      | Electron Main               | 创建、隐藏、恢复伴随窗口和管理壁纸策略                                | 窗口与壁纸生命周期                                                                      | Playback State 与播放时钟                   |
 
 ## 深模块 Interface
 
@@ -214,14 +214,14 @@ const commands = usePlaybackCommands();
 
 ### 身份与排序
 
-| 字段 | 含义 |
-| --- | --- |
-| `protocolVersion` | 协议版本；不兼容版本必须拒绝并记录诊断 |
-| `authorityId` | 一次 Authority 生命周期的唯一 ID；Authority 重启后变化 |
-| `sessionId` | 一次歌曲加载的唯一 ID；同 Track ID 重播也必须变化 |
-| `sequence` | Authority 生命周期内每条可靠消息严格递增的序号 |
-| `timelineRevision` | 当前 Session 内时间轴突变版本，只能递增 |
-| `sampledAtMs` | Authority 读取真实媒体位置的源采样时刻 |
+| 字段               | 含义                                                   |
+| ------------------ | ------------------------------------------------------ |
+| `protocolVersion`  | 协议版本；不兼容版本必须拒绝并记录诊断                 |
+| `authorityId`      | 一次 Authority 生命周期的唯一 ID；Authority 重启后变化 |
+| `sessionId`        | 一次歌曲加载的唯一 ID；同 Track ID 重播也必须变化      |
+| `sequence`         | Authority 生命周期内每条可靠消息严格递增的序号         |
+| `timelineRevision` | 当前 Session 内时间轴突变版本，只能递增                |
+| `sampledAtMs`      | Authority 读取真实媒体位置的源采样时刻                 |
 
 生产 Clock Adapter 使用跨 Renderer 可比较的高精度 epoch 时间；测试注入可控 fake clock。Replica 不得直接调用 `Date.now()` 形成不可测试的隐藏依赖。
 
@@ -424,20 +424,20 @@ Authority 重启产生新 Authority ID。Broker 清除旧的可重放状态，Re
 
 ## 状态所有权
 
-| 数据 | 唯一所有者 | 消费方式 |
-| --- | --- | --- |
-| 真实音频位置 | Playback Authority | Clock Anchor → Replica Projection |
-| 播放 phase | Playback Authority | 可靠状态消息 |
-| 当前歌曲与时长 | Playback Authority 的当前 Session | Bootstrap / State Changed |
-| 队列与当前索引 | 现有 Player Store，Authority 执行命令时使用 | 初期不跨窗口完整复制；需要时加入可靠 Projection |
-| 当前歌词 | Lyric Presentation Subsystem 提供，Authority 关联到 Session | Session 状态变化时发送一次 |
-| liked | User State 提供，Authority 投影当前歌曲值 | 可靠状态变化 |
-| 音量 | Playback Authority | 可靠状态变化 |
-| Resume Checkpoint | Playback Persistence | 仅 Authority 初始化读取 |
-| Folia MotionValue | Playback React Adapter | 由 Replica Projection 派生 |
-| 频谱 | Audio analyser | latest-wins Spectrum Stream |
-| 壁纸偏好与状态 | Desktop Playback Wallpaper 模块 | 保持现有独立模型 |
-| 窗口位置与显示状态 | Companion Window Host | 保持 Electron Main 所有权 |
+| 数据               | 唯一所有者                                                  | 消费方式                                        |
+| ------------------ | ----------------------------------------------------------- | ----------------------------------------------- |
+| 真实音频位置       | Playback Authority                                          | Clock Anchor → Replica Projection               |
+| 播放 phase         | Playback Authority                                          | 可靠状态消息                                    |
+| 当前歌曲与时长     | Playback Authority 的当前 Session                           | Bootstrap / State Changed                       |
+| 队列与当前索引     | 现有 Player Store，Authority 执行命令时使用                 | 初期不跨窗口完整复制；需要时加入可靠 Projection |
+| 当前歌词           | Lyric Presentation Subsystem 提供，Authority 关联到 Session | Session 状态变化时发送一次                      |
+| liked              | User State 提供，Authority 投影当前歌曲值                   | 可靠状态变化                                    |
+| 音量               | Playback Authority                                          | 可靠状态变化                                    |
+| Resume Checkpoint  | Playback Persistence                                        | 仅 Authority 初始化读取                         |
+| Folia MotionValue  | Playback React Adapter                                      | 由 Replica Projection 派生                      |
+| 频谱               | Audio analyser                                              | latest-wins Spectrum Stream                     |
+| 壁纸偏好与状态     | Desktop Playback Wallpaper 模块                             | 保持现有独立模型                                |
+| 窗口位置与显示状态 | Companion Window Host                                       | 保持 Electron Main 所有权                       |
 
 ## 建议代码落位
 
@@ -472,21 +472,21 @@ repo/frontend/apps/desktop/tests/playbackBroker.test.ts
 
 ## 现有代码迁移与删除清单
 
-| 现有代码 | 迁移结果 |
-| --- | --- |
-| `MainLayout` 中 audio 生命周期 | 保留，由 `usePlaybackAuthority` 封装 |
-| `PlayerCommandHandler` | 删除；快捷键保留在独立入口，播放通讯进入 Authority |
-| `lib/player/remotePlayerState.ts` | 删除，行为由 Replica 接口测试覆盖 |
-| `useRemotePlayerController` | 删除，控制器改用统一 Projection 与 Commands |
-| `useDesktopLyricPublisher` | 删除，Authority 只发布一套可靠协议 |
-| `useDesktopLyricSnapshot` 的私有时钟 | 删除，桌面歌词消费 Replica |
-| `createDesktopPlaybackTimeline` | 删除，所有窗口使用 Replica 时钟 |
-| Wallpaper Presentation 中的播放状态 | 删除，壁纸只消费统一 Projection |
-| `momo-player-state` / `momo-player-controls` | Electron 下删除 |
-| `REMOTE_PLAYER_SNAPSHOT_EVENT` | 删除 |
-| `useTimeStore.currentTime` 的实时发布用途 | 删除，只保留恢复检查点 |
-| 旧窗口特有回退阈值与 stale timer | 删除，统一为 Replica 连接与时钟规则 |
-| Wallpaper Audio Publisher | 迁入 Spectrum Transport Adapter |
+| 现有代码                                     | 迁移结果                                           |
+| -------------------------------------------- | -------------------------------------------------- |
+| `MainLayout` 中 audio 生命周期               | 保留，由 `usePlaybackAuthority` 封装               |
+| `PlayerCommandHandler`                       | 删除；快捷键保留在独立入口，播放通讯进入 Authority |
+| `lib/player/remotePlayerState.ts`            | 删除，行为由 Replica 接口测试覆盖                  |
+| `useRemotePlayerController`                  | 删除，控制器改用统一 Projection 与 Commands        |
+| `useDesktopLyricPublisher`                   | 删除，Authority 只发布一套可靠协议                 |
+| `useDesktopLyricSnapshot` 的私有时钟         | 删除，桌面歌词消费 Replica                         |
+| `createDesktopPlaybackTimeline`              | 删除，所有窗口使用 Replica 时钟                    |
+| Wallpaper Presentation 中的播放状态          | 删除，壁纸只消费统一 Projection                    |
+| `momo-player-state` / `momo-player-controls` | Electron 下删除                                    |
+| `REMOTE_PLAYER_SNAPSHOT_EVENT`               | 删除                                               |
+| `useTimeStore.currentTime` 的实时发布用途    | 删除，只保留恢复检查点                             |
+| 旧窗口特有回退阈值与 stale timer             | 删除，统一为 Replica 连接与时钟规则                |
+| Wallpaper Audio Publisher                    | 迁入 Spectrum Transport Adapter                    |
 
 快捷键、Media Thumbar 和桌面命令最终都调用统一 Commands Interface，不直接操作 Player Store。窗口主题、布局、壁纸启停等非播放命令继续留在各自模块。
 
@@ -535,29 +535,29 @@ repo/frontend/apps/desktop/tests/playbackBroker.test.ts
 
 ## 验证矩阵
 
-| 场景 | 预期 |
-| --- | --- |
-| UI 已到 34s，收到延迟的同 revision 32s Anchor | 可见时间不倒退 |
-| 用户从 34s seek 到 10s | 新 revision 生效，所有窗口硬跳 10s |
-| 用户向前 seek 到 90s | 新 revision 生效，所有窗口硬跳 90s |
-| 同一歌曲重新播放 | 新 Session 生效，旧消息全部无效 |
-| 快速连续切歌 A → B → C | 只保留 C Session，A/B 延迟消息无效 |
-| Clock Anchor 延迟 2s 到达 | 先按 sampledAt 投影到接收时刻，不显示旧采样位置 |
-| Anchor 乱序或重复 | sequence 过滤，不触发 UI 更新 |
-| 播放进入 buffering | Projection 冻结但不倒退 |
-| 暂停后长时间无 Anchor | 保持暂停位置 |
-| Authority 无响应 | Replica 冻结并标记 disconnected |
-| watchdog 软超时后收到下一条健康 Anchor | 同一连接自动恢复，不永久卡在旧歌 |
-| Authority 重启 | 新 Authority Bootstrap 原子替换旧状态 |
-| 新开控制器窗口 | 首帧即获得完整 Bootstrap |
-| URL 过期时从 34s 换源 | 先保存精确媒体位置，新 source 就绪后显式校正，不读取落后的 3 秒检查点 |
-| A 的 URL 刷新完成前切到 B | A 返回 superseded，不能清空、跳过或增加 B 的失败次数 |
-| Authority 在 33s 暂停、消息到 34s 才处理 | 使用源 sampledAt 冻结；已显示位置保持单调，不按接收时刻凭空多走 1s |
-| duration 从 35s 缩到 32s | 先发布更高 revision 的 media-correction；普通 state change 不能把 34s 偷偷裁成 32s |
-| 命令执行超过 receipt timeout | Renderer/Broker 有界释放 pending；晚到 receipt 被拒绝 |
-| Spectrum 消费者卡顿 | 丢弃旧帧，不积压回放 |
-| 主窗口与桌面窗口并列观察 | 歌曲、phase、歌词行与时间误差保持在验收预算内 |
-| Web 运行时 | 使用 In-process Adapter，不依赖 Electron |
+| 场景                                          | 预期                                                                               |
+| --------------------------------------------- | ---------------------------------------------------------------------------------- |
+| UI 已到 34s，收到延迟的同 revision 32s Anchor | 可见时间不倒退                                                                     |
+| 用户从 34s seek 到 10s                        | 新 revision 生效，所有窗口硬跳 10s                                                 |
+| 用户向前 seek 到 90s                          | 新 revision 生效，所有窗口硬跳 90s                                                 |
+| 同一歌曲重新播放                              | 新 Session 生效，旧消息全部无效                                                    |
+| 快速连续切歌 A → B → C                        | 只保留 C Session，A/B 延迟消息无效                                                 |
+| Clock Anchor 延迟 2s 到达                     | 先按 sampledAt 投影到接收时刻，不显示旧采样位置                                    |
+| Anchor 乱序或重复                             | sequence 过滤，不触发 UI 更新                                                      |
+| 播放进入 buffering                            | Projection 冻结但不倒退                                                            |
+| 暂停后长时间无 Anchor                         | 保持暂停位置                                                                       |
+| Authority 无响应                              | Replica 冻结并标记 disconnected                                                    |
+| watchdog 软超时后收到下一条健康 Anchor        | 同一连接自动恢复，不永久卡在旧歌                                                   |
+| Authority 重启                                | 新 Authority Bootstrap 原子替换旧状态                                              |
+| 新开控制器窗口                                | 首帧即获得完整 Bootstrap                                                           |
+| URL 过期时从 34s 换源                         | 先保存精确媒体位置，新 source 就绪后显式校正，不读取落后的 3 秒检查点              |
+| A 的 URL 刷新完成前切到 B                     | A 返回 superseded，不能清空、跳过或增加 B 的失败次数                               |
+| Authority 在 33s 暂停、消息到 34s 才处理      | 使用源 sampledAt 冻结；已显示位置保持单调，不按接收时刻凭空多走 1s                 |
+| duration 从 35s 缩到 32s                      | 先发布更高 revision 的 media-correction；普通 state change 不能把 34s 偷偷裁成 32s |
+| 命令执行超过 receipt timeout                  | Renderer/Broker 有界释放 pending；晚到 receipt 被拒绝                              |
+| Spectrum 消费者卡顿                           | 丢弃旧帧，不积压回放                                                               |
+| 主窗口与桌面窗口并列观察                      | 歌曲、phase、歌词行与时间误差保持在验收预算内                                      |
+| Web 运行时                                    | 使用 In-process Adapter，不依赖 Electron                                           |
 
 ## 可观测性
 

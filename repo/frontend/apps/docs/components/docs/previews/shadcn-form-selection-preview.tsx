@@ -30,7 +30,7 @@ export function ShadcnFormSelectionPreview({ name }: ShadcnPreviewProps) {
           <Checkbox id="preview-download" defaultChecked />
           <div className="grid gap-1.5">
             <Label htmlFor="preview-download">自动下载喜欢的歌曲</Label>
-            <p className="text-muted-foreground text-sm">仅在 Wi-Fi 环境下执行</p>
+            <p className="text-sm text-muted-foreground">仅在 Wi-Fi 环境下执行</p>
           </div>
         </div>
       );

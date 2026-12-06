@@ -66,7 +66,7 @@ export function SocialNoteTile({ event, source }: SocialNoteTileProps) {
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
-            className={tileImageClass + " aspect-square"}
+            className={tileImageClass + "aspect-square"}
           />
         </Link>
       ) : (

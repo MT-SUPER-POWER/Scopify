@@ -36,7 +36,10 @@ function readUnreleasedPreview() {
 export function buildReleaseNotes({
   strict = false,
   preview = false,
-}: { strict?: boolean; preview?: boolean } = {}): UpdatesManifest {
+}: {
+  strict?: boolean;
+  preview?: boolean;
+} = {}): UpdatesManifest {
   const currentVersion = String(
     JSON.parse(
       readFileSync(path.join(workspaceRoot, "repo/frontend/apps/web/package.json"), "utf8"),

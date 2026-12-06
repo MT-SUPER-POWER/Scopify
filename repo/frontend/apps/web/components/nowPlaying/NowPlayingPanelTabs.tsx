@@ -37,7 +37,7 @@ export function NowPlayingPanelTabs({ view, overlay = false }: NowPlayingPanelTa
   return (
     <div
       role="tablist"
-      className="@container/rail-tabs scrollbar-none flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+      className="@container/rail-tabs flex min-w-0 flex-1 scrollbar-none items-center gap-1 overflow-x-auto"
     >
       {TABS.map(({ view: tabView, labelKey, icon: Icon }) => {
         const isActive = tabView === view;

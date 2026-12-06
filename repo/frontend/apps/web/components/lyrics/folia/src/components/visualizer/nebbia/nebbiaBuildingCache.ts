@@ -100,6 +100,7 @@ export class NebbiaBuildingCache {
   /** 用缓存的程序（编好后）：采样器 uBld0..5 指到各自的单元。 */
   bindSamplers(prog: WebGLProgram) {
     const { gl } = this;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(prog);
     this.caches.forEach((c, i) =>
       gl.uniform1i(gl.getUniformLocation(prog, `uBld${i}`), c.tex.unit),
@@ -153,6 +154,7 @@ export class NebbiaBuildingCache {
         continue;
       }
       if (!drawing) {
+        // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
         gl.useProgram(prog);
         gl.enable(gl.SCISSOR_TEST);
         drawing = true;

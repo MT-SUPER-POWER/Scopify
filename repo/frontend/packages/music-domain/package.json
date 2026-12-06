@@ -24,7 +24,7 @@
     "./track": "./src/track.ts"
   },
   "scripts": {
-    "lint": "oxlint --deny-warnings",
+    "lint": "biome lint --error-on-warnings .",
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile .cache/typecheck.tsbuildinfo"
   },
   "devDependencies": {

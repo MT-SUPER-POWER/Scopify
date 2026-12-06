@@ -103,7 +103,8 @@ const StaticGeometricScene: React.FC<{
         {shapes.map((shape) => {
           if (shape.type === "icon" && shape.iconName) {
             const IconComponent = LucideIcons[shape.iconName as keyof typeof LucideIcons] as
-              LucideIcons.LucideIcon | undefined;
+              | LucideIcons.LucideIcon
+              | undefined;
 
             if (IconComponent) {
               return (
@@ -193,7 +194,8 @@ const AnimatedGeometricScene: React.FC<{
           {shapes.map((shape) => {
             if (shape.type === "icon" && shape.iconName) {
               const IconComponent = LucideIcons[shape.iconName as keyof typeof LucideIcons] as
-                LucideIcons.LucideIcon | undefined;
+                | LucideIcons.LucideIcon
+                | undefined;
 
               if (IconComponent) {
                 return (
@@ -436,10 +438,10 @@ const GeometricBackground: React.FC<GeometricBackgroundProps> = React.memo(
 
     const iconsEqual = Boolean(
       previousTheme.lyricsIcons === nextTheme.lyricsIcons ||
-      (previousTheme.lyricsIcons?.length === nextTheme.lyricsIcons?.length &&
-        previousTheme.lyricsIcons?.every(
-          (value, index) => value === nextTheme.lyricsIcons?.[index],
-        )),
+        (previousTheme.lyricsIcons?.length === nextTheme.lyricsIcons?.length &&
+          previousTheme.lyricsIcons?.every(
+            (value, index) => value === nextTheme.lyricsIcons?.[index],
+          )),
     );
 
     return colorsEqual && iconsEqual;

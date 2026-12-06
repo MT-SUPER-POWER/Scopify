@@ -249,6 +249,7 @@ export class FacetRenderer {
     this.frame = (this.frame + 1) % 0x7fffffff;
 
     const { scene } = programs;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(scene.handle);
     const at = (name: string) => this.location(scene, name);
     gl.uniform2f(at("uResolution"), current.width, current.height);
@@ -308,6 +309,7 @@ export class FacetRenderer {
     this.draw(current);
 
     if (quality.bloom) {
+      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
       gl.useProgram(programs.bloom.handle);
       gl.uniform1i(this.location(programs.bloom, "uScene"), 0);
       gl.uniform2f(
@@ -320,6 +322,7 @@ export class FacetRenderer {
     }
 
     const { composite } = programs;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(composite.handle);
     gl.uniform1i(this.location(composite, "uScene"), 0);
     gl.uniform1i(this.location(composite, "uBloom"), 1);

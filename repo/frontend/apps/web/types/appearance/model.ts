@@ -17,7 +17,8 @@ export interface BackgroundTheme {
   height: number;
 }
 export interface LegacyBackgroundTheme
-  extends Omit<BackgroundTheme, "light" | "dark">, BackgroundPalette {}
+  extends Omit<BackgroundTheme, "light" | "dark">,
+    BackgroundPalette {}
 export interface BackgroundThemePreview extends BackgroundPalette {
   id?: BackgroundPresetId;
   intensity: number;

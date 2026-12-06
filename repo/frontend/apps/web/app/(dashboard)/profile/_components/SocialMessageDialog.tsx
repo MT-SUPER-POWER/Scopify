@@ -41,6 +41,7 @@ export function SocialMessageDialog({ user, open, onClose }: SocialMessageDialog
     (a, b) => a.time - b.time,
   );
   const latest = items.at(-1)?.id;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     if (open && viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight;
   }, [latest, open]);

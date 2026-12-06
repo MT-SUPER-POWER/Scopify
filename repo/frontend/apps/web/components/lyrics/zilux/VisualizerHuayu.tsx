@@ -78,6 +78,7 @@ const VisualizerHuayu: React.FC<VisualizerHuayuProps> = (props) => {
     ],
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;

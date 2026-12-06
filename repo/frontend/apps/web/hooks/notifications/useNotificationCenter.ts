@@ -14,6 +14,7 @@ export function useNotificationCenter() {
   const [filter, setFilter] = useState<NotificationFilter>("all");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     setExpandedId(null);
   }, [snapshot?.accountId]);

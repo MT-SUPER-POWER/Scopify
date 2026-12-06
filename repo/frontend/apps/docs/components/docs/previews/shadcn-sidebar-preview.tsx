@@ -33,7 +33,7 @@ export function ShadcnSidebarPreview({ name }: ShadcnPreviewProps) {
         <SidebarHeader>
           <div className="px-2 py-1 text-sm font-semibold">Scopify</div>
           <div className="relative">
-            <Search className="text-muted-foreground pointer-events-none absolute top-2 left-2 size-4" />
+            <Search className="pointer-events-none absolute top-2 left-2 size-4 text-muted-foreground" />
             <SidebarInput className="pl-8" placeholder="搜索音乐" />
           </div>
         </SidebarHeader>
@@ -67,7 +67,7 @@ export function ShadcnSidebarPreview({ name }: ShadcnPreviewProps) {
         <div className="flex flex-1 items-center justify-center text-center">
           <div>
             <p className="font-medium">内容区域</p>
-            <p className="text-muted-foreground mt-1 text-sm">侧边栏与页面内容协同布局</p>
+            <p className="mt-1 text-sm text-muted-foreground">侧边栏与页面内容协同布局</p>
           </div>
         </div>
       </SidebarInset>

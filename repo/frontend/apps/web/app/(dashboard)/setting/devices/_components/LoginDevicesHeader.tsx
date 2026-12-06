@@ -14,7 +14,7 @@ export function LoginDevicesHeader({
   return (
     <header className="mx-2 mb-[18px] max-[700px]:mx-0">
       <div className="flex items-center justify-between gap-5 @max-[640px]:flex-col @max-[640px]:items-start @max-[640px]:gap-3">
-        <h1 className="leading-1.2 text-[length:clamp(30px,3.2vw,42px)] font-extrabold -tracking-wider">
+        <h1 className="leading-1.2 font-extrabold -tracking-wider text-[length:clamp(30px,3.2vw,42px)]">
           {t("devices.title")}
         </h1>
         <div className="flex items-center gap-5 text-[12px] text-muted-foreground @max-[900px]:gap-2.5 @max-[640px]:w-full @max-[640px]:justify-between">

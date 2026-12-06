@@ -6,7 +6,11 @@ export type { TemperaShotKind };
 
 export type TemperaParagraphKind = "breath" | "verse" | "lift" | "chorus" | "break" | "outro";
 export type TemperaParagraphBoundary =
-  "song-start" | "time-gap" | "metadata" | "duration-cap" | "line-cap";
+  | "song-start"
+  | "time-gap"
+  | "metadata"
+  | "duration-cap"
+  | "line-cap";
 
 export const TEMPERA_TRANSITION_KINDS = ["block-wipe", "camera-pan", "shape-carry"] as const;
 export type TemperaTransitionKind = (typeof TEMPERA_TRANSITION_KINDS)[number];

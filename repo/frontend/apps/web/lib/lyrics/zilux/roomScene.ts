@@ -534,9 +534,7 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
       for (const word of line.words) {
         if (word.span) {
           word.span.style.fontSize = `${(
-            word.sizeFrac *
-            sizeH *
-            (cfg.keywordColors && word.keyword ? cfg.keywordScale : 1)
+            word.sizeFrac * sizeH * (cfg.keywordColors && word.keyword ? cfg.keywordScale : 1)
           ).toFixed(2)}px`;
         }
       }
@@ -792,9 +790,7 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
       span.textContent = word.text;
       span.dataset.lineTime = String(line.timeMs);
       span.style.fontSize = `${(
-        word.sizeFrac *
-        sizeH *
-        (cfg.keywordColors && word.keyword ? cfg.keywordScale : 1)
+        word.sizeFrac * sizeH * (cfg.keywordColors && word.keyword ? cfg.keywordScale : 1)
       ).toFixed(2)}px`;
       span.style.opacity = "0";
       span.dataset.state = "0";

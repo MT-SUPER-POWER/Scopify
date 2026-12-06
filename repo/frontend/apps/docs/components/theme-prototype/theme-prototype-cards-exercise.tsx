@@ -41,7 +41,7 @@ export function ThemePrototypeCardsExercise() {
             strokeWidth="2"
           />
         </svg>
-        <div className="text-muted-foreground grid grid-cols-7 text-center text-xs">
+        <div className="grid grid-cols-7 text-center text-xs text-muted-foreground">
           {DAYS.map((day) => (
             <span key={day}>{day}</span>
           ))}

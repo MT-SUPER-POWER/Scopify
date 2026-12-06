@@ -22,14 +22,14 @@ Discord 应用是 Rich Presence 集成的主体；在 [Developer Portal](https:/
 
 `SET_ACTIVITY` 是更新用户 Rich Presence 的 RPC 命令；命令参数有进程 `pid` 和 `activity`。它允许的 activity type 为 Playing (`0`)、Listening (`2`)、Watching (`3`) 与 Competing (`5`)。[Discord `SET_ACTIVITY` 参考](https://docs.discord.com/developers/topics/rpc#setactivity) 音乐播放器应使用 `Listening (2)`，并在暂停或退出时清空活动，避免展示过期曲目。
 
-| 目标 | Activity 字段 | Scopify 建议 |
-| --- | --- | --- |
-| 顶部应用名 | `name` / 注册应用名 | 注册为 Scopify；常规情况不必每首歌设置。 [字段语义](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence#understanding-rich-presence) |
-| 主文本 | `details` | 歌曲名。 [字段语义](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence#understanding-rich-presence) |
-| 次文本 | `state` | 歌手或专辑。 [字段语义](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence#understanding-rich-presence) |
-| 进度 | `timestamps.start`、`timestamps.end` | 播放时设置已按播放位置回推的开始时间与歌曲结束时间；暂停时应移除时间戳或冻结为静态 Presence。`start` 用于正计时、`end` 用于倒计时。 [Discord 时间戳规则](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence#setting-timestamps) |
-| 封面与说明 | `assets.large_image`、`assets.large_text` | 用曲目封面与悬浮文字；可附带 `large_url` 作为点击链接。 [Discord `SET_ACTIVITY` 示例](https://docs.discord.com/developers/topics/rpc#setactivity) |
-| 操作入口 | `buttons` | 最多两个、每个包含标签和 URL；适合“打开 Scopify”或项目主页，不宜把播放控制伪装为按钮。 [Discord 按钮限制](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence#setting-buttons) |
+| 目标       | Activity 字段                             | Scopify 建议                                                                                                                                                                                                                                                                 |
+| ---------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 顶部应用名 | `name` / 注册应用名                       | 注册为 Scopify；常规情况不必每首歌设置。 [字段语义](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence#understanding-rich-presence)                                                                                             |
+| 主文本     | `details`                                 | 歌曲名。 [字段语义](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence#understanding-rich-presence)                                                                                                                             |
+| 次文本     | `state`                                   | 歌手或专辑。 [字段语义](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence#understanding-rich-presence)                                                                                                                         |
+| 进度       | `timestamps.start`、`timestamps.end`      | 播放时设置已按播放位置回推的开始时间与歌曲结束时间；暂停时应移除时间戳或冻结为静态 Presence。`start` 用于正计时、`end` 用于倒计时。 [Discord 时间戳规则](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence#setting-timestamps) |
+| 封面与说明 | `assets.large_image`、`assets.large_text` | 用曲目封面与悬浮文字；可附带 `large_url` 作为点击链接。 [Discord `SET_ACTIVITY` 示例](https://docs.discord.com/developers/topics/rpc#setactivity)                                                                                                                            |
+| 操作入口   | `buttons`                                 | 最多两个、每个包含标签和 URL；适合“打开 Scopify”或项目主页，不宜把播放控制伪装为按钮。 [Discord 按钮限制](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence#setting-buttons)                                                   |
 
 ## 4. 上传 asset 与外部封面 URL
 
@@ -47,13 +47,13 @@ Discord 应用是 Rich Presence 集成的主体；在 [Developer Portal](https:/
 
 库的字段名与 RPC payload 的对应如下：
 
-| 库输入 | RPC activity 字段 |
-| --- | --- |
-| `details`、`state` | `details`、`state` |
-| `startTimestamp`、`endTimestamp` | `timestamps.start`、`timestamps.end` |
-| `largeImageKey`、`smallImageKey` | `assets.large_image`、`assets.small_image` |
-| `largeImageText`、`smallImageText` | `assets.large_text`、`assets.small_text` |
-| `largeImageUrl`、`smallImageUrl` | `assets.large_url`、`assets.small_url` |
+| 库输入                             | RPC activity 字段                          |
+| ---------------------------------- | ------------------------------------------ |
+| `details`、`state`                 | `details`、`state`                         |
+| `startTimestamp`、`endTimestamp`   | `timestamps.start`、`timestamps.end`       |
+| `largeImageKey`、`smallImageKey`   | `assets.large_image`、`assets.small_image` |
+| `largeImageText`、`smallImageText` | `assets.large_text`、`assets.small_text`   |
+| `largeImageUrl`、`smallImageUrl`   | `assets.large_url`、`assets.small_url`     |
 
 以上映射来自该库的 `setActivity` 实现。[`setActivity` 字段映射源码](https://github.com/Khaomi/discord-rpc/blob/main/src/structures/ClientUser.ts#L223-L304)
 

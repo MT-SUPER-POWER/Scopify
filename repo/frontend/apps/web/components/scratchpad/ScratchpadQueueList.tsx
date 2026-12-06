@@ -52,7 +52,6 @@ export function ScratchpadQueueList() {
                   "scratchpad-row scratchpad-table-row",
                   index === current ? "is-current" : index < current && "is-dimmed",
                 )}
-
                 style={{
                   position: "absolute",
                   top: item.start,

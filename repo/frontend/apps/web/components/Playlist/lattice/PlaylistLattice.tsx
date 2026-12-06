@@ -58,6 +58,7 @@ export default function PlaylistLattice({
         ) / radius,
     };
   });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     wall.fieldRef.current?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps

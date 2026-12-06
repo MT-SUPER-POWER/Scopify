@@ -13,6 +13,7 @@ export function usePersonalFmEntry() {
   const pending = useRef(false);
   const entryRevision = useRef(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(
     () => () => {
       entryRevision.current++;

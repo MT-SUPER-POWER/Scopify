@@ -13,7 +13,13 @@ export interface NativeAudioLoadRequest {
 }
 
 export type NativeAudioPhase =
-  "ended" | "error" | "idle" | "loading" | "paused" | "playing" | "stopped";
+  | "ended"
+  | "error"
+  | "idle"
+  | "loading"
+  | "paused"
+  | "playing"
+  | "stopped";
 
 export type NativeAudioFailureKind = "decode" | "output" | "source" | "unknown";
 
@@ -52,7 +58,10 @@ export type NativeAudioAvailability =
       available: false;
       diagnostic: string;
       reason:
-        "disposed" | "engine-not-ready" | NativeModuleUnavailableReason | "invalid-native-module";
+        | "disposed"
+        | "engine-not-ready"
+        | NativeModuleUnavailableReason
+        | "invalid-native-module";
     };
 
 export type NativeAudioOperationResult =

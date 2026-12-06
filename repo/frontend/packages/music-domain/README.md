@@ -2,12 +2,12 @@
 
 多平台类型拆分的最小试点，当前只覆盖曲目展示与账号资源身份。
 
-| 层 | 位置 | 包含内容 |
-| --- | --- | --- |
-| 平台 API 类型 | `apps/web/types/providers/<平台>/trackApi.ts` | 当前端点实际使用的原生字段 |
-| 平台适配器 | `apps/web/lib/music/providers/` | 原生数据转换为领域实体 |
-| 软件领域类型 | 本包 `src/` | 资源引用、账号引用、歌曲、账号收藏状态 |
-| 界面类型 | `apps/docs/types/provider-demo.ts` | 卡片 Props、演示队列与身份展示 |
+| 层            | 位置                                          | 包含内容                               |
+| ------------- | --------------------------------------------- | -------------------------------------- |
+| 平台 API 类型 | `apps/web/types/providers/<平台>/trackApi.ts` | 当前端点实际使用的原生字段             |
+| 平台适配器    | `apps/web/lib/music/providers/`               | 原生数据转换为领域实体                 |
+| 软件领域类型  | 本包 `src/`                                   | 资源引用、账号引用、歌曲、账号收藏状态 |
+| 界面类型      | `apps/docs/types/provider-demo.ts`            | 卡片 Props、演示队列与身份展示         |
 
 直接从 `@scopify/music-domain/identity`、`/track`、`/library` 导入，不建立根聚合出口。本包不依赖 React、应用路径别名、平台后端、网络请求或桌面 IPC。
 

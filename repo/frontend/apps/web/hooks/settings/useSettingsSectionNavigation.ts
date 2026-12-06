@@ -12,6 +12,7 @@ export function useSettingsSectionNavigation(activeTab: SettingsTabId, ready: bo
   const queryTab = parseSettingsTab(searchParams.get("tab") ?? undefined);
   const { entryId, isRestoring, scrollElement } = useNavigationScroll();
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     if (!ready || activeTab !== queryTab || !scrollElement || isRestoring) return;
 

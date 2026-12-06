@@ -42,9 +42,7 @@ export function SocialResourceCard({ resource, compact }: SocialResourceProps) {
         ) : (
           <strong className={resourceTitleClass}>{resource.name}</strong>
         )}
-        {resource.subtitle && (
-          <p className={resourceMetaClass + " truncate"}>{resource.subtitle}</p>
-        )}
+        {resource.subtitle && <p className={resourceMetaClass + "truncate"}>{resource.subtitle}</p>}
         <p className={resourceMetaClass}>
           {t(
             ("social." + resource.kind) as
@@ -76,7 +74,7 @@ export function SocialResourceCard({ resource, compact }: SocialResourceProps) {
       {playable && !compact && (
         <button
           type="button"
-          className={socialIconButtonClass + " max-[768px]:hidden"}
+          className={socialIconButtonClass + "max-[768px]:hidden"}
           disabled={pending}
           title={t("social.queue")}
           aria-label={t("social.queue")}

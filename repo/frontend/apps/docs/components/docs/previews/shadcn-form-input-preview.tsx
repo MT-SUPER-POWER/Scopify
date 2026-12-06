@@ -75,7 +75,7 @@ export function ShadcnFormInputPreview({ name }: ShadcnPreviewProps) {
               <InputOTPSlot index={5} />
             </InputOTPGroup>
           </InputOTP>
-          <p className="text-muted-foreground flex items-center justify-center gap-1 text-xs">
+          <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
             <AtSign className="size-3" /> 已发送到你的邮箱
           </p>
         </div>

@@ -37,13 +37,16 @@ export interface AudioFeatureAck {
 export type AudioFeatureTransportPayload = AudioFeatureAck | AudioFeatureFrameV1;
 
 export type AudioFeatureFrameValidationResult =
-  { frame: AudioFeatureFrameV1; success: true } | { reason: string; success: false };
+  | { frame: AudioFeatureFrameV1; success: true }
+  | { reason: string; success: false };
 
 export type AudioFeatureAckValidationResult =
-  { ack: AudioFeatureAck; success: true } | { reason: string; success: false };
+  | { ack: AudioFeatureAck; success: true }
+  | { reason: string; success: false };
 
 export type AudioFeatureTransportPayloadValidationResult =
-  { payload: AudioFeatureTransportPayload; success: true } | { reason: string; success: false };
+  | { payload: AudioFeatureTransportPayload; success: true }
+  | { reason: string; success: false };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

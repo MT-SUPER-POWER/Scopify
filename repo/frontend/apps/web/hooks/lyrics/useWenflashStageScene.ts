@@ -78,6 +78,7 @@ export function useWenflashStageScene(
     };
   }, [enabled, onError, wakeLoop]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
@@ -110,6 +111,7 @@ export function useWenflashStageScene(
     wenflashTuning,
   ]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     void sceneRef.current?.ready();
   }, [enabled, onError, wakeLoop]);

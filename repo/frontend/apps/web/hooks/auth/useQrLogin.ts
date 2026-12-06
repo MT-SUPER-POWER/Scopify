@@ -30,6 +30,7 @@ export function useQrLogin({ onSuccess, deviceName }: QrLoginProps) {
   // 强制刷新触发器，用于用户手动点击刷新
   const [refreshKey, setRefreshKey] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     // 标志位：组件是否存活 / 当前流程是否有效
     let isActive = true;

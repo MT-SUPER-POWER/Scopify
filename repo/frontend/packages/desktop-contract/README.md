@@ -40,11 +40,11 @@ apps/web -> apps/desktop/electron/preload/types.ts
 
 [`src/index.ts`](src/index.ts) 汇总导出 `bridge`、`playback`、`audioFeature`、`cache`、`config`、`desktopLyrics`、`notifications` 等模块。
 
-| 分类 | 示例 | 实际作用 |
-| --- | --- | --- |
-| Preload 的 API 接口 | [`DesktopBridge`](src/bridge.ts) | 统一 Renderer 可见的 API 名称、参数与返回值 |
-| 跨进程的数据类型与协议常量 | [`playback.ts`](src/playback.ts)、[`audioFeature.ts`](src/audioFeature.ts) | 让多个模块使用一致的消息格式、版本和语义 |
-| 运行时协议校验 | `playback.ts` 的消息校验函数 | 实际检查接收到的消息，不是纯类型提示 |
+| 分类                       | 示例                                                                       | 实际作用                                    |
+| -------------------------- | -------------------------------------------------------------------------- | ------------------------------------------- |
+| Preload 的 API 接口        | [`DesktopBridge`](src/bridge.ts)                                           | 统一 Renderer 可见的 API 名称、参数与返回值 |
+| 跨进程的数据类型与协议常量 | [`playback.ts`](src/playback.ts)、[`audioFeature.ts`](src/audioFeature.ts) | 让多个模块使用一致的消息格式、版本和语义    |
+| 运行时协议校验             | `playback.ts` 的消息校验函数                                               | 实际检查接收到的消息，不是纯类型提示        |
 
 因此，**不能说整个包只是把 Preload 的所有活拆出去了**。纯 TypeScript 的 `interface` 在编译后消失；但这里某些协议常量与校验函数会作为实际 JavaScript 被使用方执行。
 

@@ -19,7 +19,7 @@ import { ThemePrototypeCardsMetrics } from "@/components/theme-prototype/theme-p
 
 export function ThemePrototypeCardsShowcase() {
   return (
-    <div className="bg-background text-foreground min-h-full min-w-[1120px] p-4 pt-1">
+    <div className="min-h-full min-w-[1120px] bg-background p-4 pt-1 text-foreground">
       <div className="grid grid-cols-[1.25fr_1fr] gap-4">
         <div className="space-y-4">
           <ThemePrototypeCardsMetrics />
@@ -46,12 +46,12 @@ function PaymentCard() {
         <CardDescription>Manage payment methods and invoices.</CardDescription>
       </CardHeader>
       <CardContent className="flex items-center gap-4">
-        <span className="bg-primary text-primary-foreground grid size-11 place-items-center rounded-lg">
+        <span className="grid size-11 place-items-center rounded-lg bg-primary text-primary-foreground">
           <CreditCard />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-medium">•••• 4242</p>
-          <p className="text-muted-foreground text-sm">Expires 12/28</p>
+          <p className="text-sm text-muted-foreground">Expires 12/28</p>
         </div>
         <Button variant="outline">Manage</Button>
       </CardContent>

@@ -35,10 +35,8 @@ export interface SongContextMenuProps {
   onOpenContextMenu?: () => void;
 }
 
-export interface SongContextMenuActionsProps extends Omit<
-  SongContextMenuProps,
-  "children" | "onOpenContextMenu"
-> {
+export interface SongContextMenuActionsProps
+  extends Omit<SongContextMenuProps, "children" | "onOpenContextMenu"> {
   isContextMenuOpen: boolean;
   isCreateDialogOpen: boolean;
   setIsCreateDialogOpen: (open: boolean) => void;

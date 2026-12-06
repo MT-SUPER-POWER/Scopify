@@ -5,7 +5,11 @@ import type { GraphemeTiming } from "../../../utils/lyrics/graphemeTiming";
 // Public, renderer-independent contracts for the deterministic Tempera block PV program.
 export type TemperaParagraphKind = "breath" | "verse" | "lift" | "chorus" | "break" | "outro";
 export type TemperaParagraphBoundary =
-  "song-start" | "time-gap" | "metadata" | "duration-cap" | "line-cap";
+  | "song-start"
+  | "time-gap"
+  | "metadata"
+  | "duration-cap"
+  | "line-cap";
 /**
  * Every composition Tempera can cut to. Shots are half-phrase sized by default, so the list
  * has to be long enough that a paragraph rarely repeats one; `temperaShotProfiles.ts` carries

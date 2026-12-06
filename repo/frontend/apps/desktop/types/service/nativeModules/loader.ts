@@ -8,7 +8,9 @@
  */
 
 export type NativeModuleUnavailableReason =
-  "module-load-failed" | "module-missing" | "platform-unsupported";
+  | "module-load-failed"
+  | "module-missing"
+  | "platform-unsupported";
 
 export type NativeModuleLoadResult =
   | {

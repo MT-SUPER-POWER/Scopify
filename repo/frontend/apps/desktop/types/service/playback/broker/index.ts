@@ -85,6 +85,9 @@ export interface PendingCommand {
 }
 
 export type AuthorityDisconnectReason =
-  "disposed" | "disconnected" | "replaced" | "transport-error";
+  | "disposed"
+  | "disconnected"
+  | "replaced"
+  | "transport-error";
 
 export type ReplicaDisconnectReason = "disposed" | "disconnected" | "replaced" | "transport-error";

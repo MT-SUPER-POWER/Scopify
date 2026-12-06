@@ -12,11 +12,11 @@
 
 ## 三个视觉方向
 
-| 方向 | 页面重点 | 优势 | 取舍 |
-| --- | --- | --- | --- |
-| 声流 | 连续动态时间线 + 紧凑关系侧栏 | 接近 Twitter 的浏览习惯，浏览效率高 | 个人特色需要通过资源内容和主页补充 |
-| 音乐手记 | 封面、个人名片 + 个人动态 | Profile 更有辨识度，适合从内容认识一个人 | 高频刷动态仍需独立的公共入口 |
-| 边听边聊 | 左侧动态流 + 右侧原文和评论 | 保持阅读位置，音乐与对话连贯 | 窄窗口需退化成单栏详情 |
+| 方向     | 页面重点                      | 优势                                     | 取舍                               |
+| -------- | ----------------------------- | ---------------------------------------- | ---------------------------------- |
+| 声流     | 连续动态时间线 + 紧凑关系侧栏 | 接近 Twitter 的浏览习惯，浏览效率高      | 个人特色需要通过资源内容和主页补充 |
+| 音乐手记 | 封面、个人名片 + 个人动态     | Profile 更有辨识度，适合从内容认识一个人 | 高频刷动态仍需独立的公共入口       |
+| 边听边聊 | 左侧动态流 + 右侧原文和评论   | 保持阅读位置，音乐与对话连贯             | 窄窗口需退化成单栏详情             |
 
 视觉稿使用虚构用户与动态，仅用于评审。图片里的控件是拟议交互，不表示已经接通接口；文字排版和图标将在选定方向后细化。
 
@@ -95,17 +95,17 @@
 
 ### 动态读写
 
-| 接口 | 参数与能力 | 设计含义 |
-| --- | --- | --- |
-| `/event` | `pagesize=20`、`lasttime=-1` 起始，朋友动态流 | 用响应游标增量翻页；不是 offset 分页，也没有可配置排序/关系筛选 |
-| `/user/event` | `uid`、`limit=30`、`lasttime=-1`；内部 `fromRN=true` | 自己和别人主页动态；本人可读取上游允许的非公开内容 |
-| `/user/event/all` | 从登录账号取得 uid，内部循环全部分页、去重 | 适合个人整理/管理，不能用于普通 feed 首屏；上限和游标停滞有保护 |
-| `/share/resource` | `type`、`msg`、`id`；文本用 `noresource`；文档列出 song/playlist/mv/djradio/djprogram/album | 文字和音乐分享；文档 140 字，支持 @用户名；暂不支持图片上传 |
-| `/event/forward` | `evId`、原作者 `uid`、`forwards` 文本 | 带评论的转发；不等同于简单分享链接 |
-| `/event/del` | `evId` | 本人动态管理；删除需产品确认 |
-| `/event/privacy` | `evId`、`privacy`：0 所有人，1 我关注的人，2 仅自己，6 互相关注 | 修改已发布动态的独立操作；发布接口不带 privacy，不能伪装成原子私密发布 |
-| `/resource/like` | 动态用 `type=6`、原始 `threadId`、`t=1/0` | 动态赞/取消赞；不要拿动态 ID 替代 threadId |
-| `/topic/detail/event/hot` | `actid` | 话题下热门动态；不是全站推荐 feed，放后续 |
+| 接口                      | 参数与能力                                                                                  | 设计含义                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `/event`                  | `pagesize=20`、`lasttime=-1` 起始，朋友动态流                                               | 用响应游标增量翻页；不是 offset 分页，也没有可配置排序/关系筛选        |
+| `/user/event`             | `uid`、`limit=30`、`lasttime=-1`；内部 `fromRN=true`                                        | 自己和别人主页动态；本人可读取上游允许的非公开内容                     |
+| `/user/event/all`         | 从登录账号取得 uid，内部循环全部分页、去重                                                  | 适合个人整理/管理，不能用于普通 feed 首屏；上限和游标停滞有保护        |
+| `/share/resource`         | `type`、`msg`、`id`；文本用 `noresource`；文档列出 song/playlist/mv/djradio/djprogram/album | 文字和音乐分享；文档 140 字，支持 @用户名；暂不支持图片上传            |
+| `/event/forward`          | `evId`、原作者 `uid`、`forwards` 文本                                                       | 带评论的转发；不等同于简单分享链接                                     |
+| `/event/del`              | `evId`                                                                                      | 本人动态管理；删除需产品确认                                           |
+| `/event/privacy`          | `evId`、`privacy`：0 所有人，1 我关注的人，2 仅自己，6 互相关注                             | 修改已发布动态的独立操作；发布接口不带 privacy，不能伪装成原子私密发布 |
+| `/resource/like`          | 动态用 `type=6`、原始 `threadId`、`t=1/0`                                                   | 动态赞/取消赞；不要拿动态 ID 替代 threadId                             |
+| `/topic/detail/event/hot` | `actid`                                                                                     | 话题下热门动态；不是全站推荐 feed，放后续                              |
 
 `/user/event` 文档列出的事件类型：18 单曲，19 专辑，17/28 电台节目，22 转发，39 发布视频，35/13 歌单，24 专栏，41/21 视频。类型识别应依据真实 payload，保留未知类型的正文和来源，不猜测所有事件都有歌曲。正文可能在序列化的 `json` 内；转发可能嵌套，需要安全解析和有界展开。
 
@@ -113,60 +113,60 @@
 
 ### 评论
 
-| 接口 | 参数与能力 | 使用边界 |
-| --- | --- | --- |
-| `/comment/event` | 原始 `threadId`、`limit=20`、`offset=0`、`before=0` | 动态评论首选读取入口 |
-| `/comment` | `type=6`、`threadId`，`t=1` 新评论、`t=2` 回复、`t=0` 删除；内容 `content`，回复/删除 `commentId` | 实现中显式支持完整动态 threadId |
-| `/comment/like` | `type=6`、`threadId`、`cid`、`t=1/0` | 评论赞，与动态赞分开 |
-| `/comment/new` | `type`、`id`、pageNo/pageSize、sortType/cursor | 内部直接拼接资源前缀与 id，没有动态 threadId 特例；不直接套现有歌曲评论调用 |
-| `/comment/floor` | `type`、`id`、parentCommentId、time、limit | 同样直接拼接 threadId；动态楼中楼需单独核实组合 ID |
-| `/comment/add`、`/comment/reply`、`/comment/delete` | type/id、content、cid 等，直接拼接资源前缀 | 这些新接口不能未经核实就传完整 threadId；优先使用显式支持动态的 `/comment` |
-| `/comment/info/list` | `type`、`ids`，批量评论统计 | 不是动态详情接口；动态复合 ID 语义需核实 |
+| 接口                                                | 参数与能力                                                                                        | 使用边界                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `/comment/event`                                    | 原始 `threadId`、`limit=20`、`offset=0`、`before=0`                                               | 动态评论首选读取入口                                                        |
+| `/comment`                                          | `type=6`、`threadId`，`t=1` 新评论、`t=2` 回复、`t=0` 删除；内容 `content`，回复/删除 `commentId` | 实现中显式支持完整动态 threadId                                             |
+| `/comment/like`                                     | `type=6`、`threadId`、`cid`、`t=1/0`                                                              | 评论赞，与动态赞分开                                                        |
+| `/comment/new`                                      | `type`、`id`、pageNo/pageSize、sortType/cursor                                                    | 内部直接拼接资源前缀与 id，没有动态 threadId 特例；不直接套现有歌曲评论调用 |
+| `/comment/floor`                                    | `type`、`id`、parentCommentId、time、limit                                                        | 同样直接拼接 threadId；动态楼中楼需单独核实组合 ID                          |
+| `/comment/add`、`/comment/reply`、`/comment/delete` | type/id、content、cid 等，直接拼接资源前缀                                                        | 这些新接口不能未经核实就传完整 threadId；优先使用显式支持动态的 `/comment`  |
+| `/comment/info/list`                                | `type`、`ids`，批量评论统计                                                                       | 不是动态详情接口；动态复合 ID 语义需核实                                    |
 
 ### 人与关系
 
-| 接口 | 参数与能力 | 对应界面 |
-| --- | --- | --- |
-| `/user/detail` | `uid` | 头像、签名、背景、统计和关系等用户详情 |
-| `/user/playlist` | `uid`、limit/offset | 个人公开歌单；保留现有自己/他人分支 |
-| `/user/follows` | `uid`、`limit=30`、`offset` | 关注列表、@候选用户名 |
-| `/user/followeds` | `uid`、`limit=20`、`offset` | 粉丝列表 |
-| `/user/follow/mixed` | size/cursor、scene=0 全部/1 歌手/2 用户 | 当前账号的混合关注；不可把歌手 ID 直接当用户 ID |
-| `/user/mutualfollow/get` | `uid` → `friendid` | 验证互关关系；不是实时在线状态 |
-| `/follow` | `id`、`t=1` 关注，其余取消 | 真实关注/取消；同步相关用户卡片与计数 |
-| `/search` | keywords、`type=1002`、limit/offset | 通过昵称发现用户，空关注态有可执行入口 |
-| `/user/comment/history` | uid、time/limit | 用户历史评论，后续按返回权限展示；不是用户发布的动态 |
+| 接口                     | 参数与能力                              | 对应界面                                             |
+| ------------------------ | --------------------------------------- | ---------------------------------------------------- |
+| `/user/detail`           | `uid`                                   | 头像、签名、背景、统计和关系等用户详情               |
+| `/user/playlist`         | `uid`、limit/offset                     | 个人公开歌单；保留现有自己/他人分支                  |
+| `/user/follows`          | `uid`、`limit=30`、`offset`             | 关注列表、@候选用户名                                |
+| `/user/followeds`        | `uid`、`limit=20`、`offset`             | 粉丝列表                                             |
+| `/user/follow/mixed`     | size/cursor、scene=0 全部/1 歌手/2 用户 | 当前账号的混合关注；不可把歌手 ID 直接当用户 ID      |
+| `/user/mutualfollow/get` | `uid` → `friendid`                      | 验证互关关系；不是实时在线状态                       |
+| `/follow`                | `id`、`t=1` 关注，其余取消              | 真实关注/取消；同步相关用户卡片与计数                |
+| `/search`                | keywords、`type=1002`、limit/offset     | 通过昵称发现用户，空关注态有可执行入口               |
+| `/user/comment/history`  | uid、time/limit                         | 用户历史评论，后续按返回权限展示；不是用户发布的动态 |
 
 ### 通知与私信衔接
 
-| 接口 | 分页或关键参数 | 用途 |
-| --- | --- | --- |
-| `/msg/comments` | uid、before、limit | 评论/回复互动 |
-| `/msg/forwards` | offset、limit | @我/转发相关通知，按内容解析 |
-| `/msg/notices` | lasttime、limit | 通知，包括已识别的点赞摘要 |
-| `/pl/count` | 无业务参数 | 上游未读统计；与 Scopify 本地 readAt 区分 |
-| `/msg/private` | offset、limit | 私信会话列表，现有 Web API 已封装 |
-| `/msg/private/history` | uid、before、limit | 会话历史，现有 Web API 已封装 |
-| `/msg/recentcontact` | 无业务参数 | 最近联系人 |
-| `/send/text` | user_ids、msg | 文本私信，已有 Web API 封装 |
-| `/send/song`、`/send/album` | user_ids、id、msg | 给某人分享音乐资源 |
-| `/send/playlist` | user_ids、`playlist`、msg | 参数名是 playlist，不是 id |
+| 接口                        | 分页或关键参数            | 用途                                      |
+| --------------------------- | ------------------------- | ----------------------------------------- |
+| `/msg/comments`             | uid、before、limit        | 评论/回复互动                             |
+| `/msg/forwards`             | offset、limit             | @我/转发相关通知，按内容解析              |
+| `/msg/notices`              | lasttime、limit           | 通知，包括已识别的点赞摘要                |
+| `/pl/count`                 | 无业务参数                | 上游未读统计；与 Scopify 本地 readAt 区分 |
+| `/msg/private`              | offset、limit             | 私信会话列表，现有 Web API 已封装         |
+| `/msg/private/history`      | uid、before、limit        | 会话历史，现有 Web API 已封装             |
+| `/msg/recentcontact`        | 无业务参数                | 最近联系人                                |
+| `/send/text`                | user_ids、msg             | 文本私信，已有 Web API 封装               |
+| `/send/song`、`/send/album` | user_ids、id、msg         | 给某人分享音乐资源                        |
+| `/send/playlist`            | user_ids、`playlist`、msg | 参数名是 playlist，不是 id                |
 
 通知现状已按当前代码和界面更新：`notification-core/src/social.ts` 已实现拉取、游标和去重，`socialPresentation.ts` 已区分评论、回复、@和点赞展示。下一步应扩展目标标识并复用这套机制，而不是再造独立未读计数。现有接口未提供这里可用的社交实时推送或好友正在听歌能力。
 
 ## 状态与验收目标
 
-| 状态 | 预期体验 |
-| --- | --- |
-| 未登录 | 展示登录引导；不把未授权请求当空列表 |
-| 无关注 | 引导搜索用户或打开已有用户主页；不伪造推荐用户 |
-| 无动态 | 明确空态，保留关注列表和发布入口 |
-| 分页失败 | 已有内容保留，在列表尾部重试；游标不丢失 |
-| 新动态到达 | 提示用户主动加载，保持当前滚动位置 |
-| 资源不可播放 | 保留原文、评论和资源名称，播放操作解释不可用 |
-| 原文不可用 | 保留可确认的引用，不显示假原文 |
-| 发布/评论失败 | 保留文字和选中资源，不重复提交、不谎报成功 |
-| 账号切换 | 清空账号隔离的草稿/缓存可见状态，避免串号 |
+| 状态          | 预期体验                                       |
+| ------------- | ---------------------------------------------- |
+| 未登录        | 展示登录引导；不把未授权请求当空列表           |
+| 无关注        | 引导搜索用户或打开已有用户主页；不伪造推荐用户 |
+| 无动态        | 明确空态，保留关注列表和发布入口               |
+| 分页失败      | 已有内容保留，在列表尾部重试；游标不丢失       |
+| 新动态到达    | 提示用户主动加载，保持当前滚动位置             |
+| 资源不可播放  | 保留原文、评论和资源名称，播放操作解释不可用   |
+| 原文不可用    | 保留可确认的引用，不显示假原文                 |
+| 发布/评论失败 | 保留文字和选中资源，不重复提交、不谎报成功     |
+| 账号切换      | 清空账号隔离的草稿/缓存可见状态，避免串号      |
 
 选定方向后的验收重点：一次完整的浏览→播放→评论→作者主页→关注→返回，以及一条互动通知→原动态→对应回复的路径；确认期间播放器持续工作、返回位置稳定、写入失败可恢复。
 

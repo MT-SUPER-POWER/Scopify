@@ -5,7 +5,13 @@
 // 长版是一整句（scratchpad.greeting.<段>.v1 … v<GREETING_VARIANTS>），展开成画布时用。几种语言句数相同。
 
 export type HistoryGreetingSlot =
-  "lateNight" | "dawn" | "morning" | "noon" | "afternoon" | "evening" | "night";
+  | "lateNight"
+  | "dawn"
+  | "morning"
+  | "noon"
+  | "afternoon"
+  | "evening"
+  | "night";
 
 /** 每一段从几点开始（本地时间，含这一点）；按时间先后排，零点到第一段之前算深夜。 */
 const SLOT_STARTS: readonly [number, HistoryGreetingSlot][] = [

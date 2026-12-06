@@ -16,13 +16,13 @@ export function ThemePrototypeSecondaryControls({
     return (
       <div className="px-4 py-2">
         <details open>
-          <summary className="text-muted-foreground mb-3 cursor-pointer text-[11px] font-semibold tracking-wider uppercase">
+          <summary className="mb-3 cursor-pointer text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
             Shape
           </summary>
           <label className="flex items-center gap-3 text-sm">
             <span className="w-20">Radius</span>
             <input
-              className="bg-muted/50 h-8 min-w-0 flex-1 rounded-md border px-2 font-mono text-xs outline-none"
+              className="h-8 min-w-0 flex-1 rounded-md border bg-muted/50 px-2 font-mono text-xs outline-none"
               value={values[radius.name] ?? ""}
               onChange={(event) => onTokenChange(radius, event.target.value)}
             />
@@ -33,7 +33,7 @@ export function ThemePrototypeSecondaryControls({
   }
 
   return (
-    <div className="text-muted-foreground grid flex-1 place-items-center px-8 text-center text-sm">
+    <div className="grid flex-1 place-items-center px-8 text-center text-sm text-muted-foreground">
       <div>
         <Sparkles className="mx-auto mb-3 size-5" />
         <p>{tab === "typography" ? "Typography controls" : "Theme generation"}</p>

@@ -19,6 +19,7 @@ export function FoliaCommandList({
   const fmSelection = usePersonalFmStore((state) => state.selection);
   const selection = useFoliaCommandSelection(entries);
   const listRef = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     listRef.current?.querySelector('[data-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [selectedIndex]);

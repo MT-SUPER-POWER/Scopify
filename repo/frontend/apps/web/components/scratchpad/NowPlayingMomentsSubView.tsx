@@ -108,7 +108,6 @@ export function NowPlayingMomentsSubView() {
               type="button"
               aria-pressed={sort === mode}
               className={cn("scratchpad-comments-sort-option", sort === mode && "is-active")}
-
               onClick={() => setSort(mode)}
             >
               {t(mode === "written" ? "scratchpad.sortWritten" : "scratchpad.sortTimeline")}

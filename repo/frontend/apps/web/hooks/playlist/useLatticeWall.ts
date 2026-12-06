@@ -28,6 +28,7 @@ export function useLatticeWall(trackCount: number) {
     () => (selected ? layoutExpandedBlock(geometry, trackCount, selected, metrics) : null),
     [geometry, selected, trackCount],
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     if (!selected) return;
     const rect = layout?.get(selected.instanceId);

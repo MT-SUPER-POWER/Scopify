@@ -92,9 +92,8 @@ export interface PlaybackAuthorityBinding {
   requestBootstrap(): void;
 }
 
-export interface InProcessProjectionConnection<
-  TLyrics = unknown,
-> extends PlaybackProjectionSource<TLyrics> {
+export interface InProcessProjectionConnection<TLyrics = unknown>
+  extends PlaybackProjectionSource<TLyrics> {
   disconnect(): void;
 }
 

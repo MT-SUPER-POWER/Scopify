@@ -42,6 +42,7 @@ const ScratchpadGreeting: React.FC<{ long: boolean; headline?: boolean; classNam
   const [slot, setSlot] = useState(() => historyGreetingSlot(new Date()));
   // 每次到点都重挂下一个（tick 每次都变）：时钟被往回调过、算出来还是同一段时也不会停下。
   const [tick, setTick] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setSlot(historyGreetingSlot(new Date()));
@@ -54,7 +55,6 @@ const ScratchpadGreeting: React.FC<{ long: boolean; headline?: boolean; classNam
   return (
     <p
       className={cn("scratchpad-greeting", headline && "is-headline", className)}
-
       data-testid="scratchpad-greeting"
     >
       {!headline && <Icon aria-hidden="true" />}

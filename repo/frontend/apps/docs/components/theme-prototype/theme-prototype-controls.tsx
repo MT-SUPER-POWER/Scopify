@@ -45,11 +45,11 @@ export function ThemePrototypeControls({
   }, [definitions, query, tab]);
 
   return (
-    <aside className="bg-background flex h-full min-h-0 flex-col border-r">
+    <aside className="flex h-full min-h-0 flex-col border-r bg-background">
       <nav className="flex h-12 shrink-0 items-center gap-0.5 overflow-x-auto px-4">
         {CONTROL_TABS.map((item) => (
           <button
-            className="data-[active=true]:bg-secondary data-[active=true]:text-secondary-foreground text-muted-foreground hover:text-foreground flex h-7 shrink-0 items-center rounded-full px-3 text-sm transition-colors"
+            className="flex h-7 shrink-0 items-center rounded-full px-3 text-sm text-muted-foreground transition-colors hover:text-foreground data-[active=true]:bg-secondary data-[active=true]:text-secondary-foreground"
             data-active={tab === item.value}
             key={item.value}
             type="button"
@@ -64,17 +64,17 @@ export function ThemePrototypeControls({
       {tab === "colors" ? (
         <>
           <div className="px-4 pb-3">
-            <label className="bg-muted/50 flex h-10 items-center gap-2.5 rounded-xl border px-3">
-              <Search className="text-muted-foreground size-4 shrink-0" />
+            <label className="flex h-10 items-center gap-2.5 rounded-xl border bg-muted/50 px-3">
+              <Search className="size-4 shrink-0 text-muted-foreground" />
               <input
-                className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                 placeholder="Search colors..."
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
               {query ? (
                 <button type="button" onClick={() => setQuery("")}>
-                  <X className="text-muted-foreground size-4" />
+                  <X className="size-4 text-muted-foreground" />
                 </button>
               ) : null}
             </label>
@@ -83,9 +83,9 @@ export function ThemePrototypeControls({
             {Object.entries(groups).map(([group, tokens], index) => (
               <details className="group/control" key={group} open={index < 2}>
                 <summary className="flex cursor-pointer list-none items-center py-1">
-                  <span className="bg-muted flex items-center gap-1 rounded-md border border-transparent px-2 py-0.5 group-open/control:[&>svg]:rotate-90">
-                    <ChevronRight className="text-muted-foreground size-3 transition-transform" />
-                    <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
+                  <span className="flex items-center gap-1 rounded-md border border-transparent bg-muted px-2 py-0.5 group-open/control:[&>svg]:rotate-90">
+                    <ChevronRight className="size-3 text-muted-foreground transition-transform" />
+                    <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                       {group}
                     </span>
                   </span>

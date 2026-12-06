@@ -1,4 +1,5 @@
 ---
+
 name: worktree-location
 description: 创建 Scopify 的 Git worktree 时使用。所有 Agent 都把新工作树放在仓库根目录的 .worktrees/ 下。
 ---

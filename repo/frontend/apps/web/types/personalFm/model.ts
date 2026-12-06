@@ -1,7 +1,11 @@
 import type { PlaybackNextSource, PlayerTrack } from "@/types/player/model";
 
 export type PersonalFmModeId =
-  "DEFAULT" | "FAMILIAR" | "EXPLORE" | "SCENE_RCMD" | "PUZZLE_MODE_RCMD";
+  | "DEFAULT"
+  | "FAMILIAR"
+  | "EXPLORE"
+  | "SCENE_RCMD"
+  | "PUZZLE_MODE_RCMD";
 
 export type PersonalFmSceneCategory = "mood" | "activity" | "genre" | "language";
 

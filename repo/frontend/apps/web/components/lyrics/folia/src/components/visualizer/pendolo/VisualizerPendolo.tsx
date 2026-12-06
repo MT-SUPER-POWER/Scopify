@@ -523,7 +523,8 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
     const iconName = theme.lyricsIcons?.[0];
     return (
       ((iconName ? LucideIcons[iconName as keyof typeof LucideIcons] : undefined) as
-        LucideIcon | undefined) ?? Star
+        | LucideIcon
+        | undefined) ?? Star
     );
   }, [theme.lyricsIcons]);
   const balanceGearX = centerX + sideSign * baseRadius * 0.2;

@@ -26,8 +26,9 @@ mock.module("@/lib/lyrics/foliaVideoStorage", () => ({
 
 const { clampVideoLayerOpacity, useVideoLayerSettingsStore, VIDEO_LAYER_OPACITY_BOUNDS } =
   await import("@/components/lyrics/folia/src/stores/useVideoLayerSettingsStore");
-const { clearVideoLayerFile, loadStoredVideoLayerFile, saveVideoLayerFile } =
-  await import("@/components/lyrics/folia/src/services/videoLayerFile");
+const { clearVideoLayerFile, loadStoredVideoLayerFile, saveVideoLayerFile } = await import(
+  "@/components/lyrics/folia/src/services/videoLayerFile"
+);
 const { DEFAULT_SORA_BACKGROUND_TUNING } = await import("@/components/lyrics/folia/src/types");
 const soraEntry = (
   await import("@/components/lyrics/folia/src/components/visualizer/backgrounds/sora/entry")
@@ -199,8 +200,9 @@ describe("Sora blank background", () => {
   });
 
   it("handles broken or permission-rejected video handles gracefully", async () => {
-    const { readVideoLayerFileHandle } =
-      await import("@/components/lyrics/folia/src/services/videoLayerFile");
+    const { readVideoLayerFileHandle } = await import(
+      "@/components/lyrics/folia/src/services/videoLayerFile"
+    );
     const brokenHandle = {
       name: "broken.mp4",
       queryPermission: async () => {

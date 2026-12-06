@@ -1166,9 +1166,9 @@
 :is(.scratchpad-panel-paper, .scratchpad-sheet-band)[data-page="queue"] .scratchpad-band-texture {
   background:
     repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 11px) 0 6px / 100% 5px
-      no-repeat,
+    no-repeat,
     repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 11px) 0 calc(100% - 6px) /
-      100% 5px no-repeat;
+    100% 5px no-repeat;
   opacity: 0.22;
 }
 
@@ -1462,19 +1462,19 @@
 .scratchpad-drawer.is-panel .scratchpad-table-scroll {
   background:
     linear-gradient(
-        180deg,
-        transparent 10px,
-        var(--scratchpad-film-hole) 10px 16px,
-        transparent 16px
-      )
-      left 4px top 0 / 6px 26px repeat-y local,
+      180deg,
+      transparent 10px,
+      var(--scratchpad-film-hole) 10px 16px,
+      transparent 16px
+    )
+    left 4px top 0 / 6px 26px repeat-y local,
     linear-gradient(
-        180deg,
-        transparent 10px,
-        var(--scratchpad-film-hole) 10px 16px,
-        transparent 16px
-      )
-      right 4px top 0 / 6px 26px repeat-y local;
+      180deg,
+      transparent 10px,
+      var(--scratchpad-film-hole) 10px 16px,
+      transparent 16px
+    )
+    right 4px top 0 / 6px 26px repeat-y local;
 }
 
 :root:not(.dark) .scratchpad-root .scratchpad-table-scroll::-webkit-scrollbar-thumb {
@@ -2196,19 +2196,19 @@
   padding: 0;
   background:
     repeating-linear-gradient(
-        90deg,
-        transparent 0 10px,
-        var(--scratchpad-film-hole) 10px 17px,
-        transparent 17px 28px
-      )
-      0 5px / 100% 5px no-repeat,
+      90deg,
+      transparent 0 10px,
+      var(--scratchpad-film-hole) 10px 17px,
+      transparent 17px 28px
+    )
+    0 5px / 100% 5px no-repeat,
     repeating-linear-gradient(
-        90deg,
-        transparent 0 10px,
-        var(--scratchpad-film-hole) 10px 17px,
-        transparent 17px 28px
-      )
-      0 calc(100% - 5px) / 100% 5px no-repeat,
+      90deg,
+      transparent 0 10px,
+      var(--scratchpad-film-hole) 10px 17px,
+      transparent 17px 28px
+    )
+    0 calc(100% - 5px) / 100% 5px no-repeat,
     var(--scratchpad-film);
   color: var(--scratchpad-film-ink);
 }
@@ -3412,7 +3412,7 @@ button.scratchpad-comment-at:focus-visible {
   left: 61px;
   color: rgb(20 20 20 / 55%);
   font:
-    700 9.5px/1 ui-monospace,
+    700 9.5px / 1 ui-monospace,
     Menlo,
     Consolas,
     monospace;

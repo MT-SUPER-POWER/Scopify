@@ -100,6 +100,7 @@ export function CommandWorkspaceSettings({
 
   const filteredItems = searchCommands(items, (item) => item, query).map((hit) => hit.item);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     listRef.current?.querySelector('[data-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [selectedIndex, query]);

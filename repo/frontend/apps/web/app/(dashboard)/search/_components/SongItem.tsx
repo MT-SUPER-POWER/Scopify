@@ -341,7 +341,7 @@ export const SongItem = memo(
                   <PlusCircle className="mr-4 size-4" />
                   {t("contextMenu.addToPlaylist")}
                 </ContextMenuSubTrigger>
-                <ContextMenuSubContent className="scrollbar-thin max-h-72 max-w-80 overflow-y-auto">
+                <ContextMenuSubContent className="max-h-72 max-w-80 scrollbar-thin overflow-y-auto">
                   {playlists.map((playlist) => (
                     <ContextMenuItem
                       key={playlist.id}
@@ -415,7 +415,7 @@ export const SongItem = memo(
                     <User className="mr-4 size-4" />
                     {t("contextMenu.goToArtist")}
                   </ContextMenuSubTrigger>
-                  <ContextMenuSubContent className="scrollbar-thin max-h-72 max-w-80 overflow-y-auto">
+                  <ContextMenuSubContent className="max-h-72 max-w-80 scrollbar-thin overflow-y-auto">
                     {track.artists.map((artist) => (
                       <ContextMenuItem key={artist.ref.id} asChild>
                         <Link href={`/artist?id=${artist.ref.id}`} className="block size-full">

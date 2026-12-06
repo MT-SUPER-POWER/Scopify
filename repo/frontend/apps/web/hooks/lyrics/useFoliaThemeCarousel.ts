@@ -8,6 +8,7 @@ export function useFoliaThemeCarousel(themeId: string, count: number) {
   const reduced = useKitReducedMotion();
   const [edges, setEdges] = useState({ canPrevious: false, canNext: false });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     const row = ref.current;
     if (!row) return;

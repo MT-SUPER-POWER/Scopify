@@ -462,12 +462,12 @@ export class PendoloClockworkRenderer {
   get isReady() {
     return Boolean(
       this.gl &&
-      !this.gl.isContextLost() &&
-      this.meshProgram &&
-      this.gradProgram &&
-      this.coverProgram &&
-      this.meshVbo &&
-      this.meshVao,
+        !this.gl.isContextLost() &&
+        this.meshProgram &&
+        this.gradProgram &&
+        this.coverProgram &&
+        this.meshVbo &&
+        this.meshVao,
     );
   }
 
@@ -593,6 +593,7 @@ export class PendoloClockworkRenderer {
   ) {
     const gl = this.gl!;
     const anchors = resolvePendoloClockworkAnchors(input);
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(this.gradProgram);
     gl.bindVertexArray(this.fullscreenVao);
     const rgb = colorToRgb(input.backgroundColor || "#000000");
@@ -625,6 +626,7 @@ export class PendoloClockworkRenderer {
     const r = anchors.coverRadius;
     const { centerX, centerY, showGearDecor } = input;
     const opacity = 0.42 * (showGearDecor === "full" ? 1.0 : 0.6);
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(this.coverProgram);
     gl.bindVertexArray(this.coverVao);
     // The quad only moves with the layout, so it is re-uploaded then and not every frame.
@@ -691,6 +693,7 @@ export class PendoloClockworkRenderer {
     };
     fillPendoloTransformTables(scene.parts, motion, this.originTable, this.rotationTable);
 
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL useProgram binds a shader program.
     gl.useProgram(this.meshProgram);
     gl.bindVertexArray(this.meshVao);
     gl.uniform2f(this.meshUniformRes, pixelW, pixelH);

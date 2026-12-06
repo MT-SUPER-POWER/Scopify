@@ -215,16 +215,16 @@ runtime.cache.get(key)
 
 ## 五、各层到底负责什么？
 
-| 位置 | 做什么 | 不做什么 |
-| --- | --- | --- |
-| `WebRuntime`（`lib/runtime/types.ts`） | 定义业务需要的统一能力形状 | 不发 IPC，不决定 Electron API 名 |
-| `createRuntimeForWindow` | 发现 `window.electronAPI`，选择对应 Runtime | 不替每个业务动作重复选择平台 |
-| `BrowserRuntime` | 使用 Web API/存储实现能力；桌面专属项可能返回不支持或空操作 | 不依赖 Electron Preload |
-| `ElectronRuntime` | 将业务语义映射到 Bridge 方法；必要时适配参数或状态 | 不直接注册 Main IPC |
-| `DesktopBridge`（契约） | 描述 Preload API 的参数、返回值及共享协议数据结构 | 不生成 `electronAPI`，不执行 IPC |
-| `electron.d.ts` | 让 Web 的 `Window` 类型认识 `electronAPI` | 不负责运行时注入 |
-| `Preload` | 实现 `electronAPI`，用 `contextBridge` 暴露，调用受控 IPC | 不承担 Main 的业务和文件系统服务 |
-| `Main/ipc` | 注册频道、校验发送者和输入、调用对应服务 | 不让 Renderer 直接访问 Main 源码 |
+| 位置                                   | 做什么                                                      | 不做什么                         |
+| -------------------------------------- | ----------------------------------------------------------- | -------------------------------- |
+| `WebRuntime`（`lib/runtime/types.ts`） | 定义业务需要的统一能力形状                                  | 不发 IPC，不决定 Electron API 名 |
+| `createRuntimeForWindow`               | 发现 `window.electronAPI`，选择对应 Runtime                 | 不替每个业务动作重复选择平台     |
+| `BrowserRuntime`                       | 使用 Web API/存储实现能力；桌面专属项可能返回不支持或空操作 | 不依赖 Electron Preload          |
+| `ElectronRuntime`                      | 将业务语义映射到 Bridge 方法；必要时适配参数或状态          | 不直接注册 Main IPC              |
+| `DesktopBridge`（契约）                | 描述 Preload API 的参数、返回值及共享协议数据结构           | 不生成 `electronAPI`，不执行 IPC |
+| `electron.d.ts`                        | 让 Web 的 `Window` 类型认识 `electronAPI`                   | 不负责运行时注入                 |
+| `Preload`                              | 实现 `electronAPI`，用 `contextBridge` 暴露，调用受控 IPC   | 不承担 Main 的业务和文件系统服务 |
+| `Main/ipc`                             | 注册频道、校验发送者和输入、调用对应服务                    | 不让 Renderer 直接访问 Main 源码 |
 
 关键区别：`DesktopBridge` 与 `electron.d.ts` 属于**类型约束**；`contextBridge` 和 IPC 属于**运行时连接**。类型对齐不会自动保证频道字符串匹配，更不能代替 Main 的输入验证。
 

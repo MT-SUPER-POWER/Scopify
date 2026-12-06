@@ -56,7 +56,7 @@ export function ShadcnOverlayMenuPreview({ name }: ShadcnPreviewProps) {
     case "shadcn-context-menu":
       return (
         <ContextMenu>
-          <ContextMenuTrigger className="bg-muted/40 flex h-40 w-full max-w-sm items-center justify-center rounded-xl border border-dashed text-sm">
+          <ContextMenuTrigger className="flex h-40 w-full max-w-sm items-center justify-center rounded-xl border border-dashed bg-muted/40 text-sm">
             在此区域右键
           </ContextMenuTrigger>
           <ContextMenuContent>

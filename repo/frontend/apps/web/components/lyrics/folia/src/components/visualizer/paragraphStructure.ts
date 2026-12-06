@@ -14,7 +14,13 @@ export type ParagraphKind = "breath" | "verse" | "lift" | "chorus" | "break" | "
 
 /** 段落从哪里切开：歌曲开头、时间空隙、歌词元数据（blockIndex / songPart）变化、超出时长或行数上限；intro / instrumental 为各模式自己补的间奏段。 */
 export type ParagraphBoundary =
-  "song-start" | "time-gap" | "metadata" | "duration-cap" | "line-cap" | "intro" | "instrumental";
+  | "song-start"
+  | "time-gap"
+  | "metadata"
+  | "duration-cap"
+  | "line-cap"
+  | "intro"
+  | "instrumental";
 
 /** 编译时的一行：全曲行序号、行本身、视觉结束时间（不越过下一行开始）。 */
 export interface StructureLine {

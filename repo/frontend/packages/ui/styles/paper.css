@@ -7,9 +7,9 @@
 @utility torn-edge-y {
   mask:
     conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
-      var(--torn-edge-tooth, 12px) 51% repeat-x,
+    var(--torn-edge-tooth, 12px) 51% repeat-x,
     conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top /
-      var(--torn-edge-tooth, 12px) 51% repeat-x;
+    var(--torn-edge-tooth, 12px) 51% repeat-x;
 }
 
 /* Round punched cutouts at all four corners. Radius: --ticket-notch-size. */

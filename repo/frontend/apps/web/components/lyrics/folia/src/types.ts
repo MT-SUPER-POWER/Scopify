@@ -257,7 +257,9 @@ export interface StageStatus {
 }
 
 export type StagePlayerPlaybackContext =
-  "normal-playback" | "stage-session" | "external-playback-source";
+  | "normal-playback"
+  | "stage-session"
+  | "external-playback-source";
 
 export interface StagePlayerCurrent {
   id: string;
@@ -865,14 +867,25 @@ export type MonetBackgroundWashColorMode = "theme" | "custom";
 export type NomandBackgroundSource = "cover-derived" | "uploaded-global";
 export type NomandBackgroundDitheringType = "2x2" | "4x4" | "8x8";
 export type NomandBackgroundEffect =
-  "dithering" | "fluted-glass" | "paper-texture" | "halftone-dots" | "lens-distortion";
+  | "dithering"
+  | "fluted-glass"
+  | "paper-texture"
+  | "halftone-dots"
+  | "lens-distortion";
 export type LatentBackgroundDisplayMode = "dithering" | "mesh" | "both";
 export type LatentBackgroundColorSource = "cover-theme" | "cover-only";
 export type MonetAudioStyle = "bar" | "line";
 export type MonetPortraitSource = "cover" | "custom" | "none";
 export type MonetChromeVisibility = "auto" | "always" | "hidden";
 export type BuiltinVisualizerBackgroundMode =
-  "common" | "monet" | "nomand" | "latent" | "url" | "sora" | "rhine" | "facet";
+  | "common"
+  | "monet"
+  | "nomand"
+  | "latent"
+  | "url"
+  | "sora"
+  | "rhine"
+  | "facet";
 export type VisualizerBackgroundMode = BuiltinVisualizerBackgroundMode | (string & {});
 
 export interface UrlBackgroundItem {

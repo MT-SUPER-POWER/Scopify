@@ -68,6 +68,7 @@ export default function PlaylistGrid({
   }, [fieldRef]);
   // Open on the playing track when it belongs to this page, otherwise on the first one. A wall that
   // is flipping into place finishes first, then glides over.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     if (flip.settled && currentIndex >= 0) panTo(currentIndex);
     // Only on open; following is the preference below.

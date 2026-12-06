@@ -22,15 +22,15 @@ export function ProviderTrackCard({
     <Card>
       <CardContent className="space-y-4 pt-5">
         <div className="flex items-start gap-3">
-          <span className="bg-muted grid size-12 shrink-0 place-items-center rounded-lg">
-            <Music2 aria-hidden="true" className="text-muted-foreground size-5" />
+          <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-muted">
+            <Music2 aria-hidden="true" className="size-5 text-muted-foreground" />
           </span>
           <div className="min-w-0 flex-1 space-y-1">
             <h3 className="font-medium">{track.title}</h3>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               {track.artists.map((artist) => artist.name).join(" / ")}
             </p>
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               {track.album?.title} · {Math.floor(seconds / 60)}:
               {String(seconds % 60).padStart(2, "0")}
             </p>
@@ -57,7 +57,7 @@ export function ProviderTrackCard({
             {canLike ? (liked ? "已喜欢" : "喜欢") : "当前身份无法收藏"}
           </Button>
         </div>
-        <p className="text-muted-foreground text-xs">
+        <p className="text-xs text-muted-foreground">
           {canLike
             ? `仅改变 ${DEMO_IDENTITIES[account.provider].providerLabel} 体验账号的喜欢状态。`
             : `可以加入队列；收藏需要切换到 ${source} 身份，不会借用另一个账号。`}

@@ -44,7 +44,7 @@ export function ShadcnBasicContentPreview({ name }: ShadcnPreviewProps) {
           </Avatar>
           <div>
             <p className="font-medium">Scopify Listener</p>
-            <p className="text-muted-foreground text-sm">正在播放音乐</p>
+            <p className="text-sm text-muted-foreground">正在播放音乐</p>
           </div>
         </div>
       );
@@ -60,7 +60,7 @@ export function ShadcnBasicContentPreview({ name }: ShadcnPreviewProps) {
               </Button>
             </CardAction>
           </CardHeader>
-          <CardContent className="text-muted-foreground text-sm">30 首歌曲 · 今天更新</CardContent>
+          <CardContent className="text-sm text-muted-foreground">30 首歌曲 · 今天更新</CardContent>
         </Card>
       );
     case "shadcn-empty":
@@ -100,7 +100,7 @@ export function ShadcnBasicContentPreview({ name }: ShadcnPreviewProps) {
         <div className="w-full max-w-sm space-y-4">
           <div>
             <p className="font-medium">本周精选</p>
-            <p className="text-muted-foreground text-sm">为你挑选的新音乐</p>
+            <p className="text-sm text-muted-foreground">为你挑选的新音乐</p>
           </div>
           <Separator />
           <div className="flex h-5 items-center gap-4 text-sm">
@@ -115,12 +115,12 @@ export function ShadcnBasicContentPreview({ name }: ShadcnPreviewProps) {
     case "shadcn-direction":
       return (
         <DirectionProvider dir="rtl">
-          <div dir="rtl" className="bg-muted w-full max-w-sm rounded-lg border p-4">
+          <div dir="rtl" className="w-full max-w-sm rounded-lg border bg-muted p-4">
             <div className="flex items-center gap-2 font-medium">
               <Disc3 />
               从右向左的内容
             </div>
-            <p className="text-muted-foreground mt-2 text-sm">
+            <p className="mt-2 text-sm text-muted-foreground">
               方向上下文会传递给支持 RTL 的组件。
             </p>
             <ArrowLeft className="mt-3" />

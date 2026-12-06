@@ -32,7 +32,7 @@ export function ThemePrototypePresetBar({
                 ))}
               </span>
               <span className="truncate text-sm font-medium capitalize">{themeId}</span>
-              <span className="text-muted-foreground rounded-full border px-1.5 py-0.5 text-[9px] uppercase">
+              <span className="rounded-full border px-1.5 py-0.5 text-[9px] text-muted-foreground uppercase">
                 {mode}
               </span>
             </span>
@@ -42,7 +42,7 @@ export function ThemePrototypePresetBar({
         <PopoverContent align="start" className="w-80 space-y-3 p-4">
           <div>
             <p className="text-sm font-medium">Theme ID</p>
-            <p className="text-muted-foreground mt-1 text-xs">
+            <p className="mt-1 text-xs text-muted-foreground">
               导出时会用作 data-theme 名称和 CSS 文件名。
             </p>
           </div>

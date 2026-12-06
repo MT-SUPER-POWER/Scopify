@@ -250,6 +250,7 @@ const ScratchpadSheet: React.FC<ScratchpadSheetProps> = ({
   useEffect(() => {
     if (!showsOverview) setHelpOpen(false);
   }, [showsOverview]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const active = document.activeElement;
@@ -384,7 +385,6 @@ const ScratchpadSheet: React.FC<ScratchpadSheetProps> = ({
     <div
       ref={rootRef}
       className={cn("scratchpad-f", handoff && "is-handoff")}
-
       tabIndex={-1}
       onPointerDown={handleBlankPointerDown}
       onClick={handleBlankClick}

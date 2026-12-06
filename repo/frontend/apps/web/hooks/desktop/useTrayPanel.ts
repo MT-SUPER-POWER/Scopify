@@ -30,6 +30,7 @@ export function useTrayPanel() {
   const toggleLike = () => void playbackCommands.toggleLike();
   const [controllerOpen, setControllerOpen] = useState(false);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     if (isDesktop) {
       void runtime.desktopPlaybackWallpaper.isControllerOpen().then((open) => {
@@ -56,6 +57,7 @@ export function useTrayPanel() {
   };
 
   // 路由跳转副作用，必须放在所有 Hook 之前
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useEffect(() => {
     if (!isDesktop && typeof window !== "undefined") {
       smartRouter.replace("/");

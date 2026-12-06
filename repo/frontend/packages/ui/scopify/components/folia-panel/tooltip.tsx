@@ -47,6 +47,7 @@ export function FoliaTooltip({
   useEffect(() => {
     if (!text) hide();
   }, [text, hide]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Preserve the existing effect and callback dependencies during the Biome migration.
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
     const label = labelRef.current;

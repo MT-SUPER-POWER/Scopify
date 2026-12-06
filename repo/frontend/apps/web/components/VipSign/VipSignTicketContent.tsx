@@ -9,7 +9,7 @@ export function VipSignTicketContent({ todayRecord }: VipSignTicketContentProps)
   const name = todayRecord?.songInfo?.songName ?? t("vipSign.recommendedSong");
   const split = name.match(/^(.*?)\s*(\([^()]+\)|（[^（）]+）)$/);
   return (
-    <div className="scrollbar-thin flex h-full max-h-[min(680px,calc(100dvh-100px))] scrollbar-thumb-[#28463755] flex-col gap-[25px] overflow-y-auto px-[38px] pt-8 pb-7 max-[650px]:max-h-none max-[650px]:gap-5 max-[650px]:px-5 max-[650px]:py-[25px] [@media(max-height:650px)]:max-h-none">
+    <div className="flex h-full max-h-[min(680px,calc(100dvh-100px))] scrollbar-thin scrollbar-thumb-[#28463755] flex-col gap-[25px] overflow-y-auto px-[38px] pt-8 pb-7 max-[650px]:max-h-none max-[650px]:gap-5 max-[650px]:px-5 max-[650px]:py-[25px] [@media(max-height:650px)]:max-h-none">
       <header className="flex items-center gap-3 font-(family-name:--ticket-serif) max-[650px]:flex-wrap max-[650px]:gap-2">
         <span className="grid size-[35px] shrink-0 place-items-center rounded-full bg-[#1b4335] text-2xl text-[#f9f2df] max-[650px]:size-[26px] max-[650px]:text-lg">
           N

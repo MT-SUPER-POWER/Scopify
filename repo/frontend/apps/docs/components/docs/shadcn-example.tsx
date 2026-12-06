@@ -19,18 +19,18 @@ export function ShadcnExample({
 }: ShadcnExampleProps) {
   return (
     <div className="not-prose my-6 space-y-3">
-      {label ? <p className="text-muted-foreground text-sm">{label}</p> : null}
+      {label ? <p className="text-sm text-muted-foreground">{label}</p> : null}
       <ShadcnThemeScope>
-        <section className="bg-card text-card-foreground overflow-hidden rounded-xl border shadow-sm">
-          <div className="bg-muted/40 border-b px-4 py-2.5">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+        <section className="overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm">
+          <div className="border-b bg-muted/40 px-4 py-2.5">
+            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Preview
             </span>
           </div>
           <div
             dir={direction}
             data-align={align}
-            className={`component-preview-grid bg-background/80 flex min-h-36 p-5 sm:min-h-48 sm:p-8 ${
+            className={`component-preview-grid flex min-h-36 bg-background/80 p-5 sm:min-h-48 sm:p-8 ${
               align === "start"
                 ? "items-start justify-center"
                 : align === "end"
@@ -43,7 +43,7 @@ export function ShadcnExample({
         </section>
       </ShadcnThemeScope>
       <section aria-label="Example code" className={`space-y-2 ${hideCode ? "hidden" : ""}`}>
-        <span className="text-muted-foreground block text-xs font-semibold tracking-wide uppercase">
+        <span className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Code
         </span>
         <DynamicCodeBlock code={code} lang={lang} codeblock={{ className: "m-0" }} />

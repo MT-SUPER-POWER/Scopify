@@ -6,9 +6,7 @@ import type { AppLocale } from "@/types/settings/config";
 type SourceResources = (typeof resources)["zh-CN"];
 export type TranslationParams = Record<string, string | number>;
 export type TranslationKey = {
-  [
-    Namespace in keyof SourceResources
-  ]: `${Namespace & string}.${keyof SourceResources[Namespace] & string}`;
+  [Namespace in keyof SourceResources]: `${Namespace & string}.${keyof SourceResources[Namespace] & string}`;
 }[keyof SourceResources];
 
 export const languageLabelKeys: Record<AppLocale, TranslationKey> = {

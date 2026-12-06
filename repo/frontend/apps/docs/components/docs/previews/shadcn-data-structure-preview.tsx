@@ -45,9 +45,9 @@ export function ShadcnDataStructurePreview({ name }: ShadcnPreviewProps) {
         <div className="w-full max-w-sm overflow-hidden rounded-xl">
           <AspectRatio
             ratio={16 / 9}
-            className="from-primary/30 to-muted flex items-center justify-center bg-linear-to-br"
+            className="flex items-center justify-center bg-linear-to-br from-primary/30 to-muted"
           >
-            <Disc3 className="text-primary size-16" />
+            <Disc3 className="size-16 text-primary" />
           </AspectRatio>
         </div>
       );
@@ -57,9 +57,9 @@ export function ShadcnDataStructurePreview({ name }: ShadcnPreviewProps) {
           <CarouselContent>
             {["每日推荐", "私人雷达", "新歌速递"].map((title, index) => (
               <CarouselItem key={title}>
-                <div className="bg-muted flex aspect-video items-center justify-center rounded-xl border">
+                <div className="flex aspect-video items-center justify-center rounded-xl border bg-muted">
                   <div className="text-center">
-                    <p className="text-muted-foreground text-xs">0{index + 1}</p>
+                    <p className="text-xs text-muted-foreground">0{index + 1}</p>
                     <p className="font-medium">{title}</p>
                   </div>
                 </div>
@@ -81,7 +81,7 @@ export function ShadcnDataStructurePreview({ name }: ShadcnPreviewProps) {
               </Button>
             </CollapsibleTrigger>
           </div>
-          <CollapsibleContent className="bg-muted/50 space-y-1 rounded-lg border p-2 text-sm">
+          <CollapsibleContent className="space-y-1 rounded-lg border bg-muted/50 p-2 text-sm">
             <p className="rounded px-2 py-1">晴天 · 周杰伦</p>
             <p className="rounded px-2 py-1">一路向北 · 周杰伦</p>
             <p className="rounded px-2 py-1">搁浅 · 周杰伦</p>

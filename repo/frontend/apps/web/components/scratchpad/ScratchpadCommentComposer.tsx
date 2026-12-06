@@ -87,7 +87,6 @@ const ScratchpadCommentComposer: React.FC<ScratchpadCommentComposerProps> = ({
         <button
           type="button"
           className={cn("scratchpad-composer-pin", pinActive && "is-on")}
-
           aria-pressed={pinActive}
           disabled={!canPin}
           title={

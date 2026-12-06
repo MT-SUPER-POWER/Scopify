@@ -6,7 +6,15 @@ import type { LyricSource } from "@/types/lyrics/model";
 import type { ImmerseType } from "@/types/song/api";
 
 export type MusicQuality =
-  "sky" | "jymaster" | "dolby" | "vivid" | "spatial" | "hires" | "lossless" | "high" | "standard";
+  | "sky"
+  | "jymaster"
+  | "dolby"
+  | "vivid"
+  | "spatial"
+  | "hires"
+  | "lossless"
+  | "high"
+  | "standard";
 export type PlaybackFailureSource = "url" | "audio";
 /** Identifies why queue progression occurred so source-specific policies can react correctly. */
 export type PlaybackNextSource = "manual" | "ended";
