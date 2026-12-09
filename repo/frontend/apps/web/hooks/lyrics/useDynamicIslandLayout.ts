@@ -10,8 +10,8 @@ import type { DynamicIslandContent, DynamicIslandMetrics } from "@/types/desktop
 const SHAPE_OVERSHOOT = 1.15;
 /** 展开动画结束后再把命中区域收紧到实际宽度。 */
 const SHAPE_SETTLE_MS = 600;
-/** 字体亚像素取整余量，避免临界宽度时出现省略号。 */
-const TEXT_GUARD = 2;
+/** 字体亚像素取整余量，避免临界宽度误判溢出或被硬裁。 */
+const TEXT_GUARD = 8;
 
 /**
  * 计算胶囊歌词槽宽度与窗口高度，并上报主进程：高度直接改窗口，
@@ -20,6 +20,14 @@ const TEXT_GUARD = 2;
 export function useDynamicIslandLayout(shown: DynamicIslandContent, metrics: DynamicIslandMetrics) {
   const chromeWidth = getDynamicIslandChromeWidth(metrics);
   const [family] = useState(() => getComputedStyle(document.body).fontFamily);
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
   // 进度每帧都在变，宽度只跟文字和字号有关。
   const textWidth = useMemo(
     () =>
@@ -29,10 +37,9 @@ export function useDynamicIslandLayout(shown: DynamicIslandContent, metrics: Dyn
       ),
     [family, metrics.fontSize, metrics.subFontSize, shown.main, shown.sub],
   );
+  const maxSlotWidth = Math.max(1, viewportWidth - chromeWidth);
   const slotWidth =
-    shown.main || shown.sub
-      ? Math.max(1, Math.min(textWidth + TEXT_GUARD, window.innerWidth - chromeWidth))
-      : 0;
+    shown.main || shown.sub ? Math.max(1, Math.min(textWidth + TEXT_GUARD, maxSlotWidth)) : 0;
   const pillWidth = chromeWidth + slotWidth;
   const height = metrics.rowHeight + (shown.sub ? metrics.subRowHeight : 0);
   const reportedShapeRef = useRef(0);

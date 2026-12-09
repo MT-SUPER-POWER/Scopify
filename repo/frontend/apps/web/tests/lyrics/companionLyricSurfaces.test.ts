@@ -9,6 +9,11 @@ import {
   computeDesktopLyricWindowHeight,
   computeMarqueeOffset,
 } from "@/lib/lyrics/desktopLyricLayout";
+import {
+  buildMarqueeMaskImage,
+  computeDynamicIslandLoopMarqueeOffset,
+  resolveMarqueeFadeState,
+} from "@/lib/lyrics/dynamicIslandLayout";
 import { resolveTaskbarLyricTheme } from "@/lib/lyrics/taskbarLyricTheme";
 import type { CompanionLyricSnapshot } from "@/types/desktop/companion";
 
@@ -129,5 +134,46 @@ describe("taskbar lyric theme", () => {
     expect(resolveTaskbarLyricTheme("taskbarInverse", true).primary).toBe("#ffffff");
     expect(resolveTaskbarLyricTheme("light", false).primary).toBe("#1a1a1a");
     expect(resolveTaskbarLyricTheme("dark", true).primary).toBe("#ffffff");
+  });
+});
+
+describe("dynamic island marquee", () => {
+  it("holds, scrolls, pauses at end, and glides back smoothly in loop mode", () => {
+    expect(computeDynamicIslandLoopMarqueeOffset(1_000, 0)).toBe(0);
+    expect(computeDynamicIslandLoopMarqueeOffset(1_000, 0.5)).toBe(0);
+    expect(computeDynamicIslandLoopMarqueeOffset(1_200, 180)).toBe(0);
+
+    // 180px at 36px/s -> 5000ms scroll, 1200ms return (capped), cycle = 1500 + 5000 + 1500 + 1200 = 9200ms
+    const midScroll = computeDynamicIslandLoopMarqueeOffset(4_000, 180);
+    expect(midScroll).toBeCloseTo(-90, 5);
+
+    expect(computeDynamicIslandLoopMarqueeOffset(7_200, 180)).toBe(-180);
+
+    const midReturn = computeDynamicIslandLoopMarqueeOffset(8_600, 180);
+    expect(midReturn).toBeCloseTo(-90, 5);
+
+    // Wraps to next cycle start hold
+    expect(computeDynamicIslandLoopMarqueeOffset(9_400, 180)).toBe(0);
+  });
+
+  it("resolves directional edge fade states from marquee offset", () => {
+    expect(resolveMarqueeFadeState(0, 0)).toBe("none");
+    expect(resolveMarqueeFadeState(0, 120)).toBe("right");
+    expect(resolveMarqueeFadeState(-60, 120)).toBe("both");
+    expect(resolveMarqueeFadeState(-120, 120)).toBe("left");
+  });
+
+  it("builds mask gradients and clamps fade width for narrow viewports", () => {
+    expect(buildMarqueeMaskImage("none", 200)).toBe("");
+    expect(buildMarqueeMaskImage("right", 0)).toBe("");
+    expect(buildMarqueeMaskImage("right", 200)).toBe(
+      "linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%)",
+    );
+    expect(buildMarqueeMaskImage("left", 200)).toBe(
+      "linear-gradient(90deg, transparent 0, #000 16px, #000 100%)",
+    );
+    expect(buildMarqueeMaskImage("both", 24)).toBe(
+      "linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%)",
+    );
   });
 });

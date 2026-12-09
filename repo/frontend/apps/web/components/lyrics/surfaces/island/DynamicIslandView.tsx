@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Music } from "lucide-react";
 import { CompanionLyricText } from "@/components/lyrics/surfaces/companion/CompanionLyricText";
 import { DEFAULT_DYNAMIC_ISLAND_PREFERENCES } from "@/constants/desktopCompanion";
@@ -11,12 +11,14 @@ import { useIsClient } from "@/hooks/desktopCompanion/useIsClient";
 import { useTransparentDocument } from "@/hooks/desktopCompanion/useTransparentDocument";
 import { useCompanionLyricLine } from "@/hooks/lyrics/useCompanionLyricLine";
 import { useDynamicIslandLayout } from "@/hooks/lyrics/useDynamicIslandLayout";
+import { useDynamicIslandMarquee } from "@/hooks/lyrics/useDynamicIslandMarquee";
 import { useDynamicIslandMode } from "@/hooks/lyrics/useDynamicIslandMode";
 import { useIslandLyricTransition } from "@/hooks/lyrics/useIslandLyricTransition";
 import { buildDynamicIslandContent } from "@/lib/lyrics/companionLyricContent";
 import { computeDynamicIslandMetrics } from "@/lib/lyrics/dynamicIslandLayout";
 import { runtime } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
+import type { DynamicIslandMarqueeOptions } from "@/types/desktop/dynamicIsland";
 
 const EXPAND_TRANSITION = "width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease-out";
 const SHRINK_TRANSITION = "width 0.25s ease-in, opacity 0.25s ease-in";
@@ -103,23 +105,62 @@ function DynamicIsland() {
                 "animate-in duration-500 fade-in slide-in-from-bottom-2",
             )}
           >
-            <p
-              className="overflow-hidden leading-tight font-medium"
+            <DynamicIslandMarqueeRow
+              contentKey={`${shown.key}:main:${shown.main}`}
+              mode={shown.progressLine ? "timed" : "loop"}
+              playback={lyric.playback}
+              durationMs={lyric.lineDurationMs}
+              targetWidth={slotWidth}
+              frozen={shrinking}
+              className="leading-tight font-medium"
               style={{ fontSize: metrics.fontSize }}
             >
               <CompanionLyricText text={shown.main} progressLine={shown.progressLine} />
-            </p>
+            </DynamicIslandMarqueeRow>
             {shown.sub && (
-              <p
-                className="overflow-hidden text-white/65"
+              <DynamicIslandMarqueeRow
+                contentKey={`${shown.key}:sub:${shown.sub}`}
+                mode={shown.progressLine ? "timed" : "loop"}
+                playback={lyric.playback}
+                durationMs={lyric.lineDurationMs}
+                targetWidth={slotWidth}
+                frozen={shrinking}
+                className="text-white/65"
                 style={{ fontSize: metrics.subFontSize, lineHeight: 1.2 }}
               >
                 {shown.sub}
-              </p>
+              </DynamicIslandMarqueeRow>
             )}
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+interface DynamicIslandMarqueeRowProps extends DynamicIslandMarqueeOptions {
+  children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+}
+
+function DynamicIslandMarqueeRow({
+  children,
+  className,
+  style,
+  ...marqueeOptions
+}: DynamicIslandMarqueeRowProps) {
+  const { viewportRef, contentRef } = useDynamicIslandMarquee(marqueeOptions);
+
+  return (
+    <p
+      ref={viewportRef}
+      className={cn("justify-[safe_center] flex w-full min-w-0 overflow-hidden", className)}
+      style={style}
+    >
+      <span ref={contentRef} className="inline-block shrink-0">
+        {children}
+      </span>
+    </p>
   );
 }
