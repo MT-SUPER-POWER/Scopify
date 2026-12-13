@@ -32,8 +32,9 @@ export const TrackRow = memo(
       <TableRow
         ref={ref}
         className={cn(
-          "group cursor-default border-none hover:bg-content/10",
-          isScrolling ? "**:transition-none" : "transition-colors",
+          // A moving list otherwise animates the full background of several rows at once.
+          "group cursor-default border-none transition-none hover:bg-content/10",
+          isScrolling && "**:transition-none",
           isActive && "text-brand",
           isSelected && "bg-content/10",
           className,
