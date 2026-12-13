@@ -16,10 +16,10 @@ git clone --recurse-submodules https://github.com/MT-SUPER-POWER/Scopify.git
 cd Scopify
 ```
 
-已经克隆仓库时，可以单独补齐后端：
+已经克隆仓库时，可以单独补齐后端子模块：
 
 ```bash
-git submodule update --init --recursive repo/backend/ncm-api
+git submodule update --init --recursive
 ```
 
 ## 安装依赖
@@ -31,24 +31,23 @@ pnpm install
 ## 启动方式
 
 ```bash
-pnpm run dev          # Web + Electron
-pnpm run dev:web      # 仅 Web
-pnpm run dev:full     # Web + Electron + 后端
-pnpm run dev:docs     # 文档站
+pnpm run dev          # 启动桌面客户端 (electron-vite dev)
+pnpm run dev:full     # 桌面客户端 + 网易云 / QQ 音乐双后端
+pnpm run dev:docs     # 文档站 (Next.js / Fumadocs)
 ```
 
-Web 与 Electron 的应用源码位于 `repo/frontend/apps/`，共享包位于 `repo/frontend/packages/`；后端位于 `repo/backend/ncm-api/`，保持独立部署。
+桌面客户端（Electron 主进程、Preload 与 React 渲染层）位于 `repo/frontend/apps/desktop/`，文档站位于 `repo/frontend/apps/docs/`，共享包位于 `repo/frontend/packages/`；后端位于 `repo/backend/ncm-api/` 与 `repo/backend/qq-music-api/`，保持独立部署。
 
 ## 构建与打包
 
 ```bash
-pnpm run build:web      # 构建 Web
-pnpm run build:desktop  # 构建 Renderer 与 Electron 主进程
-pnpm run package:win    # 生成 Windows 安装包
-pnpm run package:mac    # 生成 macOS 安装包
+pnpm run build:desktop  # 构建宿主、Renderer 并校验运行时目录
+pnpm run build:docs     # 构建 Next.js / Fumadocs 文档站
+pnpm run package:win    # 构建 Windows 原生模块并生成安装包
+pnpm run package:mac    # 构建 macOS 原生模块并生成安装包
 ```
 
-生产 Web 使用 `pnpm run build:web` 构建，并从 `repo/frontend/apps/web` 启动 Next.js 服务。Electron 的静态 Renderer 是独立构建目标，不用于普通 Web 部署。
+桌面端由 `electron-vite` 统一将 Main（`out/main/index.js`）、Preload（`out/preload/index.cjs`）与静态 Renderer（`out/renderer/`）输出到 `out/`，再由 `prepare:app` 组装进 `build/desktop/app/` 供 `electron-builder` 打包。
 
 ## 开始阅读
 

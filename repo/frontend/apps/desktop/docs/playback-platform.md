@@ -1,31 +1,31 @@
 # Scopify 适配器（Adapter）架构设计与链路全景报告
 
-> 本报告专门剖析 Scopify 代码库中**非 MCP 部分**的 Adapter 架构设计，解析各个子系统如何通过“受控接口（Interface）+ 专用适配器（Adapter）+ 隔离缝隙（Seam）”实现跨平台（Web 浏览器 / Electron 桌面）及跨环境解耦。
+> 本报告专门剖析 Scopify 桌面代码库中**非 MCP 部分**的 Adapter 架构设计，解析各个子系统如何通过“受控接口（Interface）+ 专用适配器（Adapter）+ 隔离缝隙（Seam）”实现渲染层编排、Electron IPC 与底层驱动解耦。
 
 ---
 
 ## 一、 为什么整个系统有这么多 Adapter？
 
-Scopify 的整体代码被设计为**一次编写、多端运行（Web 浏览器 + Electron 桌面应用）**。为了保证业务逻辑（如歌单、播放状态、Zustand Store、UI 组件）不被具体运行环境污染，团队在关键边界处设立了清晰的“接口缝隙（Seams）”。
+为了保证业务逻辑（如歌单、播放状态、Zustand Store、UI 组件）不被底层 IPC、音频引擎或操作系统差异污染，团队在关键边界处设立了清晰的“接口缝隙（Seams）”。
 
 非 MCP 的 Adapter 链路主要分布在以下 **4 个核心领域**：
 
 ```mermaid
 graph TD
-    UI["Vue / React UI 业务层 (Zustand / Components)"]
+    UI["React UI 业务层 (Zustand / Components)"]
 
-    subgraph Layer1["1. 平台环境适配 (WebRuntime)"]
+    subgraph Layer1["1. 桌面宿主适配 (WebRuntime)"]
         UI -->|"调用统一接口"| WebRuntime["WebRuntime Interface"]
-        WebRuntime -.->|"浏览器环境"| BrowserRuntime["BrowserRuntime Adapter<br/>(localStorage / IndexedDB / Web APIs)"]
         WebRuntime -.->|"桌面环境"| ElectronRuntime["ElectronRuntime Adapter<br/>(window.electronAPI / IPC)"]
+        WebRuntime -.->|"无头单测"| HeadlessStub["createHeadlessRuntimeStub<br/>(Bun 测试 Proxy 桩)"]
     end
 
-    subgraph Layer2["2. 播放核心与音频引擎适配 (@scopify/playback-core)"]
+    subgraph Layer2["2. 播放核心与音频引擎适配 (src/lib/playback-core)"]
         UI -->|"调度队列与会话"| PlaybackSession["PlaybackSession (Domain Core)"]
         PlaybackSession -->|"解析曲目源"| PlayableSourceAdapter["PlayableSourceAdapter Interface"]
         PlayableSourceAdapter -.->|"网易云协议"| NeteaseSourceAdapter["NeteasePlayableSourceAdapter<br/>(URL 签名 / 缓存 / ReplayGain)"]
         PlaybackSession -->|"控制硬件发声"| AudioEngineAdapter["AudioEngineAdapter Interface"]
-        AudioEngineAdapter -.->|"浏览器发声"| HtmlAudioAdapter["HtmlAudioEngineAdapter<br/>(HTMLAudioElement / 事件泵)"]
+        AudioEngineAdapter -.->|"渲染层发声"| HtmlAudioAdapter["HtmlAudioEngineAdapter<br/>(HTMLAudioElement / 事件泵)"]
         AudioEngineAdapter -.->|"桌面原生(Spike)"| NativeAudioAdapter["NativeAudioHost<br/>(NAPI / FFmpeg / Rust)"]
     end
 
@@ -44,11 +44,11 @@ graph TD
 
 ---
 
-## 二、 领域一：平台环境宿主适配器 (`WebRuntime`)
+## 二、 领域一：桌面宿主适配器 (`WebRuntime`)
 
 ### 1. 解决的问题
 
-前端组件需要调用存储（Cache）、全屏切换、窗口最小化、Discord 状态发布、自动更新检测等功能。但在纯 Web 浏览器里，很多桌面功能（如系统托盘、动态壁纸）是无法运行的；而存储在 Web 里是 `IndexedDB`，在 Electron 桌面里则是主进程的本地文件和 IPC。
+渲染层组件与 Store 需要调用缓存、全屏切换、窗口控制、本地后端、Discord 状态发布、自动更新检测等能力，但不应直接耦合 `window.electronAPI` 或 Electron IPC channel；同时无头 Bun 单元测试需要导入渲染层模块而不因缺少浏览器窗口报错。
 
 ### 2. 类图与接口结构
 
@@ -56,59 +56,62 @@ graph TD
 classDiagram
     class WebRuntime {
         <<interface>>
-        +isDesktop: boolean
-        +kind: "browser" | "desktop"
+        +kind: "desktop"
+        +notifications: NotificationClient
         +app: RuntimeAppLifecycle
         +auth: RuntimeAuthentication
+        +backend: RuntimeBackend
+        +qqBackend: RuntimeBackend
         +cache: RuntimeCache
         +config: RuntimeConfiguration
         +desktopLyrics: RuntimeDesktopLyrics
-        +discord: RuntimeDiscord
+        +discord: RuntimeDiscordPresence
         +updates: RuntimeUpdates
-        +window: RuntimeWindow
-    }
-
-    class BrowserRuntime {
-        -environment: BrowserRuntimeEnvironment
-        -cacheStorage: BrowserCacheStorage
-        +cache: RuntimeCache (IndexedDB)
-        +window: RuntimeWindow (HTML5 Fullscreen)
-        +updates: unsupportedUpdateState()
-        +desktopLyrics: noop()
+        +window: RuntimeWindowControls
     }
 
     class ElectronRuntime {
-        -bridge: ElectronBridge
+        -bridge: ScopifyDesktopBridge
         +cache: IPC delegate
         +window: IPC delegate
         +updates: IPC delegate
         +desktopLyrics: IPC delegate
     }
 
-    WebRuntime <|.. BrowserRuntime : 实现了
+    class HeadlessRuntimeStub {
+        <<Bun 测试环境桩>>
+        +kind: "desktop"
+        +Proxy: 安全 no-op / Promise~null~
+    }
+
     WebRuntime <|.. ElectronRuntime : 实现了
+    WebRuntime <|.. HeadlessRuntimeStub : 无头测试降级
 ```
 
 ### 3. 运行时的组装点（Composition Root）
 
-在 [`repo/frontend/apps/web/lib/runtime/index.ts`](file:///d:/Github/Scopify/repo/frontend/apps/web/lib/runtime/index.ts) 中：
+在 [src/lib/runtime/index.ts](../src/lib/runtime/index.ts) 中：
 
 ```ts
-export function createRuntimeForWindow(rendererWindow: Pick<Window, "electronAPI"> | undefined) {
-  // 如果窗口注入了 preload 的 electronAPI，则使用 ElectronRuntime
-  if (rendererWindow?.electronAPI) return createElectronRuntime(rendererWindow.electronAPI);
-  // 否则降级为纯浏览器 BrowserRuntime
-  return createBrowserRuntime();
+export function createRuntimeForWindow(
+  rendererWindow: Pick<Window, "electronAPI"> | undefined,
+): WebRuntime {
+  if (rendererWindow?.electronAPI) {
+    const runtime = createElectronRuntime(rendererWindow.electronAPI);
+    installRendererConsoleBridge(runtime.logging);
+    return runtime;
+  }
+  return createHeadlessRuntimeStub();
 }
 
-export const runtime = createRuntimeForWindow(typeof window === "undefined" ? undefined : window);
+const runtime = createRuntimeForWindow(typeof window === "undefined" ? undefined : window);
 ```
 
-**设计收益**：业务组件只需 `import { runtime } from "@/lib/runtime"`，完全不需要写 `if (isElectron) { ... } else { ... }`，所有差异都在 Adapter 层被抹平或安全降级。
+**设计收益**：业务组件只需 `import { runtime } from "@/lib/runtime"`，将 `window.electronAPI` 严格收敛在唯一的 composition root（并由 `check:architecture` 强制门禁），所有跨进程细节都在 Adapter 层隔离。
 
 ---
 
-## 三、 领域二：播放核心与音频引擎适配器 (`@scopify/playback-core`)
+## 三、 领域二：播放核心与音频引擎适配器 (`src/lib/playback-core`)
 
 这是系统中设计最精妙的深模块（Deep Module）。它把播放领域的职责彻底拆开为两层 Adapter：
 
@@ -223,7 +226,7 @@ Electron 原生的 `MessagePortMain` 是一个典型的 Node EventEmitter 结构
 1. 无法进行干净的自动化单元测试（跑测试必须启动真实的 Electron 主进程）。
 2. 通信协议与 Electron 强耦合。
 
-因此，代码在 [`electron/main/service/playback/broker/port.ts`](file:///d:/Github/Scopify/repo/frontend/apps/desktop/electron/main/service/playback/broker/port.ts) 定义了一个仅有 4 个方法的纯接口：
+因此，代码在 [types/service/playback/broker/port.ts](../types/service/playback/broker/port.ts) 定义了一个仅有 4 个方法的纯接口：
 
 ```ts
 export interface PlaybackBrokerPort {
@@ -234,7 +237,7 @@ export interface PlaybackBrokerPort {
 }
 ```
 
-并在 [`electronPort.ts`](file:///d:/Github/Scopify/repo/frontend/apps/desktop/electron/main/service/playback/broker/electronPort.ts) 中实现适配器：
+并在 [electronPort.ts](../electron/main/service/playback/broker/electronPort.ts) 中实现适配器：
 
 ```mermaid
 classDiagram
@@ -270,13 +273,13 @@ classDiagram
     PlaybackBrokerPort <|.. MockBrokerPort : 测试实现
 ```
 
-**测试优势**：在 `tests/playbackBroker.test.ts` 中，测试代码无需 Electron 运行时，直接用内存里的 Fake Port 就能测试 164 项关于消息乱序、重放、去重和超时的复杂逻辑。
+**测试优势**：借助 `PlaybackBrokerPort` 与内存中的 Mock Port，无需启动真实 Electron 主进程即可针对消息乱序、重放、去重和超时逻辑进行纯内存单元测试。
 
 ---
 
 ## 五、 领域四：桌面系统级驱动适配器 (`DesktopPlaybackWallpaperDriver`)
 
-桌面端通过同一个 Rust crate 的 Node-API 模块，将当前播放画面呈现为 Windows 或 macOS 桌面壁纸。前端只经过既有 IPC 调用主进程 capability，平台差异留在驱动与 Rust 后端。
+桌面端通过同一个 Rust crate（`native/wallpaper-helper`）的 Node-API 模块，将当前播放画面呈现为 Windows 或 macOS 桌面壁纸。前端只经过既有 IPC 调用主进程服务（`electron/main/service/desktop/wallpaper/`），平台差异留在驱动与 Rust 后端。
 
 ```mermaid
 graph TD
@@ -301,7 +304,7 @@ Windows 静态兜底是用户显式开启的辅助功能，按当前 Folia 背�
 
 | 适配器分类 | 隔离的边界（Seam） | 核心价值 |
 | :-- | :-- | :-- |
-| **`WebRuntime`** | UI 业务层 ↔ 运行环境宿主 | 一套前端代码，在 Chrome 标签页与 Electron 桌面内自动自适应，无条件分支侵入。 |
+| **`WebRuntime`** | UI 业务层 ↔ Electron 宿主 | 隔离 `window.electronAPI` 与 IPC 细节，并支持无头 Bun 单测桩安全导入。 |
 | **`PlayableSourceAdapter`** | 播放队列 ↔ 音频源协议 | 隔离网易云特有的 URL 签名与 ReplayGain，未来扩展本地歌曲或第三方音源无需改动播放核心。 |
 | **`AudioEngineAdapter`** | 播放逻辑 ↔ 物理发声硬件 | 将复杂的 HTML5 Audio 事件和异步时序收敛在单一模块，上层只处理干净的 `loaded`、`playing` 状态。 |
 | **`PlaybackBrokerPort`** | 协议状态机 ↔ Electron IPC 通信 | 将 Electron 事件循环与核心通信逻辑解耦，使得复杂的多窗口同步算法可被纯内存单测全面覆盖。 |

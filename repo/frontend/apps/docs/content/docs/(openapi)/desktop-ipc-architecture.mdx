@@ -17,13 +17,13 @@ Desktop IPC 将 Renderer 和 Electron Main 隔离成两个运行时。Renderer �
 window.electronAPI
       │  contextBridge
       ▼
-apps/desktop/electron/preload/index.ts
+electron/preload/index.ts
       │  invoke / send / postMessage
       ▼
-apps/desktop/electron/main/ipc/<capability>.ts
+electron/main/ipc/<capability>.ts
       │
       ▼
-Electron Main 的桌面领域模块
+Electron Main 的桌面领域模块（window/ / service/）
       │
       ▼
 Promise、事件或 MessagePort 回传 Renderer
@@ -37,11 +37,11 @@ Promise、事件或 MessagePort 回传 Renderer
 
 ### Preload：暴露最小桥面
 
-`preload.ts` 使用 `contextBridge.exposeInMainWorld("electronAPI", electronAPI)` 暴露 `DesktopBridge` 的实现。每个方法只负责把已定义的参数转成 IPC 调用，并把返回值映射回类型化结果。
+`electron/preload/index.ts` 使用 `contextBridge.exposeInMainWorld("electronAPI", electronAPI)` 暴露 `DesktopBridge` 的实现。每个方法只负责把已定义的参数转成 IPC 调用，并把返回值映射回类型化结果。
 
 ### Main：执行受保护操作
 
-`main/ipc/` 按业务能力注册 `ipcMain.handle` / `ipcMain.on`，检查发送者、验证 payload，然后调用 `window/`、`services/` 或 `capabilities/` 中的 Main 模块。
+`electron/main/ipc/` 按业务能力注册 `ipcMain.handle` / `ipcMain.on`，检查发送者、验证 payload，然后调用 `window/` 或 `service/` 中的 Main 模块。
 
 ## 传输方式
 

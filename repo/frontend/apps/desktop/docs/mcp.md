@@ -40,16 +40,16 @@ Scopify Desktop 提供一个默认关闭的本地 MCP 服务，让 AI 客户端�
 ```text
 MCP HTTP / SDK
   → service/mcp/tools/playback.ts
-  → capabilities/playbackGateway/
-  → capabilities/playbackBroker/
+  → service/playback/gateway/
+  → service/playback/broker/
   → Renderer Playback Authority
   → 当前 HTML Audio Adapter（未来可替换为 Native Adapter）
 ```
 
-- `capabilities/mcp/`：HTTP 安全边界、MCP Session、权限、凭据与工具注册。
+- `service/mcp/`：HTTP 安全边界、MCP Session、权限、凭据与工具注册。
 - `ipc/mcp.ts`：只允许主 Renderer 测试连接、重启，以及显式查看或轮换密钥。
-- `packages/desktop-contract/src/mcp.ts`：Renderer/Main 共享的非敏感配置与状态契约。
-- `components/settings/McpSettingsSection.tsx`：桌面设置入口。
+- `shared/contract/mcp.ts`（`@shared/contract`）：Renderer/Main 共享的非敏感配置与状态契约。
+- `src/components/settings/McpSettingsSection.tsx`：桌面设置入口。
 
 新增工具时先扩展 Gateway 或独立 Facade，并为权限拒绝、输入 Schema、回执映射和隐私投影补测试。不要在 MCP handler 中直接访问 Electron Window、Zustand、音频元素或网络 Cookie。
 

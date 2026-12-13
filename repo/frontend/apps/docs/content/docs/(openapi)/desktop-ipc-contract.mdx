@@ -1,35 +1,41 @@
 ---
 title: 契约
-description: "@scopify/desktop-contract 的类型与接口边界。"
+description: "shared/contract（@shared/contract）的类型与接口边界。"
 ---
 
-`@scopify/desktop-contract` 是 Renderer 与 Desktop Host 共享的唯一类型来源。它是一个只包含 TypeScript 类型、常量和可序列化数据模型的 workspace package，不依赖 Electron，也不包含业务实现。
+`shared/contract/`（通过 `@shared/contract` 路径别名引入）是 Renderer、Preload 与 Electron Main 共享的唯一跨进程类型来源。它只包含 TypeScript 类型、常量和可序列化数据模型，不依赖 Electron，也不包含业务实现。
 
-## Package 结构
+## 目录结构
 
 ```text
-packages/desktop-contract/src/
+repo/frontend/apps/desktop/shared/contract/
+├── index.ts                     # 统一出口
 ├── bridge.ts                    # DesktopBridge、能力列表、协议版本
+├── audioFeature.ts              # 音频特征传输
 ├── backend.ts                   # 本地后端状态
 ├── cache.ts                     # 缓存范围、分类与清理请求
-├── audioFeature.ts              # 音频特征传输
-├── playback.ts                  # 播放传输
 ├── config.ts                    # Desktop Host 配置
+├── desktopIcons.ts              # 桌面图标显隐状态
 ├── desktopLyrics.ts             # 桌面歌词
 ├── desktopPlaybackWallpaper.ts  # 播放背景与控制器
 ├── discord.ts                   # Discord Presence
+├── dynamicIsland.ts             # 灵动岛窗口与偏好
 ├── logging.ts                   # Renderer 日志事件
+├── mcp.ts                       # 本地 MCP 配置与状态
+├── notifications.ts             # 通知会话、偏好与快照
+├── playback.ts                  # 播放传输
+├── taskbarLyric.ts              # Windows 任务栏歌词
 └── updater.ts                   # 更新状态
 ```
 
-`src/index.ts` 统一导出这些模块，应用侧通过 package 根入口消费：
+`shared/contract/index.ts` 统一导出这些模块，Main、Preload 与 Renderer 通过 `@shared/contract` 路径别名消费：
 
 ```ts
 import type {
   DesktopBridge,
   DesktopBridgeInfo,
   DesktopHostConfig,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 ```
 
 ## 核心类型
@@ -64,16 +70,16 @@ type Unsubscribe = () => void;
 - 参数和返回值必须能安全穿过 Electron 的结构化克隆边界。
 - 不把 `BrowserWindow`、`IpcMainEvent`、Node stream 或其他 Main 对象放进契约。
 - 请求、命令和事件要区分返回语义，不用一个模糊的 `any` 方法承载多个动作。
-- 领域类型放在对应文件中，由 `src/index.ts` 导出；不要在 `preload.ts` 内重新声明一份类型。
+- 领域类型放在对应文件中，由 `shared/contract/index.ts` 导出；不要在 `electron/preload/index.ts` 内重新声明一份类型。
 - 破坏既有调用方的改动需要升级协议版本；向后兼容的新增能力可以通过 capabilities 协商逐步启用。
 
 ## 契约不是实现
 
-`desktop-contract` 不负责打开窗口、读写文件或发起 IPC。实现分别位于：
+`@shared/contract` 不负责打开窗口、读写文件或发起 IPC。实现分别位于：
 
 | 层 | 位置 | 责任 |
 | --- | --- | --- |
-| Contract | `packages/desktop-contract` | 类型、常量和协议边界 |
-| Preload | `apps/desktop/electron/preload/index.ts` | 类型化桥接与 payload 转换 |
-| Main | `apps/desktop/electron/main/ipc/` | 按能力完成权限检查、校验和桌面操作适配 |
-| Runtime | `apps/web/lib/runtime` | Web/Electron 适配和业务入口 |
+| Contract | `repo/frontend/apps/desktop/shared/contract` | 类型、常量和协议边界 |
+| Preload | `repo/frontend/apps/desktop/electron/preload/index.ts` | 类型化桥接与 payload 转换 |
+| Main | `repo/frontend/apps/desktop/electron/main/ipc/` | 按能力完成权限检查、校验和桌面操作适配 |
+| Runtime | `repo/frontend/apps/desktop/src/lib/runtime` | 桌面运行时适配与业务入口 |

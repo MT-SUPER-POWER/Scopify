@@ -10,7 +10,9 @@ description: 按领域整理 Desktop IPC 的方法、事件与传输方式。
 | 领域 | Contract 方法 | 典型 channel / 传输 | 语义 |
 | --- | --- | --- | --- |
 | Bridge | `getBridgeInfo` | `bridge:get-info` / `invoke` | 获取能力与版本 |
-| Backend | `getBackendStatus`、`onBackendStatusChanged` | `backend:get-status`、`backend:status-changed` | 查询和订阅内置后端状态 |
+| Backend | `getBackendStatus`、`restartBackend`、`stopBackend`、`getQqBackendStatus`、`restartQqBackend`、`stopQqBackend`、`onBackendStatusChanged`、`onQqBackendStatusChanged` | `backend:*`、`qq-backend:*` | 查询、控制和订阅内置后端状态 |
+| Notifications | `configureNotifications`、`getNotifications`、`refreshNotifications`、`markNotificationsRead`、`updateNotificationPreferences`、`testDesktopNotification`、`onNotificationsChanged` | `notifications:*` | 系统通知配置、消息同步与桌面提醒 |
+| MCP | `getMcpStatus`、`getMcpClientConfiguration`、`restartMcp`、`rotateMcpCredential`、`testMcpConnection` | `mcp:*` / `invoke` | 本地 MCP 服务状态、凭据与连接测试 |
 | App / Window | `exitApp`、`relaunchApp`、`minimizeApp`、`sendAppCloseAction`、`enterFullScreen`、`exitFullScreen`、`getHostname` | `send`、`app:get-hostname` / `invoke` | 执行窗口和应用命令，读取当前主机名 |
 | Navigation | `navigateTo`、`onNavigate` | `navigate-main-window`、`navigate-to` | 主窗口导航与反向通知 |
 | Media controls | `setPlayerPlaying`、`onControlAudio` | `player-state-changed`、`control-audio` / `send` + `on` | 同步播放状态和系统媒体按键 |
@@ -66,4 +68,4 @@ publish(frame) 或 send(payload)
 - channel 使用小写领域名和 kebab-case 动作，例如 `desktop-lyric:get-preferences`。
 - 查询/变更使用 `invoke`，无返回命令使用 `send`，连续数据使用 MessagePort。
 - 状态推送使用 `:<status-changed>` 或 `:<model-changed>` 后缀。
-- 新增 channel 必须同时更新 Contract、Preload、Main handler、Electron adapter、Browser fallback 和本页索引。
+- 新增 channel 必须同时更新 Contract（`shared/contract/`）、Preload、Main handler、Electron runtime adapter（`src/lib/runtime/`）和本页索引。

@@ -3,11 +3,11 @@ title: 部署与运行
 description: 使用 Vercel、Docker Compose 或桌面本地后端运行 Scopify。
 ---
 
-Scopify 将 Web、桌面客户端和后端分开管理。前端构建不依赖后端源码，只需要在运行时能够访问 NetEase API 服务。
+Scopify 将桌面客户端、文档站和音乐后端分开管理。前端与后端源码解耦，桌面客户端既可以使用内置本地后端，也可以在运行时连接独立部署的远程 API 服务。
 
-## Vercel：Web、Docs 与 API 分开部署
+## Vercel：Docs 与 API 分开部署
 
-建议在 Vercel 中为不同应用独立建项：API 后端（如需部署云端服务）、Web 前端主应用以及 Docs 文档站。
+建议在 Vercel 中为独立云端后端（如需部署远程服务）以及 Next.js / Fumadocs 文档站（Docs）单独建项。
 
 ### API 项目
 
@@ -17,30 +17,7 @@ Scopify 将 Web、桌面客户端和后端分开管理。前端构建不依赖�
 repo/backend/ncm-api
 ```
 
-如果需要限制跨域来源，在 API 项目中配置：
-
-```bash
-CORS_ALLOW_ORIGIN=https://scopify-web.vercel.app
-```
-
-多个来源使用逗号分隔。未设置时，后端会根据请求 Origin 返回 CORS 响应。
-
-### Web 项目
-
-| Vercel 设置 | 值 |
-| --- | --- |
-| Root Directory | `repo/frontend/apps/web` |
-| Framework Preset | `Next.js` |
-| Install Command | `cd ../../../.. && pnpm install --frozen-lockfile && cd repo/frontend/apps/web` |
-| Build Command | 使用 Web 目录 `vercel.json` 中的配置（`cd ../../../.. && pnpm run build:web && cd repo/frontend/apps/web`） |
-
-在 Web 项目中设置完整 API 根地址：
-
-```bash
-BACKEND_PUBLIC_URL=https://scopify-api.vercel.app
-```
-
-地址不能包含路径、查询参数或哈希。该变量会在构建时写入浏览器配置，修改后需要重新部署。
+如果需要限制跨域来源，在 API 项目中配置 `CORS_ALLOW_ORIGIN`（多个来源使用逗号分隔）。未设置时，后端会根据请求 Origin 返回 CORS 响应。
 
 ### Docs 项目
 
@@ -53,21 +30,19 @@ BACKEND_PUBLIC_URL=https://scopify-api.vercel.app
 
 ### CLI 快捷部署命令
 
-根目录配置了针对各前端应用的快捷部署脚本（需先安装 Vercel CLI 并执行 `vercel login`）：
+根目录配置了文档站的快捷部署脚本（需先安装 Vercel CLI 并执行 `vercel login`）：
 
 ```bash
 # 部署至生产环境
-pnpm run deploy:web
 pnpm run deploy:docs
 
 # 部署预览分支（Preview）
-pnpm run deploy:web:preview
 pnpm run deploy:docs:preview
 ```
 
 ## Docker Compose
 
-Docker Compose 适用于本机、局域网和私有服务器：
+Docker Compose 适用于在本机、局域网或私有服务器独立运行网易云音乐后端：
 
 ```bash
 git clone --recurse-submodules https://github.com/MT-SUPER-POWER/Scopify.git
@@ -75,20 +50,14 @@ cd Scopify
 docker compose up -d --build
 ```
 
-默认地址：
-
-- Web：`http://127.0.0.1:3000`
-- Backend：`http://127.0.0.1:3838`
-
-根目录 `.env` 可以覆盖端口和浏览器访问的后端地址：
+默认服务地址为 `http://127.0.0.1:3838`。根目录环境变量可覆盖容器名与端口：
 
 ```bash
-FRONTEND_PORT=3000
-BACKEND_PUBLIC_HOST=127.0.0.1
-BACKEND_PUBLIC_PORT=3838
+BACKEND_PORT=3838
+CORS_ALLOW_ORIGIN=*
 ```
 
-其他设备访问服务器时，`BACKEND_PUBLIC_HOST` 必须使用服务器 IP 或域名，不能继续使用 `127.0.0.1`。
+其他设备访问服务器时，请在桌面端 **设置 → 后端** 中填入服务器 IP 或域名地址，不要填写 `127.0.0.1`。
 
 ## Electron 后端模式
 

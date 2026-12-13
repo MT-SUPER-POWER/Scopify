@@ -7,10 +7,12 @@ description: Scopify 使用的前端、桌面、状态、动画与工程化技�
 
 | 技术 | 在 Scopify 中的职责 |
 | --- | --- |
-| Next.js + React | Web 应用、Electron Renderer 与路由渲染 |
-| TypeScript | 前端、桌面契约和共享包的类型系统 |
+| React 19 + TanStack Router + electron-vite | 桌面端渲染层、客户端路由与统一 Vite 构建 |
+| Next.js + Fumadocs | 独立组件文档站（`apps/docs`） |
+| TypeScript | 桌面端、共享契约和共享包的类型系统 |
 | Electron | 桌面窗口、系统能力、Preload 与安装包 |
-| Tailwind CSS | 主题 token、布局与组件样式 |
+| Rust + NAPI-RS | 音频解码、媒体控制与 Discord RPC、任务栏歌词、动态壁纸原生模块 |
+| Tailwind CSS v4 | 主题 token、布局与组件样式 |
 | shadcn/ui | 上游原生基础组件 |
 | Zustand | 播放器与跨页面客户端状态 |
 | Axios + TanStack Query | 请求封装、缓存和服务端状态同步 |
@@ -18,18 +20,18 @@ description: Scopify 使用的前端、桌面、状态、动画与工程化技�
 | TanStack Virtual | 长列表与歌曲列表虚拟化 |
 | WebGL | 歌词舞台与视觉效果 |
 | pnpm Workspaces + Turborepo | Monorepo 依赖与任务编排 |
-| Docker | Web 与后端的容器化部署 |
+| Docker | 音乐后端的容器化部署 |
 
-## 为什么同时提供 Web 与 Electron
+## 桌面客户端与文档站分层
 
-Web 负责快速访问和独立部署；Electron 在同一套 Renderer 体验上补充窗口管理、本地后端、桌面歌词和操作系统集成。Renderer 不直接依赖 Electron 主进程源码，所有跨边界能力通过类型化契约暴露。
+Scopify 桌面客户端使用 `electron-vite` 统一构建 Main、Preload 与 React 19 + TanStack Router 渲染层，在同一工程内提供窗口管理、本地后端托管、桌面歌词和操作系统集成。Renderer 不直接依赖 Electron 主进程源码，所有跨边界能力通过类型化契约暴露；组件文档站（`repo/frontend/apps/docs`）则继续作为独立的 Next.js + Fumadocs 应用维护。
 
 ## 状态与数据
 
 - Zustand 管理播放状态、用户交互状态等客户端状态。
 - TanStack Query 管理来自后端的数据生命周期、缓存与刷新。
 - API Client 负责统一 base URL、请求参数和错误边界。
-- `desktop-contract` 管理 Web 与 Electron 之间的可版本化 IPC 契约。
+- `shared/contract/`（`@shared/contract`）管理 Renderer 与 Electron 之间的可版本化 IPC 契约。
 
 ## 共享 UI
 

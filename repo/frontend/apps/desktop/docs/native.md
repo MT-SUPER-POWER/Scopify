@@ -27,7 +27,7 @@ HTTPS 与本地文件在 V1 都先缓冲进可 Seek 的内存 Cursor，最大 51
 
 ```text
 electron/main/
-├─ capabilities/nativeAudio/   # Host Interface、运行时校验、事件过滤
+├─ service/audio/native/       # Host Interface、运行时校验、事件过滤
 └─ service/nativeModules/loader.ts
 native/audio-engine/
 ├─ src/bindings.rs             # NAPI ABI 与监控事件
@@ -56,7 +56,7 @@ cargo test --offline --target-dir .cargo-target-test
 cargo fmt --check
 
 cd ../..
-bun test tests/nativeAudioHost.test.ts --isolate
+pnpm run test
 pnpm run typecheck
 ```
 

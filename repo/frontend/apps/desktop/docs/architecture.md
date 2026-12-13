@@ -1,24 +1,24 @@
 # Scopify Desktop 架构全景与子系统设计规范
 
-> 本文档是 Scopify 桌面端（Electron Host）及跨端播放平台的**核心架构全景指南**。摒弃冗余叙述，直接以 **UML 类图、组件拓扑图、时序图与状态机** 为主线，深度拆解系统分层、核心接口契约、跨进程通信以及数据流转机制。
+> 本文档是 Scopify 桌面端（Electron Host + React Renderer）及播放平台的**核心架构全景指南**。摒弃冗余叙述，直接以 **UML 类图、组件拓扑图、时序图与状态机** 为主线，深度拆解系统分层、核心接口契约、跨进程通信以及数据流转机制。
 
 ---
 
 ## 1. 全局分层与进程边界拓扑
 
-Scopify 采用单向契约依赖模型：**Web 渲染进程**负责界面与播放领域编排，**Electron 主进程**承载原生能力、系统集成与安全存储，双方通过无依赖纯 TypeScript 契约包 `@scopify/desktop-contract` 进行强类型对齐。
+Scopify 采用单向契约依赖模型：**Desktop 渲染进程（`src/`）** 负责界面与播放领域编排，**Electron 主进程（`electron/main/`）** 承载原生能力、系统集成与安全存储，双方通过无依赖纯 TypeScript 契约目录 `shared/contract/`（`@shared/contract`）进行强类型对齐。
 
 ```mermaid
 graph TB
-    subgraph WebProcess["Web 渲染进程 (Renderer / Next.js)"]
+    subgraph WebProcess["Desktop 渲染进程 (Renderer / React 19 + TanStack Router)"]
         UI["UI 业务组件 (React / Zustand)"]
-        WebRuntime["WebRuntime 抽象层<br/>(Browser / Desktop 双端抹平)"]
+        WebRuntime["WebRuntime 运行时抽象层<br/>(Electron 宿主适配 / 测试桩隔离)"]
         PlaybackSession["PlaybackSession (领域核心)<br/>• 队列编排 • 音源解析 • 状态投影"]
         HtmlAudio["HtmlAudioEngineAdapter<br/>(DOM 音频发声 & revision 锁)"]
         Authority["Playback Authority (主控端口)"]
     end
 
-    subgraph ContractPkg["跨端契约包 (@scopify/desktop-contract)"]
+    subgraph ContractPkg["跨进程共享契约 (shared/contract / @shared/contract)"]
         Contract["• DesktopBridge 接口<br/>• Playback 消息与命令定义<br/>• MCP 配置与安全状态<br/>• 配置与宿主环境模型"]
     end
 
@@ -47,7 +47,7 @@ graph TB
         subgraph Capabilities["操作系统硬件与桌面集成能力"]
             Wallpaper["DesktopPlaybackWallpaper<br/>(WorkerW 句柄穿透 / 原生降级)"]
             Icons["DesktopIcons (桌面图标显隐)"]
-            Discord["DiscordPresence (RPC 状态广播)"]
+            Discord["DiscordPresence (基于 scopify-media-ctrl)"]
             MemMonitor["ProcessMemory (各进程内存基线)"]
         end
 
@@ -85,41 +85,37 @@ graph TB
 
 ---
 
-## 2. 平台宿主抹平：`WebRuntime` 适配器设计
+## 2. 宿主隔离：`WebRuntime` 适配器设计
 
-为了让 Web 页面与组件在浏览器端和 Electron 桌面端无需编写侵入性 `if (isElectron)` 分支，设计了统一的宿主缝隙（Seam）：
+为了让渲染层页面、Store 与单元测试无需直接接触 `window.electronAPI`，渲染层通过统一的宿主缝隙（Seam）访问桌面能力；在缺少 `window.electronAPI` 的无头 Bun 单测环境则由轻量 Proxy 桩（`createHeadlessRuntimeStub()`）提供无操作隔离：
 
 ```mermaid
 classDiagram
     class WebRuntime {
         <<interface>>
-        +isDesktop: boolean
-        +kind: "browser" | "desktop"
+        +kind: "desktop"
+        +notifications: NotificationClient
         +app: RuntimeAppLifecycle
+        +audioFeature: RuntimeAudioFeature
         +auth: RuntimeAuthentication
+        +backend: RuntimeBackend
+        +qqBackend: RuntimeBackend
         +cache: RuntimeCache
         +config: RuntimeConfiguration
         +desktopIcons: RuntimeDesktopIcons
         +desktopLyrics: RuntimeDesktopLyrics
         +desktopPlaybackWallpaper: RuntimeDesktopPlaybackWallpaper
-        +discord: RuntimeDiscord
+        +discord: RuntimeDiscordPresence
+        +dynamicIsland: RuntimeDynamicIsland
         +logging: RuntimeLogging
         +mcp: RuntimeMcp
         +media: RuntimeMediaControls
         +navigation: RuntimeNavigation
         +playback: RuntimePlaybackTransport
+        +taskbarLyric: RuntimeTaskbarLyric
         +updates: RuntimeUpdates
-        +window: RuntimeWindow
-    }
-
-    class BrowserRuntime {
-        -cacheStorage: BrowserCacheStorage
-        +cache: 基于 IndexedDB
-        +window: 基于 HTML5 Fullscreen
-        +mcp: 安全返回 null
-        +desktopIcons: 返回 unsupported
-        +desktopPlaybackWallpaper: 返回 false
-        +updates: 返回 unsupportedUpdateState
+        +videoExport: RuntimeVideoExport
+        +window: RuntimeWindowControls
     }
 
     class ElectronRuntime {
@@ -132,13 +128,19 @@ classDiagram
         +updates: 委派 Bridge IPC
     }
 
-    WebRuntime <|.. BrowserRuntime : 浏览器环境实现 (优雅降级)
-    WebRuntime <|.. ElectronRuntime : 桌面环境实现 (IPC 桥接)
+    class HeadlessRuntimeStub {
+        <<Bun 测试环境桩>>
+        +kind: "desktop"
+        +Proxy: 返回安全 no-op / Promise~null~
+    }
+
+    WebRuntime <|.. ElectronRuntime : 桌面生产实现 (IPC 桥接)
+    WebRuntime <|.. HeadlessRuntimeStub : 无头单元测试降级
 ```
 
 ---
 
-## 3. 播放平台全景：`@scopify/playback-core` 与双引擎体系
+## 3. 播放平台全景：`src/lib/playback-core` 与双引擎体系
 
 播放子系统将**业务逻辑（队列与切歌规则）**、**音源获取（网易云协议与缓存）**与**发声硬件（HTML Audio / 原生 Rust）**彻底解耦。
 

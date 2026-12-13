@@ -3,7 +3,7 @@ title: 发布与 CI/CD
 description: Scopify 从版本 Tag 到桌面安装包和 GitHub Release 的完整交付流程。
 ---
 
-Scopify 的发布不是一次本地打包命令，而是一条由 GitHub Actions 驱动的交付流水线。它负责校验版本、构建不可变 Renderer、在 Windows 与 macOS 上打包 Electron、校验产物、生成证明并创建 GitHub Release。
+Scopify 的发布不是一次本地打包命令，而是一条由 GitHub Actions 驱动的交付流水线。它负责校验版本、生成日志与发布说明、在 Windows 与 macOS 上全架构构建并打包 Electron（含 Main / Preload / Renderer 与原生模块）、生成校验与构建证明并创建 GitHub Release。
 
 ## 发布入口
 
@@ -20,13 +20,13 @@ git push origin v1.4.7
           ↓
 Build and Release workflow
           ↓
-Renderer artifact ──────┐
-                        ├─ Windows package
-                        └─ macOS package
-                                  ↓
-                         Checksums + Attestation
-                                  ↓
-                         GitHub Release
+Release Notes & CHANGELOG
+          ├─ Windows package (package:win:prebuilt)
+          └─ macOS package (package:mac:prebuilt)
+                    ↓
+           Checksums + Attestation
+                    ↓
+           GitHub Release → Writeback
 ```
 
 同一个 Tag 使用同一个 concurrency group，避免同一引用被并发发布。带有 `-` 的 Tag（例如 `v1.4.7-beta.1`）会被标记为 prerelease，不会覆盖 latest release。
@@ -45,32 +45,28 @@ Scopify 使用 `x.y.z` 版本格式：
 
 CI 中的 `.github/scripts/apply-release.ts` 会：
 
-1. 把 tag 版本写入根 `package.json` 与 web / desktop / docs 的 `package.json`，桌面安装包和自动更新元数据因此与 tag 一致；
-2. 用 git-cliff 重新生成 `docs/CHANGELOG.md`，Renderer 内嵌的 What's New 包含当前版本。
+1. 把 tag 版本写入根 `package.json` 与 `desktop` / `docs` 共 3 个 `package.json`，桌面安装包和自动更新元数据因此与 tag 一致；
+2. 用 git-cliff 重新生成 `docs/CHANGELOG.md`，桌面端内嵌的 What's New（`__SCOPIFY_UPDATES__`）包含当前版本。
 
 Release job 使用 `git-cliff --latest` 生成提交变更，并通过 `.github/scripts/format-release-notes.ts` 在 GitHub Release Notes 顶部自动拼装各平台客户端的快速下载直达表格与 macOS 隔离解除指引。发布完成后，writeback job 把 CHANGELOG 和版本号提交回 master（`chore(release): vX.Y.Z [skip ci]`）；tag 不在 master 上时跳过回写。
 
 ## CI/CD 阶段
 
-### 1. 构建不可变 Renderer
+### 1. 生成发布说明与 CHANGELOG
 
-`renderer` job 在 Ubuntu 上执行：
+`release-notes` job 在 Ubuntu 上执行：
 
 - Node.js 24；
 - pnpm（版本取自根 `packageManager`）；
 - Bun 1.3.11（脚本运行时）；
 - `pnpm install --frozen-lockfile`；
-- `.github/scripts/apply-release.ts` 写入 tag 版本并生成 CHANGELOG；
-- `pnpm run sync:renderer` 构建并同步桌面 Renderer；
-- `verify-renderer.ts` 校验 manifest 和 source revision；
-- 将 Renderer 打成 `renderer-<commit>.tar.gz`，并生成 SHA-256 文件；
-- 上传保留 14 天的不可变 artifact。
-
-Renderer 只构建一次。后续平台打包任务必须下载并校验这个 artifact，不能重新构建一份可能不同的 Renderer。
+- `.github/scripts/apply-release.ts` 写入 tag 版本并生成 `docs/CHANGELOG.md`；
+- `git-cliff --latest` 与 `.github/scripts/format-release-notes.ts` 生成 `release_notes.md`；
+- 将 `release_notes.md` 与 `docs/CHANGELOG.md` 上传为 workflow artifact。
 
 ### 2. Windows / macOS 矩阵打包
 
-`package` job 依赖 Renderer job，并按平台并行：
+`package` job 依赖 `release-notes` job，并按平台并行：
 
 | 平台 | Runner | 主要产物 |
 | --- | --- | --- |
@@ -79,44 +75,41 @@ Renderer 只构建一次。后续平台打包任务必须下载并校验这个 a
 
 每个平台都会：
 
-1. 只初始化 `repo/backend/ncm-api` 后端 submodule；
-2. 使用 Node.js 24、pnpm 12.x 和 Bun 1.3.11 安装依赖；
-3. 安装本地后端依赖，准备 Electron 分发目录；
-4. 下载并校验 Renderer artifact，然后解包到桌面构建目录；
-5. 构建 Electron Host；
-6. 使用 `package:win` 或 `package:mac` 打包，明确保持 `--publish never`；
-7. 检查所有平台必需文件存在，再上传平台 artifact。
+1. 初始化 `repo/backend/ncm-api` 与 `repo/backend/qq-music-api` 后端 submodule；
+2. 使用 Node.js 24、pnpm 与 Bun 1.3.11 安装根依赖及 `repo/backend/ncm-api` 依赖；
+3. 运行 `.github/scripts/apply-release.ts` 同步 tag 版本，并下载 `release-notes` 阶段生成的 `docs/CHANGELOG.md`；
+4. 安装对应平台的全架构 Rust targets（Windows `x86_64` / `aarch64`，macOS `aarch64` / `x86_64`）；
+5. 通过 `pnpm exec turbo run package:win:prebuilt --filter=@scopify/desktop` 或 `package:mac:prebuilt` 执行完整桌面构建链（`build:host`、`prepare:app`、`check:runtime-bundle:prebuilt`、全架构原生模块构建与 `electron-builder` `--publish never` 打包）；
+6. 检查所有平台必需文件存在，再上传平台 artifact。
 
 Windows runner 会开启 Developer Mode，以支持 Electron 构建过程中需要的 symlink。
 
 ### 3. 校验并发布 Release
 
-`release` job 只有在 Renderer 和所有平台 package 都成功后才会运行：
+`release` job 只有在 `release-notes` 和所有平台 `package` 都成功后才会运行：
 
 - 下载 Windows / macOS 产物；
 - 生成统一的 `SHA256SUMS.txt`；
 - 对 Release binaries 执行 artifact attestation；
-- 使用 git-cliff 生成的 Release Notes；
-- 使用 `gh release create` 创建并发布 GitHub Release。
+- 使用 `release_notes.md` 与 `gh release create` 创建并发布 GitHub Release。
 
 CI 的平台打包阶段不会直接发布到 GitHub。发布动作集中在最后一个 job，保证只有经过完整校验的产物才会进入 Release。
 
 ## 本地发布前检查
 
-推送 Tag 前，建议先验证完整运行环境：
+推送 Tag 前，建议先验证完整本地构建与运行环境：
 
 ```bash
-docker compose config --quiet
-docker compose up -d --build
+pnpm run build:desktop
+pnpm run changelog:preview
 ```
 
 随后检查：
 
-- Web 地址是否可以访问；
-- 后端地址（例如 `http://127.0.0.1:3838`）是否可用；
+- 桌面端打包校验（`build:host`、`prepare:app`、`check:runtime-bundle`）是否全部通过；
+- 如需联调后端，可运行 `docker compose up -d --build` 或 `pnpm run dev:backend:all` 验证接口可达；
 - `pnpm run changelog:preview` 的更新说明是否读得通；
-- 本地 master 已推送，tag 会打在远端也有的提交上；
-- 桌面端 Renderer、Electron Host 和本地后端资源是否能一起构建。
+- 本地 master 已推送，tag 会打在远端也有的提交上。
 
 根目录统一通过 `pnpm run package:win` / `package:mac` 按构建与打包依赖图生成本地安装包。发布统一推送版本 tag，由 CI 的集中式 Release workflow 完成。
 
@@ -126,8 +119,7 @@ docker compose up -d --build
 | --- | --- |
 | Apply tag version and generate CHANGELOG | Tag 不是 `vX.Y.Z` 格式，或缺少完整 Git 历史 |
 | Write CHANGELOG and versions back to master | master 受保护或在发版期间有新推送，手动 `git pull` 后重新运行该 job |
-| Verify Renderer manifest and content | Renderer 没有按当前 commit 同步或 manifest 不完整 |
-| Verify archive checksum | 下载的 Renderer artifact 被替换或损坏 |
+| Build host, renderer, and native modules | `electron-vite build`、Rust 原生构建或 `check:runtime-bundle` 校验未通过 |
 | Verify platform release outputs | Electron 打包缺少 exe、dmg、yml 或 blockmap |
 | Generate release notes | 缺少完整 Git 历史，或 Tag 不符合 `v*` |
 | Create release | GitHub token 权限、Tag 状态或 Release API 失败 |
@@ -135,11 +127,11 @@ docker compose up -d --build
 ## 发布边界
 
 - 发布版本的事实来源是 Git Tag 与 commit 历史，`docs/CHANGELOG.md` 是它们的生成结果；
-- 桌面安装包包含可选的本地后端，因此 CI 需要初始化后端 submodule；
-- Renderer artifact 必须可追溯到 `github.sha`，平台打包不能偷偷替换它；
+- 桌面安装包可包含后端依赖与原生模块，因此 CI 需要初始化后端 submodule 并配置全架构 Rust targets；
+- 严格模式（`SCOPIFY_RELEASE_NOTES_STRICT=1`）下，`electron-vite` 会校验发布日志注入与当前版本一致；
 - Release job 负责发布，package job 只负责构建和上传；
 - 提交代码前仍需遵守根目录 `AGENTS.md`、共享 UI 边界和桌面契约边界。
 
 ## 许可与贡献
 
-项目采用 [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html)。参与发布相关修改前，请先阅读仓库根目录的 `AGENTS.md` 和 `docs/structure.md`，确保应用层、共享 UI 与桌面契约的边界保持清晰。
+项目采用 [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html)。参与发布相关修改前，请先阅读仓库根目录的 `AGENTS.md` 与 `docs/architecture.md`，确保应用层、共享 UI 与桌面契约的边界保持清晰。

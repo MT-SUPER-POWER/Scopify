@@ -26,13 +26,13 @@ Scopify 同时接入网易云音乐和 QQ 音乐，但**任何时候只有一个
 | 层 | 位置 | 放什么 | 谁可以用 |
 | --- | --- | --- | --- |
 | 界面类型与平台接口 | `packages/music-domain/src/<区域>.ts` | 中立实体、`Music<区域>Source` 接口、能力枚举 | 所有层 |
-| 共用请求工厂 | `apps/web/lib/web/http/createApiClient.ts` | 后端地址、超时、trace、错误转换与上报、取消 | 平台 client |
-| 平台 client | `apps/web/lib/providers/<平台>/client.ts` | 该平台的会话、默认参数、业务失败约定 | 本平台 api |
-| 原生请求 | `apps/web/lib/providers/<平台>/api/<区域>.ts` | 只发请求、返回原生 DTO | 本平台的区域模块与 adapters |
-| 原生类型 DTO | `apps/web/types/providers/<平台>/<主题>Api.ts` | 接口原生字段 | 本平台目录 |
-| 转换层 | `apps/web/lib/providers/<平台>/adapters/<区域>.ts` | DTO → 界面类型 | 本平台的区域模块 |
-| 区域实现 | `apps/web/lib/providers/<平台>/<区域>.ts` | 实现 `Music<区域>Source` | 平台对象 |
-| 平台对象 | `apps/web/lib/providers/<平台>/index.ts` | 展开各区域模块，声明 `capabilities` | 注册表 |
+| 共用请求工厂 | `apps/desktop/src/lib/web/http/createApiClient.ts` | 后端地址、超时、trace、错误转换与上报、取消 | 平台 client |
+| 平台 client | `apps/desktop/src/lib/providers/<平台>/client.ts` | 该平台的会话、默认参数、业务失败约定 | 本平台 api |
+| 原生请求 | `apps/desktop/src/lib/providers/<平台>/api/<区域>.ts` | 只发请求、返回原生 DTO | 本平台的区域模块与 adapters |
+| 原生类型 DTO | `apps/desktop/src/types/providers/<平台>/<主题>Api.ts` | 接口原生字段 | 本平台目录 |
+| 转换层 | `apps/desktop/src/lib/providers/<平台>/adapters/<区域>.ts` | DTO → 界面类型 | 本平台的区域模块 |
+| 区域实现 | `apps/desktop/src/lib/providers/<平台>/<区域>.ts` | 实现 `Music<区域>Source` | 平台对象 |
+| 平台对象 | `apps/desktop/src/lib/providers/<平台>/index.ts` | 展开各区域模块，声明 `capabilities` | 注册表 |
 | 注册表与激活平台 | `lib/providers/index.ts`、`store/module/provider.ts`、`hooks/provider/useActiveProvider.ts` | 按名字取平台对象；`activeProvider` 持久化，未登录默认网易云 | hooks |
 
 `music-domain` 按文件导出（`@scopify/music-domain/track`、`/playlist`……），不建根聚合出口，也不依赖 React、应用路径别名或网络请求。
@@ -52,7 +52,7 @@ Scopify 同时接入网易云音乐和 QQ 音乐，但**任何时候只有一个
 |  | 网易云 `netease/client.ts` | QQ 音乐 `qq/client.ts` |
 | --- | --- | --- |
 | 会话 | 登录凭据作为请求参数附加；`noLogin` 跳过 | `qqmusic_session` token：同源用 `x-qq-session` 请求头，跨源用 `?cookie=qqmusic_session=<token>` |
-| 默认参数 | `timestamp`、`os: "pc"` / `platform: "web"`、`randomCNIP`；`includeDefaultParams: false` 关闭 | 无 |
+| 默认参数 | `timestamp`、`os: "pc"`、`randomCNIP`；`includeDefaultParams: false` 关闭 | 无 |
 | 业务失败 | `code === 250` | 新路由用 HTTP 状态码表达失败，共用逻辑已覆盖 |
 | 会话过期 | 鉴权失败且非 `noLogin` 时通知会话过期 | 带了会话却收到 401 时只清 QQ 会话 |
 | 配置类型 | `NeteaseRequestConfig`（`noLogin`、`includeDefaultParams`、`requiresMusicSession`） | `ApiRequestConfig` 加 QQ 自己的选项 |
@@ -194,9 +194,9 @@ WebConfig = {
 
 - **QQ 跨源会话。** QQ 后端的 CORS 只放行 `Content-Type, Authorization, Accept`，跨源请求不能带自定义请求头，所以跨源时会话放在 `?cookie=` 参数里，QQ client 也不带浏览器 cookie（`withCredentials: false`）。如果要全部改走请求头，需要在 QQ 后端的 CORS 配置里放行 `x-qq-session`。
 - **QQ 曲目 ID 是 MID。** 数字 ID 只保留在 DTO 里。`/song/batch` 每次最多 20 首，`getTracks` 会分批请求，并保持原来的请求顺序。
-- **QQ 图片地址。** 部分图片是 `http://`，adapter 会统一升级成 `https://`。新增图片域名时，同步更新 `next.config.ts` 的 `remotePatterns`。
+- **QQ 图片地址。** 部分图片是 `http://`，adapter 会统一升级成 `https://`。桌面渲染层通过 `AppImage` 直接加载远程图片，不再使用服务端图片域名白名单。
 - **QQ 播放音质。** 未登录时只能拿到 128 kbps，320 和无损需要登录或会员。QQ 音频来自另一个源站的 http 地址；可视化和均衡器依赖 Web Audio，是否会受跨源限制，还没在应用里验证。
-- **测试要加 `--isolate`。** Web 工作区的测试脚本是 `bun test --isolate`。不加的话，`mock.module` 会在测试文件之间泄漏，出现假失败。
+- **测试要加 `--isolate`。** 桌面端工作区的测试脚本是 `bun test --isolate tests`。不加的话，`mock.module` 会在测试文件之间泄漏，出现假失败。
 - **改了键会让旧缓存失效。** 迁移区域改了 Query 键或页面缓存键后，旧的持久化缓存条目会变成孤儿，到期自然清理，不需要额外迁移。
 
 ## 进度
@@ -223,5 +223,4 @@ WebConfig = {
 - **部分界面只在网易云出现。** MV 货架、歌手 MV、MV 点赞与收藏、相似歌手没有页面展示，播放器栏的喜欢按钮仍绑定网易云数据。
 - **安装包不含 QQ 后端。** 桌面端找不到 QQ 后端时显示“未启用”。要随安装包分发，需要先把 QQ 后端打成单文件，再放进 `extraResources`。
 - **QQ 会话只在客户端保存。** QQ 后端重启后 token 是否仍然有效，取决于它的会话持久化配置（`QQ_SESSION_SECRET`）。这个密钥应由主进程用 `safeStorage` 保管。
-- **Web 部署还没有 QQ 后端。** 浏览器端可以填自定义地址，但官方部署里还没有 QQ 后端。
 - **`useVipSign` 在 QQ 模式下仍会请求。** 这是网易云独有的功能，只要存在网易云会话，切到 QQ 后它仍会发请求，只是卡片已经隐藏。

@@ -1,6 +1,6 @@
 # 贡献指南
 
-Scopify 是 Next.js App Router 加 Electron 的网易云音乐客户端。根目录是 pnpm Workspaces 加 Turborepo；应用源码都在 `repo/` 下，Web、Electron 和契约分别位于 `repo/frontend/apps/web`、`repo/frontend/apps/desktop` 和 `repo/frontend/packages/desktop-contract`，后端是独立部署的 `repo/backend/ncm-api`。
+Scopify 是基于 **Electron + electron-vite（React 19 + TanStack Router）** 的跨平台桌面音乐播放器。根目录是 pnpm Workspaces 加 Turborepo；桌面主应用（含 Electron 主进程、Preload、React 渲染层与 `shared/{contract,notifications}`）位于 `repo/frontend/apps/desktop`，组件文档站（Next.js + Fumadocs）位于 `repo/frontend/apps/docs`，后端子模块为 `repo/backend/ncm-api` 与 `repo/backend/qq-music-api`。
 
 ## 先读这三篇
 
@@ -12,7 +12,7 @@ Scopify 是 Next.js App Router 加 Electron 的网易云音乐客户端。根目
 | [组件规则](./skills/nextjs-project-structure/rules/components.md) | 组件放 `@scopify/ui`、`components/` 还是 `_components/`；什么时候升级 | 新写或搬动组件时 |
 | [数据请求与边界](./skills/nextjs-project-structure/rules/data-and-boundaries.md) | 请求怎么封装；加载与失败怎么控制影响范围；Suspense 与 slot 怎么配合 | 新增数据请求、骨架屏、错误处理时 |
 
-三篇规则都很短，规则本身不复杂：**layout 决定放在哪，slot 决定放什么，page 只是随 URL 切换的那一块；组件分三层（最小可复用 Base、基于 Base 改造的多路由业务组件、页面特有的非复用组件）；Query 管请求状态，React 边界管失败范围；内容膨胀且集中表达独立功能时才拆分。**
+三篇规则都很短，规则本身不复杂：**layout（`route.tsx`）决定放在哪，slot（`-<slot>/Slot.tsx`）决定放什么，page（`index.tsx`）只是随 URL 切换的那一块；组件分三层（最小可复用 Base、基于 Base 改造的多路由业务组件、页面特有的 `-components/` 非复用组件）；Query 管请求状态，React 边界管失败范围；内容膨胀且集中表达独立功能时才拆分。**
 
 ## 开发环境
 
@@ -24,13 +24,12 @@ Scopify 是 Next.js App Router 加 Electron 的网易云音乐客户端。根目
 
 ```bash
 pnpm install
-pnpm run dev            # Web + Electron
-pnpm run dev:web        # 仅 Web
-pnpm run dev:full       # Web + Electron + 后端联调
+pnpm run dev            # 启动桌面客户端 (electron-vite dev)
+pnpm run dev:full       # 桌面客户端 + 网易云 / QQ 音乐双后端联调
+pnpm run dev:docs       # 启动文档站 (Next.js / Fumadocs)
 ```
 
-- **同时只开一个 Web dev server。** 第二个会共用 `.next` 并破坏路由（Electron 里表现为莫名其妙的 404）。
-- 后端是独立部署的，首次克隆后运行 `git submodule update --init --recursive`，再用 `pnpm run dev:backend` 启动。
+- 后端服务与桌面客户端解耦部署，首次克隆后运行 `git submodule update --init --recursive`，可用 `pnpm run dev:backend:ncm`、`pnpm run dev:backend:qq` 或 `pnpm run dev:backend:all` 按需启动本地后端。
 
 ## 项目 Skills
 
@@ -67,5 +66,5 @@ pnpm run skills
 | 系统架构、进程契约与构建产物 | [docs/architecture.md](./docs/architecture.md) |
 | 仓库文档总览 | [docs/index.md](./docs/index.md) |
 | 后端 API 规范 | [repo/backend/ncm-api/AGENTS.md](./repo/backend/ncm-api/AGENTS.md) |
-| i18n 类型生成与文案审计 | [Web README](./repo/frontend/apps/web/README.md#internationalization) |
+| i18n 类型生成与文案审计 | [国际化文档](./docs/i18n.md) 与 [Desktop README](./repo/frontend/apps/desktop/README.md) |
 | AI Agent 的工作约定 | [AGENTS.md](./AGENTS.md) |

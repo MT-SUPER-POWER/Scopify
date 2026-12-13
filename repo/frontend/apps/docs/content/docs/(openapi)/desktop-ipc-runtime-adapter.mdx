@@ -1,18 +1,24 @@
 ---
 title: 运行时适配
-description: Web fallback 与 Electron runtime adapter 的使用边界。
+description: Electron runtime adapter 与无头单测桩的使用边界。
 ---
 
-Web 应用同时运行在普通浏览器和 Electron Renderer 中。Runtime adapter 把这两个宿主统一成同一个 `WebRuntime`，让业务组件不需要判断 Electron 环境。
+Scopify 桌面渲染层运行在 Electron Renderer 中，单元测试则在无头 Bun 环境中直接导入渲染层模块。Runtime adapter（`@/lib/runtime`）通过 `WebRuntime` 接口隔离 `window.electronAPI` 与 IPC 细节，保证业务组件保持干净的可测试意图边界。
 
 ## 组合入口
 
-`apps/web/lib/runtime/index.ts` 是唯一允许发现 Preload bridge 的 composition root：
+`repo/frontend/apps/desktop/src/lib/runtime/index.ts` 是唯一允许发现 Preload bridge 的 composition root：
 
 ```ts
-export function createRuntimeForWindow(rendererWindow: Pick<Window, "electronAPI"> | undefined) {
-  if (rendererWindow?.electronAPI) return createElectronRuntime(rendererWindow.electronAPI);
-  return createBrowserRuntime();
+export function createRuntimeForWindow(
+  rendererWindow: Pick<Window, "electronAPI"> | undefined,
+): WebRuntime {
+  if (rendererWindow?.electronAPI) {
+    const runtime = createElectronRuntime(rendererWindow.electronAPI);
+    installRendererConsoleBridge(runtime.logging);
+    return runtime;
+  }
+  return createHeadlessRuntimeStub();
 }
 ```
 
@@ -29,14 +35,14 @@ const unsubscribe = runtime.updates.onStatusChanged((status) => {
 return () => unsubscribe();
 ```
 
-## 两种适配器
+## 运行时实现与无头测试桩
 
-| Runtime | 创建方式 | 主要行为 |
+| 实现 | 创建方式 | 主要行为 |
 | --- | --- | --- |
-| `desktop` | `createElectronRuntime(window.electronAPI)` | 将意图映射为 `DesktopBridge` 方法和 IPC channel |
-| `browser` | `createBrowserRuntime()` | 使用 Web 存储或浏览器 API；桌面专属能力返回 unsupported、空值或安全 no-op |
+| 桌面运行时 | `createElectronRuntime(window.electronAPI)` | 将意图映射为 `DesktopBridge` 方法和 IPC channel，并安装控制台日志桥接 |
+| 无头测试桩 | `createHeadlessRuntimeStub()` | 仅当 `window.electronAPI` 不存在时（如 Bun 单元测试）提供轻量 Proxy no-op 桩 |
 
-`WebRuntime` 通过领域模块组织能力：`app`、`auth`、`backend`、`cache`、`config`、`desktopLyrics`、`desktopPlaybackWallpaper`、`discord`、`logging`、`media`、`navigation`、`playback`、`updates`、`videoExport` 和 `window`。
+`WebRuntime` 通过领域模块组织能力：`notifications`、`app`、`audioFeature`、`auth`、`backend`、`qqBackend`、`cache`、`config`、`desktopIcons`、`discord`、`desktopLyrics`、`desktopPlaybackWallpaper`、`dynamicIsland`、`logging`、`mcp`、`media`、`navigation`、`playback`、`taskbarLyric`、`updates`、`videoExport` 和 `window`。
 
 ## 为什么不能直接使用 `window.electronAPI`
 
@@ -54,8 +60,8 @@ await window.electronAPI?.getBackendStatus();
 await runtime.backend.getStatus();
 ```
 
-这样可以在浏览器测试中替换 Runtime，也可以在协议变化时只修改 Electron adapter，而不需要修改所有业务组件。
+这样既能通过 `check:architecture` 边界门禁、让无头单元测试安全导入模块，也能在协议变化时只修改 Electron adapter，而不需要修改业务组件。
 
-## Browser fallback 的边界
+## 无头单测桩的边界
 
-Browser adapter 不能伪造桌面能力。对于更新安装、桌面歌词、系统媒体控制、窗口写文件等能力，应返回明确的 unsupported 状态、`false`、`null` 或 no-op；调用方必须把这些结果当成正常环境差异处理，而不是把浏览器当作 Electron 失败。
+`createHeadlessRuntimeStub()` 只是一个 ~20 行的 Proxy 兜底，用于在无 `window.electronAPI` 的 Bun 单元测试中避免模块导入崩溃（订阅方法返回空取消函数、同步发送类方法返回 `false`、异步方法返回 `Promise.resolve(null)`）。生产环境中始终由 Preload 注入 `window.electronAPI` 并走 `createElectronRuntime`。

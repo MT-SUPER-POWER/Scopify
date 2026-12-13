@@ -60,7 +60,7 @@ export function useCommentHeader(resource: CommentResource) {
 
 - 必须一起成功才能使用的请求共用一个边界；能独立使用的内容拆开。
 - 不要按请求个数机械拆，也不要给每张卡片加无意义的边界。
-- **独立栏目就是 `@slot` 的标尺**：能单独失败、单独重试的区域，对应一个 slot。
+- **独立栏目就是 `-<slot>/` 区块的标尺**：能单独失败、单独重试的区域，对应一个独立的 `-<slot>/Slot.tsx`。
 
 ## 在组件里怎么建立边界
 
@@ -98,9 +98,9 @@ export function useCommentHeader(resource: CommentResource) {
 
 ## slot 与 Suspense
 
-slot 区域优先用 Suspense：单一请求、无条件的读取用 `useSuspenseQuery`，骨架屏写在该 slot 的 `loading.tsx`，失败仍进 `QueryBoundary`。
+slot 区域优先用 Suspense：单一请求、无条件的读取用 `useSuspenseQuery`，骨架屏写在该 slot 的 `Loading.tsx`，失败仍进 `QueryBoundary`。
 
-以下情况保留 `useQuery`，在区域内按「首次无数据且请求中」渲染骨架屏，不写 `loading.tsx`（首页的「为你推荐」「艺人热门歌曲」属于有备用数据源，「最近播放」「关注专辑」依赖登录）：
+以下情况保留 `useQuery`，在区域内按「首次无数据且请求中」渲染骨架屏，不写 `Loading.tsx`（首页的「为你推荐」「艺人热门歌曲」属于有备用数据源，「最近播放」「关注专辑」依赖登录）：
 
 | 情况 | 原因 | 做法 |
 | --- | --- | --- |
@@ -108,18 +108,18 @@ slot 区域优先用 Suspense：单一请求、无条件的读取用 `useSuspens
 | 有备用数据源（`selectFallbackSource`） | Suspense Query 出错就抛，无法表达「一个失败用另一个」 | 保留 `useQuery` |
 
 - **离线等待**：Suspense 的骨架屏里用 `useIsOnline()` 判断，离线显示「等待网络」提示，在线才显示骨架（见首页的 `HomeSectionPending`）。这与 `fetchStatus` 为 paused 的判断一致，所以不必为了离线提示保留 `useQuery`。
-- **一个 slot 里有多个栏目**：每个栏目在自己的 `QueryBoundary` 里再包一层 `<Suspense fallback={骨架}>`，各自显示骨架；只有单栏目的 slot 才用 `loading.tsx`。
+- **一个 slot 里有多个栏目**：每个栏目在自己的 `QueryBoundary` 里再包一层 `<Suspense fallback={骨架}>`，各自显示骨架；只有单栏目的 slot 才用 `Loading.tsx`。
 - **同一个 Query 既要 Suspense 又要 `useQuery`**：用 `queryOptions` 抽出共用配置，两种 hook 共用同一个 query key，缓存不分叉（见 `useHomeQueries` 的 `hotArtistsOptions`）。
-- 桌面构建（静态导出）的预渲染阶段不得触发真实请求。已验证：评论页头部和首页的 Suspense 栏目，构建输出的都是骨架屏，没有请求也没有报错（页面在 store 水合前只渲染骨架，栏目不会在服务端渲染）。迁移其他栏目后，用 `pnpm --filter @scopify/web run build:desktop` 确认构建通过再提交。
+- 桌面渲染层由 `electron-vite` 构建为纯客户端 SPA，没有服务端预渲染阶段；但登录门控与能力门控仍应包在 Suspense 之外，避免未授权或当前平台不支持时触发无效请求。改动后可用 `pnpm run build:desktop`（或 `pnpm --filter @scopify/desktop run build:host`）确认构建通过。
 - 同一边界里有多个 Suspense 查询时，注意请求瀑布和并行策略。
 - 非 slot 区域不强制迁移 Suspense，普通 `useQuery` 加 `throwOnError` 已能接入。
 
 ## 新增一个数据区域
 
-1. 在 `lib/api/` 加请求函数，类型放 `types/<领域>/api.ts`。
+1. 在 `lib/api/`（或 `lib/providers/<平台>/api/`）加请求函数，类型放 `types/<领域>/api.ts`。
 2. 在 `hooks/<领域>/` 加 Query hook：单一无条件请求用 `useSuspenseQuery`，其余用 `useQuery` 加统一的错误抛出策略。
-3. 区域入口（slot 的 `page.tsx` 或 `page.tsx`）放 `QueryBoundary`，`resetKey` 带资源身份。
-4. 骨架屏：Suspense 区域写 `loading.tsx`；其他区域在区域内按首次无数据渲染。
+3. 区域入口（`-<slot>/Slot.tsx` 或 `index.tsx`）放 `QueryBoundary`，`resetKey` 带资源身份。
+4. 骨架屏：Suspense 区域写 `Loading.tsx`；其他区域在区域内按首次无数据渲染。
 5. 分页、操作、媒体错误在各自区域处理，不升级为整页失败。
 
 ## 禁止

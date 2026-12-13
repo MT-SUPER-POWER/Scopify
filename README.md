@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="repo/frontend/apps/web/public/brand-kits/ivory/icon-256.png" alt="Scopify Ivory S 标志" width="100" height="100" />
+<img src="repo/frontend/apps/desktop/src/public/brand-kits/ivory/icon-256.png" alt="Scopify Ivory S 标志" width="100" height="100" />
 
 <h1>
   <picture>
@@ -10,7 +10,6 @@
 </h1>
 
 <p>
-  <a href="https://scopify-web.vercel.app">在线体验</a> ·
   <a href="https://scopify-docs.vercel.app">开发文档</a> ·
   <a href="https://github.com/MT-SUPER-POWER/Scopify/releases">下载客户端</a> ·
   <a href="https://vdoonnridu.apifox.cn/">后端 API</a>
@@ -22,13 +21,13 @@
 
 ## 简介
 
-这是一个基于 Next.js + Electron 配合网易云 node.js API 的仿 Spotify UI 的跨平台音乐播放器客户端，是我初学 Electron 的第一个作品。
+这是一个基于 Electron + React + TanStack Router 配合网易云与 QQ 音乐后端 API 的仿 Spotify UI 跨平台桌面音乐播放器客户端，是我初学 Electron 的第一个作品。
 
-`技术栈`: [![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/) [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)](https://ui.shadcn.com/) [![Electron](https://img.shields.io/badge/Electron-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/zh/docs/latest/) [![Turborepo](https://img.shields.io/badge/Turborepo-EF4444?logo=turborepo&logoColor=white)](https://turbo.build/)
+`技术栈`: [![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)](https://ui.shadcn.com/) [![Electron](https://img.shields.io/badge/Electron-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/zh/docs/latest/) [![Turborepo](https://img.shields.io/badge/Turborepo-EF4444?logo=turborepo&logoColor=white)](https://turbo.build/)
 
 `包管理工具`: [![pnpm 12.x](https://img.shields.io/badge/pnpm-12.x-F69220?logo=pnpm&logoColor=white)](./package.json) 用于包管理（版本见 `packageManager`），[![Bun >= 1.3.11](https://img.shields.io/badge/Bun-%3E%3D%201.3.11-000000?logo=bun&logoColor=white)](https://bun.sh/)用于运行脚本与测试。
 
-支持网页端与客户端，由于设备有限，目前仅保证 `Windows` 和 `MacOS` 系统的适配，App 开发中。
+目前为桌面客户端形态，由于设备有限，当前仅保证 `Windows` 和 `macOS` 系统的适配。
 
 ## 客户端下载与安装
 
@@ -49,7 +48,7 @@
 1. React + TanStack Router 构成桌面渲染层，文档站使用 Next.js
 2. Electron: 桌面应用框架
 3. Tailwind CSS: CSS 框架
-4. shadnCN UI: UI 组件库
+4. shadcn/ui: UI 组件库
 5. Docker: 部署部分
 6. Axios + TanStack Query: 后端通讯统一管理部分
 7. Zustand: 前端状态管理
@@ -213,7 +212,7 @@ mindmap
 - **[快捷键](https://scopify-docs.vercel.app/docs/shortcuts)**：全部快捷键与命令
 - **[版本日志](docs/CHANGELOG.md)**：每个版本新增、改进与修复的内容
 
-本地预览文档站：`pnpm run dev:docs`（需先运行 `pnpm run dev:web`）。
+本地预览文档站：`pnpm run dev:docs`。
 
 ## 版本号规则
 

@@ -2,13 +2,13 @@
 
 > 先读这篇。它回答：Scopify 的代码为什么这样分，一个新页面该怎么拆。组件放哪见 [组件规则](./components.md)，请求和错误边界见 [数据请求与边界](./data-and-boundaries.md)。
 
-本文里未加前缀的 `app/`、`components/`、`types/`、`hooks/`、`lib/`、`store/`、`constants/` 都相对于 `repo/frontend/apps/web/`。
+本文里未加前缀的 `routes/`、`components/`、`types/`、`hooks/`、`lib/`、`store/`、`constants/` 都相对于 `repo/frontend/apps/desktop/src/`。
 
 ## 一句话原理
 
-**`app/` 的文件结构就是页面的组成图：layout 决定放在哪，slot 决定放什么，page 只是随 URL 切换的那一块。**
+**`routes/` 的文件结构就是页面的组成图：layout（`route.tsx`）决定放在哪，slot（`-<slot>/Slot.tsx`）决定放什么，page（`index.tsx`）只是随 URL 切换的那一块。**
 
-读一个路由目录，应该一眼看出这个页面由哪些区域组成、各区域在哪、失败和加载各自怎么处理，而不是在一个巨大的 `page.tsx` 或层层转发的组件里找。
+读一个路由目录，应该一眼看出这个页面由哪些区域组成、各区域在哪、失败和加载各自怎么处理，而不是在一个巨大的 `index.tsx` 或层层转发的组件里找。
 
 ## 仓库全貌
 
@@ -16,101 +16,95 @@
 repo/
   frontend/
     apps/
-      web/               Next.js Web，同时是 Desktop 的渲染层（静态导出）
-      desktop/           Electron 宿主：main / preload，不反向 import Web 源码
-      docs/              Fumadocs 组件文档
-      mobile/            Flutter 预留入口（submodule）
+      desktop/           Electron 宿主（electron/、shared/）与 React 19 + TanStack Router 渲染层（src/）
+      docs/              Next.js + Fumadocs 组件文档与交互预览
     packages/
       ui/                @scopify/ui：共享 UI（shadcn 原生层 + Scopify 扩展层）
-      desktop-contract/  Web 与 Desktop 之间的版本化 IPC 契约
+      music-domain/      @scopify/music-domain：跨平台音乐领域模型与接口
   backend/
-    ncm-api/             独立部署的后端（submodule），有自己的 AGENTS.md
+    ncm-api/             网易云音乐后端（submodule），有自己的 AGENTS.md
+    qq-music-api/        QQ 音乐后端（submodule）
 ```
 
-- Web 同时是 Desktop 的渲染层。桌面构建（`SCOPIFY_BUILD_TARGET=desktop`）是静态导出（`output: "export"`），没有服务端运行时，所以**所有页面都必须能在静态导出下运行**：详情页的 id 放在 query string（`/album?id=`），不是动态路由段，数据都在客户端请求。
-- Desktop 只消费 `@scopify/desktop-contract` 和 Web 的静态构建产物，不 import Web 源码。
-- Web 路径别名：`@/*` 指向 `repo/frontend/apps/web/`，优先 `@/types/...`、`@/lib/...`、`@/components/...`。
+- `desktop/` 由 `electron-vite` 统一构建 Main、Preload 与静态 Renderer（React 19 + TanStack Router + Tailwind CSS v4 + React Compiler），没有服务端运行时，所以**所有页面都是纯客户端渲染**：详情页的 id 放在 query string（`/album?id=`），数据都在客户端通过 TanStack Query 请求。
+- Electron Main / Preload 与 Renderer 通过 `repo/frontend/apps/desktop/shared/{contract,notifications}`（`@shared/contract`、`@shared/notifications`）通信，Main 不反向 import `src/` 源码。
+- 渲染层路径别名：`@/*` 指向 `repo/frontend/apps/desktop/src/*`，`@shared/*` 指向 `repo/frontend/apps/desktop/shared/*`，优先使用 `@/types/...`、`@/lib/...`、`@/components/...`、`@shared/...`。
 
-## `app/` 里每种文件管什么
+## `routes/` 里每种文件管什么
 
 | 文件 | 管什么 | 切换路由时 |
 | --- | --- | --- |
-| `layout.tsx` | 一组路由里不变的东西：外壳、背景、容器与栅格、共享 Provider、区域内导航、`metadata`；接收 slot 和 `children` 并摆放 | 保持挂载，状态保留 |
-| `template.tsx` | 每次导航都要重新创建的那一层包装，见下文「template 规则」 | 每次都重新挂载 |
-| `page.tsx` | 随 URL 变化的主内容 | 切换 |
-| `@slot/page.tsx` | 页面内一个可独立加载、独立失败的业务区域 | 随 URL 重新匹配 |
-| `@slot/default.tsx` | slot 在当前 URL 没有内容时渲染什么，通常 `return null` | — |
-| `@slot/loading.tsx` | 该区域首次加载时的骨架屏（区域内用 Suspense Query 时） | — |
-| `_components/` | 该路由或 slot 专属的组件，路由器不会把它当成路由 | — |
-| `(group)/` | 路由组，只用来分组与共享 layout，不出现在 URL 里 | — |
+| `route.tsx` | 一组路由里不变的外壳与布局：容器与栅格、背景、共享 Provider、区域内导航；通过 `<Outlet />` 承载子路由 | 保持挂载，状态保留 |
+| `index.tsx` | 随 URL 变化的主页面 | 切换 |
+| `-<slot>/Slot.tsx` | 页面内一个可独立加载、独立失败的业务区域 | 随父组件与 URL 参数重新匹配 |
+| `-<slot>/Loading.tsx` | 该区域首次加载时的骨架屏（区域内用 Suspense Query 时） | — |
+| `-components/` | 该路由或区块专属的组件，`-` 前缀会被 TanStack Router 忽略（`routeFileIgnorePrefix: "-"`），不会当成路由 | — |
+| `_(group)/`（如 `_dashboard/`、`_auth/`） | 无路径布局路由前缀，只用来分组与共享 `route.tsx`，不出现在 URL 里 | — |
+| `__root.tsx` 与 `-root/` | 应用根布局与全局错误页 / 404 组件 | — |
 
 ## 一个页面怎么拆
 
 按顺序问自己：
 
-1. **这是不随页面变化的外壳或排版吗？**（背景、容器宽度、栅格、间距、标签栏、共享 Provider）→ 写在 `layout.tsx`
-2. **页面里有几块内容，各有自己的请求、自己的失败范围吗？**→ 每块一个 `@slot`，由 layout 摆放
-3. **只有一个请求、一个区域？**→ 不拆 slot，`page.tsx` 直接渲染这个区域，细节放 `_components/`
-4. **这是随 URL 切换的主内容吗？**→ `page.tsx`
+1. **这是不随页面变化的外壳或排版吗？**（背景、容器宽度、栅格、间距、标签栏、共享 Provider）→ 写在 `route.tsx`
+2. **页面里有几块内容，各有自己的请求、自己的失败范围吗？**→ 每块一个 `-<slot>/Slot.tsx`，由 `route.tsx` 或 `index.tsx` 用 `<Suspense>` 摆放
+3. **只有一个请求、一个区域？**→ 不拆 slot，`index.tsx` 直接渲染这个区域，细节放 `-components/`
+4. **这是随 URL 切换的主内容吗？**→ `index.tsx`
 
 判断 slot 的标尺是 [数据请求与边界](./data-and-boundaries.md) 里的「独立栏目」：能单独失败、单独重试的业务区域才拆。同一个请求的几张卡片、几乎没有逻辑的小块不拆。
 
 ### 例子：评论页
 
-`app/(dashboard)/comment/` 是按这套规则改造的完整例子，从上往下读：
+`routes/_dashboard/comment/` 是按这套规则组织的完整例子，从上往下读：
 
 ```text
 comment/
-├── layout.tsx            外壳与摆放：{header} 在上，{children} 在评论栏里
-├── page.tsx              评论区：QueryBoundary + CommentSection，没有资源时的空状态直接写在这里
-└── @header/              头部区域
-    ├── page.tsx          从 URL 读资源 → QueryBoundary → 头部
-    ├── default.tsx       return null
-    ├── loading.tsx       头部骨架屏
-    └── _components/      头部专属：CommentPageHeader、CommentHeader、CommentHeaderSkeleton
+├── route.tsx               外壳与摆放：<Suspense><CommentHeaderSlot /></Suspense> 在上，<Outlet /> 在评论栏里
+├── index.tsx               评论区：QueryBoundary + CommentSection，无资源或不支持时的空状态直接写在这里
+└── -header/                头部区域（被 TanStack Router 忽略的 - 前缀目录）
+    ├── Slot.tsx            从 URL 读资源 → QueryBoundary → CommentPageHeader
+    ├── Loading.tsx         头部骨架屏（CommentHeaderLoading）
+    ├── CommentPageHeader.tsx
+    ├── CommentHeader.tsx
+    └── CommentHeaderSkeleton.tsx
 ```
 
-## layout 与 page 的分工规则
+## layout（`route.tsx`）与 page（`index.tsx`）的分工规则
 
-1. **排版归 layout。** 容器宽度、栅格、间距、背景、渐变、sticky 写在 layout；page 和 slot 不重复写外层容器与背景。
-2. **page 不再往下拆壳。** 禁止 `page → XxxPage → XxxContent → XxxSection` 这样每层只传参数的转发；容器与展示成对出现且只有一处使用时，合成一个组件。
-3. **共用外壳提到共同的 layout。** 一组兄弟路由有相同外壳或导航时，放进它们共同的 layout 或路由组，不在每个 page 里各写一遍。
-4. **layout 拿不到 `searchParams`。** 依赖 `?id=` 的区域放在 page 或 slot；layout 只放与资源无关的排版。确需在 layout 读取时用客户端 `useSearchParams`，并放进 `Suspense`。
-5. **page / layout 里不定义 `type` / `interface`、不写 API 封装与 hook。** 这些分别放 `types/`、`lib/`、`hooks/`。
-6. **内容膨胀且集中表达独立功能时才拆分。** 当页面/组件内容变多、且其中某一块是集中表达一个完整功能/独立职责时，再提成组件、hook 或 slot（标准见 [组件规则](./components.md) 的「拆分的标准」）。拆分是为了功能表达清晰集中，不为拆而拆，简单页面留在 page 里完全合理。
+1. **排版归 `route.tsx`。** 容器宽度、栅格、间距、背景、渐变、sticky 写在 `route.tsx`；`index.tsx` 和 `Slot.tsx` 不重复写外层容器与背景。
+2. **`index.tsx` 不再往下拆壳。** 禁止 `index → XxxPage → XxxContent → XxxSection` 这样每层只传参数的转发；容器与展示成对出现且只有一处使用时，合成一个组件。
+3. **共用外壳提到共同的 `route.tsx`。** 一组兄弟路由有相同外壳或导航时，放进它们共同的布局路由组（如 `_dashboard/`、`_library/`），不在每个 `index.tsx` 里各写一遍。
+4. **`route.tsx` 避免耦合具体资源参数。** 依赖 `?id=` 的区域放在 `index.tsx` 或 `-<slot>/Slot.tsx`（通过 `@/lib/router/navigation` 的 `useSearchParams` 读取）；`route.tsx` 只放与资源无关的外壳排版。
+5. **`index.tsx` / `route.tsx` 里不定义 `type` / `interface`、不写 API 封装与 hook。** 这些分别放 `types/`、`lib/`、`hooks/`。
+6. **内容膨胀且集中表达独立功能时才拆分。** 当页面/组件内容变多、且其中某一块是集中表达一个完整功能/独立职责时，再提成组件、hook 或 `-<slot>/`（标准见 [组件规则](./components.md) 的「拆分的标准」）。拆分是为了功能表达清晰集中，不为拆而拆，简单页面留在 `index.tsx` 里完全合理。
 
-## 并行路由（`@slot`）规则
+## Slot 组合规则（`-<slot>/`）
 
-- **slot 只放进匹配单一路由的专属路由组**（如首页的 `(home)/`）。slot 所属 layout 下的每个子路由都要有对应匹配或 `default.tsx`，放在 `(dashboard)/` 这样的大组下会让每个路由都补一堆 `default.tsx`。
-- **每个 slot 都要有 `default.tsx`。** 桌面构建是静态导出，直接打开某个地址（硬导航）时未匹配的 slot 也需要它，缺了会 404。
+- **slot 按页面归属放在对应路由目录下**（如首页的 `_dashboard/-home/`、评论页的 `_dashboard/comment/-header/`）。不需要放在 `_dashboard/` 根上让所有子路由承担负担。
+- **slot 组件内自检适用性。** 如条件不满足（如缺少资源参数或当前平台不支持），在 `Slot.tsx` 内直接 `return null` 或由外层 `<CapabilityGate>` 拦截。
 - **slot 的颗粒度跟随 Query 边界：** 先按业务区域合并，不要一个请求一个 slot。
-- **slot 之间不通过 props 传值。** slot 从 URL 或 store 取自己要的东西；多个区域共用的状态（登录账号、播放操作、剧场模式等）放在 layout 内的 Provider 或 `store/`，不要让 slot 互相导入。
-- **slot 的 `page.tsx` 内部使用 `QueryBoundary`。** 不用 slot 的 `error.tsx` 代替它，因为 `error.tsx` 无法在账号、资源身份变化时重置。加载与骨架屏的做法见 [数据请求与边界](./data-and-boundaries.md#slot-与-suspense)。
-- 弹层、详情抽屉不属于 slot 规则，需要时再单独评估拦截路由。
+- **slot 之间不通过 props 传值。** slot 从 URL 或 store 取自己要的东西；多个区域共用的状态（登录账号、播放操作、剧场模式等）放在上层 Provider 或 `store/`，不要让 slot 互相导入。
+- **slot 的 `Slot.tsx` 内部使用 `QueryBoundary`。** 不用路由级 `errorComponent` 代替它，因为路由级错误页无法在账号、资源身份变化时按区块独立重置。加载与骨架屏的做法见 [数据请求与边界](./data-and-boundaries.md#slot-与-suspense)。
 
-## template 规则
+## 路由切换重建与滚动视口规则
 
-`template.tsx` 和 `layout.tsx` 一样包裹子路由，层级是 **layout → template → page**。区别只有一个：**layout 在切换页面时保持挂载，template 每次导航都会重新创建，状态、DOM 和 effect 全部重来。**
+`route.tsx` 负责包裹子路由并在切换页面时保持挂载。只有「必须每次导航都重建」的那一层（如独立滚动视口）才在父级 `route.tsx` 中以 `usePathname()` 作为 `key` 包裹 `<Outlet />`：
 
-**默认用 layout。** 只有「必须每次导航都重建」才用 template：
-
-| 适合放进 template | 例子 |
+| 适合随路由重建 | 例子 |
 | --- | --- |
-| 每个页面需要独立的滚动容器或视口 | `(dashboard)/template.tsx` 包 `RouteScrollSurface`：每次切换路由重建滚动视口，保证历史滚动恢复不会让两个页面共用同一个 DOM |
+| 每个页面需要独立的滚动容器或视口 | `routes/_dashboard/route.tsx` 中的 `DashboardRouteContent` 用 `<RouteScrollSurface key={pathname}><Outlet /></RouteScrollSurface>`：每次切换路由重建滚动视口，保证历史滚动恢复不会让两个页面共用同一个 DOM |
 | 每次进入页面都要重放的进入动画 | 页面淡入 |
 | 按页面重置的状态或 effect | 页面级的曝光埋点、一次性提示 |
 
-**不要放进 template：**
+**不要放进按路由 `key` 重建的包装里：**
 
-- Provider、共享状态、store 订阅：template 重建会丢，跨页面的状态应该放 layout
-- 数据请求、Query：每次导航都会重新挂载，导致重复请求或闪烁
-- `metadata`、外壳排版：放 layout
+- Provider、共享状态、store 订阅：重建会丢失，跨页面的状态应该放外层 `DashboardShell` 或 `__root.tsx`
+- 外壳排版（顶栏、侧栏、播放栏）：放 `route.tsx` 外层容器
 
 约定：
 
-- template 只做一层很薄的包装，逻辑放组件里（如 `RouteScrollSurface`），写法见 `(dashboard)/template.tsx`
-- 不在 `@slot` 目录里建 template
-- 本项目目前只有 `(dashboard)/template.tsx` 一个。新增 template 要在改动说明里写清为什么 layout 不够用
+- 滚动视口包装只做一层很薄的组件（如 `RouteScrollSurface`），写法见 `routes/_dashboard/route.tsx`
+- 不在 `-<slot>/` 目录里套用路由切换重建逻辑
 - 系统架构与构建总览见 [architecture.md](../../../docs/architecture.md)
 
 ## 非路由代码放哪
@@ -119,7 +113,7 @@ comment/
 
 | 目录 | 放什么 | 要点 |
 | --- | --- | --- |
-| `types/<领域>/` | 所有 `interface` / `type` | 先按业务领域建目录（尽量与 `components/` 同名），再分层：`model.ts`（业务实体）、`api.ts`（请求/响应）、`components.ts`（复用的 Props）；更多主题用 `<主题>.ts`、`<主题>Api.ts`。不建 `index.ts` 聚合出口，直接从具体文件导入。根目录只保留 `electron.d.ts`。新增类型先查 [types/README.md](../../../repo/frontend/apps/web/types/README.md) |
+| `types/<领域>/` | 所有 `interface` / `type` | 先按业务领域建目录（尽量与 `components/` 同名），再分层：`model.ts`（业务实体）、`api.ts`（请求/响应）、`components.ts`（复用的 Props）；更多主题用 `<主题>.ts`、`<主题>Api.ts`。不建 `index.ts` 聚合出口，直接从具体文件导入。根目录只保留 `electron.d.ts` 与 `vite-env.d.ts`。新增类型先查 [types/README.md](../../../repo/frontend/apps/desktop/src/types/README.md) |
 | `hooks/<领域>/` | 所有 custom hook | 一个 hook 一个文件，文件名与 hook 同名。逻辑自成一件事、与渲染无关，或被多处复用时提取 |
 | `lib/` | 工具函数、API 封装、第三方封装 | `lib/api/` 只发请求；`lib/web/` 是 request、环境与错误基础设施 |
 | `constants/` | 静态配置与枚举 | 静态数组超过 10 条放这里 |
@@ -129,7 +123,7 @@ Props 类型可以留在组件文件里，除非：被 2 个以上文件引用�
 
 ## 修改前的自检
 
-- 新增页面：我有没有把外壳排版写进了 page？有没有只转发的空壳？
-- 新增区域：它是否真的能独立失败、独立重试？是，就拆 slot；不是，就留在 page
-- 想新建 template：layout 真的不行吗？
+- 新增页面：我有没有把外壳排版写进了 `index.tsx`？有没有只转发的空壳？
+- 新增区域：它是否真的能独立失败、独立重试？是，就拆 `-<slot>/`；不是，就留在 `index.tsx`
+- 想在 `route.tsx` 增加按路径重建的状态：外层 `DashboardShell` 是否已经够用？
 - 在路由里放了类型、hook 或 API 封装：移到 `types/`、`hooks/`、`lib/`

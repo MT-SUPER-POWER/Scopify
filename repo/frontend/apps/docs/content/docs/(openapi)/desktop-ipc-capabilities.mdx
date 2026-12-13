@@ -8,7 +8,7 @@ Desktop Host 通过 `bridge:get-info` 返回 `DesktopBridgeInfo`。Renderer 可�
 当前协议常量为：
 
 ```ts
-DESKTOP_BRIDGE_PROTOCOL_VERSION = 26
+DESKTOP_BRIDGE_PROTOCOL_VERSION = 28
 ```
 
 ## 当前能力
@@ -16,7 +16,7 @@ DESKTOP_BRIDGE_PROTOCOL_VERSION = 26
 | Capability | 领域 |
 | --- | --- |
 | `app-lifecycle` | 退出、重启与应用生命周期 |
-| `backend` | 内置后端状态 |
+| `backend` | 内置后端状态（网易云 / QQ 音乐） |
 | `audio-feature-transport` | 音频特征帧 MessagePort |
 | `cache` | 页面与播放缓存 |
 | `config` | Desktop Host 配置 |
@@ -29,7 +29,9 @@ DESKTOP_BRIDGE_PROTOCOL_VERSION = 26
 | `login` | 登录窗口与 Cookie |
 | `logs` / `renderer-logging` | 日志目录与 Renderer 日志 |
 | `media-controls` | 系统媒体控制 |
+| `mcp` | 本地 Streamable HTTP MCP 服务与控制 |
 | `navigation` | 主窗口导航 |
+| `notifications` | 系统通知配置、状态同步与桌面提醒 |
 | `playback-transport` | 播放传输 MessagePort |
 | `taskbar-lyric` | 任务栏歌词（仅 Windows 声明，依赖原生模块） |
 | `updates` | 检查、下载与安装更新 |
@@ -48,7 +50,7 @@ if (!bridgeInfo?.capabilities.includes("desktop-lyrics")) {
 }
 ```
 
-业务层更推荐调用 `runtime.desktopLyrics`，由 Electron adapter 和 Browser adapter 分别决定真实实现或 unsupported 结果。
+业务层应通过 `@/lib/runtime`（`runtime.desktopLyrics` 等意图模块）调用能力，由 `createElectronRuntime` 隔离 `window.electronAPI` 与 IPC 细节，避免将 bridge 调用扩散到业务组件。
 
 ## 版本策略
 

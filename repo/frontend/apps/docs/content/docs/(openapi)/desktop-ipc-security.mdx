@@ -21,7 +21,7 @@ Electron Main（文件、窗口、Cookie、更新等高权限操作）
 
 ### 只暴露类型化 API
 
-`preload.ts` 使用 `contextBridge.exposeInMainWorld` 暴露 `DesktopBridge`。禁止把原始 `ipcRenderer`、`ipcMain`、`BrowserWindow`、Node `fs` 或 Electron event 传入 Renderer。
+`electron/preload/index.ts` 使用 `contextBridge.exposeInMainWorld` 暴露 `DesktopBridge`。禁止把原始 `ipcRenderer`、`ipcMain`、`BrowserWindow`、Node `fs` 或 Electron event 传入 Renderer。
 
 ### 校验发送者
 
@@ -78,4 +78,4 @@ window.electronAPI?.ipcRenderer.invoke("cache:get", key);
 - [ ] 文件、窗口尺寸、缓存范围和 Origin 都有边界限制。
 - [ ] Cookie、Token 和用户隐私不会进入日志或错误信息。
 - [ ] 事件订阅和 MessagePort 都能取消、关闭和重连。
-- [ ] 新 capability 在不支持的宿主上有明确降级行为。
+- [ ] 新 capability 在不可用环境（如平台不支持或原生模块缺失）下有明确降级行为。

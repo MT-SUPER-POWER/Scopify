@@ -1,14 +1,14 @@
 # Scopify Electron Main
 
-本目录是 Scopify 的桌面能力宿主。Web Renderer 负责界面与跨端业务，Main 进程负责只有桌面环境才能安全完成的能力：窗口、文件系统、本地进程、系统托盘、更新和原生集成。
+本目录是 Scopify 的桌面能力宿主。Renderer（`src/`）负责界面与播放业务编排，Main 进程负责只有桌面环境才能安全完成的能力：窗口、文件系统、本地进程、系统托盘、更新和原生集成。
 
 ## 进程关系
 
 ```text
-Web Renderer
-    │  调用 window.electron（DesktopBridge）
+Renderer (src/)
+    │  调用 window.electronAPI（DesktopBridge）
     ▼
-preload.ts
+electron/preload/index.ts
     │  只暴露经过约束的 IPC
     ▼
 ipc/
@@ -20,7 +20,7 @@ window/ | service/ | store/ | utils/
 Electron、操作系统、本地后端和原生程序
 ```
 
-Renderer 不直接 import Main 源码，Main 也不反向 import `apps/web`。两端共享的类型和协议统一位于 `@scopify/desktop-contract`。
+Renderer 不直接 import Main 源码，Main 也不反向 import `src/`。两端共享的类型、契约和通知模块统一位于 `shared/contract/`（`@shared/contract`）与 `shared/notifications/`（`@shared/notifications`）。
 
 ## 目录职责
 
@@ -76,7 +76,8 @@ Chromium 参数与单实例锁
 - `mcp/`：本机 HTTP、凭据、协议 Session 与播放工具。
 - `backend/`、`renderer/`、`cache/`、`updates/`：本地后端、渲染宿主、缓存与更新。
 - `externalLinks/`、`notifications/`、`discordPresence/`：外链、通知与 Discord 集成。
-- `nativeModules/`：原生音频、任务栏歌词等通用模块加载。
+- `imageSampling/`：封面取色与采样。
+- `nativeModules/`：原生音频、媒体控制与任务栏歌词等模块懒加载。
 
 服务类型统一放在 `apps/desktop/types/`，其中 `types/service/` 与服务功能目录对应。服务可以公开自己的类型，但定义应从全局类型目录引用；不再创建 `capabilities/`、`services/` 或局部类型目录。
 
@@ -93,13 +94,13 @@ WebRuntime.cache.get
 → 文件系统
 ```
 
-维护时从 IPC 频道开始，先找到 `ipc/` 下对应 adapter，再进入实际能力模块；不要在 `preload.ts` 中加入业务分支。
+维护时从 IPC 频道开始，先找到 `ipc/` 下对应 adapter，再进入实际能力模块；不要在 `electron/preload/index.ts` 中加入业务分支。
 
 ## 音乐登录会话
 
-Browser 与 Desktop 都以 Chromium CookieJar 作为 Backend Session 的最终来源。二维码登录响应的 `Set-Cookie` 会由浏览器自动保存；Desktop 也可以通过 `set-music-cookie` 把聚合 Cookie 按路径、过期时间和安全属性导入 `session.defaultSession.cookies`。普通 API 不读取 Cookie，也不允许在 query/body 中手工附加凭据。
+Desktop 以 Chromium CookieJar 作为后端 Session 的最终来源。二维码登录响应的 `Set-Cookie` 会由浏览器上下文自动保存；Desktop 也可以通过 `set-music-cookie` 把聚合 Cookie 按路径、过期时间和安全属性导入 `session.defaultSession.cookies`。普通 API 不读取 Cookie，也不允许在 query/body 中手工附加凭据。
 
-旧版 localStorage/safeStorage 凭据只用于一次性迁移：Web 通过 `/login/refresh` POST 换取 `Set-Cookie`，Desktop 在创建 Renderer 前恢复到 CookieJar。`get-music-cookie` 是旧 Renderer 兼容通道，不得在新代码中使用。
+`get-music-cookie` 是旧版迁移兼容通道，不得在新代码中使用。
 
 ## TypeScript 与依赖规则
 
@@ -107,17 +108,17 @@ Browser 与 Desktop 都以 Chromium CookieJar 作为 Backend Session 的最终�
 - 源码 import 的 `.js` 后缀是 Node ESM 对编译产物的解析约定，源码仍然是 `.ts`。
 - 跨进程输入一律视为 `unknown`，通过类型守卫或 schema 验证后使用。
 - 只在 composition root 创建有状态模块，并在 `before-quit` 对称释放。
-- `window/` 不依赖具体 Web 实现；跨进程类型只依赖 `desktop-contract`。
+- `window/` 不依赖具体渲染层业务实现；跨进程类型只依赖 `@shared/contract`（`shared/contract/`）。
 - 平台差异应收敛在 adapter 内，调用者不应散落 `process.platform` 分支。
 
 ## 新增桌面能力
 
-1. 在 `desktop-contract` 定义 Renderer 需要知道的 Interface、命令和事件；
-2. 在 `services/` 或 `capabilities/` 实现能力；
+1. 在 `shared/contract/`（`@shared/contract`）定义 Renderer 需要知道的 Interface、命令和事件；
+2. 在 `service/` 按功能目录实现能力；
 3. 在 `ipc/<capability>.ts` 添加薄 adapter 和输入验证；
 4. 在 `ipc/index.ts` 组装注册；
-5. 在 `preload.ts` 实现桥接；
-6. 在 `core/index.ts` 注入依赖并补齐退出清理；
+5. 在 `electron/preload/index.ts` 实现桥接；
+6. 在 `core/index.ts` 或 `core/serviceHost.ts` 注入依赖，并在 `core/shutdown.ts` 补齐退出清理；
 7. 为模块 Interface、授权规则和关键生命周期添加测试。
 
-未来原生音乐引擎应作为 Desktop Main 的 capability 存在；Web 与 Desktop 共享播放契约和状态机，但分别使用 Browser Audio 与 Native Audio adapter，不能让 Web 构建依赖原生模块。
+原生音乐引擎作为 Desktop Main 的服务存在（`service/audio/native/`）；渲染层播放编排（`src/lib/playback-core/`）与发声硬件适配器解耦，不能让渲染层直接依赖原生 `.node` 模块。
