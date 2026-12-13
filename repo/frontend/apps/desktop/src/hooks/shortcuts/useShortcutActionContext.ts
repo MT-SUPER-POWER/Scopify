@@ -85,10 +85,10 @@ export function useShortcutActionContext(
           navigateTo("/");
         },
         back: () => {
-          if (runtime.isDesktop) window.history.back();
+          window.history.back();
         },
         forward: () => {
-          if (runtime.isDesktop) window.history.forward();
+          window.history.forward();
         },
       },
       ui: {
@@ -167,24 +167,22 @@ export function useShortcutActionContext(
         hideToTray: () => runtime.window.minimize(),
         minimizeToTaskbar: () => runtime.window.minimizeToTaskbar(),
         toggleDynamicIsland: () => {
-          if (runtime.isDesktop) void runtime.dynamicIsland.toggle();
+          void runtime.dynamicIsland.toggle();
         },
         toggleTaskbarLyric: () => {
-          if (runtime.isDesktop) void runtime.taskbarLyric.toggle();
+          void runtime.taskbarLyric.toggle();
         },
         toggleDesktopSubtitle: () => {
-          if (runtime.isDesktop) void useDesktopSubtitleControl.getState().toggle();
+          void useDesktopSubtitleControl.getState().toggle();
         },
         toggleSubtitleControls: () => {
-          if (!runtime.isDesktop) return;
           const control = useDesktopSubtitleControl.getState();
           control.setOpen(!control.open);
         },
         toggleDesktopController: () => {
-          if (runtime.isDesktop) void runtime.desktopPlaybackWallpaper.showController();
+          void runtime.desktopPlaybackWallpaper.showController();
         },
         toggleDesktopMusicMode: () => {
-          if (!runtime.isDesktop) return;
           void runtime.desktopPlaybackWallpaper
             .getModel()
             .then((model) =>

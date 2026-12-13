@@ -2,7 +2,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ShortcutHint } from "@/components/shortcuts/ShortcutHint";
 import { useHistoryNavigationState } from "@/hooks/ui/useHistoryNavigationState";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
-import { runtime } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -24,15 +23,12 @@ const NAV_BTN = cn(
 );
 
 /**
- * 顶栏前进/后退：仅桌面端提供（Web 端使用浏览器自身的导航），
- * 无可跳转的历史时置灰禁用。快捷键默认 Alt+Shift+H / Alt+Shift+L。
+ * 顶栏前进/后退，无可跳转的历史时置灰禁用。快捷键默认 Alt+Shift+H / Alt+Shift+L。
  */
 export function HeaderHistoryNav() {
   const { t } = useTranslation();
   const smartRouter = useSmartRouter();
   const { canGoBack, canGoForward } = useHistoryNavigationState();
-
-  if (!runtime.isDesktop) return null;
 
   const items: {
     commandId: ShortcutCommandId;

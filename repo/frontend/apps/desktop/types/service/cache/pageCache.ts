@@ -4,7 +4,7 @@ import type {
   ClearDesktopCacheRequest,
   DesktopCacheStats,
   DesktopHostConfig,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 export interface PageCacheStats {
   dir: string;
   entryCount: number;

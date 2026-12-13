@@ -5,7 +5,7 @@ import type {
   CacheScope,
   ClearDesktopCacheRequest,
   DesktopHostConfig,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 import { loadDesktopHostConfig } from "@main/store";
 import { createPageCacheStore } from "@main/service/cache/pageCache";
 import { isMainRenderer } from "./sender";

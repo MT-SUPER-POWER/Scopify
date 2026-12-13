@@ -1,4 +1,4 @@
-import type { AudioFeatureFrameV1 } from "@scopify/desktop-contract";
+import type { AudioFeatureFrameV1 } from "@shared/contract";
 
 import type { LyricAudioBands } from "@/types/lyrics/model";
 
@@ -61,7 +61,7 @@ export interface AudioFeatureSourceSamplerTimer {
 }
 
 export interface AudioFeatureSourceSamplerOptions {
-  getProjection: () => import("@scopify/desktop-contract").PlaybackProjection;
+  getProjection: () => import("@shared/contract").PlaybackProjection;
   getSource?: () => AudioFeatureSource | null;
   intervalMs?: number;
   nowMs?: () => number;

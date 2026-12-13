@@ -161,7 +161,7 @@ export const useUserStore = create<UserStore>()(
   ),
 );
 
-if (runtime.isDesktop) {
+if (typeof window !== "undefined") {
   window.addEventListener("storage", (e) => {
     if (e.key === "user-storage" && e.newValue) {
       try {

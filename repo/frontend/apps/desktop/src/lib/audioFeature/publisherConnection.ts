@@ -13,11 +13,6 @@ const DEFAULT_TIMER = {
   },
 };
 
-/** The desktop Main Authority owns the only analyser feature stream. */
-export function shouldConnectAudioFeaturePublisher(isDesktop: boolean): boolean {
-  return isDesktop;
-}
-
 /**
  * Owns the publisher transport independently from React. A passive port close
  * resets only the frame stream, preserves the fixed-rate sampler, and retries

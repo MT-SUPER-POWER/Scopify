@@ -1,6 +1,6 @@
 import { Maximize2, Minimize2, X } from "lucide-react";
 
-import type { DesktopPlaybackControllerLayout } from "@scopify/desktop-contract";
+import type { DesktopPlaybackControllerLayout } from "@shared/contract";
 
 import { useTranslation } from "react-i18next";
 

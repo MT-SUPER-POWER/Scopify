@@ -18,7 +18,7 @@ function isNoLoginRequest(config?: NeteaseRequestConfig) {
 }
 
 /**
- * NetEase Cloud Music API client. The session credential, the `timestamp` / `os` / `platform` /
+ * NetEase Cloud Music API client. The session credential, the `timestamp` / `os` /
  * `randomCNIP` defaults and the `code: 250` failure are NetEase conventions and stay here.
  */
 export const neteaseClient = createApiClient<NeteaseRequestConfig>({
@@ -38,7 +38,7 @@ export const neteaseClient = createApiClient<NeteaseRequestConfig>({
         : {
             ...sessionParams,
             timestamp: Date.now(),
-            ...(runtime.isDesktop ? { os: "pc" } : { platform: "web" }),
+            os: "pc",
             randomCNIP: settings.netease.randomCNIP,
           };
   },

@@ -42,6 +42,11 @@ const config = {
         filter: ["scopify-audio-engine.win32-${arch}-msvc.node", "index.d.ts"],
       },
       {
+        from: "native/media-ctrl",
+        to: "native/media-ctrl",
+        filter: ["scopify-media-ctrl.win32-${arch}-msvc.node", "index.d.ts"],
+      },
+      {
         from: "native/taskbar-lyric",
         to: "native/taskbar-lyric",
         filter: ["scopify-taskbar-lyric.win32-${arch}-msvc.node"],
@@ -63,6 +68,11 @@ const config = {
   },
   mac: {
     extraResources: [
+      {
+        from: "native/media-ctrl",
+        to: "native/media-ctrl",
+        filter: ["scopify-media-ctrl.darwin-${arch}.node", "index.d.ts"],
+      },
       {
         from: "native/wallpaper-helper",
         to: "native/wallpaper-helper",

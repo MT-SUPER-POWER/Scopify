@@ -11,7 +11,7 @@ import {
   type PlaybackStateChanged,
   type PlaybackTimelineDiscontinued,
   type PlaybackTimelineDiscontinuityReason,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 import type {
   PlaybackAuthorityIdentity,

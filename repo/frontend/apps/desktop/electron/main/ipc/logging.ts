@@ -1,5 +1,5 @@
 import { ipcMain, shell, type BrowserWindow } from "electron";
-import type { RendererLogEvent } from "@scopify/desktop-contract";
+import type { RendererLogEvent } from "@shared/contract";
 import { getCurrentLogFilePath, getLogDirectory, ipcLog, rendererLog } from "@main/utils/logger";
 import { isMainRenderer } from "./sender";
 

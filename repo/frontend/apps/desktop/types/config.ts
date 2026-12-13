@@ -4,7 +4,7 @@ import {
   MCP_CAPABILITY_VALUES,
   type DesktopHostConfig,
   type McpCapability,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 export const ELECTRON_PROXY_MODES = ["system", "direct", "custom"] as const;
 export const DEFAULT_DESKTOP_HOST_CONFIG = {

@@ -1,4 +1,4 @@
-import type { AudioFeatureFrameV1 } from "@scopify/desktop-contract";
+import type { AudioFeatureFrameV1 } from "@shared/contract";
 import type { AudioFeatureBrokerPort } from "@/types/service/audio/featureBroker/port";
 export type AudioFeatureBrokerRejectionReason =
   | "ack-mismatch"

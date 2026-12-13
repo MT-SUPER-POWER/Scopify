@@ -1,7 +1,7 @@
 import { afterAll, expect, mock, test } from "bun:test";
 import { EventEmitter } from "node:events";
 import { join } from "node:path";
-import type { PlaybackProjection } from "@scopify/desktop-contract";
+import type { PlaybackProjection } from "@shared/contract";
 import type { MacTrayOptions } from "../types/tray";
 
 const trays: FakeTray[] = [];

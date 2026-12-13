@@ -1,9 +1,4 @@
-import type {
-  LogMetadata,
-  LogValue,
-  RendererLogEvent,
-  RendererLogLevel,
-} from "@scopify/desktop-contract";
+import type { LogMetadata, LogValue, RendererLogEvent, RendererLogLevel } from "@shared/contract";
 
 import type { RuntimeLogging } from "./types";
 

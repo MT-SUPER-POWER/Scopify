@@ -1,6 +1,6 @@
 import type { AudioFeatureConnectionRequest } from "@/types/service/audio/featureBroker/connectionRequest";
 export type { AudioFeatureConnectionRequest } from "@/types/service/audio/featureBroker/connectionRequest";
-import type { AudioFeatureTransportRole } from "@scopify/desktop-contract";
+import type { AudioFeatureTransportRole } from "@shared/contract";
 
 /** Binds broker ownership to Electron's sender identity instead of renderer input. */
 export function createOwnedAudioFeatureConnectionId(

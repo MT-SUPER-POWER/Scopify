@@ -1,7 +1,7 @@
 import type { MainPlaybackReplica } from "@/types/service/playback/gateway/mainReplica";
 export type { MainPlaybackReplica } from "@/types/service/playback/gateway/mainReplica";
 
-import { isPlaybackCommandReceipt } from "@scopify/desktop-contract";
+import { isPlaybackCommandReceipt } from "@shared/contract";
 
 import type { PlaybackBroker } from "@/types/service/playback/broker";
 import type { PlaybackBrokerPort } from "@/types/service/playback/broker/port";

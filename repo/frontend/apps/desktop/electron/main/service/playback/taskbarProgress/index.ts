@@ -1,4 +1,4 @@
-import type { PlaybackClockAnchor, PlaybackProjection } from "@scopify/desktop-contract";
+import type { PlaybackClockAnchor, PlaybackProjection } from "@shared/contract";
 
 import type {
   TaskbarProgressService,

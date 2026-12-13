@@ -1,10 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { useRouter } from "@/lib/router/navigation";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 
 import {
   createProviderSwitchSteps,
-  PROVIDER_SWITCH_REQUESTED_EVENT,
   switchProvider,
   takePendingProviderSwitch,
 } from "@/lib/providers/switchProvider";
@@ -12,16 +11,14 @@ import {
 /**
  * Runs the platform switch a finished login asked for. It returns the handler for the query
  * cache's restore, because the request must wait until the persisted cache is back, or the
- * restore would refill what the switch cleared; later requests in the same window arrive as an
- * event.
+ * restore would refill what the switch cleared.
  */
 export function useProviderSwitchRequests(queryClient: QueryClient) {
   const router = useRouter();
   const routerRef = useRef(router);
   routerRef.current = router;
-  const restoredRef = useRef(false);
 
-  const runPending = useCallback(() => {
+  return useCallback(() => {
     const target = takePendingProviderSwitch();
     if (!target) return;
     void switchProvider(
@@ -29,17 +26,4 @@ export function useProviderSwitchRequests(queryClient: QueryClient) {
       createProviderSwitchSteps(queryClient, () => routerRef.current.replace("/")),
     );
   }, [queryClient]);
-
-  useEffect(() => {
-    const onRequest = () => {
-      if (restoredRef.current) runPending();
-    };
-    window.addEventListener(PROVIDER_SWITCH_REQUESTED_EVENT, onRequest);
-    return () => window.removeEventListener(PROVIDER_SWITCH_REQUESTED_EVENT, onRequest);
-  }, [runPending]);
-
-  return useCallback(() => {
-    restoredRef.current = true;
-    runPending();
-  }, [runPending]);
 }

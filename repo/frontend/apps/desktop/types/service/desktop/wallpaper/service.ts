@@ -3,7 +3,7 @@ import type {
   DesktopPlaybackWallpaperModel,
   DesktopPlaybackWallpaperPreferences,
   DesktopPlaybackWallpaperPreferencesUpdate,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 import type { DesktopPlaybackWallpaperPreferencesRepository } from "@/types/service/desktop/wallpaper/preferences";
 import type { DesktopPlaybackWallpaperSettledStatus } from "@/types/service/desktop/wallpaper/stateMachine";
 export type DesktopPlaybackWallpaperReconcileReason = "configure" | "initialize" | "retry";

@@ -9,7 +9,7 @@ import { Button } from "@scopify/ui/shadcn/components/button";
 import { ChevronRight } from "lucide-react";
 import Link from "@/components/shared/AppLink";
 
-import type { DesktopProxyMode } from "@scopify/desktop-contract";
+import type { DesktopProxyMode } from "@shared/contract";
 import type { NetworkSettingsTabProps } from "@/types/settings/components";
 import { useTranslation } from "react-i18next";
 

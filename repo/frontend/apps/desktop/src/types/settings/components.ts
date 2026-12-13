@@ -9,7 +9,7 @@ import type {
   McpClientConfiguration,
   McpConnectionTestResult,
   McpStatus,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 import type {
   DesktopSettingsChangeHandler,
   SettingsConfig,
@@ -116,7 +116,6 @@ export interface BuiltinBackendRowsProps {
 /** One platform's backend card: built-in Desktop API, or a custom address when one is offered. */
 export interface BackendSourceCardProps {
   platform: BackendPlatform;
-  /** `null` outside Desktop, where only the custom address exists. */
   desktopConfig: DesktopHostConfig | null;
   backendStatus: DesktopBackendStatus | null;
   onDesktopChange: DesktopSettingsChangeHandler;
@@ -128,7 +127,6 @@ export interface BackendSourceCardProps {
 
 export interface SaveConfirmModalProps {
   isSaving: boolean;
-  isWeb?: boolean;
   onClose: () => void;
   onConfirm: () => void;
   open: boolean;

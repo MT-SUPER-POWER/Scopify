@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { app, BrowserWindow, ipcMain, screen } from "electron";
-import type { DesktopPlaybackWallpaperModel } from "@scopify/desktop-contract";
+import type { DesktopPlaybackWallpaperModel } from "@shared/contract";
 import type { NativeWallpaperModule } from "../types/nativeWallpaper";
 import { parseDesktopPlaybackWallpaperPreferencesUpdate } from "../types/desktopPlaybackWallpaper";
 import { createElectronDesktopPlaybackWallpaperDriver } from "../electron/main/service/desktop/wallpaper/electronDriver";

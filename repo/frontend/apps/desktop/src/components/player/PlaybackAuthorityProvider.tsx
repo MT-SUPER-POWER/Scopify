@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import type { PlaybackCommand, PlaybackSessionState } from "@scopify/desktop-contract";
+import type { PlaybackCommand, PlaybackSessionState } from "@shared/contract";
 
 import { PlaybackAudioFeaturePublisher } from "@/components/player/PlaybackAudioFeaturePublisher";
 import { PlaybackProjectionProvider } from "@/components/player/PlaybackProjectionProvider";
@@ -180,12 +180,10 @@ export function PlaybackAuthorityProvider({
     subscribe: (listener) => localReplica.subscribe(listener),
   }));
   const [electronTransport] = useState(() =>
-    runtime.isDesktop
-      ? createElectronPlaybackAuthorityTransport<LyricData>({
-          connectionId: DEFAULT_AUTHORITY_CONNECTION_ID,
-          port: runtime.playback,
-        })
-      : null,
+    createElectronPlaybackAuthorityTransport<LyricData>({
+      connectionId: DEFAULT_AUTHORITY_CONNECTION_ID,
+      port: runtime.playback,
+    }),
   );
   const [authorityTransport] = useState(() =>
     createCompositePlaybackAuthorityTransport(localTransport, electronTransport),

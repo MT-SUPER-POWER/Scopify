@@ -1,23 +1,53 @@
-import { createBrowserRuntime } from "./adapters/browser";
 import { createElectronRuntime } from "./adapters/electron";
 import { installRendererConsoleBridge } from "./consoleBridge";
+import type { WebRuntime } from "./types";
 
 export type * from "./types";
 
-/**
- * 供首帧前内联脚本（lib/layout/layoutBootScript.ts）判断是否运行在桌面端的表达式。
- * 桥接发现逻辑只允许出现在本文件，因此以字符串形式导出，而不是在其他模块里直接访问。
- */
-export const DESKTOP_RUNTIME_PROBE_EXPRESSION = "Boolean(window.electronAPI)";
+const NOOP = () => {};
+const SYNC_FALSE_METHODS = new Set([
+  "completeLogin",
+  "navigateMainWindow",
+  "openLoginWindow",
+  "publish",
+  "send",
+]);
 
-/** Composition root: the only Web module allowed to discover the preload bridge. */
-export function createRuntimeForWindow(rendererWindow: Pick<Window, "electronAPI"> | undefined) {
+/** Minimal no-op stub for headless Bun unit tests when `window.electronAPI` is absent. */
+function createHeadlessRuntimeStub(): WebRuntime {
+  const namespace = new Proxy<Record<string, unknown>>(
+    {},
+    {
+      get(_target, prop) {
+        if (typeof prop !== "string" || prop === "then") return undefined;
+        if (prop === "connect" || prop.startsWith("on")) return () => NOOP;
+        if (SYNC_FALSE_METHODS.has(prop)) return () => false;
+        return () => Promise.resolve(null);
+      },
+    },
+  );
+  return new Proxy(
+    { kind: "desktop" },
+    {
+      get(target, prop) {
+        if (prop in target) return target[prop as keyof typeof target];
+        if (typeof prop !== "string" || prop === "then") return undefined;
+        return namespace;
+      },
+    },
+  ) as unknown as WebRuntime;
+}
+
+/** Composition root: the only renderer module allowed to discover the preload bridge. */
+export function createRuntimeForWindow(
+  rendererWindow: Pick<Window, "electronAPI"> | undefined,
+): WebRuntime {
   if (rendererWindow?.electronAPI) {
     const runtime = createElectronRuntime(rendererWindow.electronAPI);
     installRendererConsoleBridge(runtime.logging);
     return runtime;
   }
-  return createBrowserRuntime();
+  return createHeadlessRuntimeStub();
 }
 
 const runtime = createRuntimeForWindow(typeof window === "undefined" ? undefined : window);

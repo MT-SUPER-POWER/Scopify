@@ -28,7 +28,6 @@ export function DynamicIslandSection() {
     runtime.dynamicIsland.getPreferences,
     runtime.dynamicIsland.onPreferencesChanged,
   );
-  if (!runtime.isDesktop) return null;
 
   const preferences = stored ?? DEFAULT_DYNAMIC_ISLAND_PREFERENCES;
   const update = (patch: DynamicIslandPreferencesUpdate) => {

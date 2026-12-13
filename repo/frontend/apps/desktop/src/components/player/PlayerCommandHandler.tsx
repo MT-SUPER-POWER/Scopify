@@ -29,10 +29,7 @@ export function PlayerCommandHandler() {
   useInWindowShortcuts();
   const commands = usePlaybackCommands();
 
-  useEffect(() => {
-    if (!runtime.isDesktop) return;
-    return registerMediaControlCommands(runtime.media, commands);
-  }, [commands]);
+  useEffect(() => registerMediaControlCommands(runtime.media, commands), [commands]);
 
   return null;
 }

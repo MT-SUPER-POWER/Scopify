@@ -1899,7 +1899,6 @@ export default interface Resources {
     "form.verifying": "验证中...";
     "mode.password": "密码";
     "mode.qr": "扫码";
-    "page.backHomeTitle": "返回主页";
     "page.cancelVerification": "取消验证";
     "page.captchaExpired": "验证码已过期，请重新获取";
     "page.invalidCaptchaLength": "请输入 4 位短信验证码";
@@ -2405,7 +2404,6 @@ export default interface Resources {
     "edit.signature": "签名";
     "edit.title": "编辑个人信息";
     "menu.aboutMe": "关于我";
-    "menu.download": "下载桌面端";
     "menu.friends": "好友";
     "menu.listeningReport": "音乐足迹";
     "menu.notifications": "通知";
@@ -2743,7 +2741,6 @@ export default interface Resources {
     "confirm.confirm": "确认";
     "confirm.subtitle.instant": "确认保存更改？所有设置会立即生效。";
     "confirm.subtitle.restart": "标记为“需要重启”的设置会在重启应用后完全生效，其余设置会立即生效。";
-    "confirm.subtitle.web": "网络设置会在页面刷新后完全生效，其余设置会立即生效。";
     "confirm.title": "确认保存";
     "desktopLyrics.alwaysOnTop.label": "保持窗口置顶";
     "desktopLyrics.alwaysOnTop.sublabel": "使桌面歌词窗口始终悬浮在其他应用程序窗口上方。";

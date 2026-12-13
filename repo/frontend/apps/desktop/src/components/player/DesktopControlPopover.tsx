@@ -16,7 +16,6 @@ import { PLAYBAR_POPOVER_PLACEMENT } from "@/constants/playerBar";
 import { useDesktopPlaybackWallpaperController } from "@/hooks/desktopWallpaper/useDesktopPlaybackWallpaperController";
 import { useDesktopSubtitleControlSync } from "@/hooks/player/useDesktopSubtitleControlSync";
 import { getDesktopPlaybackWallpaperToggleUpdate } from "@/lib/desktopPlaybackWallpaper/toggle";
-import { runtime } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import { useAppearanceStore } from "@/store/module/appearance";
 import { useDesktopSubtitleControl } from "@/store/module/desktopSubtitleControl";
@@ -30,7 +29,6 @@ export function DesktopControlPopover() {
   const showTranslation = useAppearanceStore((state) => state.lyricsPreview.showTranslation);
   const updateLyricsPreview = useAppearanceStore((state) => state.updateLyricsPreview);
   useDesktopSubtitleControlSync();
-  if (!runtime.isDesktop) return null;
 
   const wallpaperModel = wallpaper.model;
   const wallpaperFaulted = wallpaperModel?.status.state === "faulted";

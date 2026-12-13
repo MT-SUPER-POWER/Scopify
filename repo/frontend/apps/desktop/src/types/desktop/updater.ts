@@ -1,5 +1,1 @@
-export type {
-  AppUpdateState,
-  AppUpdateStatePatch,
-  AppUpdateStatus,
-} from "@scopify/desktop-contract";
+export type { AppUpdateState, AppUpdateStatePatch, AppUpdateStatus } from "@shared/contract";

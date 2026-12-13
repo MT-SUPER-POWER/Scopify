@@ -5,7 +5,7 @@ import {
   isPlaybackTransportControl,
   validatePlaybackCommand,
   validatePlaybackCommandReceipt,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 import { createPlaybackReplica } from "@/lib/playbackProjection/replica";
 import type { PlaybackAuthorityBinding } from "@/types/playback/authority";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { DesktopLyricPreferences } from "@scopify/desktop-contract";
+import type { DesktopLyricPreferences } from "@shared/contract";
 import { useDesktopIconVisibility } from "@/hooks/desktopWallpaper/useDesktopIconVisibility";
 import { runtime } from "@/lib/runtime";
 import { useTranslation } from "react-i18next";
@@ -12,20 +12,18 @@ export function DesktopLyricSection() {
   const desktopIcons = useDesktopIconVisibility();
 
   useEffect(() => {
-    if (runtime.isDesktop) {
-      void runtime.desktopLyrics.getPreferences().then(setPreferences);
+    void runtime.desktopLyrics.getPreferences().then(setPreferences);
 
-      const onFocus = () => {
-        void runtime.desktopLyrics.getPreferences().then(setPreferences);
-      };
-      window.addEventListener("focus", onFocus);
-      // 锁定状态也可能在歌词窗口或托盘里被切换。
-      const unsubscribe = runtime.desktopLyrics.onPreferencesChanged(setPreferences);
-      return () => {
-        window.removeEventListener("focus", onFocus);
-        unsubscribe();
-      };
-    }
+    const onFocus = () => {
+      void runtime.desktopLyrics.getPreferences().then(setPreferences);
+    };
+    window.addEventListener("focus", onFocus);
+    // 锁定状态也可能在歌词窗口或托盘里被切换。
+    const unsubscribe = runtime.desktopLyrics.onPreferencesChanged(setPreferences);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      unsubscribe();
+    };
   }, []);
 
   const handleToggleOpen = async () => {
@@ -51,8 +49,6 @@ export function DesktopLyricSection() {
     const isCurrentlyHidden = desktopIcons.state?.visible === false;
     await desktopIcons.setVisible(isCurrentlyHidden);
   };
-
-  if (!runtime.isDesktop) return null;
 
   const isDesktopIconsHidden = desktopIcons.state?.visible === false;
 

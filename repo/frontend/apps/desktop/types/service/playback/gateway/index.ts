@@ -1,8 +1,4 @@
-import type {
-  PlaybackCommand,
-  PlaybackCommandReceipt,
-  PlaybackProjection,
-} from "@scopify/desktop-contract";
+import type { PlaybackCommand, PlaybackCommandReceipt, PlaybackProjection } from "@shared/contract";
 export type WithoutCommandId<TCommand extends PlaybackCommand> = TCommand extends unknown
   ? Omit<TCommand, "commandId">
   : never;

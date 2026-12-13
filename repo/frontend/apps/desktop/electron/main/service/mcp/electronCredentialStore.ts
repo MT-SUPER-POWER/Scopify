@@ -19,19 +19,21 @@ export function createElectronMcpCredentialStore(): McpCredentialStore {
   const filePath = join(app.getPath("userData"), CREDENTIAL_FILE_NAME);
   const persistence: McpCredentialPersistence = {
     async load() {
-      assertEncryptionAvailable();
+      await assertEncryptionAvailable();
       try {
         const encrypted = await readFile(filePath);
-        return safeStorage.decryptString(encrypted);
+        const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(encrypted);
+        if (shouldReEncrypt) await persistence.save(result);
+        return result;
       } catch (error) {
         if (isMissingFileError(error)) return null;
         throw new Error("Unable to read the protected MCP credential.", { cause: error });
       }
     },
     async save(token) {
-      assertEncryptionAvailable();
+      await assertEncryptionAvailable();
       await mkdir(dirname(filePath), { recursive: true });
-      const encrypted = safeStorage.encryptString(token);
+      const encrypted = await safeStorage.encryptStringAsync(token);
       const temporaryPath = `${filePath}.tmp`;
       await writeFile(temporaryPath, encrypted, { mode: 0o600 });
       await rename(temporaryPath, filePath);
@@ -41,8 +43,8 @@ export function createElectronMcpCredentialStore(): McpCredentialStore {
   return createMcpCredentialStore({ persistence });
 }
 
-function assertEncryptionAvailable() {
-  if (!safeStorage.isEncryptionAvailable()) {
+async function assertEncryptionAvailable() {
+  if (!(await safeStorage.isAsyncEncryptionAvailable())) {
     throw new Error("MCP credentials require an available operating-system encryption service.");
   }
 }

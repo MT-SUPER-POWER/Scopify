@@ -390,15 +390,12 @@ export function SaveConfirmModal({
   onClose,
   onConfirm,
   requiresRestart = false,
-  isWeb = false,
 }: SaveConfirmModalProps) {
   const { t } = useTranslation();
 
-  const subtitle = isWeb
-    ? t("settings.confirm.subtitle.web")
-    : requiresRestart
-      ? t("settings.confirm.subtitle.restart")
-      : t("settings.confirm.subtitle.instant");
+  const subtitle = requiresRestart
+    ? t("settings.confirm.subtitle.restart")
+    : t("settings.confirm.subtitle.instant");
 
   return (
     <AlertDialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>

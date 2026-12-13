@@ -65,7 +65,6 @@ const search = {
 };
 const lattice = { active: false, controller: null as { open(): void; close(): void } | null };
 const desktop = {
-  isDesktop: false,
   dynamicIsland: { toggle: mock(() => {}) },
   window: { reload: mock(() => {}) },
 };
@@ -163,9 +162,6 @@ test("action context reads live state and preserves command behavior", () => {
   expect(search.query).toBe("");
   expect(ui.isSearchOpen).toBe(false);
 
-  execute("toggle-dynamic-island");
-  expect(desktop.dynamicIsland.toggle).not.toHaveBeenCalled();
-  desktop.isDesktop = true;
   execute("toggle-dynamic-island");
   expect(desktop.dynamicIsland.toggle).toHaveBeenCalledTimes(1);
 

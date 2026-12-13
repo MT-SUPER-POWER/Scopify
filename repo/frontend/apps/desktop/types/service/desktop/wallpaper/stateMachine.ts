@@ -1,7 +1,7 @@
 import type {
   DesktopPlaybackWallpaperPreferences,
   DesktopPlaybackWallpaperStatus,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 export type DesktopPlaybackWallpaperSettledStatus = Exclude<
   DesktopPlaybackWallpaperStatus,
   { state: "inactive" } | { state: "starting" }

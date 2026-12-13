@@ -1,10 +1,6 @@
 import { app, type BrowserWindow } from "electron";
 import electronUpdater, { CancellationToken, type NsisUpdater } from "electron-updater";
-import type {
-  AppUpdateState,
-  AppUpdateStatePatch,
-  DesktopHostConfig,
-} from "@scopify/desktop-contract";
+import type { AppUpdateState, AppUpdateStatePatch, DesktopHostConfig } from "@shared/contract";
 import { openExternalLink } from "@main/service/externalLinks";
 import { updaterLog } from "@main/utils/logger";
 import { getReleaseBaseUrl, ReleaseProvider } from "./releaseProvider";

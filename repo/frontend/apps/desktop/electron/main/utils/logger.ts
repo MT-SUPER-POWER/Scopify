@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { app } from "electron";
 import log from "electron-log";
 
-import type { DesktopHostConfig } from "@scopify/desktop-contract";
+import type { DesktopHostConfig } from "@shared/contract";
 import { loadDesktopHostConfig } from "@main/store";
 import { sanitizeLogData } from "@main/utils/logText";
 

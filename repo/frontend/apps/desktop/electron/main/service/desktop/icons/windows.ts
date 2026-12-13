@@ -1,4 +1,4 @@
-import type { DesktopIconVisibilityState } from "@scopify/desktop-contract";
+import type { DesktopIconVisibilityState } from "@shared/contract";
 import { loadNativeWallpaperModule } from "@main/service/desktop/nativeModule";
 
 export function getWindowsDesktopIconVisibility(): Promise<DesktopIconVisibilityState> {

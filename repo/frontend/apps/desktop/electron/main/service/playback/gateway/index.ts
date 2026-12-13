@@ -17,8 +17,8 @@ import type {
   PlaybackCommand,
   PlaybackCommandReceipt,
   PlaybackProjection,
-} from "@scopify/desktop-contract";
-import { validatePlaybackCommand } from "@scopify/desktop-contract";
+} from "@shared/contract";
+import { validatePlaybackCommand } from "@shared/contract";
 
 import type { PlaybackBroker } from "@/types/service/playback/broker";
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { NotificationPreferences } from "@scopify/desktop-contract";
+import type { NotificationPreferences } from "@shared/contract";
 import { toast } from "sonner";
 import { runtime } from "@/lib/runtime";
 import { performNotificationAction } from "@/lib/notifications/actions";

@@ -7,7 +7,7 @@ import type {
   DesktopPlaybackWallpaperModel,
   DesktopPlaybackWallpaperPreferences,
   DesktopPlaybackWallpaperStatus,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 import { cloneDesktopPlaybackWallpaperPreferences } from "@/types/desktopPlaybackWallpaper";
 

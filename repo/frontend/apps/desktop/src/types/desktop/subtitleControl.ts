@@ -1,7 +1,4 @@
-import type {
-  DesktopLyricPreferences,
-  DesktopLyricPreferencesUpdate,
-} from "@scopify/desktop-contract";
+import type { DesktopLyricPreferences, DesktopLyricPreferencesUpdate } from "@shared/contract";
 
 export interface DesktopSubtitleControlStore {
   open: boolean;

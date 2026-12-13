@@ -1,4 +1,4 @@
-import type { NotificationSocialTarget } from "@scopify/desktop-contract";
+import type { NotificationSocialTarget } from "@shared/contract";
 import type { NotificationListItem } from "@/types/notifications/model";
 
 export function socialNotificationHref(target?: NotificationSocialTarget): string | undefined {

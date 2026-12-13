@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import type { PlaybackProjection } from "@scopify/desktop-contract";
+import type { PlaybackProjection } from "@shared/contract";
 import type { Line } from "@/components/lyrics/folia/src/types";
 import type { PlaybackProjectionExternalStore } from "@/types/playback/transport";
 import {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { DesktopPlaybackWallpaperModel } from "@scopify/desktop-contract";
+import type { DesktopPlaybackWallpaperModel } from "@shared/contract";
 
 import { shouldRenderDesktopPlaybackWallpaper } from "@/lib/desktopPlaybackWallpaper/presentation";
 import { runtime } from "@/lib/runtime";

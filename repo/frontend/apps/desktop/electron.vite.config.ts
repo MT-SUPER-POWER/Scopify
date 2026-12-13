@@ -69,6 +69,7 @@ export default defineConfig(({ command }) => {
         alias: {
           "@": root,
           "@main": resolve(root, "electron/main"),
+          "@shared": resolve(root, "shared"),
         },
       },
       build: {
@@ -99,6 +100,11 @@ export default defineConfig(({ command }) => {
       },
     },
     preload: {
+      resolve: {
+        alias: {
+          "@shared": resolve(root, "shared"),
+        },
+      },
       build: {
         externalizeDeps: false,
         outDir: runtimeOutDir,
@@ -130,6 +136,7 @@ export default defineConfig(({ command }) => {
       resolve: {
         alias: {
           "@": resolve(root, "src"),
+          "@shared": resolve(root, "shared"),
           "@components": resolve(root, "src/components"),
           "@store": resolve(root, "src/store"),
           "@app-types": resolve(root, "src/types"),

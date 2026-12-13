@@ -3,10 +3,14 @@ import type { StartupCommand, StartupFrame } from "@/types/core/startup";
 // Keep a stalled renderer or a failed worker from holding the window behind a permanent mask.
 const STARTUP_TIMEOUT_MS = 12_000;
 const REVEAL_TIMEOUT_MS = 2_000;
+const MIN_FOREGROUND_MS = 1_250;
 
 async function mountStartupOverlay(root: HTMLElement, layer: HTMLElement) {
   let worker: Worker | undefined;
   let frame = 0;
+  let ready = false;
+  let paintedAt: number | undefined;
+  let revealTimer: number | undefined;
   let deadline = window.setTimeout(dispose, 60_000);
   const observer = new MutationObserver(checkSurface);
   layer.toggleAttribute("data-mounted", true);
@@ -18,9 +22,13 @@ async function mountStartupOverlay(root: HTMLElement, layer: HTMLElement) {
 
   function dispose() {
     window.clearTimeout(deadline);
+    window.clearTimeout(revealTimer);
     window.cancelAnimationFrame(frame);
     window.removeEventListener("load", armDeadline);
     window.removeEventListener("pagehide", dispose);
+    window.removeEventListener("focus", scheduleReveal);
+    window.removeEventListener("blur", scheduleReveal);
+    document.removeEventListener("visibilitychange", scheduleReveal);
     observer.disconnect();
     worker?.terminate();
     worker = undefined;
@@ -28,15 +36,37 @@ async function mountStartupOverlay(root: HTMLElement, layer: HTMLElement) {
   }
 
   function reveal() {
-    if (!worker) {
-      dispose();
-      return;
-    }
-    window.removeEventListener("load", armDeadline);
+    if (!worker || !document.hasFocus() || document.hidden) return;
     window.clearTimeout(deadline);
     deadline = window.setTimeout(dispose, REVEAL_TIMEOUT_MS);
     layer.toggleAttribute("data-revealing", true);
     worker.postMessage({ type: "reveal" } satisfies StartupCommand);
+  }
+
+  // Electron paints hidden windows by default. Count only time a focused window shows real dots.
+  function scheduleReveal() {
+    if (layer.hasAttribute("data-revealing")) return;
+    window.clearTimeout(revealTimer);
+    if (!layer.hasAttribute("data-painted") || document.hidden || !document.hasFocus()) {
+      paintedAt = undefined;
+      return;
+    }
+    paintedAt ??= performance.now();
+    if (!ready) return;
+    const remaining = Math.max(0, MIN_FOREGROUND_MS - (performance.now() - paintedAt));
+    revealTimer = window.setTimeout(reveal, remaining);
+  }
+
+  function onLayoutReady() {
+    ready = true;
+    if (!worker) return dispose();
+    window.removeEventListener("load", armDeadline);
+    window.clearTimeout(deadline);
+    // Keep the mask while waiting for foreground focus, but never wait indefinitely on a worker.
+    if (!layer.hasAttribute("data-painted")) {
+      deadline = window.setTimeout(dispose, REVEAL_TIMEOUT_MS);
+    }
+    scheduleReveal();
   }
 
   function checkSurface() {
@@ -48,7 +78,7 @@ async function mountStartupOverlay(root: HTMLElement, layer: HTMLElement) {
     if (frame || !root.querySelector("[data-startup-ready]")) return;
     // Let the first hydrated panel layout paint before opening the centre of the mask.
     frame = window.requestAnimationFrame(() => {
-      frame = window.requestAnimationFrame(reveal);
+      frame = window.requestAnimationFrame(onLayoutReady);
     });
   }
 
@@ -78,7 +108,7 @@ async function mountStartupOverlay(root: HTMLElement, layer: HTMLElement) {
     worker = undefined;
     canvas.remove();
     layer.removeAttribute("data-painted");
-    if (layer.hasAttribute("data-revealing")) dispose();
+    if (ready) dispose();
   }
 
   try {
@@ -86,9 +116,14 @@ async function mountStartupOverlay(root: HTMLElement, layer: HTMLElement) {
     canvas.height = window.innerHeight;
     const surface = canvas.transferControlToOffscreen();
     worker = new Worker(new URL("./startup.worker.ts", import.meta.url), { type: "module" });
+    window.addEventListener("focus", scheduleReveal);
+    window.addEventListener("blur", scheduleReveal);
+    document.addEventListener("visibilitychange", scheduleReveal);
     worker.onmessage = ({ data }: MessageEvent<StartupFrame>) => {
-      if (data === "painted") layer.toggleAttribute("data-painted", true);
-      else dispose();
+      if (data === "finished") return dispose();
+      if (ready) window.clearTimeout(deadline);
+      layer.toggleAttribute("data-painted", true);
+      scheduleReveal();
     };
     worker.onerror = fallback;
     worker.onmessageerror = fallback;

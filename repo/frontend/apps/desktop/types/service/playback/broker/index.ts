@@ -1,4 +1,4 @@
-import type { PlaybackBootstrap } from "@scopify/desktop-contract";
+import type { PlaybackBootstrap } from "@shared/contract";
 import type { PlaybackBrokerPort } from "@/types/service/playback/broker/port";
 export type PlaybackBrokerRejectionReason =
   | "authority-id-mismatch"

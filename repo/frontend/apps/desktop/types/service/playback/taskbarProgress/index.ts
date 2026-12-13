@@ -1,4 +1,4 @@
-import type { PlaybackClockAnchor } from "@scopify/desktop-contract";
+import type { PlaybackClockAnchor } from "@shared/contract";
 
 import type { PlaybackGateway } from "@/types/service/playback/gateway";
 

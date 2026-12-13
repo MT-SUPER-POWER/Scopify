@@ -19,16 +19,14 @@ let cachedDeviceName: string | null = null;
 
 export async function resolveLocalDeviceName(): Promise<string> {
   if (cachedDeviceName) return cachedDeviceName;
-  if (runtime.isDesktop) {
-    try {
-      const hostname = await runtime.app.getHostname();
-      if (hostname?.trim()) {
-        cachedDeviceName = hostname.trim();
-        return cachedDeviceName;
-      }
-    } catch {
-      /* Storage can be unavailable. */
+  try {
+    const hostname = await runtime.app.getHostname();
+    if (hostname?.trim()) {
+      cachedDeviceName = hostname.trim();
+      return cachedDeviceName;
     }
+  } catch {
+    /* Storage can be unavailable. */
   }
   if (typeof window !== "undefined") {
     try {
@@ -38,7 +36,7 @@ export async function resolveLocalDeviceName(): Promise<string> {
       /* Storage can be unavailable. */
     }
   }
-  return `${runtime.isDesktop ? "Scopify" : "Scopify Web"} · ${getClientPlatform().name}`;
+  return `Scopify · ${getClientPlatform().name}`;
 }
 
 if (typeof window !== "undefined") {
@@ -55,7 +53,7 @@ export function getLocalDeviceName() {
       /* Storage can be unavailable. */
     }
   }
-  return `${runtime.isDesktop ? "Scopify" : "Scopify Web"} · ${getClientPlatform().name}`;
+  return `Scopify · ${getClientPlatform().name}`;
 }
 
 export function rememberDeviceName(name: string, backend = getNeteaseBaseUrl()) {

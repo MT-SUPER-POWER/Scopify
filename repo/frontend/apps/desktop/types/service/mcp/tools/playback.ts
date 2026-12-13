@@ -1,5 +1,5 @@
-import type { PlaybackCommandReceipt, PlaybackProjection } from "@scopify/desktop-contract";
-import type { McpCapability } from "@scopify/desktop-contract";
+import type { PlaybackCommandReceipt, PlaybackProjection } from "@shared/contract";
+import type { McpCapability } from "@shared/contract";
 export interface McpPlaybackStatus {
   available: boolean;
   canControl: boolean;

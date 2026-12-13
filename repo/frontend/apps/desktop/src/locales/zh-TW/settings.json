@@ -208,7 +208,6 @@
   "save": "儲存變更",
   "discard": "放棄變更",
   "confirm.title": "確認儲存",
-  "confirm.subtitle.web": "網路設定會在重新整理頁面後完全生效，其餘設定會立即生效。",
   "confirm.subtitle.restart": "標記為「需要重啟」的設定會在重啟應用後完全生效，其餘設定會立即生效。",
   "confirm.subtitle.instant": "確認儲存變更？所有設定會立即生效。",
   "confirm.confirm": "確認",

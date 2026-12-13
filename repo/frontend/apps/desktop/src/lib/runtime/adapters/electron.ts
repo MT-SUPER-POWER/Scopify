@@ -1,4 +1,4 @@
-import type { DesktopBridge, DesktopHostConfig } from "@scopify/desktop-contract";
+import type { DesktopBridge, DesktopHostConfig } from "@shared/contract";
 
 import type { LyricData } from "@/types/lyrics/model";
 
@@ -157,7 +157,6 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
       showController: () => bridge.showDesktopPlaybackController(),
       toggleController: () => bridge.toggleDesktopPlaybackController(),
     },
-    isDesktop: true,
     kind: "desktop",
     logging: {
       getDirectory: () => bridge.getLogDirectory(),

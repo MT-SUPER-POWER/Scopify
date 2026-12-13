@@ -5,7 +5,7 @@ import {
   type PlaybackQuality,
   type SourceResolution,
   type TrackLocator,
-} from "@scopify/playback-core";
+} from "@/lib/playback-core";
 
 import { getSongUrlWithQuality, UI_QUALITY_TO_LEVEL } from "@/lib/providers/netease/api/music";
 import {

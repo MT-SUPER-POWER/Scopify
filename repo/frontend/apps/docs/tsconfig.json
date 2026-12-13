@@ -21,6 +21,7 @@
       "@/types/i18n/model": ["./types/folia-i18n.ts"],
       "@/components/lyrics/folia/src/*": ["../desktop/src/components/lyrics/folia/src/*"],
       "@/*": ["./*", "../desktop/src/*"],
+      "@shared/*": ["../desktop/shared/*"],
       "@folia/*": ["../desktop/src/components/lyrics/folia/src/*"],
       "@scopify/ui": ["../../packages/ui/src"],
       "@scopify/ui/*": ["../../packages/ui/src/*"]

@@ -1,6 +1,6 @@
 import { MonitorOff, MonitorUp } from "lucide-react";
 
-import type { DesktopPlaybackWallpaperModel } from "@scopify/desktop-contract";
+import type { DesktopPlaybackWallpaperModel } from "@shared/contract";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@scopify/ui/shadcn/components/tooltip";
 import { cn } from "@/lib/utils";

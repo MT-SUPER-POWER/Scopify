@@ -20,6 +20,11 @@ const modules: NativeModuleDefinition[] = [
     enabled: process.platform === "win32",
   },
   {
+    name: "media-ctrl",
+    script: "scripts/native/media-ctrl.ts",
+    enabled: process.platform === "win32" || process.platform === "darwin",
+  },
+  {
     name: "wallpaper-helper",
     script: "scripts/native/wallpaper-helper.ts",
     enabled: process.platform === "win32" || process.platform === "darwin",

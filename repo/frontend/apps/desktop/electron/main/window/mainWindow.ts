@@ -14,6 +14,19 @@ const DEFAULT_WINDOW_SIZE = { height: 900, width: 1600 } as const;
 export const MAIN_WINDOW_TITLE_BAR_HEIGHT = 56;
 const renderingPolicies = new WeakMap<BrowserWindow, MainWindowRenderingPolicy>();
 
+/** Windows can leave a newly shown window behind the terminal that launched Electron. */
+export function presentMainWindowOnStartup(window: BrowserWindow) {
+  const lift = process.platform === "win32" && !window.isAlwaysOnTop();
+  if (lift) window.setAlwaysOnTop(true);
+  try {
+    if (process.platform === "darwin") app.focus({ steal: true });
+    window.show();
+    window.focus();
+  } finally {
+    if (lift && !window.isDestroyed()) window.setAlwaysOnTop(false);
+  }
+}
+
 /** Create the main window and keep all BrowserWindow-specific policy local to this module. */
 export function createMainWindow(options: MainWindowOptions) {
   const { workAreaSize } = screen.getPrimaryDisplay();

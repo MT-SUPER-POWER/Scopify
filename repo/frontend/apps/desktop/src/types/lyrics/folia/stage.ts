@@ -25,7 +25,7 @@ import type { LyricVisualizerMode } from "@/types/lyrics/model";
 import type { FoliaStageAssets } from "@/types/lyrics/folia/assets";
 import type { SubtitleOverlayLayout } from "@/types/lyrics/folia/subtitleTrack";
 import type { PlaybackPresentationTrack } from "@/types/playback/projection";
-import type { DesktopPlaybackWallpaperLayers } from "@scopify/desktop-contract";
+import type { DesktopPlaybackWallpaperLayers } from "@shared/contract";
 import type { FoliaStageTheme, FoliaThemeVariant } from "@scopify/ui/folia";
 
 export type { FoliaStageTheme, FoliaThemeColors, FoliaThemeVariant } from "@scopify/ui/folia";

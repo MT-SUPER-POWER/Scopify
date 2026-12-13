@@ -1,7 +1,7 @@
 import type { BrowserWindow, Point, Rectangle, Tray } from "electron";
 import type { DesktopPlaybackWallpaperService } from "@/types/service/desktop/wallpaper/service";
 import type { PlaybackGateway } from "@/types/service/playback/gateway";
-import type { PlaybackClockAnchor } from "@scopify/desktop-contract";
+import type { PlaybackClockAnchor } from "@shared/contract";
 
 export interface TrayOptions {
   onMainWindowRequested?(): Promise<void> | void;

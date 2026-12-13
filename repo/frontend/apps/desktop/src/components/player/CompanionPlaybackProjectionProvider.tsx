@@ -27,7 +27,7 @@ export function CompanionPlaybackProjectionProvider({ children }: { children: Re
 
   useEffect(() => {
     source.replaceSource(fallbackReplica);
-    if (!isCompanionRoute || !runtime.isDesktop) return;
+    if (!isCompanionRoute) return;
 
     const transport = createElectronPlaybackReplicaTransport<LyricData>({
       clock: systemPlaybackClock,

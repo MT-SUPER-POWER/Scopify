@@ -3,7 +3,7 @@ import type {
   NotificationPreferences,
   NotificationSnapshot,
   NotificationSource,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 export type NotificationFilter =
   "all" | "comments" | "mentions" | "notices" | "reports" | "updates";

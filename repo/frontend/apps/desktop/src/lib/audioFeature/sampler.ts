@@ -1,7 +1,4 @@
-import {
-  AUDIO_FEATURE_PROTOCOL_VERSION,
-  type AudioFeatureFrameV1,
-} from "@scopify/desktop-contract";
+import { AUDIO_FEATURE_PROTOCOL_VERSION, type AudioFeatureFrameV1 } from "@shared/contract";
 
 import { createAudioFeatureStream } from "@/lib/audioFeature/stream";
 import type {

@@ -1,7 +1,7 @@
 import type {
   DesktopPlaybackWallpaperPreferences,
   DesktopPlaybackWallpaperPreferencesUpdate,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 export function getDesktopPlaybackWallpaperToggleUpdate(
   preferences: DesktopPlaybackWallpaperPreferences,

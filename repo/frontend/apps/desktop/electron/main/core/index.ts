@@ -21,7 +21,11 @@ import { applyElectronProxy } from "@main/utils/proxy";
 import { startProcessMemoryMonitor } from "@main/utils/processMemory";
 import { registerLoggingIpc } from "@main/ipc/logging";
 import { disposeAppCloseWindow } from "@main/window/appCloseWindow";
-import { createMainWindow, notifyMainWindowVisibility } from "@main/window/mainWindow";
+import {
+  createMainWindow,
+  notifyMainWindowVisibility,
+  presentMainWindowOnStartup,
+} from "@main/window/mainWindow";
 import { scheduleStartupUpdateCheck } from "@main/service/updates";
 import { createWindowServiceHost } from "./serviceHost";
 import { createApplicationShutdown } from "./shutdown";
@@ -131,8 +135,8 @@ async function releaseMainWindow(window: BrowserWindow) {
   });
   if (quitting || window.isDestroyed() || window !== mainWindow) return;
   // The normal show event publishes visibility. The wallpaper driver owns its own window state.
-  if (!services.isWallpaperActive() && !window.isVisible()) window.show();
-  else notifyMainWindowVisibility(window);
+  if (services.isWallpaperActive() || window.isMinimized()) notifyMainWindowVisibility(window);
+  else presentMainWindowOnStartup(window);
   stopProcessMemoryMonitor ??= startProcessMemoryMonitor(() => mainWindow);
 }
 

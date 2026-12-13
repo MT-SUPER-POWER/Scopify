@@ -1,4 +1,4 @@
-import type { AudioEngineAdapter, SourceResolution } from "@scopify/playback-core";
+import type { AudioEngineAdapter, SourceResolution } from "@/lib/playback-core";
 
 import type { ImmerseType, MusicQualityLevel, SongUrlOptions } from "@/types/song/api";
 import type { PlaybackAuthorityMediaEvent, PlaybackMediaSample } from "@/types/playback/mediaPort";

@@ -1,4 +1,4 @@
-import type { DesktopBackendConfig, DesktopBackendStatus } from "@scopify/desktop-contract";
+import type { DesktopBackendConfig, DesktopBackendStatus } from "@shared/contract";
 export interface BackendProbeResult {
   occupied: boolean;
   reachable: boolean;

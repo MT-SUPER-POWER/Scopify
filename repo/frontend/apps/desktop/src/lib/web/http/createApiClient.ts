@@ -1,6 +1,5 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
 
-import { runtime } from "@/lib/runtime";
 import type { RuntimeBackend } from "@/lib/runtime/types";
 import type { ApiRequestConfig } from "@/types/network/model";
 import { webConfigSchema, type BackendPlatform, type WebConfig } from "@/types/settings/config";
@@ -147,10 +146,7 @@ function createBaseUrlSource(platform: BackendPlatform, desktopBackend?: Runtime
 export function createApiClient<C extends ApiRequestConfig>(
   options: ApiClientOptions<C>,
 ): ApiClient<C> {
-  const getBaseUrl = createBaseUrlSource(
-    options.platform,
-    runtime.isDesktop ? options.desktopBackend : undefined,
-  );
+  const getBaseUrl = createBaseUrlSource(options.platform, options.desktopBackend);
 
   const instance = axios.create({
     baseURL: getBaseUrl(),

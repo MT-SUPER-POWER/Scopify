@@ -3,9 +3,9 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { __iconNotificationPath } from "@main/constants";
 import { coreLog } from "@main/utils/logger";
-import { createNotificationEngine, notificationCopy } from "@scopify/notification-core";
+import { createNotificationEngine, notificationCopy } from "@shared/notifications";
 import type { DesktopNotificationOptions } from "@/types/notifications";
-import type { NotificationSession } from "@scopify/desktop-contract";
+import type { NotificationSession } from "@shared/contract";
 
 let resetSession: (() => Promise<void>) | null = null;
 export function clearNotificationSession() {

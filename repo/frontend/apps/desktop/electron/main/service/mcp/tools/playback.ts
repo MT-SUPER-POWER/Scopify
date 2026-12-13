@@ -14,9 +14,9 @@ export type {
   McpPlaybackReadResult,
   McpPlaybackToolFacade,
 } from "@/types/service/mcp/tools/playback";
-import type { PlaybackCommandReceipt, PlaybackTrack } from "@scopify/desktop-contract";
+import type { PlaybackCommandReceipt, PlaybackTrack } from "@shared/contract";
 
-import type { McpCapability } from "@scopify/desktop-contract";
+import type { McpCapability } from "@shared/contract";
 import type { PlaybackGateway } from "@/types/service/playback/gateway";
 
 import type { McpAuthorization } from "@/types/service/mcp/authorization";

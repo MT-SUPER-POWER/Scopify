@@ -6,7 +6,6 @@ import { useDesktopSubtitleControl } from "@/store/module/desktopSubtitleControl
 export function useDesktopSubtitleControlSync() {
   const refresh = useDesktopSubtitleControl((state) => state.refresh);
   useEffect(() => {
-    if (!runtime.isDesktop) return;
     const sync = () => {
       void refresh();
       void useAppearanceStore.persist.rehydrate();

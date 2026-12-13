@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNotificationPreferences } from "@/hooks/notifications/useNotificationPreferences";
-import { runtime } from "@/lib/runtime";
 import { useTranslation } from "react-i18next";
 
 import { NotificationSubscriptions } from "./NotificationSubscriptions";
@@ -57,7 +56,6 @@ export function NotificationSettingsTab() {
         onClose={() => setIsModalOpen(false)}
         onConfirm={() => void handleConfirmSave()}
         requiresRestart={false}
-        isWeb={!runtime.isDesktop}
       />
     </div>
   );

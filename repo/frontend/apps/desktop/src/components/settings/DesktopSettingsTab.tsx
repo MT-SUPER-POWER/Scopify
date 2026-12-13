@@ -11,7 +11,7 @@ import { runtime } from "@/lib/runtime";
 import { useTranslation } from "react-i18next";
 
 import { useLogDirectory } from "@/hooks/settings/useLogDirectory";
-import type { DesktopLogLevel } from "@scopify/desktop-contract";
+import type { DesktopLogLevel } from "@shared/contract";
 import type { DesktopSettingsTabProps } from "@/types/settings/components";
 import { AppUpdaterSection } from "./AppUpdaterSection";
 import { DesktopLyricSection } from "./DesktopLyricSection";

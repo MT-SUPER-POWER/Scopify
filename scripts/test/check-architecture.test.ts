@@ -56,7 +56,7 @@ describe("Desktop ownership boundary", () => {
     expect(violations).toHaveLength(4);
   });
 
-  test("allows the versioned Desktop contract and shared desktop host libs", () => {
+  test("allows shared desktop modules and desktop host libs from electron", () => {
     const desktopFile = resolve(
       repositoryRoot,
       "repo/frontend/apps/desktop/electron/preload/index.ts",
@@ -66,8 +66,22 @@ describe("Desktop ownership boundary", () => {
         repositoryRoot,
         desktopFile,
         [
-          'import type { DesktopBridge } from "@scopify/desktop-contract";',
+          'import type { DesktopBridge } from "@shared/contract";',
+          'import { createNotificationEngine } from "@shared/notifications";',
+          'import { PLAYBACK_PROTOCOL_VERSION } from "../../shared/contract";',
           'import { resolvePackagedAppDirectory } from "../../lib/runtimePaths";',
+        ].join("\n"),
+      ),
+    ).toEqual([]);
+  });
+
+  test("allows shared desktop modules from renderer", () => {
+    expect(
+      findForbiddenWebRuntimeUsage(
+        "repo/frontend/apps/desktop/src/lib/notifications/browser.ts",
+        [
+          'import type { NotificationClient } from "@shared/contract";',
+          'import { createNotificationEngine } from "@shared/notifications";',
         ].join("\n"),
       ),
     ).toEqual([]);

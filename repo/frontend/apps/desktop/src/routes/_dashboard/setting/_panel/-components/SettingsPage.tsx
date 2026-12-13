@@ -4,7 +4,6 @@ import { ShortcutSettings } from "@/components/shortcuts/ShortcutSettings";
 import { SETTINGS_TABS } from "@/constants/settings";
 import { useSettingsState } from "@/hooks/settings/useSettingsState";
 import { useSettingsSectionNavigation } from "@/hooks/settings/useSettingsSectionNavigation";
-import { runtime } from "@/lib/runtime";
 import { parseSettingsTab } from "@/lib/settings/tabs";
 import { useTranslation } from "react-i18next";
 
@@ -51,7 +50,7 @@ const SettingsPage = () => {
       </div>
       <Tabs value={activeTab} onValueChange={handleTabChange} className="flex flex-col">
         <TabsList className="h-auto w-fit max-w-full justify-start gap-1 self-start overflow-x-auto bg-surface-sunken p-1">
-          {SETTINGS_TABS.filter((tab) => tab.id !== "desktop" || runtime.isDesktop).map((tab) => (
+          {SETTINGS_TABS.map((tab) => (
             <TabsTrigger key={tab.id} value={tab.id} className="shrink-0 px-4 py-2">
               {t(tab.labelKey)}
             </TabsTrigger>
@@ -124,7 +123,6 @@ const SettingsPage = () => {
         onClose={() => settings.setIsModalOpen(false)}
         onConfirm={() => void settings.handleConfirmSave()}
         requiresRestart={settings.requiresRestart}
-        isWeb={!runtime.isDesktop}
       />
     </div>
   );

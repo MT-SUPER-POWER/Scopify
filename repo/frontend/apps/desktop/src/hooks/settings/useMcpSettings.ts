@@ -1,9 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type {
-  McpClientConfiguration,
-  McpConnectionTestResult,
-  McpStatus,
-} from "@scopify/desktop-contract";
+import type { McpClientConfiguration, McpConnectionTestResult, McpStatus } from "@shared/contract";
 import { runtime } from "@/lib/runtime";
 
 /**
@@ -27,11 +23,6 @@ export function useMcpSettings(statusRefreshKey = 0) {
   );
 
   const refreshStatus = useCallback(async () => {
-    if (!runtime.isDesktop) {
-      setStatus(null);
-      return null;
-    }
-
     const nextStatus = await runtime.mcp.getStatus();
     setStatus(nextStatus);
     return nextStatus;
@@ -54,7 +45,7 @@ export function useMcpSettings(statusRefreshKey = 0) {
   }, [statusRefreshKey]);
 
   const restart = useCallback(async () => {
-    if (!runtime.isDesktop || isRestarting) return null;
+    if (isRestarting) return null;
 
     setIsRestarting(true);
     try {
@@ -68,7 +59,7 @@ export function useMcpSettings(statusRefreshKey = 0) {
   }, [isRestarting]);
 
   const revealCredential = useCallback(async () => {
-    if (!runtime.isDesktop || isRevealingCredential) return null;
+    if (isRevealingCredential) return null;
 
     setIsRevealingCredential(true);
     try {
@@ -81,7 +72,7 @@ export function useMcpSettings(statusRefreshKey = 0) {
   }, [isRevealingCredential]);
 
   const rotateCredential = useCallback(async () => {
-    if (!runtime.isDesktop || isRotatingCredential) return null;
+    if (isRotatingCredential) return null;
 
     setIsRotatingCredential(true);
     try {
@@ -95,7 +86,7 @@ export function useMcpSettings(statusRefreshKey = 0) {
   }, [isRotatingCredential, refreshStatus]);
 
   const testConnection = useCallback(async () => {
-    if (!runtime.isDesktop || isTestingConnection) return null;
+    if (isTestingConnection) return null;
 
     setIsTestingConnection(true);
     try {

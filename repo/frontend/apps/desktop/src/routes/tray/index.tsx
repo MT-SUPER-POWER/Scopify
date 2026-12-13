@@ -33,7 +33,6 @@ function TrayPage() {
   const { t } = useTranslation();
   const {
     mounted,
-    isDesktop,
     wallpaper,
     playback,
     controllerOpen,
@@ -49,8 +48,6 @@ function TrayPage() {
   if (!mounted) {
     return <div className="size-full" />;
   }
-
-  if (!isDesktop) return null;
 
   return (
     <main data-tray-content className="size-full bg-background">

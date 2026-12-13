@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { useDesktopPlaybackWallpaperController } from "@/hooks/desktopWallpaper/useDesktopPlaybackWallpaperController";
 import { usePlaybackCommands } from "@/hooks/player/usePlaybackCommands";
 import { usePlaybackProjection } from "@/hooks/player/usePlaybackProjection";
@@ -11,10 +10,8 @@ import { useTranslation } from "react-i18next";
 import type { LyricData } from "@/types/lyrics/model";
 
 export function useTrayPanel() {
-  const smartRouter = useSmartRouter();
   const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
-  const isDesktop = runtime.isDesktop;
   const wallpaper = useDesktopPlaybackWallpaperController();
   const playback = usePlaybackProjection<LyricData>();
   const playbackCommands = usePlaybackCommands();
@@ -29,12 +26,10 @@ export function useTrayPanel() {
   const [controllerOpen, setControllerOpen] = useState(false);
 
   useEffect(() => {
-    if (isDesktop) {
-      void runtime.desktopPlaybackWallpaper.isControllerOpen().then((open) => {
-        setControllerOpen(open);
-      });
-    }
-  }, [isDesktop]);
+    void runtime.desktopPlaybackWallpaper.isControllerOpen().then((open) => {
+      setControllerOpen(open);
+    });
+  }, []);
 
   const toggleDesktopPlaybackController = async () => {
     try {
@@ -53,13 +48,6 @@ export function useTrayPanel() {
     }
   };
 
-  // 路由跳转副作用，必须放在所有 Hook 之前
-  useEffect(() => {
-    if (!isDesktop && typeof window !== "undefined") {
-      smartRouter.replace("/");
-    }
-  }, [isDesktop, smartRouter]);
-
   // 水合问题
   useEffect(() => {
     Promise.resolve().then(() => {
@@ -69,7 +57,6 @@ export function useTrayPanel() {
 
   return {
     mounted,
-    isDesktop,
     wallpaper,
     playback,
     controllerOpen,

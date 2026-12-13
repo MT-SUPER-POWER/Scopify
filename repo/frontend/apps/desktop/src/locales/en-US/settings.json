@@ -208,7 +208,6 @@
   "save": "Save Changes",
   "discard": "Discard Changes",
   "confirm.title": "Confirm Changes",
-  "confirm.subtitle.web": "Network settings will take full effect after refreshing the page, while other settings will take effect immediately.",
   "confirm.subtitle.restart": "Settings marked with \"Restart Required\" will take full effect after restarting the application, while other settings will take effect immediately.",
   "confirm.subtitle.instant": "Confirm saving changes? All changes will take effect immediately.",
   "confirm.confirm": "Confirm",

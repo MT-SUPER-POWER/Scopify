@@ -10,7 +10,7 @@ import type {
   DesktopPlaybackControllerLayout,
   DesktopPlaybackWallpaperModel,
   DesktopPlaybackWallpaperPreferences,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 import { parseDesktopPlaybackWallpaperPreferencesUpdate } from "@/types/desktopPlaybackWallpaper";
 import { wallpaperLog } from "@main/utils/logger";

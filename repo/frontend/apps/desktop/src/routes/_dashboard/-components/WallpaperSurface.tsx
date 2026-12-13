@@ -1,6 +1,6 @@
 import dynamic from "@/lib/dynamic";
 import { useEffect } from "react";
-import type { DesktopPlaybackWallpaperModel } from "@scopify/desktop-contract";
+import type { DesktopPlaybackWallpaperModel } from "@shared/contract";
 import { PlaybackMediaRuntimeProvider } from "@/components/player/PlaybackMediaRuntimeProvider";
 
 // The wallpaper renderer brings the entire Folia visualizer graph into the

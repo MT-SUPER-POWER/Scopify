@@ -7,7 +7,6 @@ import {
 } from "@scopify/ui/shadcn/components/select";
 import { useTranslation } from "react-i18next";
 import { useSettingsState } from "@/hooks/settings/useSettingsState";
-import { runtime } from "@/lib/runtime";
 
 import type { BackendPlatform } from "@/types/settings/config";
 import {
@@ -97,7 +96,6 @@ export function BackendSettingsPage() {
         onClose={() => settings.setIsModalOpen(false)}
         onConfirm={() => void settings.handleConfirmSave()}
         requiresRestart={settings.requiresRestart}
-        isWeb={!runtime.isDesktop}
       />
     </div>
   );

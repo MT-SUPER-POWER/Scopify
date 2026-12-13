@@ -2,7 +2,7 @@ import type { BrowserWindow } from "electron";
 import type {
   DesktopPlaybackControllerLayout,
   DesktopPlaybackControllerOpenResult,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 export interface DesktopPlaybackControllerWindowOptions {
   rendererBaseUrl: string;
 }

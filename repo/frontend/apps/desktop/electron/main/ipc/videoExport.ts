@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { dialog, ipcMain, screen, type BrowserWindow } from "electron";
-import type { DesktopVideoExportSaveRequest } from "@scopify/desktop-contract";
+import type { DesktopVideoExportSaveRequest } from "@shared/contract";
 import { resolveVideoExportWindowBounds } from "@main/window/videoExportWindow";
 import { isMainRenderer } from "./sender";
 

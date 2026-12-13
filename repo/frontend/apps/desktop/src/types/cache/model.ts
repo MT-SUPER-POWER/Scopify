@@ -3,9 +3,9 @@ import type {
   CacheScope,
   ClearDesktopCacheRequest,
   DesktopCacheStats,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
-export type { CacheCategory, CacheScope } from "@scopify/desktop-contract";
+export type { CacheCategory, CacheScope } from "@shared/contract";
 
 export type CacheStats = DesktopCacheStats;
 export type CacheClearRequest = ClearDesktopCacheRequest;

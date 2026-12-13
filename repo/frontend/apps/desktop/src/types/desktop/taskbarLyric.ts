@@ -8,7 +8,7 @@ export type {
   TaskbarLyricPosition,
   TaskbarLyricPreferences,
   TaskbarLyricPreferencesUpdate,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 export interface TaskbarLyricItem {
   /** key 变化时整行做上滚切换。 */

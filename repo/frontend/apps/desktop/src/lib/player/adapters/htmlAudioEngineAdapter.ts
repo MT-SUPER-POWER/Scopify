@@ -4,9 +4,9 @@ import type {
   AudioEngineLoadResult,
   AudioEngineSnapshot,
   PlayableSource,
-} from "@scopify/playback-core";
+} from "@/lib/playback-core";
 
-import { PLAYBACK_VOLUME_MAX } from "@scopify/desktop-contract";
+import { PLAYBACK_VOLUME_MAX } from "@shared/contract";
 
 import { isPlaybackSourceCurrent, waitForPlaybackSource } from "@/lib/player/playbackSource";
 import type {

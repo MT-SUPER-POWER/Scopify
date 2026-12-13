@@ -4,7 +4,6 @@ import type { MusicProvider } from "@scopify/music-domain/identity";
 import type { ProviderSwitchSteps } from "@/types/music/provider";
 
 mock.module("@/lib/query/persister", () => ({ queryPersister: {} }));
-mock.module("@/lib/runtime", () => ({ runtime: { isDesktop: false } }));
 mock.module("@/store/module/player", () => ({ usePlayerStore: {} }));
 mock.module("@/store/module/provider", () => ({ useActiveProviderStore: {} }));
 

@@ -2,7 +2,6 @@ import {
   Activity,
   Bell,
   ChevronRight,
-  Download,
   Footprints,
   Info,
   LogOut,
@@ -18,7 +17,6 @@ import {
 import { useQqLogout } from "@/hooks/auth/useQqLogout";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
-import { runtime } from "@/lib/runtime";
 import { usePlayerStore, useUserStore } from "@/store";
 import { useFriendsStore } from "@/store/module/friends";
 import { useTranslation } from "react-i18next";
@@ -50,9 +48,7 @@ export function ProfileMenuNavigation({ isLoggedIn }: ProfileMenuNavigationProps
       <DropdownMenuGroup className="px-3 py-2">
         {capabilities.has("messages") && (
           <DropdownMenuItem
-            onSelect={() =>
-              smartRouter.push(runtime.isDesktop ? "/setting?tab=desktop#app-updater" : "/setting")
-            }
+            onSelect={() => smartRouter.push("/setting?tab=desktop#app-updater")}
             className={`${itemClassName} md:hidden`}
           >
             <Bell className={iconClassName} />
@@ -105,18 +101,6 @@ export function ProfileMenuNavigation({ isLoggedIn }: ProfileMenuNavigationProps
           <span>{t("profile.menu.settings")}</span>
           <ChevronRight className={arrowClassName} />
         </DropdownMenuItem>
-        {!runtime.isDesktop && (
-          <DropdownMenuItem
-            onSelect={() =>
-              window.location.assign("https://github.com/MT-SUPER-POWER/Scopify/releases")
-            }
-            className={itemClassName}
-          >
-            <Download className={iconClassName} />
-            <span>{t("profile.menu.download")}</span>
-            <ChevronRight className={arrowClassName} />
-          </DropdownMenuItem>
-        )}
         <DropdownMenuItem onSelect={() => smartRouter.push("/me")} className={itemClassName}>
           <Info className={iconClassName} />
           <span>{t("profile.menu.aboutMe")}</span>

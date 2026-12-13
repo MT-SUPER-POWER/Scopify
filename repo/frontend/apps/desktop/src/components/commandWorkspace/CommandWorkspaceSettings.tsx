@@ -6,7 +6,6 @@ import { useCommandWorkspaceQuickSettings } from "@/hooks/commandWorkspace/useCo
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useShortcutRegistry } from "@/hooks/shortcuts/useShortcutRegistry";
 import { getShortcutBindingLabel } from "@/lib/shortcuts/bindings";
-import { runtime } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import type {
   CommandWorkspaceSettingsItem,
@@ -19,7 +18,6 @@ export function CommandWorkspaceSettings({
   onOpenDynamicIsland,
 }: CommandWorkspaceSettingsProps) {
   const router = useRouter();
-  const [isDesktop, setIsDesktop] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [query, setQuery] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
@@ -31,10 +29,6 @@ export function CommandWorkspaceSettings({
     },
     [router],
   );
-
-  useEffect(() => {
-    setIsDesktop(runtime.isDesktop);
-  }, []);
 
   const items: CommandWorkspaceSettingsItem[] = useMemo(() => {
     const list: CommandWorkspaceSettingsItem[] = [
@@ -62,17 +56,14 @@ export function CommandWorkspaceSettings({
         label: "选择可视化",
         summary: "切换 Folia 歌词演出效果",
       },
-    ];
-
-    if (isDesktop) {
-      list.push({
+      {
         action: onOpenDynamicIsland,
         icon: RectangleEllipsis,
         id: "dynamic-island",
         label: "灵动岛设置",
         summary: "开关、换行动画、大小、翻译、吸附居中、非遮挡与置顶",
-      });
-      list.push({
+      },
+      {
         action: () => {
           navigate("/setting?tab=desktop");
           onClose();
@@ -81,8 +72,8 @@ export function CommandWorkspaceSettings({
         id: "desktop-playback",
         label: "桌面播放",
         summary: "壁纸、图标与桌面播放偏好",
-      });
-    }
+      },
+    ];
 
     return [
       ...quickSettings.map((item) => ({
@@ -94,7 +85,7 @@ export function CommandWorkspaceSettings({
       })),
       ...list,
     ];
-  }, [isDesktop, navigate, onClose, onOpenFolia, onOpenDynamicIsland, quickSettings]);
+  }, [navigate, onClose, onOpenFolia, onOpenDynamicIsland, quickSettings]);
 
   const filteredItems = searchCommands(items, (item) => item, query).map((hit) => hit.item);
 

@@ -51,7 +51,7 @@ cpSync(publicSource, publicDestination, { recursive: true });
 const nativeDestination = resolve(packagedAppRoot, "native");
 mkdirSync(nativeDestination, { recursive: true });
 
-const nativeModules = ["audio-engine", "taskbar-lyric", "wallpaper-helper"];
+const nativeModules = ["audio-engine", "media-ctrl", "taskbar-lyric", "wallpaper-helper"];
 for (const mod of nativeModules) {
   const modSourceDir = resolve(desktopRoot, "native", mod);
   if (!existsSync(modSourceDir)) continue;

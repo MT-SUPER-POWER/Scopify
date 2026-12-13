@@ -12,7 +12,7 @@ export const useDesktopSubtitleControl = create<DesktopSubtitleControlStore>((se
     if (open) void get().refresh();
   },
   refresh: async () => {
-    if (!runtime.isDesktop || get().busy) return;
+    if (get().busy) return;
     const previousPreferences = get().preferences;
     try {
       const preferences = await runtime.desktopLyrics.getPreferences();
@@ -23,7 +23,7 @@ export const useDesktopSubtitleControl = create<DesktopSubtitleControlStore>((se
     }
   },
   toggle: async () => {
-    if (!runtime.isDesktop || get().busy) return;
+    if (get().busy) return;
     set({ busy: true, failed: false });
     try {
       const enabled = await runtime.desktopLyrics.toggle();
@@ -38,7 +38,7 @@ export const useDesktopSubtitleControl = create<DesktopSubtitleControlStore>((se
     }
   },
   close: async () => {
-    if (!runtime.isDesktop || get().busy) return;
+    if (get().busy) return;
     set({ busy: true, failed: false });
     try {
       if (!(await runtime.desktopLyrics.close())) throw new Error("Desktop lyric close failed");
@@ -49,7 +49,7 @@ export const useDesktopSubtitleControl = create<DesktopSubtitleControlStore>((se
     }
   },
   configure: async (patch) => {
-    if (!runtime.isDesktop || get().busy) return;
+    if (get().busy) return;
     set({ busy: true, failed: false });
     try {
       const preferences = await runtime.desktopLyrics.updatePreferences(patch);

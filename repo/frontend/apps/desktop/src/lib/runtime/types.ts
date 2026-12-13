@@ -23,7 +23,7 @@ import type {
   PlaybackTransportPayload,
   PlaybackTransportRole,
   RendererLogEvent,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 import type {
   DesktopLyricCommand,
@@ -47,7 +47,7 @@ import type { LyricData } from "@/types/lyrics/model";
 import type { CachePreferences } from "@/types/cache/model";
 
 export type RuntimeUnsubscribe = () => void;
-export type RuntimeKind = "browser" | "desktop";
+export type RuntimeKind = "desktop";
 export type MediaControlCommand = "next" | "prev" | "toggle-play";
 export type AppCloseAction = "exit" | "minimize" | "cancel";
 
@@ -230,7 +230,7 @@ export interface RuntimeUpdates {
 }
 
 export interface RuntimeWindowControls {
-  /** System-reported refresh rate of the current desktop display; null in a browser. */
+  /** System-reported refresh rate of the current desktop display. */
   getDisplayRefreshRate(): Promise<number | null>;
   /** 隐藏到系统托盘。 */
   minimize(): void;
@@ -240,7 +240,7 @@ export interface RuntimeWindowControls {
   onFullscreenChanged(callback: (isFullscreen: boolean) => void): RuntimeUnsubscribe;
   onVisibilityChanged(callback: (isVisible: boolean) => void): RuntimeUnsubscribe;
   setFullscreen(fullscreen: boolean): Promise<void>;
-  /** 桌面端顶栏内系统窗口按钮的图标颜色；Web 端无系统按钮，为空操作。 */
+  /** 桌面端顶栏内系统窗口按钮的图标颜色。 */
   setTitleBarSymbolColor(color: string): void;
   toggleDeveloperTools(): Promise<boolean>;
 }
@@ -254,16 +254,16 @@ export interface RuntimeVideoExport {
 }
 
 /**
- * The sole seam between renderer behaviour and its Browser/Electron hosts.
+ * The sole seam between renderer behaviour and the Electron host.
  * Callers depend on these intent-level modules, never on the preload bridge.
  */
 export interface WebRuntime {
-  readonly notifications: import("@scopify/desktop-contract").NotificationClient;
+  readonly notifications: import("@shared/contract").NotificationClient;
   readonly app: RuntimeAppLifecycle;
   readonly audioFeature: RuntimeAudioFeature;
   readonly auth: RuntimeAuthentication;
   readonly backend: RuntimeBackend;
-  /** QQ Music API hosted by Desktop; the browser runtime reports it as disabled. */
+  /** QQ Music API hosted by Desktop. */
   readonly qqBackend: RuntimeBackend;
   readonly cache: RuntimeCache;
   readonly config: RuntimeConfiguration;
@@ -272,7 +272,6 @@ export interface WebRuntime {
   readonly desktopLyrics: RuntimeDesktopLyrics;
   readonly desktopPlaybackWallpaper: RuntimeDesktopPlaybackWallpaper;
   readonly dynamicIsland: RuntimeDynamicIsland;
-  readonly isDesktop: boolean;
   readonly kind: RuntimeKind;
   readonly logging: RuntimeLogging;
   readonly mcp: RuntimeMcp;

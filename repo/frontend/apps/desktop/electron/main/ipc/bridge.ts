@@ -1,8 +1,5 @@
 import { app, ipcMain } from "electron";
-import {
-  DESKTOP_BRIDGE_PROTOCOL_VERSION,
-  type DesktopBridgeCapability,
-} from "@scopify/desktop-contract";
+import { DESKTOP_BRIDGE_PROTOCOL_VERSION, type DesktopBridgeCapability } from "@shared/contract";
 
 const CAPABILITIES = [
   "app-lifecycle",

@@ -1,4 +1,4 @@
-import type { NotificationSnapshot } from "@scopify/desktop-contract";
+import type { NotificationSnapshot } from "@shared/contract";
 import type {
   MessageAttachment,
   MessagePeer,

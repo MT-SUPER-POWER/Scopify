@@ -7,7 +7,7 @@ export type {
   DynamicIslandPreferences,
   DynamicIslandPreferencesUpdate,
   DynamicIslandTransition,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 export interface DynamicIslandMetrics {
   rowHeight: number;

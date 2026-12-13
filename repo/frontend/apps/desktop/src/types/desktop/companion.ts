@@ -1,4 +1,4 @@
-import type { PlaybackTrack } from "@scopify/desktop-contract";
+import type { PlaybackTrack } from "@shared/contract";
 import type { Line as FoliaLine } from "@/components/lyrics/folia/src/types";
 
 export interface CompanionWindowDragOptions {

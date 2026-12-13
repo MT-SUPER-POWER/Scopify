@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { app, ipcMain, type BrowserWindow } from "electron";
-import type { DesktopHostConfig } from "@scopify/desktop-contract";
+import type { DesktopHostConfig } from "@shared/contract";
 import type { McpRuntime } from "@main/service/mcp";
 import { loadDesktopHostConfig, saveDesktopHostConfig } from "@main/store";
 import { cleanOldLogs, configureLogging } from "@main/constants";

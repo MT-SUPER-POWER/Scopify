@@ -3,7 +3,7 @@ import type {
   PlaybackCommandReceipt,
   PlaybackProjection,
   PlaybackTrack,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 export interface PlaybackClock {
   nowMs(): number;

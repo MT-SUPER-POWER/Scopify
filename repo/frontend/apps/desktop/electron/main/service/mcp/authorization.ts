@@ -1,6 +1,6 @@
 import type { McpAuthorization } from "@/types/service/mcp/authorization";
 export type { McpAuthorization } from "@/types/service/mcp/authorization";
-import type { McpCapability } from "@scopify/desktop-contract";
+import type { McpCapability } from "@shared/contract";
 
 export function createMcpAuthorization(capabilities: readonly McpCapability[]): McpAuthorization {
   const allowed = new Set(capabilities);

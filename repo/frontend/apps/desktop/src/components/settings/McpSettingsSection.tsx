@@ -1,7 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { useMcpSettings } from "@/hooks/settings/useMcpSettings";
-import { runtime } from "@/lib/runtime";
 import { useTranslation } from "react-i18next";
 
 import type { McpSettingsSectionProps } from "@/types/settings/components";
@@ -36,8 +35,6 @@ export function McpSettingsSection({
     testConnection,
   } = useMcpSettings(statusRefreshKey);
   const isListening = status?.state === "listening";
-
-  if (!runtime.isDesktop) return null;
 
   return (
     <SettingSection title={t("settings.section.mcp")}>

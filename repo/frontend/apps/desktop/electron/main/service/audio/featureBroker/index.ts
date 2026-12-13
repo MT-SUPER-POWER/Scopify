@@ -21,8 +21,8 @@ export type {
   AudioFeatureBrokerOptions,
   AudioFeatureBroker,
 } from "@/types/service/audio/featureBroker";
-import type { AudioFeatureAck, AudioFeatureFrameV1 } from "@scopify/desktop-contract";
-import { isAudioFeatureAck, isAudioFeatureFrame } from "@scopify/desktop-contract";
+import type { AudioFeatureAck, AudioFeatureFrameV1 } from "@shared/contract";
+import { isAudioFeatureAck, isAudioFeatureFrame } from "@shared/contract";
 
 import type { AudioFeatureBrokerPort } from "@/types/service/audio/featureBroker/port";
 

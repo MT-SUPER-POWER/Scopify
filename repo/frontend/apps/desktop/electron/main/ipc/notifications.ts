@@ -1,5 +1,5 @@
 import { ipcMain, type IpcMainInvokeEvent } from "electron";
-import { normalizeNotificationPreferences, object } from "@scopify/notification-core";
+import { normalizeNotificationPreferences, object } from "@shared/notifications";
 import { coreLog } from "@main/utils/logger";
 import type { createDesktopNotifications } from "@main/service/notifications";
 import type { DesktopNotificationOptions } from "@/types/notifications";

@@ -31,7 +31,6 @@ export function TaskbarLyricSection() {
     runtime.taskbarLyric.getPreferences,
     runtime.taskbarLyric.onPreferencesChanged,
   );
-  if (!runtime.isDesktop) return null;
 
   if (stored?.supported === false) {
     return (

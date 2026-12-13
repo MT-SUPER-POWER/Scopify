@@ -10,7 +10,7 @@ export type {
   DesktopPlaybackWallpaperService,
   DesktopPlaybackWallpaperServiceOptions,
 } from "@/types/service/desktop/wallpaper/service";
-import type { DesktopPlaybackWallpaperModel } from "@scopify/desktop-contract";
+import type { DesktopPlaybackWallpaperModel } from "@shared/contract";
 
 import {
   applyDesktopPlaybackWallpaperPreferencesUpdate,

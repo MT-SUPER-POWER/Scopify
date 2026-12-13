@@ -16,6 +16,8 @@ import { join } from "node:path";
 
 const AUDIO_ENGINE_OVERRIDE_ENV = "SCOPIFY_AUDIO_ENGINE_PATH";
 const AUDIO_ENGINE_PACKAGE_NAME = "scopify-audio-engine";
+const MEDIA_CTRL_OVERRIDE_ENV = "SCOPIFY_MEDIA_CTRL_PATH";
+const MEDIA_CTRL_PACKAGE_NAME = "scopify-media-ctrl";
 const TASKBAR_LYRIC_OVERRIDE_ENV = "SCOPIFY_TASKBAR_LYRIC_PATH";
 const TASKBAR_LYRIC_PACKAGE_NAME = "scopify-taskbar-lyric";
 
@@ -87,6 +89,51 @@ export function createNativeModuleLoader(options: NativeModuleLoaderOptions): Na
     }
   }
 
+  function resolveMediaCtrlPaths() {
+    const context = options.context();
+    if (context.platform !== "win32" && context.platform !== "darwin") return [];
+
+    const override = process.env[MEDIA_CTRL_OVERRIDE_ENV]?.trim();
+    if (override) return [override];
+
+    const target =
+      context.platform === "win32" ? `win32-${context.arch}-msvc` : `darwin-${context.arch}`;
+    const binaryName = `${MEDIA_CTRL_PACKAGE_NAME}.${target}.node`;
+    const root = context.isPackaged ? context.resourcesPath : context.appPath;
+    return [join(root, "native", "media-ctrl", binaryName)];
+  }
+
+  function loadMediaCtrl(): NativeModuleLoadResult {
+    const context = options.context();
+    if (context.platform !== "win32" && context.platform !== "darwin") {
+      return {
+        available: false,
+        diagnostic: "Native media control is available only on Windows and macOS.",
+        reason: "platform-unsupported",
+      };
+    }
+
+    const modulePath = resolveMediaCtrlPaths().find((candidate) => existsSync(candidate));
+    if (!modulePath) {
+      return {
+        available: false,
+        diagnostic:
+          "The native media control module was not found. Run `pnpm --filter @scopify/desktop run media:build`.",
+        reason: "module-missing",
+      };
+    }
+
+    try {
+      return { available: true, module: loadModule(modulePath), modulePath };
+    } catch (error) {
+      return {
+        available: false,
+        diagnostic: `The native media control module could not be loaded: ${describeError(error)}`,
+        reason: "module-load-failed",
+      };
+    }
+  }
+
   function resolveTaskbarLyricPaths() {
     const context = options.context();
     if (context.platform !== "win32") return [];
@@ -130,7 +177,14 @@ export function createNativeModuleLoader(options: NativeModuleLoaderOptions): Na
     }
   }
 
-  return { loadAudioEngine, loadTaskbarLyric, resolveAudioEnginePaths, resolveTaskbarLyricPaths };
+  return {
+    loadAudioEngine,
+    loadMediaCtrl,
+    loadTaskbarLyric,
+    resolveAudioEnginePaths,
+    resolveMediaCtrlPaths,
+    resolveTaskbarLyricPaths,
+  };
 }
 
 function describeError(error: unknown) {

@@ -1,4 +1,4 @@
-import type { DesktopCloseAction } from "@scopify/desktop-contract";
+import type { DesktopCloseAction } from "@shared/contract";
 
 export type AppCloseAction = "cancel" | "exit" | "minimize";
 

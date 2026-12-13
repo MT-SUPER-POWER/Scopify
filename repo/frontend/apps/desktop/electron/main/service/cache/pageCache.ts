@@ -17,7 +17,7 @@ import type {
   DesktopCacheStats,
   DesktopHostConfig,
   PageCacheCategory,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 const CACHE_MARKER = ".scopify-cache-root";
 const SCOPES: CacheScope[] = ["page", "playback"];

@@ -1,4 +1,4 @@
-import type { NotificationSnapshot } from "@scopify/desktop-contract";
+import type { NotificationSnapshot } from "@shared/contract";
 import { useNotificationStore } from "@/store/module/notifications";
 
 export async function performNotificationAction(action: () => Promise<NotificationSnapshot>) {

@@ -1,30 +1,44 @@
 import { mkdirSync, readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { app, safeStorage, session } from "electron";
+import type { StoredMusicSessionCookie } from "@/types/musicSession";
 import { parseMusicSessionCookieBundle } from "./musicSessionCookie";
 
 const MUSIC_SESSION_COOKIE_STORE_FILE = "scopify-music-session.json";
 const MUSIC_SESSION_COOKIE_STORE_VERSION = 1;
 
-type StoredMusicSessionCookie = {
-  version: number;
-  encrypted: boolean;
-  value: string;
-};
-
 const musicSessionCookieStorePath = join(app.getPath("userData"), MUSIC_SESSION_COOKIE_STORE_FILE);
 
-export function readMusicSessionCookie(): string | null {
-  const raw = readStore();
-  if (!raw) return null;
-  return parseStoredCookie(raw);
+// Serialise restores, sign-ins and sign-outs so a pending encryption cannot undo a later logout.
+let sessionUpdates = Promise.resolve();
+
+function queueSessionUpdate<T>(action: () => Promise<T>) {
+  const result = sessionUpdates.then(action);
+  sessionUpdates = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
 }
 
-export function saveMusicSessionCookie(cookieValue: string) {
-  writeStore(cookieValue);
+export function readMusicSessionCookie() {
+  return queueSessionUpdate(readStoredCookie);
 }
 
-export function clearMusicSessionCookie() {
+export function setMusicSessionCookies(cookieValue: string, backendOrigin: string) {
+  return queueSessionUpdate(async () => {
+    const value = cookieValue.trim();
+    if (!value) {
+      await clearInstalledMusicSessionCookies(backendOrigin);
+      return true;
+    }
+    if (!(await installMusicSessionCookies(value, backendOrigin))) return false;
+    await writeStore(value);
+    return true;
+  });
+}
+
+function clearMusicSessionCookie() {
   try {
     if (existsSync(musicSessionCookieStorePath)) unlinkSync(musicSessionCookieStorePath);
   } catch {
@@ -37,7 +51,7 @@ export function clearMusicSessionCookie() {
  * The backend origin deliberately replaces the upstream domain: requests target Scopify Backend,
  * which already maps its incoming cookies to the upstream NetEase request.
  */
-export async function installMusicSessionCookies(cookieValue: string, backendOrigin: string) {
+async function installMusicSessionCookies(cookieValue: string, backendOrigin: string) {
   const origin = parseBackendOrigin(backendOrigin);
   const cookies = parseMusicSessionCookieBundle(cookieValue);
   if (!cookies.some((cookie) => cookie.name === "MUSIC_U" && cookie.value)) return false;
@@ -66,13 +80,15 @@ export async function installMusicSessionCookies(cookieValue: string, backendOri
 }
 
 /** Restore the legacy safeStorage value into Chromium before the Renderer starts requesting data. */
-export async function restoreMusicSessionCookies(backendOrigin: string) {
-  const cookieValue = readMusicSessionCookie();
-  return cookieValue ? installMusicSessionCookies(cookieValue, backendOrigin) : false;
+export function restoreMusicSessionCookies(backendOrigin: string) {
+  return queueSessionUpdate(async () => {
+    const cookieValue = await readStoredCookie();
+    return cookieValue ? installMusicSessionCookies(cookieValue, backendOrigin) : false;
+  });
 }
 
 /** Clear both Chromium's active Backend cookies and the legacy encrypted recovery value. */
-export async function clearInstalledMusicSessionCookies(backendOrigin: string) {
+async function clearInstalledMusicSessionCookies(backendOrigin: string) {
   const origin = parseBackendOrigin(backendOrigin);
   const cookies = await session.defaultSession.cookies.get({ domain: new URL(origin).hostname });
   await Promise.all(
@@ -87,17 +103,19 @@ export async function clearInstalledMusicSessionCookies(backendOrigin: string) {
   clearMusicSessionCookie();
 }
 
-function parseStoredCookie(stored: StoredMusicSessionCookie): string | null {
-  if (stored.encrypted) {
-    if (!safeStorage.isEncryptionAvailable()) return null;
-    try {
-      return safeStorage.decryptString(Buffer.from(stored.value, "base64"));
-    } catch {
-      return null;
-    }
+async function readStoredCookie(): Promise<string | null> {
+  const stored = readStore();
+  if (!stored) return null;
+  if (!stored.encrypted) return stored.value;
+  try {
+    if (!(await safeStorage.isAsyncEncryptionAvailable())) return null;
+    const encrypted = Buffer.from(stored.value, "base64");
+    const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(encrypted);
+    if (shouldReEncrypt) await writeStore(result);
+    return result;
+  } catch {
+    return null;
   }
-
-  return stored.value;
 }
 
 function readStore(): StoredMusicSessionCookie | null {
@@ -124,22 +142,13 @@ function readStore(): StoredMusicSessionCookie | null {
   }
 }
 
-function writeStore(cookieValue: string) {
+async function writeStore(value: string) {
   try {
-    const value = cookieValue.trim();
-    if (!value) {
-      clearMusicSessionCookie();
-      return;
-    }
-
-    const encryptedPayload = safeStorage.isEncryptionAvailable()
-      ? safeStorage.encryptString(value)
-      : null;
-    const shouldEncrypt = encryptedPayload !== null && encryptedPayload.toString("base64") !== "";
-    const encoded = shouldEncrypt ? encryptedPayload.toString("base64") : value;
+    if (!(await safeStorage.isAsyncEncryptionAvailable())) return;
+    const encrypted = await safeStorage.encryptStringAsync(value);
     const payload: StoredMusicSessionCookie = {
-      encrypted: shouldEncrypt,
-      value: encoded,
+      encrypted: true,
+      value: encrypted.toString("base64"),
       version: MUSIC_SESSION_COOKIE_STORE_VERSION,
     };
 

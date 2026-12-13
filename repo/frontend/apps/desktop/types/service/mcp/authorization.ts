@@ -1,4 +1,4 @@
-import type { McpCapability } from "@scopify/desktop-contract";
+import type { McpCapability } from "@shared/contract";
 /**
  * The MCP tool annotations are documentation for an AI client, not an access
  * control mechanism. Main process code checks this policy for every call.

@@ -9,7 +9,6 @@ import {
   useRetryCountdown,
 } from "@/hooks/core/useQueryRecovery";
 import { isConnectionNoticeVisible, queryRecovery } from "@/lib/query/recovery";
-import { runtime } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import type { ConnectionSnapshot } from "@/types/query/recovery";
 import type { ConnectionNoticeActionProps } from "@/types/network/components";
@@ -105,7 +104,7 @@ function ConnectionNotice({ status }: { status: ConnectionSnapshot }) {
             </NoticeAction>
           </>
         ) : null}
-        {status.phase === "persistent" && runtime.isDesktop ? (
+        {status.phase === "persistent" ? (
           <NoticeAction tone={tone} onClick={openBackendSettings}>
             {t("network.recovery.backendSettings")}
           </NoticeAction>

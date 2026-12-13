@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
-import type { DesktopHostConfig, DiscordPresenceStatus } from "@scopify/desktop-contract";
+import type { DesktopHostConfig, DiscordPresenceStatus } from "@shared/contract";
 import { toast } from "sonner";
-import {
-  getCachePreferences,
-  getCacheStats,
-  saveCachePreferences,
-} from "@/lib/cache/cacheManagement";
+import { getCacheStats } from "@/lib/cache/cacheManagement";
 import { useDesktopBackendStatus } from "@/hooks/backend/useDesktopBackendStatus";
 import { translate } from "@/lib/i18n";
 import { runtime } from "@/lib/runtime";
@@ -113,19 +109,11 @@ export function useSettingsState() {
   const [cacheStats, setCacheStats] = useState<Awaited<ReturnType<typeof getCacheStats>> | null>(
     null,
   );
-  const [cachePreferences, setCachePreferences] = useState<CachePreferences | null>(null);
   const _locale = useI18nStore((state) => state.locale);
   const setLocale = useI18nStore((state) => state.setLocale);
 
   useEffect(() => {
     const currentWebConfig = buildWebConfig();
-    if (!runtime.isDesktop) {
-      const nextConfig = { desktop: null, web: currentWebConfig };
-      setConfig(nextConfig);
-      setOriginalConfig(nextConfig);
-      return;
-    }
-
     let isMounted = true;
     runtime.config
       .loadHostConfig()
@@ -152,18 +140,6 @@ export function useSettingsState() {
   }, []);
 
   useEffect(() => {
-    if (runtime.isDesktop) return;
-
-    getCachePreferences()
-      .then(setCachePreferences)
-      .catch((error: unknown) => {
-        console.error("[Settings] failed to load cache preferences:", error);
-      });
-  }, []);
-
-  useEffect(() => {
-    if (!runtime.isDesktop) return;
-
     let isMounted = true;
     void runtime.discord
       .getStatus()
@@ -375,33 +351,21 @@ export function useSettingsState() {
   };
 
   const handleCachePreferencesChange = (preferences: CachePreferences) => {
-    if (runtime.isDesktop) {
-      setConfig((current) =>
-        current?.desktop
-          ? {
-              ...current,
-              desktop: {
-                ...current.desktop,
-                cache: {
-                  ...current.desktop.cache,
-                  page: preferences.page,
-                  playback: preferences.playback,
-                },
+    setConfig((current) =>
+      current?.desktop
+        ? {
+            ...current,
+            desktop: {
+              ...current.desktop,
+              cache: {
+                ...current.desktop.cache,
+                page: preferences.page,
+                playback: preferences.playback,
               },
-            }
-          : current,
-      );
-      return;
-    }
-
-    setCachePreferences(preferences);
-    void saveCachePreferences(preferences).catch((error: unknown) => {
-      console.error("[Settings] failed to save cache preferences:", error);
-      toast.error(translate(useI18nStore.getState().locale, "settings.saveFailed"));
-      void getCachePreferences()
-        .then(setCachePreferences)
-        .catch(() => {});
-    });
+            },
+          }
+        : current,
+    );
   };
 
   const handleConfirmSave = async () => {
@@ -430,7 +394,7 @@ export function useSettingsState() {
       const savedDesktopConfig = config.desktop
         ? await runtime.config.saveHostConfig(config.desktop)
         : null;
-      if (runtime.isDesktop && !savedDesktopConfig) return;
+      if (!savedDesktopConfig) return;
 
       saveStoredRequestSettings(nextWebConfig);
       setLocale(nextWebConfig.app.locale);
@@ -441,7 +405,7 @@ export function useSettingsState() {
       setConfig(nextConfig);
       // Main reconciles MCP while saving host settings. Re-read its actual
       // status so the UI reports a port conflict rather than the stale state.
-      if (runtime.isDesktop) setMcpStatusRefreshKey((current) => current + 1);
+      setMcpStatusRefreshKey((current) => current + 1);
       setIsModalOpen(false);
       toast.success(translate(nextWebConfig.app.locale, "settings.saveSuccess"));
 
@@ -498,7 +462,7 @@ export function useSettingsState() {
     cacheStats,
     cachePreferences: config?.desktop
       ? { page: config.desktop.cache.page, playback: config.desktop.cache.playback }
-      : cachePreferences,
+      : null,
     handleCachePreferencesChange,
     backendStatuses: { netease: neteaseBackendStatus, qq: qqBackendStatus },
     backendPingResults,

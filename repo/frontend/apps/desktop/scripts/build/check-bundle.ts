@@ -15,7 +15,7 @@ const runtimeOutDir = resolveElectronOutputDirectory(desktopRoot, "build");
 const runtimeBundles = [resolve(runtimeOutDir, "main.js"), resolve(runtimeOutDir, "preload.js")];
 const sandboxedPreloadBundles = runtimeBundles.slice(1);
 const rendererRoot = resolvePackagedRendererDirectory(desktopRoot);
-const forbiddenWorkspaceImports = ["@scopify/desktop-contract"];
+const forbiddenWorkspaceImportPrefixes = ["@shared/"];
 
 const missingRuntimeBundles = runtimeBundles.filter(
   (bundlePath) => !existsSync(bundlePath) || !statSync(bundlePath).isFile(),
@@ -29,9 +29,11 @@ if (missingRuntimeBundles.length > 0) {
 
 const violations = runtimeBundles.flatMap((bundlePath) => {
   const source = readFileSync(bundlePath, "utf8");
-  return forbiddenWorkspaceImports
-    .filter((specifier) => source.includes(`from \"${specifier}\"`))
-    .map((specifier) => `${bundlePath} externalizes ${specifier}`);
+  return forbiddenWorkspaceImportPrefixes
+    .filter(
+      (prefix) => source.includes(`from "${prefix}`) || source.includes(`require("${prefix}`),
+    )
+    .map((prefix) => `${bundlePath} externalizes ${prefix}*`);
 });
 
 if (violations.length > 0) {

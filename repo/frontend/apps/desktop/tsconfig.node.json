@@ -17,7 +17,9 @@
       "@/*": ["./*"],
       "@main/*": ["./electron/main/*"],
       "@preload/*": ["./electron/preload/*"],
+      "@shared/*": ["./shared/*"],
       "@scopify/audio-engine": ["native/audio-engine"],
+      "@scopify/media-ctrl": ["native/media-ctrl"],
       "@scopify/wallpaper-helper": ["native/wallpaper-helper"]
     }
   },
@@ -27,6 +29,7 @@
     "i18next.config.ts",
     "lib/**/*.ts",
     "electron/**/*.ts",
+    "shared/**/*.ts",
     "scripts/**/*.ts",
     "tests/**/*.ts",
     "types/**/*.ts"

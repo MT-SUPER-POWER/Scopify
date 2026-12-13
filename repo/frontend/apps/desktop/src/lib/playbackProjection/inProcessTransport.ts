@@ -1,8 +1,4 @@
-import type {
-  PlaybackCommand,
-  PlaybackCommandReceipt,
-  PlaybackMessage,
-} from "@scopify/desktop-contract";
+import type { PlaybackCommand, PlaybackCommandReceipt, PlaybackMessage } from "@shared/contract";
 
 import type {
   InProcessPlaybackTransport,

@@ -1,0 +1,5 @@
+/target/
+/*.node
+/index.js
+/index.d.ts
+/**/*.tmp

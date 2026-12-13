@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { app } from "electron";
 import * as yaml from "js-yaml";
 
-import type { DesktopHostConfig } from "@scopify/desktop-contract";
+import type { DesktopHostConfig } from "@shared/contract";
 import { DEFAULT_DESKTOP_HOST_CONFIG, normalizeDesktopHostConfig } from "@/types/config";
 
 const resourceConfigDir = app?.isPackaged

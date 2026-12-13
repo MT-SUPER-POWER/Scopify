@@ -11,8 +11,6 @@ export function useDiscordPresence(snapshot: DiscordPresenceSnapshotInput) {
   snapshotRef.current = snapshot;
 
   useEffect(() => {
-    if (!runtime.isDesktop) return;
-
     const publish = () => {
       const current = snapshotRef.current;
       void runtime.discord.publish({

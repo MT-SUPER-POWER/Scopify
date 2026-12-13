@@ -1,4 +1,4 @@
-import type { DesktopPlaybackWallpaperModel } from "@scopify/desktop-contract";
+import type { DesktopPlaybackWallpaperModel } from "@shared/contract";
 
 const WALLPAPER_PRESENTATION_STATES = new Set([
   "policy-paused",

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { runtime } from "@/lib/runtime";
 import type { RuntimeUnsubscribe } from "@/lib/runtime/types";
 
 /**
@@ -13,7 +12,6 @@ export function useCompanionPreferences<T>(
   const [preferences, setPreferences] = useState<T | null>(null);
 
   useEffect(() => {
-    if (!runtime.isDesktop) return;
     let active = true;
     const refresh = () => {
       void get().then((next) => {

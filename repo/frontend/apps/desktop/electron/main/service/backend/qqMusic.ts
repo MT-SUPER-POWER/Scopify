@@ -7,7 +7,7 @@ import type {
   DesktopBackendConfig,
   DesktopBackendState,
   DesktopBackendStatus,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 import type {
   BackendControllerOptions,
   BackendProbeResult,

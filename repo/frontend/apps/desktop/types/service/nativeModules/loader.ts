@@ -32,8 +32,10 @@ export interface NativeModulePathContext {
 
 export interface NativeModuleLoader {
   loadAudioEngine(): NativeModuleLoadResult;
+  loadMediaCtrl(): NativeModuleLoadResult;
   loadTaskbarLyric(): NativeModuleLoadResult;
   resolveAudioEnginePaths(): string[];
+  resolveMediaCtrlPaths(): string[];
   resolveTaskbarLyricPaths(): string[];
 }
 

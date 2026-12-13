@@ -208,7 +208,6 @@
   "save": "保存更改",
   "discard": "放弃更改",
   "confirm.title": "确认保存",
-  "confirm.subtitle.web": "网络设置会在页面刷新后完全生效，其余设置会立即生效。",
   "confirm.subtitle.restart": "标记为“需要重启”的设置会在重启应用后完全生效，其余设置会立即生效。",
   "confirm.subtitle.instant": "确认保存更改？所有设置会立即生效。",
   "confirm.confirm": "确认",

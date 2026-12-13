@@ -7,7 +7,7 @@ import type {
   TaskbarLyricPosition,
   TaskbarLyricPreferences,
   TaskbarLyricPreferencesUpdate,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 import type {
   TaskbarLyricNativeModule,
   TaskbarNativeLayout,

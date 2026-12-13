@@ -15,7 +15,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { MCP_PLAYBACK_CAPABILITIES, type McpCapability } from "@scopify/desktop-contract";
+import { MCP_PLAYBACK_CAPABILITIES, type McpCapability } from "@shared/contract";
 import { useTranslation } from "react-i18next";
 
 import type {

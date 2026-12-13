@@ -1,4 +1,4 @@
-import type { DesktopBackendStatus } from "@scopify/desktop-contract";
+import type { DesktopBackendStatus } from "@shared/contract";
 import { useCallback, useEffect } from "react";
 
 import { translate } from "@/lib/i18n";
@@ -23,8 +23,6 @@ export function useBackendStatusNotification() {
   }, []);
 
   useEffect(() => {
-    if (!runtime.isDesktop) return;
-
     let isMounted = true;
     void runtime.backend
       .getStatus()

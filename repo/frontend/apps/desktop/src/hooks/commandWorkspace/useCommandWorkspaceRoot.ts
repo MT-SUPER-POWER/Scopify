@@ -57,9 +57,7 @@ export function useCommandWorkspaceRoot({
         type: "folia" as const,
         foliaEntry: entry,
       })),
-      ...COMMAND_WORKSPACE_ROOT_PAGES.filter(
-        (command) => command.page !== "dynamic-island" || runtime.isDesktop,
-      ).map((command) => ({
+      ...COMMAND_WORKSPACE_ROOT_PAGES.map((command) => ({
         ...command,
         type: "workspace" as const,
         keywords: COMMAND_WORKSPACE_ROOT_PAGE_KEYWORDS[command.page],
@@ -77,17 +75,13 @@ export function useCommandWorkspaceRoot({
         summary: "path" in target ? `${target.path} · ${target.summary}` : target.summary,
         type: "navigation" as const,
       })),
-      ...(runtime.isDesktop
-        ? [
-            {
-              id: "exit-app",
-              label: "退出 Scopify",
-              keywords: "退出 关闭 程序 应用 exit quit close app",
-              summary: "完全退出应用",
-              type: "action" as const,
-            },
-          ]
-        : []),
+      {
+        id: "exit-app",
+        label: "退出 Scopify",
+        keywords: "退出 关闭 程序 应用 exit quit close app",
+        summary: "完全退出应用",
+        type: "action" as const,
+      },
       ...quickSettings.map((setting) => ({ ...setting, type: "action" as const })),
       ...commands
         .filter((command) => (command.scope ?? "global") === "global")

@@ -18,8 +18,6 @@ export function StorageSettingsTab({
 }: StorageSettingsTabProps) {
   const { t } = useTranslation();
 
-  const isDesktopHost = runtime.isDesktop && Boolean(config);
-
   const updatePage = (update: Partial<CachePreferences["page"]>) => {
     if (!cachePreferences) return;
     onCachePreferencesChange({
@@ -47,7 +45,7 @@ export function StorageSettingsTab({
 
   return (
     <div className="grid grid-cols-1 items-start gap-x-16 gap-y-10 lg:grid-cols-2">
-      {isDesktopHost && config ? (
+      {config ? (
         <SettingSection title={t("settings.section.generalCache")}>
           <SettingRow
             label={t("settings.cache.dir.label")}

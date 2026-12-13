@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { PlaybackProjection } from "@scopify/desktop-contract";
+import type { PlaybackProjection } from "@shared/contract";
 import { resolveTaskbarProgress } from "../electron/main/service/playback/taskbarProgress";
 
 function snapshot(overrides: Partial<PlaybackProjection> = {}): PlaybackProjection {

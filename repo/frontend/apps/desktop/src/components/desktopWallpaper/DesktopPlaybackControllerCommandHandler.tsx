@@ -8,7 +8,6 @@ import { useFoliaSettingsStore } from "@/store/module/foliaSettings";
 
 export function DesktopPlaybackControllerCommandHandler() {
   useEffect(() => {
-    if (!runtime.isDesktop) return;
     const openSettings = (path: string) => {
       const settings = useFoliaSettingsStore.getState();
       if (path === DESKTOP_PLAYBACK_CONTROLLER_THEME_EDITOR_PATH) settings.openThemeLibrary();

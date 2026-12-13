@@ -1,5 +1,5 @@
 import { LoaderCircle, Moon, RefreshCw } from "lucide-react";
-import { isNotificationQuiet } from "@scopify/notification-core";
+import { isNotificationQuiet } from "@shared/notifications";
 import { INBOX_SCROLL_CLASS } from "@/constants/inbox";
 import { ScrollArea } from "@scopify/ui/shadcn/components/scroll-area";
 import { useNotificationStore } from "@/store/module/notifications";

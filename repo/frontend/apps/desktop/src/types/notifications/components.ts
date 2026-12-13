@@ -1,5 +1,5 @@
 import type { NotificationFilter, NotificationListItem } from "@/types/notifications/model";
-import type { NotificationPreferences } from "@scopify/desktop-contract";
+import type { NotificationPreferences } from "@shared/contract";
 import type { AppUpdateState } from "@/types/desktop/updater";
 
 export interface NotificationPreferenceSectionProps {

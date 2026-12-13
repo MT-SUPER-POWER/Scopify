@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import type {
   DesktopPlaybackWallpaperModel,
   DesktopPlaybackWallpaperPreferencesUpdate,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 import { runtime } from "@/lib/runtime";
 import type { DesktopPlaybackWallpaperControllerState } from "@/types/desktop/playbackWallpaper";
@@ -13,8 +13,6 @@ export function useDesktopPlaybackWallpaperController(): DesktopPlaybackWallpape
   const [isPending, setIsPending] = useState(false);
 
   useEffect(() => {
-    if (!runtime.isDesktop) return;
-
     let disposed = false;
     const unsubscribe = runtime.desktopPlaybackWallpaper.onModelChanged((nextModel) => {
       if (!disposed) setModel(nextModel);
@@ -30,7 +28,6 @@ export function useDesktopPlaybackWallpaperController(): DesktopPlaybackWallpape
   }, []);
 
   const configure = useCallback(async (update: DesktopPlaybackWallpaperPreferencesUpdate) => {
-    if (!runtime.isDesktop) return null;
     setIsPending(true);
     try {
       const nextModel = await runtime.desktopPlaybackWallpaper.configure(update);
@@ -42,7 +39,6 @@ export function useDesktopPlaybackWallpaperController(): DesktopPlaybackWallpape
   }, []);
 
   const retry = useCallback(async () => {
-    if (!runtime.isDesktop) return null;
     setIsPending(true);
     try {
       const nextModel = await runtime.desktopPlaybackWallpaper.retry();

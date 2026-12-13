@@ -5,7 +5,7 @@ import type {
   McpClientConfiguration,
   McpConnectionTestResult,
   McpStatus,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 import { createMcpAuditLog } from "./audit";
 

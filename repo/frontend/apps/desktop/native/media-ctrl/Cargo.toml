@@ -1,0 +1,43 @@
+[package]
+name = "scopify-media-ctrl"
+version = "0.1.0"
+edition = "2021"
+description = "Cross-platform Discord RPC and system media controls native module for Scopify"
+license = "AGPL-3.0"
+autobins = false
+build = "build.rs"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+anyhow = "1.0"
+discord-rich-presence = "1.0"
+napi = { version = "3.12.1", features = ["napi9", "tokio_rt"] }
+napi-derive = "3.6.3"
+parking_lot = "0.12.5"
+tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+
+[build-dependencies]
+napi-build = "2.4.1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6.4"
+objc2-app-kit = "0.3.2"
+objc2-foundation = "0.3.2"
+objc2-media-player = "0.3.2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Foundation",
+    "Media",
+    "Media_Playback",
+    "Storage_Streams",
+    "Win32_System_Com",
+] }
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1

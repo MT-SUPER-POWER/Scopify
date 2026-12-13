@@ -10,8 +10,6 @@ export const DESKTOP_LYRIC_INTERACTIVE_ATTRIBUTE = "data-desktop-lyric-interacti
  */
 export function useDesktopLyricInteractiveRegion() {
   useEffect(() => {
-    if (!runtime.isDesktop) return;
-
     const elements = Array.from(
       document.querySelectorAll<HTMLElement>(`[${DESKTOP_LYRIC_INTERACTIVE_ATTRIBUTE}]`),
     );

@@ -14,7 +14,7 @@ import type {
   DesktopLyricInteractiveRect,
   DesktopLyricPreferences,
   DesktopLyricPreferencesUpdate,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 import { __iconWindow, __preloadScript } from "@main/constants";
 import { windowLog } from "@main/utils/logger";

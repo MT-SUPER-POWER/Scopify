@@ -7,7 +7,7 @@ import {
   type PlaybackProjection,
   type PlaybackSessionState,
   validatePlaybackMessage,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 import type {
   PlaybackMessageApplyResult,

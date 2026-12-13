@@ -12,7 +12,7 @@ import type {
   DesktopBackendConfig,
   DesktopBackendStatus,
   DesktopBackendState,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 const BACKEND_HOST = "127.0.0.1";
 const BACKEND_PROBE_TIMEOUT_MS = 750;

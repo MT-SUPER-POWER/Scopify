@@ -1,12 +1,9 @@
 import { useEffect, useRef } from "react";
 
-import type { PlaybackProjection } from "@scopify/desktop-contract";
+import type { PlaybackProjection } from "@shared/contract";
 
 import { usePlaybackProjection } from "@/hooks/player/usePlaybackProjection";
-import {
-  createAudioFeaturePublisherConnection,
-  shouldConnectAudioFeaturePublisher,
-} from "@/lib/audioFeature/publisherConnection";
+import { createAudioFeaturePublisherConnection } from "@/lib/audioFeature/publisherConnection";
 import { AudioFeatureSourceSampler } from "@/lib/audioFeature/source";
 import { runtime } from "@/lib/runtime";
 
@@ -24,8 +21,6 @@ export function useDesktopPlaybackWallpaperAudioPublisher() {
   projectionRef.current = projection;
 
   useEffect(() => {
-    if (!shouldConnectAudioFeaturePublisher(runtime.isDesktop)) return;
-
     const sampler = new AudioFeatureSourceSampler({
       getProjection: () => projectionRef.current,
       publish: (frame) => runtime.audioFeature.publish(frame),

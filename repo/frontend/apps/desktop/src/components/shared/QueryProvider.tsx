@@ -37,11 +37,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const credential = getMusicSessionCredential();
     if (credential) {
-      if (runtime.isDesktop) {
-        void runtime.auth
-          .importMusicSession(credential, getNeteaseBaseUrl())
-          .catch(() => undefined);
-      }
+      void runtime.auth.importMusicSession(credential, getNeteaseBaseUrl()).catch(() => undefined);
       void syncUserSessionFromCookie();
     }
   }, []);

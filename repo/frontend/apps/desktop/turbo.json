@@ -36,6 +36,12 @@
     "audio:build:all": {
       "cache": false
     },
+    "media:build": {
+      "cache": false
+    },
+    "media:build:all": {
+      "cache": false
+    },
     "taskbar:build": {
       "cache": false
     },
@@ -60,12 +66,13 @@
         "electron:ensure",
         "wallpaper:build",
         "audio:build",
+        "media:build",
         "taskbar:build"
       ],
       "cache": false
     },
     "package:mac": {
-      "dependsOn": ["check:runtime-bundle", "electron:ensure", "wallpaper:build"],
+      "dependsOn": ["check:runtime-bundle", "electron:ensure", "wallpaper:build", "media:build"],
       "cache": false
     },
     "package:win:prebuilt": {
@@ -74,12 +81,18 @@
         "electron:ensure",
         "wallpaper:build:all",
         "audio:build:all",
+        "media:build:all",
         "taskbar:build:all"
       ],
       "cache": false
     },
     "package:mac:prebuilt": {
-      "dependsOn": ["check:runtime-bundle:prebuilt", "electron:ensure", "wallpaper:build:all"],
+      "dependsOn": [
+        "check:runtime-bundle:prebuilt",
+        "electron:ensure",
+        "wallpaper:build:all",
+        "media:build:all"
+      ],
       "cache": false
     }
   }

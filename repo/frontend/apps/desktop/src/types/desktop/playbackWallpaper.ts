@@ -3,7 +3,7 @@ import type {
   DesktopPlaybackWallpaperModel,
   DesktopPlaybackWallpaperPreferencesUpdate,
   PlaybackProjection,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 import type { MotionValue } from "framer-motion";
 
 import type { FoliaPlaybackBridge } from "@/types/lyrics/folia/stage";

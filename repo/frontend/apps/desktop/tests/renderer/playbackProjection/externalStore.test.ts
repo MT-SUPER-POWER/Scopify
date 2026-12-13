@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { PlaybackSessionState } from "@scopify/desktop-contract";
+import type { PlaybackSessionState } from "@shared/contract";
 import { ManualPlaybackClock } from "@/lib/playbackProjection/clock";
 import { createPlaybackReplica } from "@/lib/playbackProjection/replica";
 import { createPlaybackProjectionStore } from "@/lib/playbackProjection/externalStore";

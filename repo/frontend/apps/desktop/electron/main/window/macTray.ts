@@ -9,7 +9,7 @@ import {
   type MenuItemConstructorOptions,
   type NativeImage,
 } from "electron";
-import type { PlaybackProjection } from "@scopify/desktop-contract";
+import type { PlaybackProjection } from "@shared/contract";
 import type {
   MacMenuBarPreferences,
   MacTrayControlAction,

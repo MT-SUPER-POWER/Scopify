@@ -22,7 +22,7 @@ export async function completeFreshLogin(
   if (!rawCookie) throw new Error("Missing login session");
   const cookie = bindFreshLoginCookie(rawCookie, device).trim();
   saveMusicSessionCredential(cookie);
-  if (runtime.isDesktop) await runtime.auth.importMusicSession(cookie, device.backend);
+  await runtime.auth.importMusicSession(cookie, device.backend);
   const isCurrent = () =>
     device.backend === getNeteaseBaseUrl() && getMusicSessionCredential()?.trim() === cookie;
   const account = (await getUserAccount()).data;

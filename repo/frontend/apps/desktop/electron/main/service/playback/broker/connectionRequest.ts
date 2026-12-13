@@ -1,6 +1,6 @@
 import type { PlaybackConnectionRequest } from "@/types/service/playback/broker/connectionRequest";
 export type { PlaybackConnectionRequest } from "@/types/service/playback/broker/connectionRequest";
-import type { PlaybackTransportRole } from "@scopify/desktop-contract";
+import type { PlaybackTransportRole } from "@shared/contract";
 
 /** Binds Broker ownership to Electron's sender identity instead of renderer input. */
 export function createOwnedPlaybackConnectionId(

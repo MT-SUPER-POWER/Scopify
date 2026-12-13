@@ -16,16 +16,20 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
+      "@shared/*": ["./shared/*"],
       "@components/*": ["./src/components/*"],
       "@store/*": ["./src/store/*"],
       "@app-types/*": ["./src/types/*"],
-      "@scopify/desktop-contract": ["../../packages/desktop-contract/src/index.ts"],
-      "@scopify/playback-core": ["../../packages/playback-core/src/index.ts"],
-      "@scopify/notification-core": ["../../packages/notification-core/src/index.ts"],
       "@scopify/ui": ["../../packages/ui/src/index.ts"],
       "@scopify/ui/*": ["../../packages/ui/src/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/renderer/**/*.ts", "tests/renderer/**/*.tsx"],
+  "include": [
+    "shared/**/*.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tests/renderer/**/*.ts",
+    "tests/renderer/**/*.tsx"
+  ],
   "exclude": ["build", "dist", "node_modules", "out", "renderer"]
 }

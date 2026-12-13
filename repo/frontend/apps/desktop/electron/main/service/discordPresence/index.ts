@@ -1,10 +1,68 @@
-import type { DiscordPresenceControllerOptions } from "@/types/service/discordPresence";
-export type { DiscordPresenceControllerOptions } from "@/types/service/discordPresence";
-import { Client, type SetActivity } from "@xhayper/discord-rpc";
-import type { DiscordPresenceSnapshot, DiscordPresenceStatus } from "@scopify/desktop-contract";
+import { createRequire } from "node:module";
+import type { App } from "electron";
+import type { DiscordNativeActivity, DiscordNativeStatus } from "@scopify/media-ctrl";
+import type { DiscordPresenceSnapshot, DiscordPresenceStatus } from "@shared/contract";
+import { createNativeModuleLoader } from "@main/service/nativeModules/loader";
+import type {
+  DiscordPresenceControllerOptions,
+  DiscordPresenceNativeClient,
+} from "@/types/service/discordPresence";
+
+export type {
+  DiscordNativeActivity,
+  DiscordNativeStatus,
+  DiscordPresenceControllerOptions,
+  DiscordPresenceNativeClient,
+} from "@/types/service/discordPresence";
 
 const DISCORD_PRESENCE_UPDATE_INTERVAL_MS = 15_000;
-const DISCORD_ACTIVITY_TYPE_LISTENING = 2;
+const nodeRequire = createRequire(import.meta.url);
+
+function resolveElectronApp(): Pick<App, "getAppPath" | "isPackaged"> | null {
+  try {
+    const electronModule = nodeRequire("electron") as { app?: App } | string;
+    if (typeof electronModule === "object" && electronModule?.app) {
+      return electronModule.app;
+    }
+  } catch {
+    // Non-Electron runtime (e.g., Bun unit tests).
+  }
+  return null;
+}
+
+function createDefaultMediaCtrlLoader() {
+  return createNativeModuleLoader({
+    context: () => {
+      const electronApp = resolveElectronApp();
+      return {
+        appPath: electronApp?.getAppPath() ?? process.cwd(),
+        arch: process.arch,
+        isPackaged: electronApp?.isPackaged ?? false,
+        platform: process.platform,
+        resourcesPath: process.resourcesPath ?? process.cwd(),
+      };
+    },
+  });
+}
+
+function asDiscordNativeClient(candidate: unknown): DiscordPresenceNativeClient | null {
+  if (!candidate || typeof candidate !== "object") return null;
+  const record = candidate as Partial<DiscordPresenceNativeClient>;
+  if (
+    typeof record.discordConnect !== "function" ||
+    typeof record.discordSetActivity !== "function" ||
+    typeof record.discordClearActivity !== "function" ||
+    typeof record.discordDisconnect !== "function"
+  ) {
+    return null;
+  }
+  return record as DiscordPresenceNativeClient;
+}
+
+function describeError(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+  return String(error);
+}
 
 export function normalizeDiscordApplicationId(value: string): string {
   const trimmed = value.trim();
@@ -73,19 +131,20 @@ function buildDiscordCoverCaption(snapshot: DiscordPresenceSnapshot, subtitle: s
   return "Scopify";
 }
 
-export function buildDiscordActivity(snapshot: DiscordPresenceSnapshot): SetActivity | null {
+export function buildDiscordActivity(
+  snapshot: DiscordPresenceSnapshot,
+  applicationId = "",
+): DiscordNativeActivity | null {
   const title = snapshot.title.trim();
   if (!title) return null;
 
   const subtitle = buildDiscordSubtitle(snapshot);
   const coverUrl = normalizeDiscordImageUrl(snapshot.coverUrl);
-  const activity: SetActivity = {
+  const activity: DiscordNativeActivity = {
+    applicationId: normalizeDiscordApplicationId(applicationId),
     details: title.slice(0, 128),
-    instance: false,
-    name: "Scopify",
     smallImageText: snapshot.isPlaying ? "Playing" : "Paused",
     state: snapshot.isPlaying ? subtitle.slice(0, 128) : `Paused - ${subtitle.slice(0, 118)}`,
-    type: DISCORD_ACTIVITY_TYPE_LISTENING,
   };
 
   if (coverUrl) {
@@ -97,14 +156,14 @@ export function buildDiscordActivity(snapshot: DiscordPresenceSnapshot): SetActi
   const positionMs = Math.max(0, snapshot.positionMs);
   if (snapshot.isPlaying && durationMs > positionMs + 1_000) {
     const sampledAtMs = Number.isFinite(snapshot.sampledAtMs) ? snapshot.sampledAtMs : Date.now();
-    activity.startTimestamp = new Date(Math.max(0, sampledAtMs - positionMs));
-    activity.endTimestamp = new Date(sampledAtMs + durationMs - positionMs);
+    activity.startTimestampMs = Math.max(0, sampledAtMs - positionMs);
+    activity.endTimestampMs = sampledAtMs + durationMs - positionMs;
   }
 
   return activity;
 }
 
-export function getDiscordActivityKey(activity: SetActivity | null): string {
+export function getDiscordActivityKey(activity: DiscordNativeActivity | null): string {
   if (!activity) return "empty";
   return JSON.stringify({
     details: activity.details,
@@ -124,13 +183,25 @@ function hasPositionDiscontinuity(
   return Math.abs(current.positionMs - expectedPositionMs) > 2_000;
 }
 
+interface ActiveNativeSession {
+  applicationId: string;
+  client: DiscordPresenceNativeClient;
+}
+
 export function createDiscordPresenceController({
   getApplicationId,
   isEnabled,
+  loader,
+  nativeClient,
+  now,
   onStatusChange,
 }: DiscordPresenceControllerOptions) {
-  let client: Client | null = null;
-  let connectingPromise: Promise<Client | null> | null = null;
+  const getNow = now ?? (() => Date.now());
+  const mediaCtrlLoader = loader ?? createDefaultMediaCtrlLoader();
+  let resolvedNativeClient: DiscordPresenceNativeClient | null = nativeClient ?? null;
+  let nativeLoadError: string | null = null;
+  let hasActiveSession = false;
+  let connectingPromise: Promise<ActiveNativeSession | null> | null = null;
   let currentApplicationId = "";
   let lastActivityKey = "";
   let lastSnapshot: DiscordPresenceSnapshot | null = null;
@@ -141,11 +212,11 @@ export function createDiscordPresenceController({
     connected: false,
     enabled: false,
     error: null,
-    updatedAtMs: Date.now(),
+    updatedAtMs: getNow(),
   };
 
   function publishStatus(patch: Partial<DiscordPresenceStatus>) {
-    const nextStatus: DiscordPresenceStatus = { ...status, ...patch, updatedAtMs: Date.now() };
+    const nextStatus: DiscordPresenceStatus = { ...status, ...patch, updatedAtMs: getNow() };
     const changed =
       nextStatus.applicationId !== status.applicationId ||
       nextStatus.configured !== status.configured ||
@@ -157,26 +228,62 @@ export function createDiscordPresenceController({
     return { ...status };
   }
 
+  function applyNativeStatus(
+    nativeStatus: DiscordNativeStatus,
+    fallbackApplicationId: string | null = status.applicationId,
+  ) {
+    return publishStatus({
+      applicationId: nativeStatus.applicationId ?? fallbackApplicationId,
+      connected: nativeStatus.connected,
+      error: nativeStatus.error ?? null,
+    });
+  }
+
+  function resolveNativeClient():
+    { client: DiscordPresenceNativeClient; error: null } | { client: null; error: string } {
+    if (resolvedNativeClient) return { client: resolvedNativeClient, error: null };
+    if (nativeLoadError) return { client: null, error: nativeLoadError };
+
+    const loaded = mediaCtrlLoader.loadMediaCtrl();
+    if (!loaded.available) {
+      nativeLoadError = loaded.diagnostic;
+      return { client: null, error: loaded.diagnostic };
+    }
+
+    const client = asDiscordNativeClient(loaded.module);
+    if (!client) {
+      nativeLoadError =
+        "The loaded native media control module is missing required Discord RPC exports.";
+      return { client: null, error: nativeLoadError };
+    }
+
+    resolvedNativeClient = client;
+    return { client, error: null };
+  }
+
   async function destroyClient() {
-    const activeClient = client;
-    client = null;
     connectingPromise = null;
+    currentApplicationId = "";
     lastActivityKey = "";
     lastUpdateAtMs = 0;
-    if (!activeClient) return;
-    try {
-      await activeClient.user?.clearActivity(process.pid);
-    } catch {
-      // The Discord desktop IPC may already be closed.
+    const shouldDisconnect = hasActiveSession || status.connected;
+    hasActiveSession = false;
+    if (!shouldDisconnect || !resolvedNativeClient) {
+      if (status.connected) {
+        publishStatus({ connected: false, error: null });
+      }
+      return;
     }
+
     try {
-      await activeClient.destroy();
+      await resolvedNativeClient.discordDisconnect();
     } catch {
       // Disconnecting is best effort.
     }
+    publishStatus({ connected: false, error: null });
   }
 
-  async function ensureClient(): Promise<Client | null> {
+  async function ensureConnected(): Promise<ActiveNativeSession | null> {
     const applicationId = normalizeDiscordApplicationId(getApplicationId());
     const enabled = isEnabled();
     publishStatus({
@@ -194,28 +301,38 @@ export function createDiscordPresenceController({
       return null;
     }
 
-    if (client?.isConnected && currentApplicationId === applicationId) return client;
-    if (connectingPromise && currentApplicationId === applicationId) return connectingPromise;
+    const resolved = resolveNativeClient();
+    if (!resolved.client) {
+      hasActiveSession = false;
+      publishStatus({ connected: false, error: resolved.error });
+      return null;
+    }
 
-    await destroyClient();
+    if (hasActiveSession && status.connected && currentApplicationId === applicationId) {
+      return { applicationId, client: resolved.client };
+    }
+    if (connectingPromise && currentApplicationId === applicationId) {
+      return connectingPromise;
+    }
+
+    if (currentApplicationId && currentApplicationId !== applicationId) {
+      lastActivityKey = "";
+      lastUpdateAtMs = 0;
+    }
+
+    const client = resolved.client;
     currentApplicationId = applicationId;
     connectingPromise = (async () => {
       try {
-        const nextClient = new Client({ clientId: applicationId, transport: { type: "ipc" } });
-        nextClient.on("disconnected", () => {
-          if (client === nextClient) {
-            publishStatus({ connected: false, error: "Discord disconnected." });
-          }
-        });
-        await nextClient.login();
-        client = nextClient;
-        publishStatus({ connected: true, error: null });
-        return nextClient;
+        const nativeStatus = await client.discordConnect(applicationId);
+        hasActiveSession = nativeStatus.connected;
+        applyNativeStatus(nativeStatus, applicationId);
+        return nativeStatus.connected ? { applicationId, client } : null;
       } catch (error) {
-        client = null;
+        hasActiveSession = false;
         publishStatus({
           connected: false,
-          error: error instanceof Error ? error.message : String(error),
+          error: describeError(error),
         });
         return null;
       } finally {
@@ -228,20 +345,26 @@ export function createDiscordPresenceController({
   async function publishSnapshot(snapshot: DiscordPresenceSnapshot) {
     const previousSnapshot = lastSnapshot;
     lastSnapshot = snapshot;
-    const activity = buildDiscordActivity(snapshot);
-    const activeClient = await ensureClient();
-    if (!activeClient) return { ...status };
+    const active = await ensureConnected();
+    if (!active) return { ...status };
 
+    const activity = buildDiscordActivity(snapshot, active.applicationId);
     if (!activity) {
       if (lastActivityKey !== "empty") {
         try {
-          await activeClient.user?.clearActivity(process.pid);
-          lastActivityKey = "empty";
-          publishStatus({ connected: true, error: null });
+          const nativeStatus = await active.client.discordClearActivity();
+          if (nativeStatus.connected) {
+            lastActivityKey = "empty";
+            lastUpdateAtMs = 0;
+          } else {
+            hasActiveSession = false;
+          }
+          applyNativeStatus(nativeStatus, active.applicationId);
         } catch (error) {
+          hasActiveSession = false;
           publishStatus({
             connected: false,
-            error: error instanceof Error ? error.message : String(error),
+            error: describeError(error),
           });
         }
       }
@@ -249,31 +372,37 @@ export function createDiscordPresenceController({
     }
 
     const activityKey = getDiscordActivityKey(activity);
-    const now = Date.now();
+    const currentTime = getNow();
     if (
       activityKey === lastActivityKey &&
       !hasPositionDiscontinuity(previousSnapshot, snapshot) &&
-      now - lastUpdateAtMs < DISCORD_PRESENCE_UPDATE_INTERVAL_MS
+      currentTime - lastUpdateAtMs < DISCORD_PRESENCE_UPDATE_INTERVAL_MS
     ) {
       return { ...status };
     }
 
     try {
-      await activeClient.user?.setActivity(activity, process.pid);
-      lastActivityKey = activityKey;
-      lastUpdateAtMs = now;
-      publishStatus({ connected: true, error: null });
+      const nativeStatus = await active.client.discordSetActivity(activity);
+      if (nativeStatus.connected) {
+        hasActiveSession = true;
+        lastActivityKey = activityKey;
+        lastUpdateAtMs = currentTime;
+      } else {
+        hasActiveSession = false;
+      }
+      applyNativeStatus(nativeStatus, active.applicationId);
     } catch (error) {
+      hasActiveSession = false;
       publishStatus({
         connected: false,
-        error: error instanceof Error ? error.message : String(error),
+        error: describeError(error),
       });
     }
     return { ...status };
   }
 
   async function testConnection() {
-    await ensureClient();
+    await ensureConnected();
     return { ...status };
   }
 

@@ -81,7 +81,7 @@ export function FoliaVideoExportDialog({ isOpen, onClose, theme }: FoliaVideoExp
   const startExport = async () => {
     const format = getFormat();
     const preset = PRESETS.find((item) => item.id === presetId) ?? PRESETS[1];
-    if (!runtime.isDesktop || !format) {
+    if (!format) {
       setStatus("error");
       setMessage(t("folia.videoExport.unavailable"));
       return;

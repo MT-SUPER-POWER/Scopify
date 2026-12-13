@@ -1,4 +1,4 @@
-import type { InboxNotification } from "@scopify/desktop-contract";
+import type { InboxNotification } from "@shared/contract";
 import type {
   PrivateMessageUser,
   RawPrivateConversation,

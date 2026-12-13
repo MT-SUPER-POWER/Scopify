@@ -3,7 +3,7 @@ import type {
   McpClientConfiguration,
   McpConnectionTestResult,
   McpStatus,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 import type { PlaybackGateway } from "@/types/service/playback/gateway";
 import type { McpAuditLog } from "@/types/service/mcp/audit";
 import type { McpCredentialStore } from "@/types/service/mcp/credentialStore";

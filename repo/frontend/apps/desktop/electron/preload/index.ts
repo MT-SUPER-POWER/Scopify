@@ -23,7 +23,7 @@ import type {
   PlaybackTransportPayload,
   PlaybackTransportRole,
   RendererLogEvent,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 
 type ElectronRendererMessagePort = MessagePort & {
   onclose: ((event: Event) => void) | null;

@@ -1,4 +1,4 @@
-import type { DesktopPlaybackWallpaperPreferences } from "@scopify/desktop-contract";
+import type { DesktopPlaybackWallpaperPreferences } from "@shared/contract";
 
 export function shouldUseDesktopPlaybackWallpaperSystemFallback(
   preferences: DesktopPlaybackWallpaperPreferences,

@@ -1,4 +1,4 @@
-import type { PlaybackCommand, PlaybackCommandReceipt } from "@scopify/desktop-contract";
+import type { PlaybackCommand, PlaybackCommandReceipt } from "@shared/contract";
 export interface MainPlaybackReplica {
   dispatch(command: PlaybackCommand): void;
   dispose(): void;

@@ -1,5 +1,5 @@
 import type { BrowserWindow } from "electron";
-import type { DesktopPlaybackControllerLayout } from "@scopify/desktop-contract";
+import type { DesktopPlaybackControllerLayout } from "@shared/contract";
 import type {
   DesktopPlaybackControllerLauncher,
   DesktopPlaybackWallpaperDriver,

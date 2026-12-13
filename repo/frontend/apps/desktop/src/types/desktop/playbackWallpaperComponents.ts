@@ -3,7 +3,7 @@ import type {
   DesktopPlaybackWallpaperModel,
   DesktopPlaybackWallpaperPreferencesUpdate,
   PlaybackTrack,
-} from "@scopify/desktop-contract";
+} from "@shared/contract";
 import type { ReactNode } from "react";
 
 import type { SongDetail } from "@/types/song/api";

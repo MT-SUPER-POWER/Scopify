@@ -18,14 +18,12 @@
       "@/*": ["./src/*", "./*"],
       "@main/*": ["./electron/main/*"],
       "@preload/*": ["./electron/preload/*"],
+      "@shared/*": ["./shared/*"],
       "@components/*": ["./src/components/*"],
       "@store/*": ["./src/store/*"],
       "@app-types/*": ["./src/types/*"],
       "@scopify/audio-engine": ["native/audio-engine"],
       "@scopify/wallpaper-helper": ["native/wallpaper-helper"],
-      "@scopify/desktop-contract": ["../../packages/desktop-contract/src/index.ts"],
-      "@scopify/playback-core": ["../../packages/playback-core/src/index.ts"],
-      "@scopify/notification-core": ["../../packages/notification-core/src/index.ts"],
       "@scopify/ui": ["../../packages/ui/src/index.ts"],
       "@scopify/ui/*": ["../../packages/ui/src/*"]
     }
@@ -36,6 +34,7 @@
     "i18next.config.ts",
     "lib/**/*.ts",
     "electron/**/*.ts",
+    "shared/**/*.ts",
     "scripts/**/*.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
