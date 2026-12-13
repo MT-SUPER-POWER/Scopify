@@ -4,7 +4,7 @@ import { ShortcutHint } from "@/components/shortcuts/ShortcutHint";
 import { usePlaybackCommands } from "@/hooks/player/usePlaybackCommands";
 import { usePlaybackProjection } from "@/hooks/player/usePlaybackProjection";
 import { cn } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import {

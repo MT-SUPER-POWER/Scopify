@@ -8,7 +8,7 @@ import {
 import { getListeningReportSummary } from "@/lib/listeningReport/reportSummary";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
 import { useLoginStatus } from "@/hooks/auth/useLoginStatus";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import type {
   ListeningReportPeriod,
   RealtimeListeningReportPeriod,

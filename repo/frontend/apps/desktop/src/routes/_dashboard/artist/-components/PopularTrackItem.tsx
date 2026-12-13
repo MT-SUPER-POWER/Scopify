@@ -28,7 +28,8 @@ import { clearPageCache } from "@/lib/cache/pageCache";
 import { useLoginStatus } from "@/hooks/auth/useLoginStatus";
 import { cn, formatDuration } from "@/lib/utils";
 import SPOTIFYANIME from "@/resources/eq-playing.svg";
-import { usePlayerStore, useUserStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 
 import type { PlayerTrack } from "@/types/player/model";

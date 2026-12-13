@@ -4,7 +4,7 @@ import {
   usePlaybackProjection,
   usePlaybackProjectionStore,
 } from "@/hooks/player/usePlaybackProjection";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { playbackTrackId } from "@/lib/player/trackIdentity";
 import type { PlaylistViewPlaybackOptions } from "@/types/playlist/latticeComponents";
 

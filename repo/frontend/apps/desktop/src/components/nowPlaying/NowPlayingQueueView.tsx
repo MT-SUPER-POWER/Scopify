@@ -2,7 +2,7 @@ import { LocateFixed } from "lucide-react";
 import { useRef } from "react";
 import { PlayerQueueList } from "@/components/player/PlayerQueueList";
 import { QueueRadioWallButton } from "@/components/Playlist/lattice/QueueRadioWallButton";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import type { PlayerQueueListHandle } from "@/types/player/components";

@@ -4,7 +4,7 @@ import Link from "@/components/shared/AppLink";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { UserVipBadge } from "@/components/shared/UserVipBadge";
 import { useActiveAccount } from "@/hooks/auth/useProviderAccounts";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 
 import type { ProfileMenuIdentityProps } from "@/types/user/profileMenuComponents";

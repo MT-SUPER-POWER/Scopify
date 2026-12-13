@@ -11,7 +11,7 @@ import { formatTrackArtists } from "@/lib/player/trackDisplay";
 import { playerTrackKey } from "@/lib/player/trackIdentity";
 import { toNeteaseSongDetail } from "@/lib/providers/netease/adapters/track";
 import { cn } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useAppDragStore } from "@/store/module/appDrag";
 import { useTranslation } from "react-i18next";
 

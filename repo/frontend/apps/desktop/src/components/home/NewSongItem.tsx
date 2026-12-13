@@ -9,7 +9,7 @@ import { getSizedImageUrl } from "@/lib/music/imageUrl";
 import { toNeteaseSongDetail } from "@/lib/providers/netease/adapters/track";
 import { cn, formatDuration } from "@/lib/utils";
 import { musicResourceKey } from "@scopify/music-domain/identity";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import type { PlayerTrack } from "@/types/player/model";
 
 interface NewSongItemProps {

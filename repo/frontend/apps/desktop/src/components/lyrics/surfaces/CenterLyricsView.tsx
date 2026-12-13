@@ -8,7 +8,7 @@ import { useCoverThemeColor } from "@/hooks/playlist/useCoverThemeColor";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
 import { resolveCoverUrl } from "@/lib/music/resolveCoverUrl";
 import { cn } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import { useUiStore } from "@/store/module/ui";

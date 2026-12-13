@@ -2,7 +2,8 @@ import { toast } from "sonner";
 import { getPlaylistAllTracks, getUserLikeLists } from "@/lib/providers/netease/api/playlist";
 import { useRequireLoginAction } from "@/hooks/auth/useRequireLoginAction";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
-import { usePlayerStore, useUserStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 
 import { pruneSongDetail } from "@/types/song/api";

@@ -8,7 +8,7 @@ import { rememberDeviceName } from "@/lib/devices/clientIdentity";
 import { runtime } from "@/lib/runtime";
 import { getNeteaseBaseUrl } from "@/lib/providers/netease/client";
 import { useUserStore } from "@/store/module/user";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import type { DeviceKickoffInput } from "@/types/devices/model";

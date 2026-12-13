@@ -39,7 +39,7 @@ import { useTrackSelection } from "@/hooks/playlist/useTrackSelection";
 import { useProviderCapability } from "@/hooks/provider/useActiveProvider";
 import { useMediaQuery } from "@/hooks/ui/useMediaQuery";
 import { cn } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTrackLikes } from "@/hooks/library/useLikedTracks";
 import { useTranslation } from "react-i18next";
 

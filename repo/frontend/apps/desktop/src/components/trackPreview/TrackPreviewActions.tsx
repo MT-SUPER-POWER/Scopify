@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { useSongLikeMutation } from "@/hooks/playlist/useSongLikeMutation";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { cn } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import type { TrackPreviewActionsProps } from "@/types/player/trackPreviewComponents";

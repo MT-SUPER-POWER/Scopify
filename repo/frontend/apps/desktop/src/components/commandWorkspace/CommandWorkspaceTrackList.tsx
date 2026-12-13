@@ -2,7 +2,7 @@ import { ListPlus, Pause, Play, Plus } from "lucide-react";
 import { PlayingAnimation } from "@/components/shared/PlayingAnimation";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn, formatDuration } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { musicResourceKey } from "@scopify/music-domain/identity";
 import type { PlayerTrack } from "@/types/player/model";
 import type { CommandWorkspaceTrackListProps } from "@/types/commandWorkspace/model";

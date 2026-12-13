@@ -8,7 +8,7 @@ import {
   getCommandSearchSubtitle,
 } from "@/lib/commandWorkspace/searchItemLabels";
 import { cn } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import type { CommandWorkspaceSearchResultListProps } from "@/types/commandWorkspace/model";
 import { getNeteaseTrackId } from "@/lib/providers/netease/adapters/track";
 

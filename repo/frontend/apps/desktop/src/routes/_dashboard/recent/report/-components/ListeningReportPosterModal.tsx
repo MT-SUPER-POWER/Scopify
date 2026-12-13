@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useReceiptImage } from "@/hooks/listeningReport/useReceiptImage";
 import { toAppLocale } from "@/lib/i18n";
 import { getLocalizedMonthName } from "@/lib/listeningReport/dateHelpers";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import type { ListeningReportPosterModalProps } from "@/types/listeningReport/components";
 import { ListeningReportReceiptViewer } from "./ListeningReportReceiptViewer";
 

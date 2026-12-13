@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useHomeUserProfileQuery } from "@/hooks/home/useHomeQueries";
 import { useActiveAccount } from "@/hooks/auth/useProviderAccounts";
 import { getHomeGreetingKey } from "@/lib/home/greeting";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 import { useI18nStore } from "@/store/module/i18n";
 

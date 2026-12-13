@@ -4,7 +4,7 @@ import { NowPlayingCard } from "./NowPlayingCard";
 import { usePlaybackCommands } from "@/hooks/player/usePlaybackCommands";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
 import { resolveCoverUrl } from "@/lib/music/resolveCoverUrl";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import { useUiStore } from "@/store/module/ui";

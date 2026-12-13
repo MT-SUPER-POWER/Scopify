@@ -36,7 +36,7 @@ import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
 import { getCommentHref } from "@/lib/comment/commentResource";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { collectTracksToScratchpad } from "@/store/module/scratchpad";
 import { useTranslation } from "react-i18next";
 

@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
 import { readAllPlaylistTracks } from "@/lib/music/readPlaylistTracks";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import type { HomePlaybackActions } from "@/types/home/model";

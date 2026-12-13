@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useArtistFollowStateQuery } from "@/hooks/artist/useArtistQueries";
 import { useLibraryAccount } from "@/hooks/library/useLibraryAccount";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 
 /** 艺人关注状态、粉丝数与关注切换；歌手页与正在播放面板共用。 */
 export function useArtistFollow(artistId: number | string) {

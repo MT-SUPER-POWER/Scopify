@@ -8,7 +8,7 @@ import { clearPageCache } from "@/lib/cache/pageCache";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
 import { adaptNeteaseTrack, getNeteaseTrackId } from "@/lib/providers/netease/adapters/track";
 import { reportActionFailure } from "@/lib/web/errorTracking";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 import type { PlayerTrack } from "@/types/player/model";
 import { pruneSongDetail, type SongDetail } from "@/types/song/api";

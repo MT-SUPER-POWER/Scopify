@@ -7,7 +7,7 @@ import { isRealUser } from "@/lib/web/auth";
 import { isApiError } from "@/lib/web/apiError";
 import { clearPageCache } from "@/lib/cache/pageCache";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { useAppDragStore } from "@/store/module/appDrag";
 import { useTranslation } from "react-i18next";
 

@@ -14,7 +14,7 @@ import {
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { usePodcastPlay } from "@/hooks/library/usePodcastPlay";
 import { cn, formatDate, formatPlayCount } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import type {

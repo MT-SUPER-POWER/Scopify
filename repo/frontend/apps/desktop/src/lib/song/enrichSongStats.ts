@@ -2,7 +2,8 @@ import { getMusicComments, getVoiceComments } from "@/lib/providers/netease/api/
 import { getRadioProgramDetail } from "@/lib/providers/netease/api/radio";
 import { getSongRedCount } from "@/lib/providers/netease/api/track";
 import { getVoiceDetail } from "@/lib/providers/netease/api/voicelist";
-import { usePlayerStore, useUserStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
+import { useUserStore } from "@/store/module/user";
 import { getNeteaseTrackId } from "@/lib/providers/netease/adapters/track";
 import type { PlayerTrack } from "@/types/player/model";
 import type { SongStats } from "@/types/song/api";

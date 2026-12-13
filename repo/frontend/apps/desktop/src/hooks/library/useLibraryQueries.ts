@@ -14,7 +14,7 @@ import { useLoginStatus } from "@/hooks/auth/useLoginStatus";
 import { useProviderCapability } from "@/hooks/provider/useActiveProvider";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
 import { throwQueryErrorWithoutData } from "@/lib/query/errorPolicy";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { prunePlaylist, type NeteasePlaylist } from "@/types/playlist/api";
 import { pruneSongDetail, type SongDetail } from "@/types/song/api";
 import type {

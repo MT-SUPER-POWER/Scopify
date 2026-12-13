@@ -2,7 +2,7 @@ import { LoaderCircle, Quote } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { useInfiniteScrollTrigger } from "@/hooks/search/useInfiniteScrollTrigger";
 import { songToSongDetail } from "@/lib/search/lyricSearch";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import type { SongDetail } from "@/types/song/api";

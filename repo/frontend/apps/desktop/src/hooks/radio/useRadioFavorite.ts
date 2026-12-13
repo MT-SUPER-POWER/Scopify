@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { subscribeRadio } from "@/lib/providers/netease/api/radio";
 import { useRequireLoginAction } from "@/hooks/auth/useRequireLoginAction";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 
 import type { RadioSubscriptionVariables } from "@/types/radio/model";

@@ -23,7 +23,7 @@ import { useLibraryPlaylistActions } from "@/hooks/library/useLibraryPlaylistAct
 import { useLibraryPlaylistsQuery } from "@/hooks/library/useLibraryPlaylists";
 import { useProviderCapability } from "@/hooks/provider/useActiveProvider";
 import { cn } from "@/lib/utils";
-import { useUiStore } from "@/store";
+import { useUiStore } from "@/store/module/ui";
 import { useTranslation } from "react-i18next";
 import type { MusicResourceRef } from "@scopify/music-domain/identity";
 import type { SidebarConfirmDialogProps, SidebarMenuProps } from "@/types/sidebar/components";

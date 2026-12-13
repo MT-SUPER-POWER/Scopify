@@ -10,7 +10,7 @@ import { useActiveAccount } from "@/hooks/auth/useProviderAccounts";
 import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
 import { providerQueryKey } from "@/lib/query/providerQueryKey";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import type { NeteaseAlbum } from "@/types/providers/netease/albumApi";
 
 /** Playlists anyone gets. The reader is the active platform's; one without it never calls this. */

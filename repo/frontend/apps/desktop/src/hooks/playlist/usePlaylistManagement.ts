@@ -11,7 +11,7 @@ import { clearPageCache } from "@/lib/cache/pageCache";
 import { isRealUser } from "@/lib/web/auth";
 import { getPlaylistManagementPermissions } from "@/lib/playlist/playlistManagementPermissions";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 
 import type { PlaylistUpdateInput } from "@/types/playlist/model";

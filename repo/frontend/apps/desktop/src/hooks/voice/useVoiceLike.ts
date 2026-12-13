@@ -6,7 +6,7 @@ import { useLikedVoicesQuery } from "@/hooks/library/useLibraryQueries";
 import { toggleVoiceLike } from "@/lib/providers/netease/api/voicelist";
 import { useRequireLoginAction } from "@/hooks/auth/useRequireLoginAction";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 
 export function useVoiceLike(voiceId: null | number, initialLiked = false) {

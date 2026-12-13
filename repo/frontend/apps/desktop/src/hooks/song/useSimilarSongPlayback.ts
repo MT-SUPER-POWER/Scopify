@@ -1,4 +1,4 @@
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import type { SongDetail } from "@/types/song/api";
 import { adaptNeteaseTrack, getNeteaseTrackId } from "@/lib/providers/netease/adapters/track";
 

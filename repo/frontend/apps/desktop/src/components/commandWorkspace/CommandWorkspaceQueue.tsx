@@ -6,7 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePlaybackCommands } from "@/hooks/player/usePlaybackCommands";
 import { usePlaybackProjection } from "@/hooks/player/usePlaybackProjection";
 import { playerTrackKey } from "@/lib/player/trackIdentity";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import type {
   CommandWorkspaceQueueDropTarget,
   CommandWorkspaceQueueProps,

@@ -8,7 +8,7 @@ import { DailyRecommendationSwitch } from "@/components/Playlist/DailyRecommenda
 import { QueryBoundary } from "@/components/shared/QueryBoundary";
 import { useDailyCategorySongs } from "@/hooks/playlist/useDailyCategoryRecommendations";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 import { useI18nStore } from "@/store/module/i18n";
 import { adaptNeteaseTrack } from "@/lib/providers/netease/adapters/track";

@@ -2,7 +2,7 @@ import Image from "@/components/shared/AppImage";
 import Link from "@/components/shared/AppLink";
 import React from "react";
 import { PlayingAnimation } from "@/components/shared/PlayingAnimation";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import type { SidebarLibraryItemProps } from "@/types/sidebar/components";
 import LibItemContextMenu from "./LibItemMenu";
 

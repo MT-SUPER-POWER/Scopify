@@ -17,7 +17,8 @@ import {
 import { useQqLogout } from "@/hooks/auth/useQqLogout";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
-import { usePlayerStore, useUserStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
+import { useUserStore } from "@/store/module/user";
 import { useFriendsStore } from "@/store/module/friends";
 import { useTranslation } from "react-i18next";
 

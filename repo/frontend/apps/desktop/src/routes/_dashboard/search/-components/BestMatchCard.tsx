@@ -6,7 +6,7 @@ import { useCallback } from "react";
 import { ArtistInlineLinks } from "@/components/shared/ArtistInlineLinks";
 import { TrackVipBadge } from "@/components/shared/TrackBadges";
 import { useProviderCapability } from "@/hooks/provider/useActiveProvider";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import type { PlayerTrack } from "@/types/player/model";

@@ -14,7 +14,7 @@ import { getCommentHref } from "@/lib/comment/commentResource";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { resolveCoverUrl } from "@/lib/music/resolveCoverUrl";
 import { cn } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import { useUiStore } from "@/store/module/ui";

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { SortableList } from "@/components/shared/SortableList";
 import { DragThumbnail } from "@/components/shared/DragThumbnail";
 import { useInlinePlaylistOrder } from "@/hooks/playlist/useInlinePlaylistOrder";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 
 import type { SidebarSortablePlaylistsProps } from "@/types/sidebar/components";

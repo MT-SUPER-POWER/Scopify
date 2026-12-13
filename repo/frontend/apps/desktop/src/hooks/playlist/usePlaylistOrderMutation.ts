@@ -10,7 +10,7 @@ import {
 import { getPlaylistOrderIds } from "@/lib/playlist/playlistOrder";
 import { clearPageCache } from "@/lib/cache/pageCache";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 
 import { prunePlaylist } from "@/types/playlist/api";

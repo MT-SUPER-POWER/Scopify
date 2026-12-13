@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 
 /**
  * Shows the loaded song as the document title ("歌名 - 歌手"), which Electron also uses as the

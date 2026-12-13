@@ -22,7 +22,8 @@ import { reportFailure } from "@/lib/web/errorTracking";
 import { getMusicSessionCredential } from "@/lib/web/musicSessionCredential";
 import { syncUserSessionFromCookie } from "@/lib/web/sessionHydration";
 import { getNeteaseBaseUrl } from "@/lib/providers/netease/client";
-import { usePlayerStore, useUserStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
+import { useUserStore } from "@/store/module/user";
 import { useActiveProviderStore } from "@/store/module/provider";
 
 const QUERY_CACHE_BUSTER = "scopify-query-v1";

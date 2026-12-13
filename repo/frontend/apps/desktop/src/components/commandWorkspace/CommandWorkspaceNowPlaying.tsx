@@ -5,7 +5,7 @@ import { SmoothSlider } from "@/components/shared/SmoothSlider";
 import { usePlaybackCommands } from "@/hooks/player/usePlaybackCommands";
 import { usePlaybackPosition, usePlaybackProjection } from "@/hooks/player/usePlaybackProjection";
 import { formatDuration } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import type { CommandWorkspaceNowPlayingProps } from "@/types/commandWorkspace/model";
 
 export function CommandWorkspaceNowPlaying({ onClose }: CommandWorkspaceNowPlayingProps) {

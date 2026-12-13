@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { getRadioDetail, getRadioPrograms } from "@/lib/providers/netease/api/radio";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import { pruneSongDetail, type SongDetail } from "@/types/song/api";

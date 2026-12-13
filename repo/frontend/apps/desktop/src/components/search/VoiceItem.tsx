@@ -6,7 +6,7 @@ import { LikedVoiceMetadata } from "@/components/voice/LikedVoiceMetadata";
 import { VoiceTranscriptPopover } from "@/components/voice/VoiceTranscriptPopover";
 import { toVoiceSongDetail } from "@/lib/search/voiceSong";
 import { cn, formatDuration } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import type { VoiceItemProps } from "@/types/search/components";

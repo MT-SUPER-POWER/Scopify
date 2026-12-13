@@ -7,7 +7,7 @@ import { usePodcastPlay } from "@/hooks/library/usePodcastPlay";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { getPodcastDestination } from "@/lib/search/podcastDestination";
 import { cn, formatPlayCount } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import type { PodcastRowProps } from "@/types/search/components";

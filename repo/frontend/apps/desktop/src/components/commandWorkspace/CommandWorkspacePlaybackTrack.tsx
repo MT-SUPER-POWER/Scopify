@@ -2,7 +2,7 @@ import { Music, Pause, Play } from "lucide-react";
 import { useRouter } from "@/lib/router/navigation";
 import { usePlaybackCommands } from "@/hooks/player/usePlaybackCommands";
 import { usePlaybackProjection } from "@/hooks/player/usePlaybackProjection";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { cn } from "@/lib/utils";
 import type { CommandWorkspaceNowPlayingProps } from "@/types/commandWorkspace/model";
 

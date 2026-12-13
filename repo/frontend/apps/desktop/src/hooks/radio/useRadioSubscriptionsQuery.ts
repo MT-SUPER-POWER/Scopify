@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getSubscribedRadios } from "@/lib/providers/netease/api/radio";
 import { useLoginStatus } from "@/hooks/auth/useLoginStatus";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 
 export function getSubscribedRadioIds(
   response: Awaited<ReturnType<typeof getSubscribedRadios>>["data"],

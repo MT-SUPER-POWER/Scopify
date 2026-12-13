@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
 import { translate } from "@/lib/i18n";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useI18nStore } from "@/store/module/i18n";
 import type { DiscographyAlbum } from "@/types/artist/model";
 import type { PlayerTrack } from "@/types/player/model";

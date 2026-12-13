@@ -1,6 +1,6 @@
 import { SubscribedPodcastCard } from "./SubscribedPodcastCard";
 import { usePodcastPlay } from "@/hooks/library/usePodcastPlay";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import type { SubscribedPodcastGridProps } from "@/types/library/components";
 
 export function SubscribedPodcastGrid({ podcasts }: SubscribedPodcastGridProps) {

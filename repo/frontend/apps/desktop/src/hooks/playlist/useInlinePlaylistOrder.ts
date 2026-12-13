@@ -2,7 +2,7 @@ import type { MusicTrack } from "@scopify/music-domain/track";
 import { arrayMove } from "@dnd-kit/sortable";
 import { useRef, useState } from "react";
 import { usePlaylistOrderMutation } from "@/hooks/playlist/usePlaylistOrderMutation";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import type { InlineOrderDraft } from "@/types/playlist/order";
 
 /** Library playlists carry their NetEase ID; playlist tracks carry a reference. */

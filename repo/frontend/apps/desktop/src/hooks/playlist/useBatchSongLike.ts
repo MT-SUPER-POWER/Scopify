@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { useSongLikeMutation } from "@/hooks/playlist/useSongLikeMutation";
 import { isRealUser } from "@/lib/web/auth";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { useAppDragStore } from "@/store/module/appDrag";
 import { useTranslation } from "react-i18next";
 

@@ -37,7 +37,8 @@ import { useSongLikeMutation } from "@/hooks/playlist/useSongLikeMutation";
 import { useLoginStatus } from "@/hooks/auth/useLoginStatus";
 import { useProviderCapability } from "@/hooks/provider/useActiveProvider";
 import { cn, formatDuration } from "@/lib/utils";
-import { usePlayerStore, useUserStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 
 import type { PlayerTrack } from "@/types/player/model";

@@ -6,7 +6,7 @@ import {
 } from "@/lib/providers/netease/api/similarSongs";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
 import { getSimilarSongIds } from "@/lib/song/similarSongs";
-import { useUserStore } from "@/store";
+import { useUserStore } from "@/store/module/user";
 import { pruneSongDetail } from "@/types/song/api";
 
 export function useSimilarSongs(songId: number, open: boolean) {

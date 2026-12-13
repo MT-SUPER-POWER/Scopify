@@ -18,7 +18,7 @@ import { useRadioTracklistColumnLayout } from "@/hooks/radio/useRadioTracklistCo
 import { useRadioTracklistStickyHeader } from "@/hooks/radio/useRadioTracklistStickyHeader";
 import { useMediaQuery } from "@/hooks/ui/useMediaQuery";
 import { cn } from "@/lib/utils";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import type {

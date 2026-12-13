@@ -42,7 +42,8 @@ import {
   resolvePlaylistPlaySourceId,
 } from "@/lib/playlist/filterPlaylistTracks";
 import { cn, formatCompactCount } from "@/lib/utils";
-import { usePlayerStore, useUserStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
+import { useUserStore } from "@/store/module/user";
 import { useTranslation } from "react-i18next";
 import { useI18nStore } from "@/store/module/i18n";
 import { useQueryClient } from "@tanstack/react-query";

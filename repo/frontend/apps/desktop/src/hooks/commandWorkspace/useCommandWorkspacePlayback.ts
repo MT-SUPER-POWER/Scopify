@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { toVoiceSongDetail } from "@/lib/search/voiceSong";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { musicResourceKey } from "@scopify/music-domain/identity";
 import type { PlayerTrack } from "@/types/player/model";
 import type { Song, Voice } from "@/types/search/model";

@@ -11,7 +11,7 @@ import { useRequireLoginAction } from "@/hooks/auth/useRequireLoginAction";
 import { useLibraryAccount } from "@/hooks/library/useLibraryAccount";
 import { useLibraryAlbumsQuery } from "@/hooks/library/useLibraryAlbums";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { usePlayerStore } from "@/store";
+import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
 import { useAlbumQuery } from "./useAlbumQuery";
