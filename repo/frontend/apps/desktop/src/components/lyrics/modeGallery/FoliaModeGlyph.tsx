@@ -39,7 +39,7 @@ const VISUALIZER_GLYPHS: Record<string, ReactNode> = {
       <path d="M15 17h4.5" opacity="0.45" />
     </>
   ),
-  cappella: (
+  huayu: (
     <>
       <rect x="3" y="5" width="12" height="6" rx="3" />
       <rect x="9" y="13.5" width="12" height="6" rx="3" opacity="0.5" />

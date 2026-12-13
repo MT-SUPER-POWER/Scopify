@@ -4,15 +4,13 @@ import type { TranslationKey } from "@/lib/i18n";
 import type { TranslateFn } from "@/types/i18n/model";
 import {
   type AudioBands,
-  type CappellaAvatarImage,
-  type CappellaEmojiImage,
-  type CappellaTuning,
   type CadenzaTuning,
   type ClassicTuning,
   type CladdaghTuning,
   type DioramaTuning,
   type FumeTuning,
   type HanabiTuning,
+  type HuayuTuning,
   type MachiTuning,
   type NebbiaTuning,
   type MetaphorTuning,
@@ -43,7 +41,7 @@ export type VisualizerTuningKind =
   | "partita"
   | "fume"
   | "claddagh"
-  | "cappella"
+  | "huayu"
   | "tilt"
   | "monet"
   | "diorama"
@@ -101,9 +99,8 @@ export interface VisualizerSharedProps {
   fumeTuning?: FumeTuning;
   claddaghTuning?: CladdaghTuning;
   onCladdaghTuningChange?: (patch: Partial<CladdaghTuning>) => void;
-  cappellaTuning?: CappellaTuning;
-  cappellaCustomEmojiImages?: CappellaEmojiImage[];
-  cappellaCustomAvatarImages?: CappellaAvatarImage[];
+  huayuTuning?: HuayuTuning;
+  onHuayuTuningChange?: (patch: Partial<HuayuTuning>) => void;
   tiltTuning?: TiltTuning;
   dioramaTuning?: DioramaTuning;
   monetTuning?: MonetTuning;
@@ -147,19 +144,8 @@ export interface VisualizerSettingsPanelProps {
   onFumeTuningChange?: (patch: Partial<FumeTuning>) => void;
   claddaghTuning?: CladdaghTuning;
   onCladdaghTuningChange?: (patch: Partial<CladdaghTuning>) => void;
-  cappellaTuning?: CappellaTuning;
-  cappellaCustomEmojiImages?: CappellaEmojiImage[];
-  onCappellaTuningChange?: (patch: Partial<CappellaTuning>) => void;
-  cappellaCustomEmojiCount?: number;
-  hasCappellaCustomEmojiPack?: boolean;
-  isCappellaCustomEmojiPackLoading?: boolean;
-  onImportCappellaCustomEmojiPack?: (files: File[]) => Promise<{ ok: boolean; error?: string }>;
-  onClearCappellaCustomEmojiPack?: () => Promise<void> | void;
-  cappellaCustomAvatarImages?: CappellaAvatarImage[];
-  onImportCappellaCustomAvatar?: (files: File[]) => Promise<{ ok: boolean; error?: string }>;
-  onClearCappellaCustomAvatar?: () => Promise<void> | void;
-  hasCappellaCustomAvatar?: boolean;
-  isCappellaCustomAvatarLoading?: boolean;
+  huayuTuning?: HuayuTuning;
+  onHuayuTuningChange?: (patch: Partial<HuayuTuning>) => void;
   tiltTuning?: TiltTuning;
   onTiltTuningChange?: (patch: Partial<TiltTuning>) => void;
   dioramaTuning?: DioramaTuning;
@@ -204,7 +190,7 @@ export interface VisualizerSettingsResetProps {
   resetPartitaTuning?: () => void;
   resetFumeTuning?: () => void;
   resetCladdaghTuning?: () => void;
-  resetCappellaTuning?: () => void;
+  resetHuayuTuning?: () => void;
   resetTiltTuning?: () => void;
   resetDioramaTuning?: () => void;
   resetMonetTuning?: () => void;
@@ -228,6 +214,7 @@ export interface VisualizerSettingsResetProps {
   setDraftNebbiaTuning?: (tuning: NebbiaTuning) => void;
   setDraftPrismaTuning?: (tuning: PrismaTuning) => void;
   setDraftRoomTuning?: (tuning: RoomTuning) => void;
+  setDraftHuayuTuning?: (tuning: HuayuTuning) => void;
   setDraftPoemTuning?: (tuning: PoemTuning) => void;
 }
 

@@ -4,7 +4,6 @@ export const INTENSITY_VISUALIZER_MODES = new Set<string>([
   "partita",
   "fume",
   "monet",
-  "cappella",
   "claddagh",
   "diorama",
   "pendolo",

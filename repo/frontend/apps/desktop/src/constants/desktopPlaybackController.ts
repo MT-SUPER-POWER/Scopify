@@ -16,7 +16,7 @@ export const DESKTOP_FOLIA_VISUALIZER_OPTIONS = [
   { labelKey: "folia.ui.visualizerCladdagh", value: "claddagh" },
   { labelKey: "folia.ui.visualizerMonet", value: "monet" },
   { labelKey: "folia.ui.visualizerPendolo", value: "pendolo" },
-  { labelKey: "folia.ui.visualizerCappella", value: "cappella" },
+  { labelKey: "folia.ui.visualizerHuayu", value: "huayu" },
   { labelKey: "folia.ui.visualizerDiorama", value: "diorama" },
   { labelKey: "folia.ui.visualizerSonnet", value: "sonnet" },
   { labelKey: "folia.ui.visualizerStill", value: "still" },

@@ -1,11 +1,11 @@
 import type {
-  CappellaTuning,
   CadenzaTuning,
   ClassicTuning,
   CladdaghTuning,
   DioramaTuning,
   FumeTuning,
   HanabiTuning,
+  HuayuTuning,
   MachiTuning,
   NebbiaTuning,
   MonetTuning,
@@ -21,12 +21,12 @@ import type {
 import type { MetaphorTuning } from "@/types/lyrics/folia/metaphor";
 import type { VisualizerSharedProps } from "./definition";
 import cadenzaTuning from "./cadenza/tuning";
-import cappellaTuning from "./cappella/tuning";
 import claddaghTuning from "./claddagh/tuning";
 import classicTuning from "./classic/tuning";
 import dioramaTuning from "./diorama/tuning";
 import fumeTuning from "./fume/tuning";
 import hanabiTuning from "./hanabi/tuning";
+import huayuTuning from "./huayu/tuning";
 import machiTuning from "./machi/tuning";
 import metaphorTuning from "./metaphor/tuning";
 import monetTuning from "./monet/tuning";
@@ -49,7 +49,7 @@ export interface VisualizerTuningMap {
   partita: PartitaTuning;
   fume: FumeTuning;
   claddagh: CladdaghTuning;
-  cappella: CappellaTuning;
+  huayu: HuayuTuning;
   tilt: TiltTuning;
   diorama: DioramaTuning;
   monet: MonetTuning;
@@ -94,12 +94,12 @@ export function defineVisualizerTuning<M extends VisualizerTuningMode>(
 // Next.js host adapter: this is the exact tuning set discovered by Folia's Vite glob.
 const tuningModules: Record<string, VisualizerTuningModule> = {
   "./cadenza/tuning.ts": { default: cadenzaTuning as VisualizerTuningAdapter },
-  "./cappella/tuning.ts": { default: cappellaTuning as VisualizerTuningAdapter },
   "./claddagh/tuning.ts": { default: claddaghTuning as VisualizerTuningAdapter },
   "./classic/tuning.ts": { default: classicTuning as VisualizerTuningAdapter },
   "./diorama/tuning.ts": { default: dioramaTuning as VisualizerTuningAdapter },
   "./fume/tuning.ts": { default: fumeTuning as VisualizerTuningAdapter },
   "./hanabi/tuning.ts": { default: hanabiTuning as VisualizerTuningAdapter },
+  "./huayu/tuning.ts": { default: huayuTuning as VisualizerTuningAdapter },
   "./machi/tuning.ts": { default: machiTuning as VisualizerTuningAdapter },
   "./metaphor/tuning.ts": { default: metaphorTuning as VisualizerTuningAdapter },
   "./monet/tuning.ts": { default: monetTuning as VisualizerTuningAdapter },

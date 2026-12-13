@@ -1,0 +1,22 @@
+.zl-huayu-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.zl-huayu-stage.is-bg-cover {
+  background: radial-gradient(124% 88% at 50% 40%, #ffffff, #f6f3ef 62%, #ebe7e1 100%), #f7f5f2;
+}
+
+.zl-huayu-stage.is-bg-off {
+  background: transparent;
+}
+
+.zl-huayu-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}

@@ -2,8 +2,6 @@ import { FOLIA_ASSETS_CHANGED_EVENT } from "@/constants/foliaAssets";
 import { createStore, del, get, set } from "idb-keyval";
 
 import type {
-  StoredCappellaAvatarImage,
-  StoredCappellaEmojiImage,
   StoredCustomLyricsFont,
   StoredMonetBackgroundImage,
   StoredMonetPortraitImage,
@@ -13,9 +11,7 @@ import type { FoliaStoredAssets, StoredUploadedFoliaFont } from "@/types/lyrics/
 
 const assetStore = createStore("scopify-folia-stage", "assets");
 const ASSET_KEYS = {
-  avatar: "cappella-custom-avatar",
   background: "monet-background-image",
-  emoji: "cappella-custom-emoji-pack",
   font: "lyrics-uploaded-font",
   portrait: "monet-portrait-image",
 } as const;
@@ -33,18 +29,14 @@ export interface StoredTemperaLayerImage {
 }
 
 export async function loadFoliaStoredAssets(): Promise<FoliaStoredAssets> {
-  const [avatarPack, backgroundImage, emojiPack, portraitImage, uploadedFont] = await Promise.all([
-    get<StoredCappellaAvatarImage[]>(ASSET_KEYS.avatar, assetStore),
+  const [backgroundImage, portraitImage, uploadedFont] = await Promise.all([
     get<StoredMonetBackgroundImage>(ASSET_KEYS.background, assetStore),
-    get<StoredCappellaEmojiImage[]>(ASSET_KEYS.emoji, assetStore),
     get<StoredMonetPortraitImage>(ASSET_KEYS.portrait, assetStore),
     get<StoredUploadedFoliaFont>(ASSET_KEYS.font, assetStore),
   ]);
 
   return {
-    avatarPack: filterStoredImages(avatarPack),
     backgroundImage: isStoredImage(backgroundImage) ? backgroundImage : null,
-    emojiPack: filterStoredImages(emojiPack),
     portraitImage: isStoredImage(portraitImage) ? portraitImage : null,
     uploadedFont: isStoredFont(uploadedFont) ? uploadedFont : null,
   };
@@ -53,21 +45,6 @@ export async function loadFoliaStoredAssets(): Promise<FoliaStoredAssets> {
 export const isSupportedFoliaImageFile = (file: File) =>
   file.type.startsWith("image/") ||
   SUPPORTED_IMAGE_EXTENSIONS.some((extension) => file.name.toLowerCase().endsWith(extension));
-
-export function buildStoredFoliaImages<
-  T extends StoredCappellaAvatarImage | StoredCappellaEmojiImage,
->(files: File[]): T[] {
-  const timestamp = Date.now();
-  return files.map(
-    (file, index) =>
-      ({
-        blob: file,
-        id: `${timestamp}-${index}-${file.name}`,
-        mimeType: file.type || "application/octet-stream",
-        name: file.name,
-      }) as unknown as T,
-  );
-}
 
 export function buildStoredFoliaImage<
   T extends StoredMonetBackgroundImage | StoredMonetPortraitImage,
@@ -80,16 +57,10 @@ export function buildStoredFoliaImage<
   } as unknown as T;
 }
 
-export const saveCappellaAvatarPack = (images: StoredCappellaAvatarImage[]) =>
-  notifyAssetChange(set(ASSET_KEYS.avatar, images, assetStore));
-export const saveCappellaEmojiPack = (images: StoredCappellaEmojiImage[]) =>
-  notifyAssetChange(set(ASSET_KEYS.emoji, images, assetStore));
 export const saveMonetBackgroundImage = (image: StoredMonetBackgroundImage) =>
   notifyAssetChange(set(ASSET_KEYS.background, image, assetStore));
 export const saveMonetPortraitImage = (image: StoredMonetPortraitImage) =>
   notifyAssetChange(set(ASSET_KEYS.portrait, image, assetStore));
-export const clearCappellaAvatarPack = () => notifyAssetChange(del(ASSET_KEYS.avatar, assetStore));
-export const clearCappellaEmojiPack = () => notifyAssetChange(del(ASSET_KEYS.emoji, assetStore));
 export const clearMonetBackgroundImage = () =>
   notifyAssetChange(del(ASSET_KEYS.background, assetStore));
 export const clearMonetPortraitImage = () =>
@@ -184,10 +155,6 @@ function stripFontExtension(name: string) {
   );
   const label = extension ? name.slice(0, -extension.length) : name;
   return label.trim() || "Uploaded Font";
-}
-
-function filterStoredImages<T>(value: T[] | undefined): T[] {
-  return Array.isArray(value) ? value.filter(isStoredImage) : [];
 }
 
 function isStoredImage(value: unknown): value is {

@@ -1,10 +1,6 @@
 import type {
-  CappellaAvatarImage,
-  CappellaEmojiImage,
   MonetBackgroundImage,
   MonetPortraitImage,
-  StoredCappellaAvatarImage,
-  StoredCappellaEmojiImage,
   StoredCustomLyricsFont,
   StoredMonetBackgroundImage,
   StoredMonetPortraitImage,
@@ -21,16 +17,8 @@ export interface StoredUploadedFoliaFont {
 }
 
 export interface FoliaStageAssets {
-  cappellaCustomAvatarImages: CappellaAvatarImage[];
-  cappellaCustomEmojiImages: CappellaEmojiImage[];
-  clearCappellaCustomAvatar: () => Promise<void>;
-  clearCappellaCustomEmojiPack: () => Promise<void>;
   clearMonetBackgroundImage: () => Promise<void>;
   clearMonetPortraitImage: () => Promise<void>;
-  importCappellaCustomAvatar: (files: File[]) => Promise<FoliaStageAssetMutationResult>;
-  importCappellaCustomEmojiPack: (files: File[]) => Promise<FoliaStageAssetMutationResult>;
-  isLoadingCappellaCustomAvatarPack: boolean;
-  isLoadingCappellaCustomEmojiPack: boolean;
   isLoadingMonetBackgroundImage: boolean;
   isLoadingMonetPortraitImage: boolean;
   lyricsCustomFont: StoredCustomLyricsFont | null;
@@ -48,9 +36,7 @@ export interface FoliaStageAssetMutationResult {
 }
 
 export interface FoliaStoredAssets {
-  avatarPack: StoredCappellaAvatarImage[];
   backgroundImage: StoredMonetBackgroundImage | null;
-  emojiPack: StoredCappellaEmojiImage[];
   portraitImage: StoredMonetPortraitImage | null;
   uploadedFont: StoredUploadedFoliaFont | null;
 }

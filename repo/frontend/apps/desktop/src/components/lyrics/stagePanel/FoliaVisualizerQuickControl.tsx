@@ -6,7 +6,7 @@ import type { VisualizerSettingsPanelProps } from "@/components/lyrics/folia/src
 import type { FoliaVisualizerQuickControlProps } from "@/types/lyrics/components";
 
 export function FoliaVisualizerQuickControl({
-  assets,
+  assets: _assets,
   onClosePanel,
   theme,
 }: FoliaVisualizerQuickControlProps) {
@@ -14,7 +14,6 @@ export function FoliaVisualizerQuickControl({
   const settings = useLyricStageStore();
   const props: VisualizerSettingsPanelProps = {
     t,
-    cappellaCustomAvatarImages: assets.cappellaCustomAvatarImages,
     theme,
     isDaylight: theme.name === "snow",
     controlCardBg: "",
@@ -27,8 +26,8 @@ export function FoliaVisualizerQuickControl({
     onFumeTuningChange: (patch) => settings.patchTuning("fume", patch),
     claddaghTuning: settings.tunings.claddagh,
     onCladdaghTuningChange: (patch) => settings.patchTuning("claddagh", patch),
-    cappellaTuning: settings.tunings.cappella,
-    onCappellaTuningChange: (patch) => settings.patchTuning("cappella", patch),
+    huayuTuning: settings.tunings.huayu,
+    onHuayuTuningChange: (patch) => settings.patchTuning("huayu", patch),
     tiltTuning: settings.tunings.tilt,
     onTiltTuningChange: (patch) => settings.patchTuning("tilt", patch),
     monetTuning: settings.tunings.monet,
