@@ -2,16 +2,22 @@ import { randomUUID } from "node:crypto";
 import { lstatSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-export type ToolTarget = { label: string; directory: string };
+export type ToolMode = "link" | "manifest";
+export type ToolTarget = { label: string; directory: string; mode?: ToolMode };
 
 const configName = ".skill-tool-targets.json";
 const builtInTools: ToolTarget[] = [
+  { label: "Antigravity", directory: ".agents/skills.json", mode: "manifest" },
   { label: "Codex", directory: ".agents/skills" },
   { label: "Claude Code", directory: ".claude/skills" },
   { label: "Cursor", directory: ".cursor/skills" },
   { label: "Gemini CLI", directory: ".gemini/skills" },
   { label: "OpenCode", directory: ".opencode/skills" },
 ];
+
+export function getToolMode(tool: Pick<ToolTarget, "mode">): ToolMode {
+  return tool.mode ?? "link";
+}
 const reservedDirectories = new Set([".git", ".worktrees", "node_modules"]);
 
 export function normalizeToolDirectory(input: string) {
