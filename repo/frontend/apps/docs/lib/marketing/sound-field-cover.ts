@@ -11,7 +11,7 @@ const COVER_FILTER = "brightness(1.55) saturate(1.2) contrast(1.05)";
 let cachedCover: string | null | undefined;
 
 /**
- * 把落地页的声场着色器定格成一张方形封面，交给莫奈、凝彩、时计、群唱这些
+ * 把落地页的声场着色器定格成一张方形封面，交给莫奈、凝彩、时计、话语这些
  * 需要封面图的 Folia 动画，让舞台上的「画作」与整页背景同出一源。
  * 不支持 WebGL2 时返回 null，由调用方换成 Logo。
  */

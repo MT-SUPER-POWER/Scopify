@@ -46,7 +46,7 @@
 
 ## 技术栈总览
 
-1. Next.js + React: 前端框架
+1. React + TanStack Router 构成桌面渲染层，文档站使用 Next.js
 2. Electron: 桌面应用框架
 3. Tailwind CSS: CSS 框架
 4. shadnCN UI: UI 组件库
@@ -61,23 +61,23 @@
 
 ### 代码结构
 
-仓库使用 pnpm Workspaces + Turborepo 管理 Web、Electron 和共享契约：
+仓库使用 pnpm Workspaces 和 Turborepo 管理桌面应用、文档站与共享包。
 
 ```text
 repo/
 ├── frontend/
 │   ├── apps/
-│   │   ├── web/                 # Next.js Web 与 Electron Renderer 源码
-│   │   └── desktop/             # Electron 主进程、预加载与打包配置
-│   └── packages/
-│       └── desktop-contract/    # Web 与 Electron 之间的类型化契约
+│   │   ├── desktop/             # electron/ 主进程与预加载，src/ 渲染层
+│   │   └── docs/                # 文档站与交互预览
+│   └── packages/                # 音乐领域模型、共享 UI 等
 └── backend/
+    ├── qq-music-api/            # QQ 音乐 API 后端
     └── ncm-api/                 # NetEase API 后端（submodule）
 ```
 
 新建或修改代码前，请先阅读：
 
-- **[CONTRIBUTE.md](./CONTRIBUTE.md)** — 贡献指南与文档索引
+- **[CONTRIBUTING.md](./CONTRIBUTING.md)** — 贡献指南与文档索引
 - **[项目结构与拆分原理](./skills/nextjs-project-structure/rules/architecture.md)**、**[组件规则](./skills/nextjs-project-structure/rules/components.md)**、**[数据请求与边界](./skills/nextjs-project-structure/rules/data-and-boundaries.md)** — 前端代码结构规范
 - **[AGENTS.md](./AGENTS.md)** — AI Agent 的工作约定
 
@@ -102,28 +102,26 @@ repo/
 
 ## 部署方法
 
-Scopify 现在把桌面客户端、Web 前端和后端分开管理。Web 和桌面客户端需要能访问一个独立运行的 NetEase API 后端。
+桌面客户端通过 Electron Vite 同时启动主进程、预加载和渲染层。可按需要单独启动网易云音乐或 QQ 音乐的本地后端。
 
 ### 后端的运行
 
-> 请确保你后端的实际运行当然你也可以看这个文档[部署文档](https://scopify-docs.vercel.app/docs/deployment)来部署你的专有后端作为项目后端运行。
+首次克隆后先初始化子模块并安装依赖。自行部署后端时可参考[部署文档](https://scopify-docs.vercel.app/docs/deployment)。
 
 ```bash
-git submodule update --init --recursive   # 初次克隆时需要
-pnpm run dev:backend                      # 运行后端
+git submodule update --init --recursive
+pnpm install
+pnpm run dev:backend:ncm  # 网易云音乐
+pnpm run dev:backend:qq   # QQ 音乐
+pnpm run dev:backend:all  # 同时启动两个后端
 ```
 
-### 前端与桌面客户端的运行
+### 桌面客户端与文档站
 
 ```bash
-pnpm install
-pnpm run dev:web          # 仅 Next.js Web
-pnpm run dev:desktop      # 仅 Electron（开发时使用 Web dev server），确保你的 dev:web 已运行
-pnpm run dev              # Web + Electron
-pnpm run dev:full         # Web + Electron + backend
-
-# 其他网页
-pnpm run dev:docs         # 仅 docs（文档网站），确保你的 dev:web 已运行
+pnpm run dev              # 桌面客户端
+pnpm run dev:full         # 桌面客户端与两个后端
+pnpm run dev:docs         # 独立启动文档站
 ```
 
 ## 功能
