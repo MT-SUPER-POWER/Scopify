@@ -21,6 +21,11 @@ export function presentMainWindowOnStartup(window: BrowserWindow) {
   try {
     if (process.platform === "darwin") app.focus({ steal: true });
     window.show();
+    // A launcher can pass SW_HIDE for the first native show. Chromium still reports focus.
+    if (process.platform === "win32" && !window.isVisible() && !window.isMinimized()) {
+      window.hide();
+      window.show();
+    }
     window.focus();
   } finally {
     if (lift && !window.isDestroyed()) window.setAlwaysOnTop(false);
