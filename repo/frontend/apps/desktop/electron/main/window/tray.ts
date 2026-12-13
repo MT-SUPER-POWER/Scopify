@@ -1,6 +1,7 @@
 import { __iconTray, __preloadScript, desktopConfig, RENDERER_SCHEME } from "@main/constants";
 import { app, BrowserWindow, nativeTheme, screen, Tray } from "electron";
 import { createTrayPanelController } from "./trayPanel";
+import { presentMainWindow } from "./presentMainWindow";
 import type { TrayOptions } from "@/types/tray";
 import { trayLog } from "@main/utils/logger";
 
@@ -110,14 +111,7 @@ const AwakeMainWindow = (mainWindow: BrowserWindow, options: TrayOptions) => {
     });
     return;
   }
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    if (mainWindow.isVisible()) {
-      mainWindow.focus();
-    } else {
-      mainWindow.show();
-    }
-  }
+  presentMainWindow(mainWindow);
 };
 
 /** 初始化系统托盘和常驻托盘窗口。重复调用保持幂等。 */

@@ -21,11 +21,8 @@ import { applyElectronProxy } from "@main/utils/proxy";
 import { startProcessMemoryMonitor } from "@main/utils/processMemory";
 import { registerLoggingIpc } from "@main/ipc/logging";
 import { disposeAppCloseWindow } from "@main/window/appCloseWindow";
-import {
-  createMainWindow,
-  notifyMainWindowVisibility,
-  presentMainWindowOnStartup,
-} from "@main/window/mainWindow";
+import { createMainWindow, notifyMainWindowVisibility } from "@main/window/mainWindow";
+import { presentMainWindow } from "@main/window/presentMainWindow";
 import { scheduleStartupUpdateCheck } from "@main/service/updates";
 import { createWindowServiceHost } from "./serviceHost";
 import { createApplicationShutdown } from "./shutdown";
@@ -136,21 +133,27 @@ async function releaseMainWindow(window: BrowserWindow) {
   if (quitting || window.isDestroyed() || window !== mainWindow) return;
   // The normal show event publishes visibility. The wallpaper driver owns its own window state.
   if (services.isWallpaperActive() || window.isMinimized()) notifyMainWindowVisibility(window);
-  else presentMainWindowOnStartup(window);
+  else presentMainWindow(window);
   stopProcessMemoryMonitor ??= startProcessMemoryMonitor(() => mainWindow);
+}
+
+async function activateMainWindow() {
+  if (quitting) return;
+  if (!mainWindow) {
+    await createApplicationWindow();
+    return;
+  }
+  const window = mainWindow;
+  await services.restoreWallpaper();
+  if (quitting || window !== mainWindow || services.isWallpaperActive()) return;
+  presentMainWindow(window);
 }
 
 async function prepareApplication() {
   const notificationOptions = {
     getMainWindow: () => mainWindow,
     getBackendOrigin: () => backend.getStatus().origin,
-    showMainWindow: async () => {
-      if (!mainWindow) await createApplicationWindow();
-      await services.restoreWallpaper();
-      if (mainWindow?.isMinimized()) mainWindow.restore();
-      mainWindow?.show();
-      mainWindow?.focus();
-    },
+    showMainWindow: activateMainWindow,
   };
   notifications = createDesktopNotifications(notificationOptions);
   registerNotificationsIpc(notifications, notificationOptions);
@@ -196,17 +199,6 @@ function configureChromium() {
 }
 
 function registerLifecycle() {
-  const activateMainWindow = async () => {
-    if (quitting) return;
-    if (!mainWindow) {
-      await createApplicationWindow();
-      return;
-    }
-    await services.restoreWallpaper();
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.show();
-    mainWindow.focus();
-  };
   app.on("second-instance", () => {
     void activateMainWindow().catch((error) =>
       windowLog.error("[window] activation failed", error),

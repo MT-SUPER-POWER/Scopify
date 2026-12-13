@@ -40,6 +40,7 @@ import {
 import { getTaskbarLyricWindow, initializeTaskbarLyricCompanion } from "@main/window/taskbarLyric";
 import { initializeLoginWindow } from "@main/window/login";
 import { keepMainWindowRendering } from "@main/window/mainWindow";
+import { presentMainWindow } from "@main/window/presentMainWindow";
 import { getTrayWindow, initTray } from "@main/window/tray";
 import { initMacTray } from "@main/window/macTray";
 
@@ -140,9 +141,7 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
         await wallpaperService?.configure({ enabled: false });
         return;
       }
-      if (window.isMinimized()) window.restore();
-      window.show();
-      window.focus();
+      presentMainWindow(window);
     };
     if (process.platform === "darwin") {
       initMacTray({

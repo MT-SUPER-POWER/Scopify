@@ -2,6 +2,7 @@ import { ipcMain, nativeTheme, screen, type BrowserWindow } from "electron";
 import { ipcLog } from "@main/utils/logger";
 import { loginWindow } from "@main/window/login";
 import { MAIN_WINDOW_TITLE_BAR_HEIGHT } from "@main/window/mainWindow";
+import { presentMainWindow } from "@main/window/presentMainWindow";
 import { isMainRenderer } from "./sender";
 
 /** 注册主窗口导航、外观和登录完成后的窗口协调命令。 */
@@ -33,10 +34,8 @@ export function registerWindowIpc(mainWindow: BrowserWindow | null) {
   ipcMain.on("main-window-reload", () => mainWindow?.reload());
   ipcMain.on("main-window-minimize", () => mainWindow?.minimize());
   ipcMain.on("navigate-main-window", (_event, path) => {
-    if (!mainWindow) return;
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.show();
-    mainWindow.focus();
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    presentMainWindow(mainWindow);
     mainWindow.webContents.send("navigate-to", path);
   });
 }
