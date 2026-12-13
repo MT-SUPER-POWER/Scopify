@@ -24,14 +24,7 @@ const config = {
       filter: ["app.config.default.yml"],
     },
   ],
-  files: [
-    "out/main/**/*.js",
-    "renderer/**/*",
-    "package.json",
-    "public/**/*",
-    "!**/node_modules",
-    "!**/*.map",
-  ],
+  files: ["out/**/*", "package.json", "public/**/*", "!**/node_modules", "!**/*.map"],
   asarUnpack: ["public/**/*"],
   win: {
     executableName: "Scopify",

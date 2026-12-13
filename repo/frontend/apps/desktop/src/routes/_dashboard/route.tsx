@@ -4,8 +4,6 @@ import { AnimatePresence } from "framer-motion";
 import { usePathname } from "@/lib/router/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels";
-import { DashboardSkeleton } from "./-components/DashboardSkeleton";
-import { LoadingNowPlayingSkeleton, SIDEBAR_BOOT_WIDTH } from "./-components/LoadingChrome";
 import { WallpaperSurface, useWallpaperPreload } from "./-components/WallpaperSurface";
 import Header from "@/components/Header";
 import { PlayerBar } from "@/components/PlayBar";
@@ -24,7 +22,6 @@ import { PlaybackMediaRuntimeProvider } from "@/components/player/PlaybackMediaR
 import { RouteCapabilityGate } from "@/components/provider/RouteCapabilityGate";
 import { PlayerCommandHandler } from "@/components/player/PlayerCommandHandler";
 import { KeyboardShortcutHelp } from "@/components/shortcuts/KeyboardShortcutHelp";
-import { getDashboardLoadingPlaceholder } from "@/components/shared/DashboardRouteSkeleton";
 import { NavigationScrollProvider } from "@/components/shared/NavigationScrollProvider";
 import { RouteScrollSurface } from "@/components/shared/RouteScrollSurface";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
@@ -41,7 +38,6 @@ import {
   SIDEBAR_DEFAULT_SIZE_PERCENT,
 } from "@/constants/layout";
 import { useBackendTakeover, useQueryRecoveryRuntime } from "@/hooks/core/useQueryRecovery";
-import { useStoreHydration } from "@/hooks/core/useStoreHydration";
 import { useDesktopPlaybackWallpaperPresentation } from "@/hooks/desktopWallpaper/useDesktopPlaybackWallpaperPresentation";
 import { useAnimatedPanelCollapse } from "@/hooks/ui/useAnimatedPanelCollapse";
 import { useDashboardEffects } from "@/hooks/ui/useDashboardEffects";
@@ -66,23 +62,13 @@ const RESIZE_HANDLE_CLASS = cn(
   "data-[resize-handle-state=drag]:after:bg-content-muted/50",
 );
 
-/**
- * 主界面外壳：顶栏、侧栏、内容区、正在播放栏、播放栏。
- * store 从 localStorage 异步水合期间只显示静默骨架，避免闪出未登录的界面。
- */
+/** 主界面外壳：顶栏、侧栏、内容区、正在播放栏、播放栏。 */
 function DashboardLayout() {
-  const isHydrated = useStoreHydration();
-  const RoutePlaceholder = getDashboardLoadingPlaceholder(usePathname());
-
   return (
     <NavigationScrollProvider>
-      {isHydrated ? (
-        <DashboardShell>
-          <DashboardRouteContent />
-        </DashboardShell>
-      ) : (
-        <DashboardSkeleton content={RoutePlaceholder ? <RoutePlaceholder /> : undefined} />
-      )}
+      <DashboardShell>
+        <DashboardRouteContent />
+      </DashboardShell>
     </NavigationScrollProvider>
   );
 }
@@ -116,13 +102,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({
     id: DASHBOARD_LAYOUT_GROUP_ID,
     panelIds,
-    storage:
-      typeof window !== "undefined"
-        ? window.localStorage
-        : {
-            getItem: () => null,
-            setItem: (_key: string, _value: string) => undefined,
-          },
+    storage: window.localStorage,
   });
 
   // 侧栏与右栏折叠成窄条而非卸载，开关时一起滑动
@@ -155,7 +135,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
   return (
     <PlaybackMediaRuntimeProvider>
       <div
-        data-startup-ready={isMounted || undefined}
+        data-startup-ready=""
         className="flex h-screen flex-1 flex-col gap-2 overflow-hidden bg-surface p-2 font-sans text-content"
       >
         <CommandWorkspaceModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
@@ -182,73 +162,55 @@ function DashboardShell({ children }: { children: ReactNode }) {
         <ConnectionBanner />
 
         <main data-under-lyric-stage className="relative min-h-0 w-full flex-1">
-          {isMounted ? (
-            <ResizablePanelGroup
-              orientation="horizontal"
-              defaultLayout={defaultLayout}
-              onLayoutChanged={onLayoutChanged}
-              className="size-full"
+          <ResizablePanelGroup
+            orientation="horizontal"
+            defaultLayout={defaultLayout}
+            onLayoutChanged={onLayoutChanged}
+            className="size-full"
+          >
+            <ResizablePanel
+              id={DASHBOARD_PANEL_IDS.sidebar}
+              panelRef={sidebarPanelRef}
+              elementRef={sidebarPanelElementRef}
+              defaultSize={`${SIDEBAR_DEFAULT_SIZE_PERCENT}%`}
+              minSize="15%"
+              maxSize="40%"
+              collapsible
+              collapsedSize={SIDEBAR_COLLAPSED_WIDTH}
+              onResize={() => setIsCollapsed(sidebarPanelRef.current?.isCollapsed() ?? false)}
+              className="overflow-hidden rounded-lg bg-surface-sunken"
             >
-              <ResizablePanel
-                id={DASHBOARD_PANEL_IDS.sidebar}
-                panelRef={sidebarPanelRef}
-                elementRef={sidebarPanelElementRef}
-                defaultSize={`${SIDEBAR_DEFAULT_SIZE_PERCENT}%`}
-                minSize="15%"
-                maxSize="40%"
-                collapsible
-                collapsedSize={SIDEBAR_COLLAPSED_WIDTH}
-                onResize={() => setIsCollapsed(sidebarPanelRef.current?.isCollapsed() ?? false)}
-                className="overflow-hidden rounded-lg bg-surface-sunken"
-              >
-                <Sidebar />
-              </ResizablePanel>
+              <Sidebar />
+            </ResizablePanel>
 
-              <ResizableHandle className={RESIZE_HANDLE_CLASS} />
+            <ResizableHandle className={RESIZE_HANDLE_CLASS} />
 
-              <ResizablePanel id={DASHBOARD_PANEL_IDS.main}>
-                <DashboardMain className="size-full">{main}</DashboardMain>
-              </ResizablePanel>
+            <ResizablePanel id={DASHBOARD_PANEL_IDS.main}>
+              <DashboardMain className="size-full">{main}</DashboardMain>
+            </ResizablePanel>
 
-              {nowPlayingPanel.canShow && (
-                <>
-                  <ResizableHandle className={RESIZE_HANDLE_CLASS} />
-                  <ResizablePanel
-                    id={DASHBOARD_PANEL_IDS.nowPlaying}
-                    panelRef={nowPlayingPanelRef}
-                    elementRef={nowPlayingPanelElementRef}
-                    defaultSize={`${NOW_PLAYING_PANEL_DEFAULT_SIZE_PERCENT}%`}
-                    minSize={NOW_PLAYING_PANEL_MIN_WIDTH}
-                    maxSize={NOW_PLAYING_PANEL_MAX_WIDTH}
-                    collapsible
-                    collapsedSize={NOW_PLAYING_PANEL_RAIL_WIDTH}
-                    onResize={() =>
-                      setIsNowPlayingPanelOpen(
-                        !(nowPlayingPanelRef.current?.isCollapsed() ?? false),
-                      )
-                    }
-                    className="overflow-hidden"
-                  >
-                    {nowPlayingPanel.isOpen ? <NowPlayingPanel /> : <NowPlayingCollapsedRail />}
-                  </ResizablePanel>
-                </>
-              )}
-            </ResizablePanelGroup>
-          ) : (
-            // 首帧还没有保存的面板布局，先按启动脚本写入的宽度排成静态三栏
-            <div className="flex size-full gap-2">
-              <div
-                className={cn(
-                  SIDEBAR_BOOT_WIDTH,
-                  "shrink-0 overflow-hidden rounded-lg bg-surface-sunken",
-                )}
-              >
-                <Sidebar />
-              </div>
-              <DashboardMain className="flex-1">{main}</DashboardMain>
-              <LoadingNowPlayingSkeleton />
-            </div>
-          )}
+            {nowPlayingPanel.canShow && (
+              <>
+                <ResizableHandle className={RESIZE_HANDLE_CLASS} />
+                <ResizablePanel
+                  id={DASHBOARD_PANEL_IDS.nowPlaying}
+                  panelRef={nowPlayingPanelRef}
+                  elementRef={nowPlayingPanelElementRef}
+                  defaultSize={`${NOW_PLAYING_PANEL_DEFAULT_SIZE_PERCENT}%`}
+                  minSize={NOW_PLAYING_PANEL_MIN_WIDTH}
+                  maxSize={NOW_PLAYING_PANEL_MAX_WIDTH}
+                  collapsible
+                  collapsedSize={NOW_PLAYING_PANEL_RAIL_WIDTH}
+                  onResize={() =>
+                    setIsNowPlayingPanelOpen(!(nowPlayingPanelRef.current?.isCollapsed() ?? false))
+                  }
+                  className="overflow-hidden"
+                >
+                  {nowPlayingPanel.isOpen ? <NowPlayingPanel /> : <NowPlayingCollapsedRail />}
+                </ResizablePanel>
+              </>
+            )}
+          </ResizablePanelGroup>
         </main>
 
         <footer data-track-drag-chrome data-under-lyric-stage hidden={isPlayerBarHidden}>

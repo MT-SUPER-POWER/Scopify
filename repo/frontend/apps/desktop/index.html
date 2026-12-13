@@ -5,20 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/icon.ico" />
     <title>Scopify</title>
-    <script>
-      try {
-        var stored = localStorage.getItem("scopify-color-mode") || "dark";
-        var resolved =
-          stored === "system"
-            ? matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light"
-            : stored;
-        document.documentElement.classList.add(resolved);
-        document.documentElement.style.colorScheme = resolved;
-      } catch (error) {}
-    </script>
-    <!-- SCOPIFY_LAYOUT_BOOT -->
     <!-- The first frame must be available before Vite resolves the renderer module graph. -->
     <style>
       #startup-overlay {
@@ -103,7 +89,6 @@
     <script>
       // Only the main window starts at the root. Secondary windows load their own routes.
       if (
-        document.documentElement.hasAttribute("data-boot-desktop") &&
         (location.pathname === "/" || location.pathname.endsWith("/index.html")) &&
         performance.getEntriesByType("navigation")[0]?.type !== "reload"
       ) {

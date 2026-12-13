@@ -4,14 +4,18 @@ import { DesktopPlaybackControllerCommandHandler } from "@/components/desktopWal
 import { FoliaStageStoreSync } from "@/components/lyrics/stage/FoliaStageStoreSync";
 import { CompanionPlaybackProjectionProvider } from "@/components/player/CompanionPlaybackProjectionProvider";
 import { I18nProvider } from "@/components/providers/i18n-provider";
-import { ThemeProvider } from "@/components/providers/theme-provider";
+import { COLOR_MODE_STORAGE_KEY, ThemeProvider } from "@/components/providers/theme-provider";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { Toaster } from "@/components/ui/sonner";
 import GlobalError from "./-root/GlobalError";
 
 function RootLayout() {
   return (
-    <ThemeProvider defaultTheme="dark" disableTransitionOnChange storageKey="scopify-color-mode">
+    <ThemeProvider
+      defaultTheme="dark"
+      disableTransitionOnChange
+      storageKey={COLOR_MODE_STORAGE_KEY}
+    >
       <I18nProvider>
         <CompanionPlaybackProjectionProvider>
           <DesktopPlaybackControllerCommandHandler />

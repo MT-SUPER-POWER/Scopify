@@ -17,9 +17,6 @@
     "paths": {
       "@/*": ["./src/*"],
       "@shared/*": ["./shared/*"],
-      "@components/*": ["./src/components/*"],
-      "@store/*": ["./src/store/*"],
-      "@app-types/*": ["./src/types/*"],
       "@scopify/ui": ["../../packages/ui/src/index.ts"],
       "@scopify/ui/*": ["../../packages/ui/src/*"]
     }

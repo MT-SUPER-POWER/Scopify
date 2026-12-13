@@ -4,17 +4,16 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { verifySandboxedPreloadBundleSource } from "../../lib/runtimeBundle";
-import {
-  resolveElectronOutputDirectory,
-  resolvePackagedRendererDirectory,
-} from "../../lib/runtimePaths";
+import { ELECTRON_OUT_DIRECTORY, resolvePackagedAppDirectory } from "../../lib/runtimePaths";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const desktopRoot = resolve(scriptDir, "..", "..");
-const runtimeOutDir = resolveElectronOutputDirectory(desktopRoot, "build");
-const runtimeBundles = [resolve(runtimeOutDir, "main.js"), resolve(runtimeOutDir, "preload.js")];
-const sandboxedPreloadBundles = runtimeBundles.slice(1);
-const rendererRoot = resolvePackagedRendererDirectory(desktopRoot);
+const packagedOutRoot = resolve(resolvePackagedAppDirectory(desktopRoot), ELECTRON_OUT_DIRECTORY);
+const mainBundle = resolve(packagedOutRoot, "main/index.js");
+const preloadBundle = resolve(packagedOutRoot, "preload/index.cjs");
+const runtimeBundles = [mainBundle, preloadBundle];
+const sandboxedPreloadBundles = [preloadBundle];
+const rendererEntry = resolve(packagedOutRoot, "renderer/index.html");
 const forbiddenWorkspaceImportPrefixes = ["@shared/"];
 
 const missingRuntimeBundles = runtimeBundles.filter(
@@ -62,7 +61,6 @@ try {
   process.exit(1);
 }
 
-const rendererEntry = resolve(rendererRoot, "index.html");
 if (!existsSync(rendererEntry) || !statSync(rendererEntry).isFile()) {
   console.error(`Desktop renderer entry is missing: ${rendererEntry}`);
   process.exit(1);

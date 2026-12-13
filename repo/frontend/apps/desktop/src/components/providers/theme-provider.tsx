@@ -29,6 +29,7 @@ interface ThemeProviderProps {
 
 const THEMES: Theme[] = ["light", "dark", "system"];
 const COLOR_SCHEME_QUERY = "(prefers-color-scheme: dark)";
+export const COLOR_MODE_STORAGE_KEY = "scopify-color-mode";
 
 const FALLBACK_THEME_CONTEXT: ThemeContextValue = {
   theme: "system",
@@ -75,6 +76,15 @@ function applyTheme(resolved: ResolvedTheme, disableTransition: boolean) {
     void window.getComputedStyle(document.body).opacity;
     window.setTimeout(() => style.remove(), 1);
   }
+}
+
+export function initDocumentTheme(
+  storageKey = COLOR_MODE_STORAGE_KEY,
+  defaultTheme: Theme = "dark",
+) {
+  const theme = readStoredTheme(storageKey, defaultTheme);
+  const resolved = theme === "system" ? readSystemTheme() : theme;
+  applyTheme(resolved, false);
 }
 
 export function ThemeProvider({
