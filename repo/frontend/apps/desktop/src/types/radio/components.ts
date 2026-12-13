@@ -13,7 +13,6 @@ export interface PodcastContextMenuProps {
 }
 
 export interface RadioProgramRowProps {
-  currentTime: number;
   index: number;
   isActive: boolean;
   isPlaying: boolean;

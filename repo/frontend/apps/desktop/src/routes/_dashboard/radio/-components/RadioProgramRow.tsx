@@ -1,16 +1,18 @@
-import { RadioProgramPlaybackBadge } from "./RadioProgramPlaybackBadge";
+import { memo } from "react";
+import {
+  CurrentProgramPlaybackBadge,
+  RadioProgramPlaybackBadge,
+} from "./RadioProgramPlaybackBadge";
 import { RadioProgramDescription } from "./RadioProgramDescription";
 import { SongContextMenu } from "@/components/shared/SongContextMenu";
 import { SongTitleWithAlia } from "@/components/shared/SongTitleWithAlia";
 import { TrackIndexCell } from "@/components/shared/TrackIndexCell";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { getRadioProgramPlaybackProgress } from "@/lib/radio/programPlaybackProgress";
 import { cn, formatDate, formatDuration, formatPlayCount } from "@/lib/utils";
 import type { RadioProgramRowProps } from "@/types/radio/components";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
 
-export function RadioProgramRow({
-  currentTime,
+export const RadioProgramRow = memo(function RadioProgramRow({
   index,
   isActive,
   isPlaying,
@@ -22,11 +24,6 @@ export function RadioProgramRow({
   track,
 }: RadioProgramRowProps) {
   const duration = program.duration ?? track.dt;
-  const playbackProgress = getRadioProgramPlaybackProgress({
-    duration,
-    isListened: isActive ? false : program.djPlayRecordVo?.isListened,
-    listenLocation: isActive ? currentTime : program.djPlayRecordVo?.listenLocation,
-  });
 
   return (
     <SongContextMenu
@@ -38,7 +35,7 @@ export function RadioProgramRow({
     >
       <TableRow
         className={cn(
-          "group cursor-default border-none hover:bg-white/10",
+          "group cursor-default border-none transition-none hover:bg-white/10",
           isActive && "text-[#1ed760]",
         )}
         onDoubleClick={() => onPlay(track)}
@@ -83,7 +80,15 @@ export function RadioProgramRow({
           </div>
         </TableCell>
         <TableCell className="text-center align-middle">
-          <RadioProgramPlaybackBadge progress={playbackProgress} />
+          {isActive ? (
+            <CurrentProgramPlaybackBadge duration={duration} />
+          ) : (
+            <RadioProgramPlaybackBadge
+              duration={duration}
+              isListened={program.djPlayRecordVo?.isListened}
+              listenLocation={program.djPlayRecordVo?.listenLocation}
+            />
+          )}
         </TableCell>
         {showUpdatedAtColumn && (
           <TableCell className="truncate">
@@ -103,4 +108,4 @@ export function RadioProgramRow({
       </TableRow>
     </SongContextMenu>
   );
-}
+});

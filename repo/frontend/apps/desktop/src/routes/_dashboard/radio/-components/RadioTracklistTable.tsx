@@ -13,10 +13,7 @@ import {
 } from "@/components/ui/table";
 import { DASHBOARD_MAIN_STICKY_TOP } from "@/constants/layout";
 import { usePlaybackCommands } from "@/hooks/player/usePlaybackCommands";
-import {
-  usePlaybackPosition as usePlaybackPositionMs,
-  usePlaybackProjection,
-} from "@/hooks/player/usePlaybackProjection";
+import { usePlaybackProjection } from "@/hooks/player/usePlaybackProjection";
 import { useRadioTracklistColumnLayout } from "@/hooks/radio/useRadioTracklistColumnLayout";
 import { useRadioTracklistStickyHeader } from "@/hooks/radio/useRadioTracklistStickyHeader";
 import { useMediaQuery } from "@/hooks/ui/useMediaQuery";
@@ -40,7 +37,6 @@ export function RadioTracklistTable({
   const { t } = useTranslation();
   const [sortState, setSortState] = useState<RadioSortState>({ key: null, order: null });
   const playback = usePlaybackProjection();
-  const currentTime = usePlaybackPositionMs();
   const commands = usePlaybackCommands();
   const playlistId = usePlayerStore((state) => state.playlistId);
   const playFromSong = usePlayerStore((state) => state.playFromSong);
@@ -309,7 +305,6 @@ export function RadioTracklistTable({
               sortedRows.map(({ program, track }, index) => (
                 <RadioProgramRow
                   key={program.id}
-                  currentTime={currentTime}
                   index={index}
                   isActive={playback.track?.id === track.id && playlistId === playSourceId}
                   isPlaying={playback.isPlaying}
