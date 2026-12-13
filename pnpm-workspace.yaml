@@ -7,7 +7,7 @@ packages:
 allowBuilds:
   sharp: true
   unrs-resolver: true
-  # api-enhanced is a workspace member, so its own pnpm-workspace.yaml settings are ignored.
+  # ncm-api is a workspace member, so its own pnpm-workspace.yaml settings are ignored.
   core-js: true
   es5-ext: true
   # Not trusted under bun either; electron is installed by desktop's electron:ensure.
@@ -18,4 +18,4 @@ allowBuilds:
   msw: false
 
 minimumReleaseAgeExclude:
-  - "@neteasecloudmusicapienhanced/unblockmusic-utils@0.4.2"
+  - "@neteasecloudmusicapienhanced/unblockmusic-utils@0.4.6"

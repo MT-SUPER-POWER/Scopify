@@ -19,7 +19,7 @@ cd Scopify
 已经克隆仓库时，可以单独补齐后端：
 
 ```bash
-git submodule update --init --recursive repo/backend/api-enhanced
+git submodule update --init --recursive repo/backend/ncm-api
 ```
 
 ## 安装依赖
@@ -38,7 +38,7 @@ pnpm run dev:full     # Web + Electron + 后端
 pnpm run dev:docs     # 文档站
 ```
 
-Web 与 Electron 的应用源码位于 `repo/frontend/apps/`，共享包位于 `repo/frontend/packages/`；后端位于 `repo/backend/api-enhanced/`，保持独立部署。
+Web 与 Electron 的应用源码位于 `repo/frontend/apps/`，共享包位于 `repo/frontend/packages/`；后端位于 `repo/backend/ncm-api/`，保持独立部署。
 
 ## 构建与打包
 

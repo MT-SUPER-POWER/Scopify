@@ -426,7 +426,7 @@ stateDiagram-v2
         Step1_StopExternal --> Step2_ReleaseGateway : 2. 释放 PlaybackGateway 与 MainReplica (结清在途 Promise)
         Step2_ReleaseGateway --> Step3_ReleaseBroker : 3. 释放 PlaybackBroker 与 AudioFeature 总线
         Step3_ReleaseBroker --> Step4_StopServices : 4. 销毁 Discord RPC、停止内存采样器、清理托盘与浮窗
-        Step4_StopServices --> Step5_DisposeBackend : 5. 关闭托管的本地后端子进程 (api-enhanced)
+        Step4_StopServices --> Step5_DisposeBackend : 5. 关闭托管的本地后端子进程 (ncm-api)
     }
 
     BeforeQuitReceived --> SafeToExit : 全部异步资源释放完成 (Promise.allSettled)

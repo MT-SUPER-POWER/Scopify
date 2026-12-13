@@ -73,7 +73,7 @@ repo/
 │   └── packages/
 │       └── desktop-contract/    # Web 与 Electron 之间的类型化契约
 └── backend/
-    └── api-enhanced/            # NetEase API 后端（submodule）
+    └── ncm-api/                 # NetEase API 后端（submodule）
 ```
 
 新建或修改代码前，请先阅读：
@@ -87,7 +87,7 @@ repo/
 > 特别感谢以下项目的开源：
 
 1. [Folia](https://github.com/chthollyphile/folia-major/tree/main)
-2. [Netease Cloud Music API Enhanced](https://github.com/neteasecloudmusicapienhanced/api-enhanced)
+2. [NeteaseCloudMusicApi (MFC-Creations)](https://github.com/MFC-Creations/NeteaseCloudMusicApi)
 3. [SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next)
 4. [Rhine](https://github.com/LBEILC/RhineLabUI)
 5. [QQ Music API](https://github.com/yakult-green-tea/qq-music-api)

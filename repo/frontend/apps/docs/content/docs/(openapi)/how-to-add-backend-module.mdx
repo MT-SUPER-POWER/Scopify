@@ -3,7 +3,7 @@ title: 新增 NetEase API 模块
 description: 在 Netease API Enhanced 中添加一个后端模块并同步到 Scopify。
 ---
 
-NetEase API Enhanced 使用“一个模块对应一个接口”的方式组织后端能力。新增接口的核心动作是：在 `repo/backend/api-enhanced/module/` 下新增模块文件，服务启动时会自动扫描并挂载路由，不需要额外维护 Express 路由表。
+NetEase API Enhanced 使用“一个模块对应一个接口”的方式组织后端能力。新增接口的核心动作是：在 `repo/backend/ncm-api/module/` 下新增模块文件，服务启动时会自动扫描并挂载路由，不需要额外维护 Express 路由表。
 
 这篇文章只描述后端模块扩展。Scopify Web 接入模块后的 `types/api`、`lib/api`、`hooks` 三层实现，请阅读 [Scopify 新增接口指南](/docs/how-to-implement-new-api)。
 
@@ -20,7 +20,7 @@ NetEase API Enhanced 使用“一个模块对应一个接口”的方式组织�
 后端目录使用 `pnpm`：
 
 ```bash
-cd repo/backend/api-enhanced
+cd repo/backend/ncm-api
 pnpm i
 pnpm dev
 ```
@@ -145,7 +145,7 @@ module.exports = (query, request) => {
 先启动后端：
 
 ```bash
-cd repo/backend/api-enhanced
+cd repo/backend/ncm-api
 pnpm dev
 ```
 
@@ -168,7 +168,7 @@ curl "http://127.0.0.1:3000/resource/detail?id=1&limit=20"
 后端使用 pnpm 执行检查：
 
 ```bash
-cd repo/backend/api-enhanced
+cd repo/backend/ncm-api
 pnpm lint
 pnpm test
 ```

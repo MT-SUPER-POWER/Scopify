@@ -1,6 +1,6 @@
 # Scopify — Agent Instructions
 
-Scopify 是 **Next.js App Router + Electron** 的网易云音乐客户端。根目录是 pnpm Workspaces + Turborepo 编排层；所有应用源码收敛于 `repo/`，Web、Electron 和契约分别位于 `repo/frontend/apps/web`、`repo/frontend/apps/desktop` 和 `repo/frontend/packages/desktop-contract`。前端与 `repo/backend/api-enhanced` 解耦部署；后端有自己的 [AGENTS.md](./repo/backend/api-enhanced/AGENTS.md)。
+Scopify 是 **Next.js App Router + Electron** 的网易云音乐客户端。根目录是 pnpm Workspaces + Turborepo 编排层；所有应用源码收敛于 `repo/`，Web、Electron 和契约分别位于 `repo/frontend/apps/web`、`repo/frontend/apps/desktop` 和 `repo/frontend/packages/desktop-contract`。前端与 `repo/backend/ncm-api` 解耦部署；后端有自己的 [AGENTS.md](./repo/backend/ncm-api/AGENTS.md)。
 
 **本文件是 Agent 的入口与工作约定；Web 代码结构规范统一写在 [skills/nextjs-project-structure/rules/](./skills/nextjs-project-structure/rules/)，贡献者入口见 [CONTRIBUTE.md](./CONTRIBUTE.md)。** 下文中未加前缀的 `app/`、`components/`、`types/`、`hooks/`、`lib/` 和 `store/` 路径都相对于 `repo/frontend/apps/web/`。新建或修改代码时必须遵守；发现 inline 类型、散落 hook 等历史债务时，顺手迁移到正确目录。
 
@@ -83,7 +83,7 @@ Scopify/
 │   │   └── packages/
 │   │       └── desktop-contract/    # Web/Desktop 之间的版本化纯 TS 契约
 │   └── backend/
-│       └── api-enhanced/            # 独立后端 submodule
+│       └── ncm-api/                 # 独立后端 submodule
 ├── package.json                 # workspace 脚本入口
 └── turbo.json                   # 任务编排与缓存
 ```
@@ -178,7 +178,7 @@ Scopify/
 
 ### Backend
 
-NetEase API 服务位于 `repo/backend/api-enhanced/`（git submodule）。前端通过 `repo/frontend/apps/web/lib/providers/netease/client.ts` 访问（QQ 音乐为 `lib/providers/qq/client.ts`，共用部分在 `lib/web/http/createApiClient.ts`），开发时可用 `pnpm run dev:backend` 启动。QQ 音乐 API 位于 `repo/backend/qq-music-api/`，用 `pnpm run dev:backend:qq` 启动，`pnpm run dev:backend:all` 同时启动两个后端；多平台方案见 [docs 多平台接入方案](<./repo/frontend/apps/docs/content/docs/(framework)/multi-provider.mdx>)。后端规范见 [backend/api-enhanced/AGENTS.md](./repo/backend/api-enhanced/AGENTS.md)。
+NetEase API 服务位于 `repo/backend/ncm-api/`（git submodule）。前端通过 `repo/frontend/apps/web/lib/providers/netease/client.ts` 访问（QQ 音乐为 `lib/providers/qq/client.ts`，共用部分在 `lib/web/http/createApiClient.ts`），开发时可用 `pnpm run dev:backend` 启动。QQ 音乐 API 位于 `repo/backend/qq-music-api/`，用 `pnpm run dev:backend:qq` 启动，`pnpm run dev:backend:all` 同时启动两个后端；多平台方案见 [docs 多平台接入方案](<./repo/frontend/apps/docs/content/docs/(framework)/multi-provider.mdx>)。后端规范见 [backend/ncm-api/AGENTS.md](./repo/backend/ncm-api/AGENTS.md)。
 
 <!-- CODEGRAPH_START -->
 

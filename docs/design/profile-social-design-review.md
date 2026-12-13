@@ -91,7 +91,7 @@
 
 ## API 清单与约束
 
-依据当前后端 `repo/backend/api-enhanced/public/docs/home.md` 及对应 `module/` 实现交叉阅读。后端基线：`61b33bbd03e5e9934441164724417f46b090c8f6`。下表代表源码支持情况，未执行真实账号写操作或逐接口联调。
+依据当前后端 `repo/backend/ncm-api/public/docs/home.md` 及对应 `module/` 实现交叉阅读。后端基线：`61b33bbd03e5e9934441164724417f46b090c8f6`。下表代表源码支持情况，未执行真实账号写操作或逐接口联调。
 
 ### 动态读写
 

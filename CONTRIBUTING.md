@@ -1,6 +1,6 @@
 # 贡献指南
 
-Scopify 是 Next.js App Router 加 Electron 的网易云音乐客户端。根目录是 pnpm Workspaces 加 Turborepo；应用源码都在 `repo/` 下，Web、Electron 和契约分别位于 `repo/frontend/apps/web`、`repo/frontend/apps/desktop` 和 `repo/frontend/packages/desktop-contract`，后端是独立部署的 `repo/backend/api-enhanced`。
+Scopify 是 Next.js App Router 加 Electron 的网易云音乐客户端。根目录是 pnpm Workspaces 加 Turborepo；应用源码都在 `repo/` 下，Web、Electron 和契约分别位于 `repo/frontend/apps/web`、`repo/frontend/apps/desktop` 和 `repo/frontend/packages/desktop-contract`，后端是独立部署的 `repo/backend/ncm-api`。
 
 ## 先读这三篇
 
@@ -67,6 +67,6 @@ pnpm run skills
 | 共享 UI 包（`@scopify/ui`）的 shadcn / Scopify 扩展边界 | [skills/ui-package-boundaries](./skills/ui-package-boundaries/SKILL.md) |
 | Desktop 与 Web 的契约、IPC、构建产物 | [docs/architecture](./docs/architecture/) |
 | 导航与滚动恢复的设计 | [navigation-scroll-architecture](./docs/architecture/navigation-scroll-architecture.md) |
-| 后端 API 规范 | [repo/backend/api-enhanced/AGENTS.md](./repo/backend/api-enhanced/AGENTS.md) |
+| 后端 API 规范 | [repo/backend/ncm-api/AGENTS.md](./repo/backend/ncm-api/AGENTS.md) |
 | i18n 类型生成与文案审计 | [Web README](./repo/frontend/apps/web/README.md#internationalization) |
 | AI Agent 的工作约定 | [AGENTS.md](./AGENTS.md) |

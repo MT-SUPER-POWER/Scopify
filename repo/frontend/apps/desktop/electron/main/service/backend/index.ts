@@ -149,7 +149,7 @@ async function startEmbeddedBackend(
   }
 
   try {
-    const generateConfig = nodeRequire("@neteasecloudmusicapienhanced/api/generateConfig");
+    const generateConfig = nodeRequire("@mf-creations/neteasecloudmusicapi/generateConfig");
     if (typeof generateConfig === "function") {
       await generateConfig();
     }
@@ -157,7 +157,7 @@ async function startEmbeddedBackend(
     options.log.warn("[backend] generateConfig failed (continuing anyway):", error);
   }
 
-  const { serveNcmApi } = nodeRequire("@neteasecloudmusicapienhanced/api/server");
+  const { serveNcmApi } = nodeRequire("@mf-creations/neteasecloudmusicapi/server");
   const appExt = await serveNcmApi({
     checkVersion: false,
     host: BACKEND_HOST,

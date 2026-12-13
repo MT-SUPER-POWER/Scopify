@@ -14,7 +14,7 @@ Scopify 将 Web、桌面客户端和后端分开管理。前端构建不依赖�
 将 Root Directory 设置为：
 
 ```text
-repo/backend/api-enhanced
+repo/backend/ncm-api
 ```
 
 如果需要限制跨域来源，在 API 项目中配置：
@@ -112,8 +112,8 @@ backend:
 ## 单独运行后端
 
 ```bash
-git submodule update --init --recursive repo/backend/api-enhanced
-cd repo/backend/api-enhanced
+git submodule update --init --recursive repo/backend/ncm-api
+cd repo/backend/ncm-api
 docker build -t scopify-backend .
 docker run -d --name scopify-backend -p 3838:3838 -e HOST=0.0.0.0 -e PORT=3838 scopify-backend
 ```

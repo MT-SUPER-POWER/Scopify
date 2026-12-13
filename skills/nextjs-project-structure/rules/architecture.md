@@ -24,7 +24,7 @@ repo/
       ui/                @scopify/ui：共享 UI（shadcn 原生层 + Scopify 扩展层）
       desktop-contract/  Web 与 Desktop 之间的版本化 IPC 契约
   backend/
-    api-enhanced/        独立部署的后端（submodule），有自己的 AGENTS.md
+    ncm-api/             独立部署的后端（submodule），有自己的 AGENTS.md
 ```
 
 - Web 同时是 Desktop 的渲染层。桌面构建（`SCOPIFY_BUILD_TARGET=desktop`）是静态导出（`output: "export"`），没有服务端运行时，所以**所有页面都必须能在静态导出下运行**：详情页的 id 放在 query string（`/album?id=`），不是动态路由段，数据都在客户端请求。

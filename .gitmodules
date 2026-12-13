@@ -1,6 +1,6 @@
-[submodule "backend/api-enhanced"]
-	path = repo/backend/api-enhanced
-	url = https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced.git
+[submodule "backend/ncm-api"]
+	path = repo/backend/ncm-api
+	url = https://github.com/ScopifyMusicPlayer/api-enhanced.git
 	branch = main
 [submodule "frontend/apps/mobile"]
 	path = repo/frontend/apps/mobile
