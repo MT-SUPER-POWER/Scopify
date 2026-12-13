@@ -159,8 +159,15 @@ jobs:
           name: changelog-${{ inputs.revision }}
           path: docs
 
-      - name: Setup native build cache
-        uses: ./.github/actions/setup-native-build
+      - name: Install macOS Rust targets
+        if: runner.os == 'macOS'
+        shell: bash
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Install Windows Rust targets
+        if: runner.os == 'Windows'
+        shell: bash
+        run: rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
 
       - name: Build host, renderer, and native modules, then validate and package Desktop
         env:
