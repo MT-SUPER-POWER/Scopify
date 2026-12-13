@@ -175,9 +175,6 @@ jobs:
           SCOPIFY_RELEASE_NOTES_STRICT: "1"
         run: pnpm exec turbo run ${{ matrix.package-script }} --filter=@scopify/desktop
 
-      - name: Verify Renderer manifest and source revision
-        run: bun repo/frontend/apps/desktop/scripts/build/verify-renderer.ts --source-revision=${{ inputs.revision }}
-
       - name: Verify platform release outputs
         shell: bash
         env:

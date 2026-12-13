@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { app } from "electron";
 import serve from "electron-serve";
 
-import { verifyRendererArtifact } from "@/lib/rendererArtifact";
 import type { DesktopRendererHost } from "@/types/electronWindow";
 import { __rendererDir, desktopConfig, RENDERER_SCHEME } from "@main/constants";
 import { rendererLog } from "@main/utils/logger";
@@ -42,6 +41,5 @@ export function createDesktopRendererHost(): DesktopRendererHost {
         if (!window.isDestroyed()) await window.loadFile(join(__rendererDir, "index.html"));
       }
     },
-    verify: () => (useStaticRenderer ? verifyRendererArtifact(__rendererDir) : null),
   };
 }

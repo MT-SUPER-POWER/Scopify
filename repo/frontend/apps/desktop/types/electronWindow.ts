@@ -1,11 +1,8 @@
 import type { BrowserWindow } from "electron";
 
-import type { RendererArtifactVerification } from "../lib/rendererArtifact";
-
 export interface DesktopRendererHost {
   readonly baseUrl: string;
   load(window: BrowserWindow): Promise<void>;
-  verify(): RendererArtifactVerification | null;
 }
 
 export interface MainWindowRenderingTarget {

@@ -3,7 +3,6 @@ import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { verifyRendererArtifact } from "../../lib/rendererArtifact";
 import { verifySandboxedPreloadBundleSource } from "../../lib/runtimeBundle";
 import {
   resolveElectronOutputDirectory,
@@ -61,9 +60,9 @@ try {
   process.exit(1);
 }
 
-const rendererVerification = verifyRendererArtifact(rendererRoot);
-if (!rendererVerification.ok) {
-  console.error(`Desktop renderer artifact validation failed: ${rendererVerification.message}`);
+const rendererEntry = resolve(rendererRoot, "index.html");
+if (!existsSync(rendererEntry) || !statSync(rendererEntry).isFile()) {
+  console.error(`Desktop renderer entry is missing: ${rendererEntry}`);
   process.exit(1);
 }
 

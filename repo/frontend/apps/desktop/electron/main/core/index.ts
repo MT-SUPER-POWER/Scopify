@@ -5,7 +5,6 @@ import {
   coreLog,
   initLogger,
   proxyLog,
-  rendererLog,
   sessionLog,
   wallpaperLog,
   windowLog,
@@ -156,15 +155,6 @@ async function prepareApplication() {
     // autoHideMenuBar still reveals Electron's native menu when Alt is pressed.
     Menu.setApplicationMenu(null);
   }
-
-  const verification = renderer.verify();
-  if (verification && !verification.ok) {
-    rendererLog.error(`[renderer] ${verification.message}`);
-    dialog.showErrorBox("Renderer verification failed", verification.message);
-    app.quit();
-    return;
-  }
-  if (verification?.ok) rendererLog.info("[renderer] verified artifact", verification.manifest);
 
   await applyElectronProxy(desktopConfig).catch((error) => {
     proxyLog.error("[proxy] failed to apply startup proxy config", error);

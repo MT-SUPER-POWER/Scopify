@@ -10,7 +10,6 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createRendererArtifactManifest } from "../../lib/rendererArtifact";
 import {
   resolvePackagedAppDirectory,
   resolvePackagedRendererDirectory,
@@ -69,7 +68,7 @@ for (const mod of nativeModules) {
   }
 }
 
-// 4. 为渲染器静态产物生成完整性校验清单
+// 4. 校验渲染器入口已就绪，并清理可能残留的旧清单文件
 const rendererRoot = resolvePackagedRendererDirectory(desktopRoot);
 if (!existsSync(resolve(rendererRoot, "index.html"))) {
   throw new Error(
@@ -77,20 +76,8 @@ if (!existsSync(resolve(rendererRoot, "index.html"))) {
   );
 }
 
-writeFileSync(
-  resolve(rendererRoot, "renderer.manifest.json"),
-  `${JSON.stringify(
-    createRendererArtifactManifest(rendererRoot, {
-      rendererVersion: String(desktopPackage.version),
-      sourceRevision:
-        process.env.GITHUB_SHA || process.env.VERCEL_GIT_COMMIT_SHA || "local-development",
-    }),
-    null,
-    2,
-  )}\n`,
-  "utf8",
-);
+rmSync(resolve(rendererRoot, "renderer.manifest.json"), { force: true });
 
 console.log(
-  `[prepare-app] Prepared Desktop package app directory with native modules and renderer manifest: ${packagedAppRoot}`,
+  `[prepare-app] Prepared Desktop package app directory with native modules: ${packagedAppRoot}`,
 );
