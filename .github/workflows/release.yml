@@ -27,11 +27,9 @@ env:
   RELEASE_TAG: ${{ inputs.tag }}
 
 jobs:
-  renderer:
-    name: Build immutable Desktop Renderer
+  release-notes:
+    name: Generate release notes and CHANGELOG
     runs-on: ubuntu-latest
-    outputs:
-      artifact-digest: ${{ steps.upload.outputs.artifact-digest }}
 
     steps:
       - name: Checkout code
@@ -42,7 +40,7 @@ jobs:
           fetch-depth: 0
 
       - name: Checkout backend API submodules only
-        run: git submodule update --init --depth 1 repo/backend/api-enhanced repo/backend/qq-music-api
+        run: git submodule update --init --depth 1 repo/backend/ncm-api repo/backend/qq-music-api
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -75,38 +73,17 @@ jobs:
           path: release_notes.md
           if-no-files-found: error
 
-      - name: Build and sync Desktop Renderer once
-        env:
-          GITHUB_SHA: ${{ inputs.revision }}
-          SCOPIFY_RELEASE_NOTES_STRICT: "1"
-        run: pnpm run sync:renderer
-
-      - name: Verify Renderer manifest and content
-        run: bun repo/frontend/apps/desktop/scripts/build/verify-renderer.ts --source-revision=${{ inputs.revision }}
-
-      - name: Pack Renderer and write checksum
-        shell: bash
-        env:
-          RELEASE_REVISION: ${{ inputs.revision }}
-        run: |
-          tar -czf "renderer-${RELEASE_REVISION}.tar.gz" -C repo/frontend/apps/desktop/build/desktop/app/renderer .
-          sha256sum "renderer-${RELEASE_REVISION}.tar.gz" > "renderer-${RELEASE_REVISION}.tar.gz.sha256"
-
-      - name: Upload immutable Renderer artifact
-        id: upload
+      - name: Upload generated CHANGELOG
         uses: actions/upload-artifact@v4
         with:
-          name: renderer-${{ inputs.revision }}
-          compression-level: 0
-          path: |
-            renderer-${{ inputs.revision }}.tar.gz
-            renderer-${{ inputs.revision }}.tar.gz.sha256
+          name: changelog-${{ inputs.revision }}
+          path: docs/CHANGELOG.md
           if-no-files-found: error
           retention-days: 14
 
   package:
     name: Package Desktop (${{ matrix.platform }})
-    needs: renderer
+    needs: release-notes
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -146,7 +123,7 @@ jobs:
           ref: ${{ inputs.revision }}
 
       - name: Checkout backend API submodules only
-        run: git submodule update --init --depth 1 repo/backend/api-enhanced repo/backend/qq-music-api
+        run: git submodule update --init --depth 1 repo/backend/ncm-api repo/backend/qq-music-api
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -169,34 +146,30 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install local backend dependencies
-        working-directory: repo/backend/api-enhanced
+        working-directory: repo/backend/ncm-api
         run: pnpm install --frozen-lockfile
 
       - name: Apply tag version
         shell: bash
         run: bun .github/scripts/apply-release.ts "${RELEASE_TAG}"
 
-      - name: Download locked Renderer artifact
+      - name: Download generated CHANGELOG
         uses: actions/download-artifact@v5
         with:
-          name: renderer-${{ inputs.revision }}
-          path: .artifacts/renderer
-
-      - name: Verify archive checksum and unpack Renderer
-        run: >-
-          bun .github/scripts/unpack-renderer-artifact.ts
-          .artifacts/renderer/renderer-${{ inputs.revision }}.tar.gz
-          .artifacts/renderer/renderer-${{ inputs.revision }}.tar.gz.sha256
-          repo/frontend/apps/desktop/build/desktop/app/renderer
-
-      - name: Verify Renderer manifest and content again
-        run: bun repo/frontend/apps/desktop/scripts/build/verify-renderer.ts --source-revision=${{ inputs.revision }}
+          name: changelog-${{ inputs.revision }}
+          path: docs
 
       - name: Setup native build cache
         uses: ./.github/actions/setup-native-build
 
-      - name: Build host and native modules, validate and package locked Renderer
+      - name: Build host, renderer, and native modules, then validate and package Desktop
+        env:
+          GITHUB_SHA: ${{ inputs.revision }}
+          SCOPIFY_RELEASE_NOTES_STRICT: "1"
         run: pnpm exec turbo run ${{ matrix.package-script }} --filter=@scopify/desktop
+
+      - name: Verify Renderer manifest and source revision
+        run: bun repo/frontend/apps/desktop/scripts/build/verify-renderer.ts --source-revision=${{ inputs.revision }}
 
       - name: Verify platform release outputs
         shell: bash
@@ -225,7 +198,7 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    needs: [renderer, package]
+    needs: [release-notes, package]
     runs-on: ubuntu-latest
     permissions:
       attestations: write
@@ -306,7 +279,7 @@ jobs:
           submodules: false
 
       - name: Checkout backend API submodules only
-        run: git submodule update --init --depth 1 repo/backend/api-enhanced repo/backend/qq-music-api
+        run: git submodule update --init --depth 1 repo/backend/ncm-api repo/backend/qq-music-api
 
       - name: Skip tags that are not on master
         id: on-master

@@ -1,34 +1,47 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "allowJs": false,
+    "jsx": "react-jsx",
+    "allowJs": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "resolveJsonModule": true,
+    "isolatedModules": true,
     "skipLibCheck": true,
     "strict": true,
-    "types": ["bun", "node", "electron", "electron-vite/node"],
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./*"],
+      "@/*": ["./src/*", "./*"],
       "@main/*": ["./electron/main/*"],
       "@preload/*": ["./electron/preload/*"],
+      "@components/*": ["./src/components/*"],
+      "@store/*": ["./src/store/*"],
+      "@app-types/*": ["./src/types/*"],
       "@scopify/audio-engine": ["native/audio-engine"],
-      "@scopify/wallpaper-helper": ["native/wallpaper-helper"]
+      "@scopify/wallpaper-helper": ["native/wallpaper-helper"],
+      "@scopify/desktop-contract": ["../../packages/desktop-contract/src/index.ts"],
+      "@scopify/playback-core": ["../../packages/playback-core/src/index.ts"],
+      "@scopify/notification-core": ["../../packages/notification-core/src/index.ts"],
+      "@scopify/ui": ["../../packages/ui/src/index.ts"],
+      "@scopify/ui/*": ["../../packages/ui/src/*"]
     }
   },
   "include": [
     "electron.vite.config.ts",
     "electron-builder.config.ts",
+    "i18next.config.ts",
     "lib/**/*.ts",
     "electron/**/*.ts",
     "scripts/**/*.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
     "tests/**/*.ts",
+    "tests/**/*.tsx",
     "types/**/*.ts"
   ],
-  "exclude": ["dist", "node_modules", "out", "renderer"]
+  "exclude": ["build", "dist", "node_modules", "out", "renderer"]
 }

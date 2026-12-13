@@ -1,8 +1,20 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, resolve, join } from "node:path";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { resolvePackagedAppDirectory } from "../../lib/runtimePaths";
+import { createRendererArtifactManifest } from "../../lib/rendererArtifact";
+import {
+  resolvePackagedAppDirectory,
+  resolvePackagedRendererDirectory,
+} from "../../lib/runtimePaths";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const desktopRoot = resolve(scriptDir, "..", "..");
@@ -57,4 +69,28 @@ for (const mod of nativeModules) {
   }
 }
 
-console.log(`[prepare-app] Prepared Desktop package app directory with native modules: ${packagedAppRoot}`);
+// 4. 为渲染器静态产物生成完整性校验清单
+const rendererRoot = resolvePackagedRendererDirectory(desktopRoot);
+if (!existsSync(resolve(rendererRoot, "index.html"))) {
+  throw new Error(
+    `Desktop renderer is missing at ${rendererRoot}. Run build:host before prepare:app.`,
+  );
+}
+
+writeFileSync(
+  resolve(rendererRoot, "renderer.manifest.json"),
+  `${JSON.stringify(
+    createRendererArtifactManifest(rendererRoot, {
+      rendererVersion: String(desktopPackage.version),
+      sourceRevision:
+        process.env.GITHUB_SHA || process.env.VERCEL_GIT_COMMIT_SHA || "local-development",
+    }),
+    null,
+    2,
+  )}\n`,
+  "utf8",
+);
+
+console.log(
+  `[prepare-app] Prepared Desktop package app directory with native modules and renderer manifest: ${packagedAppRoot}`,
+);

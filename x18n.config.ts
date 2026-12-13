@@ -79,7 +79,7 @@ export default defineConfig({
   },
   resources: [
     {
-      pattern: "repo/frontend/apps/web/locales/{locale}/{namespace}.json",
+      pattern: "repo/frontend/apps/desktop/src/locales/{locale}/{namespace}.json",
     },
   ],
   checks: {
@@ -109,13 +109,14 @@ export default defineConfig({
   },
   usage: {
     include: [
-      "repo/frontend/apps/web/**/*.{ts,tsx}",
+      "repo/frontend/apps/desktop/src/**/*.{ts,tsx}",
       "repo/frontend/packages/ui/folia/**/*.{ts,tsx}",
     ],
     exclude: [
-      "repo/frontend/apps/web/tests/**",
-      "repo/frontend/apps/web/scripts/**",
-      "repo/frontend/apps/web/types/**",
+      "repo/frontend/apps/desktop/tests/renderer/**",
+      "repo/frontend/apps/desktop/scripts/**",
+      "repo/frontend/apps/desktop/src/types/**",
+      "repo/frontend/apps/desktop/src/routeTree.gen.ts",
     ],
     calls: [
       {

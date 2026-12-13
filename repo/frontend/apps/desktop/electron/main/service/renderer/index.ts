@@ -11,7 +11,9 @@ import { rendererLog } from "@main/utils/logger";
 /** Owns the difference between the development server and the verified packaged Renderer. */
 export function createDesktopRendererHost(): DesktopRendererHost {
   const useStaticRenderer = app.isPackaged || process.env.ELECTRON_RENDERER_MODE === "static";
-  const developmentUrl = `http://${desktopConfig.frontend.host}:${desktopConfig.frontend.devPort}`;
+  const developmentUrl =
+    process.env.ELECTRON_RENDERER_URL ||
+    `http://${desktopConfig.frontend.host}:${desktopConfig.frontend.devPort}`;
   const serveStaticRenderer = useStaticRenderer
     ? serve({ directory: __rendererDir, scheme: RENDERER_SCHEME })
     : null;

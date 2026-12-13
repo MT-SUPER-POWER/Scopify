@@ -18,7 +18,6 @@ import path from "node:path";
 
 export const TARGET_PACKAGES = [
   "package.json",
-  "repo/frontend/apps/web/package.json",
   "repo/frontend/apps/desktop/package.json",
   "repo/frontend/apps/docs/package.json",
 ];

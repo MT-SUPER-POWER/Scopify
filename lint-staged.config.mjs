@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 // 与 Turbo 使用同一份工作区脚本声明，不再维护第二份 Lint 工作区名单。
+let i18nQueued = false;
 const lintWorkspaces = new Map();
 const LINTABLE = /\.(js|jsx|ts|tsx|mjs)$/;
 
@@ -58,6 +59,10 @@ export default {
     return [`prettier --write ${quote(filenames)}`];
   },
   // i18n: run x18n check when translation files, config, or scanned TS/TSX sources change.
-  "{repo/frontend/apps/web/**/*.{ts,tsx},repo/frontend/packages/ui/folia/**/*.{ts,tsx},repo/frontend/apps/web/locales/*/*.json,x18n.config.ts}":
-    () => ["pnpm run check:i18n"],
+  "{repo/frontend/apps/desktop/src/**/*.{ts,tsx},repo/frontend/packages/ui/folia/**/*.{ts,tsx},repo/frontend/apps/desktop/src/locales/*/*.json,x18n.config.ts}":
+    () => {
+      if (i18nQueued) return [];
+      i18nQueued = true;
+      return ["pnpm run check:i18n"];
+    },
 };

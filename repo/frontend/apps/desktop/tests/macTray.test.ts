@@ -1,5 +1,6 @@
 import { afterAll, expect, mock, test } from "bun:test";
 import { EventEmitter } from "node:events";
+import { join } from "node:path";
 import type { PlaybackProjection } from "@scopify/desktop-contract";
 import type { MacTrayOptions } from "../types/tray";
 
@@ -166,16 +167,16 @@ test("menu bar controls have separate native targets, actions, state and cleanup
   snapshot = { ...snapshot, isPlaying: true, liked: true };
   refresh();
   expect(trays).toHaveLength(6);
-  expect(play.image).toMatchObject({ path: "/icons/pauseTemplate.png" });
-  expect(like.image).toMatchObject({ path: "/icons/heartFilledTemplate.png" });
+  expect(play.image).toMatchObject({ path: join("/icons", "pauseTemplate.png") });
+  expect(like.image).toMatchObject({ path: join("/icons", "heartFilledTemplate.png") });
   expect(play.tooltip).toBe("Pause");
   expect(like.tooltip).toBe("Unlike");
 
   snapshot = { ...snapshot, isPlaying: false, liked: false };
   refresh();
   expect(trays).toHaveLength(6);
-  expect(play.image).toMatchObject({ path: "/icons/playTemplate.png" });
-  expect(like.image).toMatchObject({ path: "/icons/heartTemplate.png" });
+  expect(play.image).toMatchObject({ path: join("/icons", "playTemplate.png") });
+  expect(like.image).toMatchObject({ path: join("/icons", "heartTemplate.png") });
   expect(play.tooltip).toBe("Play");
   expect(like.tooltip).toBe("Like");
 

@@ -6,7 +6,6 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = resolve(scriptDir, "..");
 const workspacePrefix = `${workspaceRoot}${sep}`;
 const legacyArtifactDirs = [
-  "repo/frontend/apps/web/out",
   "repo/frontend/apps/desktop/out",
   "repo/frontend/apps/desktop/renderer",
   "repo/frontend/apps/desktop/dist",

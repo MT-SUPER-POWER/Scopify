@@ -19,6 +19,8 @@ repo/frontend/apps/desktop/native/*/index.d.ts
 # generated or machine-local files that each package's .gitignore covers
 **/next-env.d.ts
 repo/frontend/apps/desktop/config/app.config.yml
+repo/frontend/apps/desktop/src/routeTree.gen.ts
+repo/frontend/apps/desktop/src/public/data/
 
 # isolated submodules & external apps
 repo/backend/

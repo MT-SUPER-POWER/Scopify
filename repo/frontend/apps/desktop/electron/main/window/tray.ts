@@ -53,8 +53,11 @@ function createTrayWindow() {
   });
 
   const useStaticRenderer = app.isPackaged || process.env.ELECTRON_RENDERER_MODE === "static";
-  const devBase = `http://${desktopConfig.frontend.host}:${desktopConfig.frontend.devPort}`;
-  const trayUrl = useStaticRenderer ? `${RENDERER_SCHEME}://-/tray/` : `${devBase}/tray`;
+  const devBase = (
+    process.env.ELECTRON_RENDERER_URL ||
+    `http://${desktopConfig.frontend.host}:${desktopConfig.frontend.devPort}`
+  ).replace(/\/+$/, "");
+  const trayUrl = useStaticRenderer ? `${RENDERER_SCHEME}://-/tray` : `${devBase}/tray`;
 
   trayWindow = _trayWindow; // 创建 trayWindow 并赋值
   const controller = createTrayPanelController({

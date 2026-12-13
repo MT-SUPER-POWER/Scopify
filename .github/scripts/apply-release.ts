@@ -9,7 +9,6 @@ import { readFileSync, writeFileSync } from "node:fs";
 const CHANGELOG_BASE = "v2.0.3";
 const PACKAGES = [
   "package.json",
-  "repo/frontend/apps/web/package.json",
   "repo/frontend/apps/desktop/package.json",
   "repo/frontend/apps/docs/package.json",
 ];

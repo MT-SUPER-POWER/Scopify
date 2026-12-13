@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="scopify-default">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/icon.ico" />
+    <title>Scopify</title>
+    <script>
+      try {
+        var stored = localStorage.getItem("scopify-color-mode") || "dark";
+        var resolved =
+          stored === "system"
+            ? matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : stored;
+        document.documentElement.classList.add(resolved);
+        document.documentElement.style.colorScheme = resolved;
+      } catch (error) {}
+    </script>
+    <!-- SCOPIFY_LAYOUT_BOOT -->
+  </head>
+  <body
+    class="selection:bg-brand selection:text-brand-foreground fixed inset-0 flex overflow-hidden antialiased"
+  >
+    <div id="root" class="flex min-w-0 flex-1"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

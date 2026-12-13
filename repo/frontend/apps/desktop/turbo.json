@@ -24,10 +24,6 @@
       "dependsOn": ["build:host", "@yakult-green-tea/qq-music-api#build:js"],
       "cache": false
     },
-    "sync:renderer": {
-      "dependsOn": ["@scopify/web#build:desktop"],
-      "cache": false
-    },
     "wallpaper:build": {
       "cache": false
     },
@@ -47,7 +43,7 @@
       "cache": false
     },
     "check:runtime-bundle": {
-      "dependsOn": ["prepare:app", "sync:renderer"],
+      "dependsOn": ["prepare:app"],
       "cache": false
     },
     "check:runtime-bundle:prebuilt": {

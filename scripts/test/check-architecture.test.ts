@@ -4,33 +4,40 @@ import { findForbiddenDesktopImports, findForbiddenWebRuntimeUsage } from "../ch
 
 const repositoryRoot = resolve("D:/workspace/Scopify");
 
-describe("Web Runtime boundary", () => {
-  test("rejects direct Electron access from Web UI", () => {
+describe("Renderer Runtime boundary", () => {
+  test("rejects direct Electron access from Renderer UI", () => {
     const violations = findForbiddenWebRuntimeUsage(
-      "repo/frontend/apps/web/components/Header.tsx",
+      "repo/frontend/apps/desktop/src/components/Header.tsx",
       "window.electronAPI?.minimize(); const desktop = IS_ELECTRON || isElectron(); const web = IS_WEB;",
     );
 
     expect(violations.map(({ message }) => message)).toEqual([
-      "window.electronAPI is only allowed in the Web Runtime composition root",
-      "IS_ELECTRON is only allowed in the Web Runtime composition root",
-      "IS_WEB is only allowed in the Web Runtime composition root",
-      "isElectron() is only allowed in the Web Runtime composition root",
+      "window.electronAPI is only allowed in the Renderer Runtime composition root",
+      "IS_ELECTRON is only allowed in the Renderer Runtime composition root",
+      "IS_WEB is only allowed in the Renderer Runtime composition root",
+      "isElectron() is only allowed in the Renderer Runtime composition root",
     ]);
   });
 
-  test("allows Electron discovery in the composition root", () => {
+  test("allows Electron discovery in the composition root and global declaration", () => {
     expect(
       findForbiddenWebRuntimeUsage(
-        "repo/frontend/apps/web/lib/runtime/index.ts",
+        "repo/frontend/apps/desktop/src/lib/runtime/index.ts",
         "const bridge = window.electronAPI;",
+      ),
+    ).toEqual([]);
+
+    expect(
+      findForbiddenWebRuntimeUsage(
+        "repo/frontend/apps/desktop/src/types/electron.d.ts",
+        "interface Window { electronAPI?: unknown; }",
       ),
     ).toEqual([]);
   });
 });
 
 describe("Desktop ownership boundary", () => {
-  test("rejects package and relative imports into Web", () => {
+  test("rejects package, alias, and relative imports into Renderer source", () => {
     const desktopFile = resolve(
       repositoryRoot,
       "repo/frontend/apps/desktop/electron/main/index.ts",
@@ -40,15 +47,16 @@ describe("Desktop ownership boundary", () => {
       desktopFile,
       [
         'import web from "@scopify/web";',
-        'import page from "../../../web/app/page";',
-        'export { thing } from "../../../../repo/frontend/apps/web/lib/thing";',
+        'import page from "../../src/routes/index";',
+        'import thing from "@/src/lib/thing";',
+        'export { other } from "../../../../repo/frontend/apps/desktop/src/lib/other";',
       ].join("\n"),
     );
 
-    expect(violations).toHaveLength(3);
+    expect(violations).toHaveLength(4);
   });
 
-  test("allows the versioned Desktop contract", () => {
+  test("allows the versioned Desktop contract and shared desktop host libs", () => {
     const desktopFile = resolve(
       repositoryRoot,
       "repo/frontend/apps/desktop/electron/preload/index.ts",
@@ -57,7 +65,10 @@ describe("Desktop ownership boundary", () => {
       findForbiddenDesktopImports(
         repositoryRoot,
         desktopFile,
-        'import type { DesktopBridge } from "@scopify/desktop-contract";',
+        [
+          'import type { DesktopBridge } from "@scopify/desktop-contract";',
+          'import { resolvePackagedAppDirectory } from "../../lib/runtimePaths";',
+        ].join("\n"),
       ),
     ).toEqual([]);
   });

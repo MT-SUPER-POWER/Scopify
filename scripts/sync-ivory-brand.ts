@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const kit = "repo/frontend/apps/web/public/brand-kits/ivory";
+const kit = "repo/frontend/apps/desktop/src/public/brand-kits/ivory";
 
 async function resizeIcons() {
   const packages = await readdir(resolve(root, "node_modules/.pnpm"));
@@ -111,8 +111,8 @@ async function copy(source: string, destination: string) {
 }
 
 for (const target of [
-  "repo/frontend/apps/web/app/favicon.ico",
-  "repo/frontend/apps/web/public/icon.ico",
+  "repo/frontend/apps/desktop/src/public/favicon.ico",
+  "repo/frontend/apps/desktop/src/public/icon.ico",
   "repo/frontend/apps/docs/public/favicon.ico",
   "repo/frontend/apps/desktop/public/icons/icon.ico",
   "repo/frontend/apps/desktop/public/icons/uninstall.ico",
@@ -141,4 +141,4 @@ for (const tone of ["light", "dark"]) {
   await copy(`wordmark-on-${tone}.png`, `repo/frontend/apps/docs/assets/wordmark-on-${tone}.png`);
   await copy(`wordmark-on-${tone}.png`, `docs/img/wordmark${tone === "dark" ? "-light" : ""}.png`);
 }
-console.log("Approved Ivory brand synced to Web, desktop, docs and README.");
+console.log("Approved Ivory brand synced to desktop, docs and README.");

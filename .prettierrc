@@ -8,9 +8,9 @@
   "tailwindFunctions": ["cn", "cva", "clsx"],
   "overrides": [
     {
-      "files": ["repo/frontend/apps/web/**"],
+      "files": ["repo/frontend/apps/desktop/src/**"],
       "options": {
-        "tailwindStylesheet": "./repo/frontend/apps/web/app/globals.css",
+        "tailwindStylesheet": "./repo/frontend/apps/desktop/src/globals.css",
         "tailwindFunctions": ["cn", "cva", "clsx"]
       }
     },

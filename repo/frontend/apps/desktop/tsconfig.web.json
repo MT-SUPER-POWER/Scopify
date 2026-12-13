@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node", "bun", "@webgpu/types"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@components/*": ["./src/components/*"],
+      "@store/*": ["./src/store/*"],
+      "@app-types/*": ["./src/types/*"],
+      "@scopify/desktop-contract": ["../../packages/desktop-contract/src/index.ts"],
+      "@scopify/playback-core": ["../../packages/playback-core/src/index.ts"],
+      "@scopify/notification-core": ["../../packages/notification-core/src/index.ts"],
+      "@scopify/ui": ["../../packages/ui/src/index.ts"],
+      "@scopify/ui/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/renderer/**/*.ts", "tests/renderer/**/*.tsx"],
+  "exclude": ["build", "dist", "node_modules", "out", "renderer"]
+}

@@ -51,8 +51,11 @@ export function createLoginWindow(mainWin: BrowserWindow) {
   });
 
   const useStaticRenderer = app.isPackaged || process.env.ELECTRON_RENDERER_MODE === "static";
-  const devBase = `http://${desktopConfig.frontend.host}:${desktopConfig.frontend.devPort}`;
-  const loginUrl = useStaticRenderer ? `${RENDERER_SCHEME}://-/login/` : `${devBase}/login`;
+  const devBase = (
+    process.env.ELECTRON_RENDERER_URL ||
+    `http://${desktopConfig.frontend.host}:${desktopConfig.frontend.devPort}`
+  ).replace(/\/+$/, "");
+  const loginUrl = useStaticRenderer ? `${RENDERER_SCHEME}://-/login` : `${devBase}/login`;
 
   void loginWindow
     .loadURL(loginUrl)

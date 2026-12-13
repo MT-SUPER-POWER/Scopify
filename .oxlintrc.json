@@ -30,14 +30,15 @@
     "**/coverage/**",
     "**/repo/backend/**",
     "**/ui/shadcn/**",
-    "**/public/data/**"
+    "**/public/data/**",
+    "**/routeTree.gen.ts"
   ],
   "overrides": [
     {
       "files": [
         "**/folia/**",
         "**/components/lyrics/folia/**",
-        "repo/frontend/apps/web/components/lyrics/folia/**",
+        "repo/frontend/apps/desktop/src/components/lyrics/folia/**",
         "components/lyrics/folia/**"
       ],
       "rules": {

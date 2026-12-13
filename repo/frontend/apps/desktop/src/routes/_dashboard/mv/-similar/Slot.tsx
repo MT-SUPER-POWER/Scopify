@@ -1,0 +1,29 @@
+import { MvSimilarContent } from "./MvSimilarContent";
+import { MvSimilarSkeleton } from "./MvSimilarSkeleton";
+import { useMvPage } from "../-components/MvPageProvider";
+import { QueryBoundary } from "@/components/shared/QueryBoundary";
+import { useMvDetailQuery } from "@/hooks/mv/useMVQueries";
+import { useMvId, useMvRef } from "@/hooks/mv/useMvId";
+import { useTranslation } from "react-i18next";
+
+export default function MvSimilarSlot() {
+  const { t } = useTranslation();
+  const mvid = useMvId();
+  const { isTheater, onNextChange } = useMvPage();
+  const detailQuery = useMvDetailQuery(useMvRef(), { boundary: true });
+  const detail = detailQuery.data;
+  return (
+    <QueryBoundary resetKey={`mv:similar:${mvid}`} title={t("mv.section.similar")} compact>
+      {detail ? (
+        <MvSimilarContent
+          key={mvid}
+          detail={detail}
+          isTheater={isTheater}
+          onNextChange={onNextChange}
+        />
+      ) : detailQuery.isPending && detailQuery.fetchStatus !== "paused" ? (
+        <MvSimilarSkeleton isTheater={isTheater} />
+      ) : null}
+    </QueryBoundary>
+  );
+}

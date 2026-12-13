@@ -12,15 +12,15 @@ const IGNORED_DIRECTORIES = new Set([
   ".next",
   ".next-dev",
   ".turbo",
+  "build",
   "coverage",
   "dist",
   "node_modules",
   "out",
-  "renderer",
 ]);
 
-const WEB_RUNTIME_COMPOSITION_ROOT = "repo/frontend/apps/web/lib/runtime/index.ts";
-const WEB_ELECTRON_DECLARATION = "repo/frontend/apps/web/types/electron.d.ts";
+const RENDERER_RUNTIME_COMPOSITION_ROOT = "repo/frontend/apps/desktop/src/lib/runtime/index.ts";
+const RENDERER_ELECTRON_DECLARATION = "repo/frontend/apps/desktop/src/types/electron.d.ts";
 const BANNED_WEB_RUNTIME_PATTERNS = [
   { expression: /\bwindow\s*\.\s*electronAPI\b/, label: "window.electronAPI" },
   { expression: /\bIS_ELECTRON\b/, label: "IS_ELECTRON" },
@@ -63,8 +63,8 @@ export function findForbiddenWebRuntimeUsage(
 ): ArchitectureViolation[] {
   const normalizedPath = toPosix(repositoryRelativePath);
   if (
-    normalizedPath === WEB_RUNTIME_COMPOSITION_ROOT ||
-    normalizedPath === WEB_ELECTRON_DECLARATION ||
+    normalizedPath === RENDERER_RUNTIME_COMPOSITION_ROOT ||
+    normalizedPath === RENDERER_ELECTRON_DECLARATION ||
     normalizedPath.includes("/tests/") ||
     normalizedPath.endsWith(".test.ts") ||
     normalizedPath.endsWith(".test.tsx")
@@ -77,7 +77,7 @@ export function findForbiddenWebRuntimeUsage(
       ? [
           {
             file: normalizedPath,
-            message: `${label} is only allowed in the Web Runtime composition root`,
+            message: `${label} is only allowed in the Renderer Runtime composition root`,
           },
         ]
       : [],
@@ -89,7 +89,7 @@ export function findForbiddenDesktopImports(
   absoluteFilePath: string,
   source: string,
 ): ArchitectureViolation[] {
-  const webRoot = resolve(repositoryRoot, "repo/frontend/apps/web");
+  const rendererRoot = resolve(repositoryRoot, "repo/frontend/apps/desktop/src");
   const file = toPosix(relative(repositoryRoot, absoluteFilePath));
   const violations: ArchitectureViolation[] = [];
 
@@ -97,16 +97,20 @@ export function findForbiddenDesktopImports(
     const specifier = match[1];
     if (!specifier) continue;
 
+    const normalizedSpecifier = specifier.replaceAll("\\", "/");
     const importsWebPackage = specifier === "@scopify/web" || specifier.startsWith("@scopify/web/");
-    const importsWebPath = specifier.replaceAll("\\", "/").includes("repo/frontend/apps/web");
-    const resolvesIntoWeb = specifier.startsWith(".")
-      ? isWithin(webRoot, resolve(dirname(absoluteFilePath), specifier))
+    const importsRendererPath =
+      normalizedSpecifier.includes("repo/frontend/apps/desktop/src") ||
+      normalizedSpecifier === "@/src" ||
+      normalizedSpecifier.startsWith("@/src/");
+    const resolvesIntoRenderer = specifier.startsWith(".")
+      ? isWithin(rendererRoot, resolve(dirname(absoluteFilePath), specifier))
       : false;
 
-    if (importsWebPackage || importsWebPath || resolvesIntoWeb) {
+    if (importsWebPackage || importsRendererPath || resolvesIntoRenderer) {
       violations.push({
         file,
-        message: `Desktop cannot import Web source: ${specifier}`,
+        message: `Desktop host cannot import Renderer source: ${specifier}`,
       });
     }
   }
@@ -115,20 +119,20 @@ export function findForbiddenDesktopImports(
 }
 
 export function checkArchitecture(repositoryRoot = resolve(import.meta.dir, "..")) {
-  const webRoot = resolve(repositoryRoot, "repo/frontend/apps/web");
-  const desktopRoot = resolve(repositoryRoot, "repo/frontend/apps/desktop");
+  const rendererRoot = resolve(repositoryRoot, "repo/frontend/apps/desktop/src");
+  const electronRoot = resolve(repositoryRoot, "repo/frontend/apps/desktop/electron");
 
-  const webViolations = listSourceFiles(webRoot).flatMap((file) =>
+  const rendererViolations = listSourceFiles(rendererRoot).flatMap((file) =>
     findForbiddenWebRuntimeUsage(
       toPosix(relative(repositoryRoot, file)),
       readFileSync(file, "utf8"),
     ),
   );
-  const desktopViolations = listSourceFiles(desktopRoot).flatMap((file) =>
+  const desktopViolations = listSourceFiles(electronRoot).flatMap((file) =>
     findForbiddenDesktopImports(repositoryRoot, file, readFileSync(file, "utf8")),
   );
 
-  return [...webViolations, ...desktopViolations];
+  return [...rendererViolations, ...desktopViolations];
 }
 
 function main() {

@@ -35,23 +35,26 @@ describe("pre-push-typecheck script", () => {
 
   it("identifies target packages when workspace source files change", () => {
     const pkgs = selectTypecheckPackages([
-      "repo/frontend/apps/web/components/Button.tsx",
+      "repo/frontend/apps/desktop/src/components/Button.tsx",
       "repo/frontend/apps/desktop/electron/main/index.ts",
     ]);
     expect(pkgs).not.toBeNull();
-    expect(pkgs?.has("@scopify/web")).toBe(true);
     expect(pkgs?.has("@scopify/desktop")).toBe(true);
+    expect(pkgs?.has("@scopify/docs")).toBe(true);
   });
 
-  it("adds docs when web changes, since docs compiles web source", () => {
-    const pkgs = selectTypecheckPackages(["repo/frontend/apps/web/hooks/lyrics/useSongChorus.ts"]);
+  it("adds docs when desktop changes, since docs compiles desktop renderer source", () => {
+    const pkgs = selectTypecheckPackages([
+      "repo/frontend/apps/desktop/src/hooks/lyrics/useSongChorus.ts",
+    ]);
+    expect(pkgs?.has("@scopify/desktop")).toBe(true);
     expect(pkgs?.has("@scopify/docs")).toBe(true);
   });
 
   it("ignores non-typecheckable files", () => {
     const pkgs = selectTypecheckPackages([
-      "repo/frontend/apps/web/README.md",
-      "repo/frontend/apps/web/style.css",
+      "repo/frontend/apps/desktop/README.md",
+      "repo/frontend/apps/desktop/src/globals.css",
       "repo/frontend/apps/desktop/assets/icon.png",
     ]);
     expect(pkgs).not.toBeNull();
