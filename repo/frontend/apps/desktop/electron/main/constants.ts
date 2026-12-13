@@ -37,6 +37,11 @@ export function publicAsset(...segments: string[]): string {
   return relative;
 }
 
+/** 解析打包后内置后端在 resources/backend 下的根目录。 */
+export function packagedBackendDir(name: "ncm-api" | "qq-music-api"): string {
+  return join(process.resourcesPath, "backend", name);
+}
+
 const desktopConfig = loadDesktopHostConfig();
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ICON ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

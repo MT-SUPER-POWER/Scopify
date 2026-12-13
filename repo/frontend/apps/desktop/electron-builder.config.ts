@@ -23,6 +23,11 @@ const config = {
       // 只分发默认配置；开发机本地的 app.config.yml 不能打进安装包。
       filter: ["app.config.default.yml"],
     },
+    {
+      // extraResources.from 基于 projectDir（desktop 根目录）解析，而非 directories.app。
+      from: `${PACKAGED_APP_DIRECTORY}/backend`,
+      to: "backend",
+    },
   ],
   files: ["out/**/*", "package.json", "public/**/*", "!**/node_modules", "!**/*.map"],
   asarUnpack: ["public/**/*"],

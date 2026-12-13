@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -7,7 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -18,10 +19,12 @@ import {
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const desktopRoot = resolve(scriptDir, "..", "..");
+const repoRoot = resolve(desktopRoot, "..", "..", "..", "..");
 const electronOutRoot = resolveElectronOutDirectory(desktopRoot);
 const packagedAppRoot = resolvePackagedAppDirectory(desktopRoot);
+const qqSourceAppJs = resolve(repoRoot, "repo", "backend", "qq-music-api", "dist", "src", "app.js");
 
-// 1. 校验 Main / Preload / Renderer 构建产物已就绪
+// 1. 校验 Main / Preload / Renderer 与内置后端编译产物已就绪
 const requiredEntries = [
   resolve(electronOutRoot, "main/index.js"),
   resolve(electronOutRoot, "preload/index.cjs"),
@@ -31,6 +34,12 @@ const missingEntries = requiredEntries.filter((entry) => !existsSync(entry));
 if (missingEntries.length > 0) {
   throw new Error(
     `Desktop build output is missing (${missingEntries.join(", ")}). Run build:host before prepare:app.`,
+  );
+}
+
+if (!existsSync(qqSourceAppJs)) {
+  throw new Error(
+    `QQ Music API compiled entry is missing (${qqSourceAppJs}). Build \`@yakult-green-tea/qq-music-api#build:js\` first (e.g. \`pnpm --filter @yakult-green-tea/qq-music-api run build:js\`).`,
   );
 }
 
@@ -89,6 +98,60 @@ for (const mod of nativeModules) {
   }
 }
 
+// 6. 通过 pnpm deploy 部署生产态内置后端及 hoisted 依赖到 build/desktop/app/backend
+const backendDestinationRoot = resolve(packagedAppRoot, "backend");
+rmSync(backendDestinationRoot, { force: true, recursive: true });
+mkdirSync(backendDestinationRoot, { recursive: true });
+
+const backendPackages = [
+  { dirName: "ncm-api", packageName: "@mf-creations/neteasecloudmusicapi" },
+  { dirName: "qq-music-api", packageName: "@yakult-green-tea/qq-music-api" },
+] as const;
+
+for (const { dirName, packageName } of backendPackages) {
+  const destinationDir = resolve(backendDestinationRoot, dirName);
+  rmSync(destinationDir, { force: true, recursive: true });
+  const destinationArg = relative(repoRoot, destinationDir);
+  const deployResult = spawnSync(
+    "pnpm",
+    [
+      "--filter",
+      packageName,
+      "deploy",
+      "--prod",
+      "--legacy",
+      "--node-linker=hoisted",
+      "--prefer-offline",
+      "--ignore-scripts",
+      destinationArg,
+    ],
+    {
+      cwd: repoRoot,
+      stdio: "inherit",
+      shell: process.platform === "win32",
+    },
+  );
+
+  if (deployResult.error) {
+    throw new Error(`Failed to deploy ${packageName}: ${deployResult.error.message}`);
+  }
+  if (deployResult.signal) {
+    throw new Error(`pnpm deploy for ${packageName} terminated with signal ${deployResult.signal}`);
+  }
+  if (deployResult.status !== 0) {
+    throw new Error(
+      `pnpm deploy for ${packageName} failed with exit status ${deployResult.status ?? 1}`,
+    );
+  }
+}
+
+const deployedQqAppJs = resolve(backendDestinationRoot, "qq-music-api", "dist", "src", "app.js");
+if (!existsSync(deployedQqAppJs)) {
+  throw new Error(
+    `Deployed QQ Music API is missing ${deployedQqAppJs}. Build \`@yakult-green-tea/qq-music-api#build:js\` first.`,
+  );
+}
+
 console.log(
-  `[prepare-app] Prepared Desktop package app directory with native modules: ${packagedAppRoot}`,
+  `[prepare-app] Prepared Desktop package app directory with native modules and backends: ${packagedAppRoot}`,
 );

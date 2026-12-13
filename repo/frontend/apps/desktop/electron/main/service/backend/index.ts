@@ -7,12 +7,15 @@ export type { DesktopBackendController } from "@/types/service/backend";
 import { createServer } from "node:net";
 import { request as httpRequest } from "node:http";
 import { createRequire } from "node:module";
+import { join } from "node:path";
 import type { Server } from "node:http";
+import { app } from "electron";
 import type {
   DesktopBackendConfig,
   DesktopBackendStatus,
   DesktopBackendState,
 } from "@shared/contract";
+import { packagedBackendDir } from "@main/constants";
 
 const BACKEND_HOST = "127.0.0.1";
 const BACKEND_PROBE_TIMEOUT_MS = 750;
@@ -130,6 +133,13 @@ async function stopServer(server: Server): Promise<void> {
   });
 }
 
+function resolveNcmEntryPath(entry: "generateConfig" | "server"): string {
+  if (app.isPackaged) {
+    return join(packagedBackendDir("ncm-api"), `${entry}.js`);
+  }
+  return `@mf-creations/neteasecloudmusicapi/${entry}`;
+}
+
 async function startEmbeddedBackend(
   port: number,
   options: BackendControllerOptions,
@@ -149,7 +159,7 @@ async function startEmbeddedBackend(
   }
 
   try {
-    const generateConfig = nodeRequire("@mf-creations/neteasecloudmusicapi/generateConfig");
+    const generateConfig = nodeRequire(resolveNcmEntryPath("generateConfig"));
     if (typeof generateConfig === "function") {
       await generateConfig();
     }
@@ -157,7 +167,7 @@ async function startEmbeddedBackend(
     options.log.warn("[backend] generateConfig failed (continuing anyway):", error);
   }
 
-  const { serveNcmApi } = nodeRequire("@mf-creations/neteasecloudmusicapi/server");
+  const { serveNcmApi } = nodeRequire(resolveNcmEntryPath("server"));
   const appExt = await serveNcmApi({
     checkVersion: false,
     host: BACKEND_HOST,

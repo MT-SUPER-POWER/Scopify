@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -13,7 +13,7 @@ import type {
   BackendProbeResult,
   DesktopBackendController,
 } from "@/types/service/backend";
-import { publicAsset } from "@main/constants";
+import { packagedBackendDir, publicAsset } from "@main/constants";
 import { getFreePort } from "./index";
 
 const QQ_HOST = "127.0.0.1";
@@ -97,6 +97,27 @@ function probeQqBackend(port: number): Promise<BackendProbeResult> {
  * Use the compiled API in installers and allow ts-node for source checkouts without a build.
  */
 function resolveQqLaunch(): QqLaunch {
+  const host = publicAsset("backend", "qq-music-host.cjs");
+
+  if (app.isPackaged) {
+    const root = packagedBackendDir("qq-music-api");
+    const packageJson = join(root, "package.json");
+    if (!existsSync(packageJson)) {
+      throw new QqBackendUnavailableError("QQ Music API is not bundled with this build.");
+    }
+    const pkg = JSON.parse(readFileSync(packageJson, "utf8")) as { main?: unknown };
+    const entry =
+      typeof pkg.main === "string" && pkg.main.trim() ? pkg.main : join("dist", "src", "app.js");
+    const built = join(root, entry);
+    if (!existsSync(built)) {
+      throw new Error("The packaged QQ Music API is missing its compiled entry.");
+    }
+    // 打包后的资源目录可能只读，运行工作目录统一放在可写的 userData 下。
+    const cwd = join(app.getPath("userData"), "qq-music-api");
+    mkdirSync(cwd, { recursive: true });
+    return { args: [host, built], cwd };
+  }
+
   let packageJson: string;
   try {
     packageJson = nodeRequire.resolve(`${QQ_PACKAGE}/package.json`);
@@ -104,17 +125,7 @@ function resolveQqLaunch(): QqLaunch {
     throw new QqBackendUnavailableError("QQ Music API is not bundled with this build.");
   }
   const root = dirname(packageJson);
-  const host = publicAsset("backend", "qq-music-host.cjs");
-
   const built = join(root, "dist", "src", "app.js");
-  if (app.isPackaged) {
-    if (!existsSync(built))
-      throw new Error("The packaged QQ Music API is missing its compiled entry.");
-    // ASAR directories can be read by Electron but cannot be used as a process cwd.
-    const cwd = join(app.getPath("userData"), "qq-music-api");
-    mkdirSync(cwd, { recursive: true });
-    return { args: [host, built], cwd };
-  }
   if (existsSync(built)) return { args: [host, built], cwd: root };
 
   const source = join(root, "src", "app.ts");

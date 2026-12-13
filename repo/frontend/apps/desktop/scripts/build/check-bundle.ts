@@ -8,13 +8,54 @@ import { ELECTRON_OUT_DIRECTORY, resolvePackagedAppDirectory } from "../../lib/r
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const desktopRoot = resolve(scriptDir, "..", "..");
-const packagedOutRoot = resolve(resolvePackagedAppDirectory(desktopRoot), ELECTRON_OUT_DIRECTORY);
+const packagedAppRoot = resolvePackagedAppDirectory(desktopRoot);
+const packagedOutRoot = resolve(packagedAppRoot, ELECTRON_OUT_DIRECTORY);
+const packagedBackendRoot = resolve(packagedAppRoot, "backend");
 const mainBundle = resolve(packagedOutRoot, "main/index.js");
 const preloadBundle = resolve(packagedOutRoot, "preload/index.cjs");
 const runtimeBundles = [mainBundle, preloadBundle];
 const sandboxedPreloadBundles = [preloadBundle];
 const rendererEntry = resolve(packagedOutRoot, "renderer/index.html");
 const forbiddenWorkspaceImportPrefixes = ["@shared/"];
+
+interface PackagedBackendSpec {
+  label: string;
+  root: string;
+  requiredFiles: string[];
+  requiredDirs?: string[];
+  resolveFrom: string;
+  requiredDeps: string[];
+}
+
+function validatePackagedBackend(spec: PackagedBackendSpec) {
+  const missingEntries = [
+    ...spec.requiredFiles
+      .map((entry) => resolve(spec.root, entry))
+      .filter((entryPath) => !existsSync(entryPath) || !statSync(entryPath).isFile()),
+    ...(spec.requiredDirs ?? [])
+      .map((entry) => resolve(spec.root, entry))
+      .filter((entryPath) => !existsSync(entryPath) || !statSync(entryPath).isDirectory()),
+  ];
+
+  if (missingEntries.length > 0) {
+    console.error(`Packaged ${spec.label} backend is missing required entries:`);
+    for (const entryPath of missingEntries) console.error(`- ${entryPath}`);
+    process.exit(1);
+  }
+
+  const entryRequire = createRequire(spec.resolveFrom);
+  for (const dependency of spec.requiredDeps) {
+    try {
+      entryRequire.resolve(dependency);
+    } catch (error) {
+      console.error(
+        `Packaged ${spec.label} backend could not resolve "${dependency}" from ${spec.resolveFrom}:`,
+        error,
+      );
+      process.exit(1);
+    }
+  }
+}
 
 const missingRuntimeBundles = runtimeBundles.filter(
   (bundlePath) => !existsSync(bundlePath) || !statSync(bundlePath).isFile(),
@@ -54,12 +95,25 @@ if (sandboxViolations.length > 0) {
   process.exit(1);
 }
 
-try {
-  createRequire(import.meta.url).resolve("@yakult-green-tea/qq-music-api");
-} catch (error) {
-  console.error("Could not resolve the compiled QQ Music API entry for packaging:", error);
-  process.exit(1);
-}
+const ncmBackendRoot = resolve(packagedBackendRoot, "ncm-api");
+const qqBackendRoot = resolve(packagedBackendRoot, "qq-music-api");
+
+validatePackagedBackend({
+  label: "NetEase",
+  root: ncmBackendRoot,
+  requiredFiles: ["package.json", "main.js", "server.js", "generateConfig.js"],
+  requiredDirs: ["module"],
+  resolveFrom: resolve(ncmBackendRoot, "server.js"),
+  requiredDeps: ["express", "axios"],
+});
+
+validatePackagedBackend({
+  label: "QQ Music",
+  root: qqBackendRoot,
+  requiredFiles: ["package.json", "dist/src/app.js"],
+  resolveFrom: resolve(qqBackendRoot, "dist/src/app.js"),
+  requiredDeps: ["koa", "axios"],
+});
 
 if (!existsSync(rendererEntry) || !statSync(rendererEntry).isFile()) {
   console.error(`Desktop renderer entry is missing: ${rendererEntry}`);
@@ -67,5 +121,5 @@ if (!existsSync(rendererEntry) || !statSync(rendererEntry).isFile()) {
 }
 
 console.log(
-  "Electron runtime bundles, QQ Music API entry, and static renderer passed production validation.",
+  "Electron runtime bundles, packaged backends (ncm-api, qq-music-api), and static renderer passed production validation.",
 );
