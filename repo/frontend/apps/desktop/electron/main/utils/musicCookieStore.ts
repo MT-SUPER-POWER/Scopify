@@ -33,7 +33,8 @@ export function setMusicSessionCookies(cookieValue: string, backendOrigin: strin
       return true;
     }
     if (!(await installMusicSessionCookies(value, backendOrigin))) return false;
-    await writeStore(value);
+    // Chromium already owns the new session. Never restore an older account if the backup fails.
+    if (!(await writeStore(value))) clearMusicSessionCookie();
     return true;
   });
 }
@@ -144,8 +145,9 @@ function readStore(): StoredMusicSessionCookie | null {
 
 async function writeStore(value: string) {
   try {
-    if (!(await safeStorage.isAsyncEncryptionAvailable())) return;
+    if (!(await safeStorage.isAsyncEncryptionAvailable())) return false;
     const encrypted = await safeStorage.encryptStringAsync(value);
+    if (!encrypted.length) return false;
     const payload: StoredMusicSessionCookie = {
       encrypted: true,
       value: encrypted.toString("base64"),
@@ -153,9 +155,10 @@ async function writeStore(value: string) {
     };
 
     mkdirSync(dirname(musicSessionCookieStorePath), { recursive: true });
-    writeFileSync(musicSessionCookieStorePath, JSON.stringify(payload), "utf8");
+    writeFileSync(musicSessionCookieStorePath, JSON.stringify(payload), { mode: 0o600 });
+    return true;
   } catch {
-    // Best-effort persistence.
+    return false;
   }
 }
 
