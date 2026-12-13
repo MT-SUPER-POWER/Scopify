@@ -36,6 +36,12 @@ export interface SidebarPlaylistLibraryProps {
   isCollapsed: boolean;
 }
 
+export interface SidebarPlaylistSkeletonProps {
+  /** Icon-only rows; omit to follow the `@container/sidebar` width like the real sidebar. */
+  isCollapsed?: boolean;
+  rows?: number;
+}
+
 /** One group of sidebar links; an entry with `requires` shows only on platforms that have it. */
 export interface LibraryNavigationSection {
   title: TranslationKey;

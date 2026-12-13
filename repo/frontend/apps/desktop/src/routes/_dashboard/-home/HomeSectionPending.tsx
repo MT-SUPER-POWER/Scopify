@@ -24,7 +24,11 @@ export function HomeSectionPending({
   if (!waitingForConnection && (isPaused ?? !isOnline)) return <QueryPending isPaused />;
 
   const heading = title ?? (titleKey ? t(titleKey) : t("home.madeFor", { name: t("home.you") }));
-  const skeleton = <HomeSectionSkeleton kind={kind} />;
+  const skeleton = (
+    <div aria-hidden className="skeleton-group">
+      <HomeSectionSkeleton kind={kind} />
+    </div>
+  );
 
   return (
     <section aria-busy className="space-y-4">

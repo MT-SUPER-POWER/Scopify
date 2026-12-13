@@ -25,6 +25,17 @@
 }
 
 @layer utilities {
+  /* 同一区块只做一次透明度动画，避免长列表的每个占位元素都参与逐帧合成。 */
+  .skeleton-group [data-slot="skeleton"] {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton-group {
+      animation: var(--animate-pulse);
+    }
+  }
+
   /* Folia 舞台：控制栏自动收起时指针随视觉层一起隐藏；需压过后代的 cursor-* 工具类。 */
   .folia-cursor-auto-hidden,
   .folia-cursor-auto-hidden * {

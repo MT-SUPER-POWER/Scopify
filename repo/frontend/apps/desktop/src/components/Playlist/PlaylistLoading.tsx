@@ -14,7 +14,7 @@ const ALBUM_WIDTHS = ["w-3/5", "w-2/5", "w-1/2", "w-2/3", "w-1/3"];
 
 export default function PlaylistLoading() {
   return (
-    <div className="w-full px-6 md:px-8 lg:px-10 xl:px-12" aria-hidden>
+    <div className="skeleton-group w-full px-6 md:px-8 lg:px-10 xl:px-12" aria-hidden>
       <div className="-mx-4">
         <div className={`${ROW_GRID} h-9`}>
           <div className="pl-4">

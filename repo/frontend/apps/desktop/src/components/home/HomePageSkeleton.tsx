@@ -97,7 +97,7 @@ export function HomePageSkeleton() {
   return (
     <div className="relative z-10 mx-auto w-full max-w-400 animate-in space-y-7 px-4 py-6 duration-500 fade-in sm:px-6">
       {/* 1. 欢迎语 + 快速访问 */}
-      <section className="space-y-4">
+      <section className="skeleton-group space-y-4">
         <div className="flex h-8 items-center">
           <Skeleton className="h-8 w-48 bg-skeleton" />
         </div>
@@ -105,31 +105,31 @@ export function HomePageSkeleton() {
       </section>
 
       {/* 2. 推荐歌单 */}
-      <section className="space-y-4">
+      <section className="skeleton-group space-y-4">
         <Skeleton className="h-8 w-64 bg-skeleton" />
         <HomeCardSkeletonGrid />
       </section>
 
       {/* 3. 艺人热门歌曲 */}
-      <section className="space-y-4">
+      <section className="skeleton-group space-y-4">
         <Skeleton className="h-8 w-44 bg-skeleton" />
         <HomeCardSkeletonGrid />
       </section>
 
       {/* 4. 推荐歌手 */}
-      <section className="space-y-4">
+      <section className="skeleton-group space-y-4">
         <Skeleton className="h-8 w-32 bg-skeleton" />
         <HomeCardSkeletonGrid isArtist />
       </section>
 
       {/* 5. 专辑 */}
-      <section className="space-y-4">
+      <section className="skeleton-group space-y-4">
         <Skeleton className="h-8 w-44 bg-skeleton" />
         <HomeCardSkeletonGrid />
       </section>
 
       {/* 6. 新歌速递 */}
-      <section className="space-y-4">
+      <section className="skeleton-group space-y-4">
         <Skeleton className="h-8 w-44 bg-skeleton" />
         <div className="grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-2">
           {[1, 2, 3, 4, 5, 6].map((id) => (
@@ -139,7 +139,7 @@ export function HomePageSkeleton() {
       </section>
 
       {/* 7. 官方排行榜 Hero 大卡片 (压轴) */}
-      <section className="space-y-4">
+      <section className="skeleton-group space-y-4">
         <Skeleton className="h-8 w-44 bg-skeleton" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {[1, 2, 3, 4].map((id) => (

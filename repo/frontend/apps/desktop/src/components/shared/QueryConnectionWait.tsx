@@ -21,7 +21,7 @@ export function QueryConnectionWait({ title, compact, children }: QueryConnectio
         <div className={cn("transition-opacity duration-500", isNoticeVisible && "opacity-60")}>
           {children ??
             (compact ? (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4" aria-hidden>
+              <div className="skeleton-group grid grid-cols-2 gap-4 sm:grid-cols-4" aria-hidden>
                 {Array.from({ length: COMPACT_TILES }).map((_, index) => (
                   <div key={index} className="space-y-2">
                     <Skeleton className="aspect-square w-full rounded-lg bg-skeleton" />
