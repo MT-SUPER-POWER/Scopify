@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { verifySandboxedPreloadBundleSource } from "../../lib/runtimeBundle";
@@ -27,6 +27,11 @@ interface PackagedBackendSpec {
   requiredDeps: string[];
 }
 
+function isInsideDirectory(parentDir: string, candidatePath: string): boolean {
+  const rel = relative(parentDir, candidatePath);
+  return rel !== "" && !rel.startsWith(`..${sep}`) && rel !== ".." && !isAbsolute(rel);
+}
+
 function validatePackagedBackend(spec: PackagedBackendSpec) {
   const missingEntries = [
     ...spec.requiredFiles
@@ -43,14 +48,32 @@ function validatePackagedBackend(spec: PackagedBackendSpec) {
     process.exit(1);
   }
 
+  const expectedNodeModules = resolve(spec.root, "node_modules");
+  if (!existsSync(expectedNodeModules) || !statSync(expectedNodeModules).isDirectory()) {
+    console.error(
+      `Packaged ${spec.label} backend is missing its node_modules directory: ${expectedNodeModules}`,
+    );
+    process.exit(1);
+  }
+  const realExpectedNodeModules = realpathSync(expectedNodeModules);
+
   const entryRequire = createRequire(spec.resolveFrom);
   for (const dependency of spec.requiredDeps) {
+    let resolvedPath: string;
     try {
-      entryRequire.resolve(dependency);
+      resolvedPath = entryRequire.resolve(dependency);
     } catch (error) {
       console.error(
         `Packaged ${spec.label} backend could not resolve "${dependency}" from ${spec.resolveFrom}:`,
         error,
+      );
+      process.exit(1);
+    }
+
+    const realResolvedPath = realpathSync(resolvedPath);
+    if (!isInsideDirectory(realExpectedNodeModules, realResolvedPath)) {
+      console.error(
+        `Packaged ${spec.label} backend resolved "${dependency}" outside ${expectedNodeModules}: ${resolvedPath}`,
       );
       process.exit(1);
     }
