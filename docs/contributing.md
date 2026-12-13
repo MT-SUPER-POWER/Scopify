@@ -41,9 +41,8 @@ pnpm run package:mac         # 编译 macOS 原生模块并打包 DMG / ZIP
 
 # 质量检查与测试
 pnpm run typecheck           # 全仓增量类型检查 (Turbo)
-pnpm run lint                # 全仓架构、共享包检查与 Oxlint
+pnpm run lint                # 全仓架构、i18n 与 Oxlint 检查
 pnpm run check:architecture  # 架构边界检查
-pnpm run check:packages      # 共享包脚本完备性检查
 pnpm run check:i18n          # 多语言完整性检查
 pnpm run test                # 根脚本治理测试 (bun test scripts/test)
 pnpm --filter @scopify/desktop run test   # 桌面端主进程与渲染层单元测试

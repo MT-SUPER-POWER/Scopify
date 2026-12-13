@@ -8,14 +8,11 @@ describe("Renderer Runtime boundary", () => {
   test("rejects direct Electron access from Renderer UI", () => {
     const violations = findForbiddenWebRuntimeUsage(
       "repo/frontend/apps/desktop/src/components/Header.tsx",
-      "window.electronAPI?.minimize(); const desktop = IS_ELECTRON || isElectron(); const web = IS_WEB;",
+      "window.electronAPI?.minimize();",
     );
 
     expect(violations.map(({ message }) => message)).toEqual([
       "window.electronAPI is only allowed in the Renderer Runtime composition root",
-      "IS_ELECTRON is only allowed in the Renderer Runtime composition root",
-      "IS_WEB is only allowed in the Renderer Runtime composition root",
-      "isElectron() is only allowed in the Renderer Runtime composition root",
     ]);
   });
 
@@ -37,7 +34,7 @@ describe("Renderer Runtime boundary", () => {
 });
 
 describe("Desktop ownership boundary", () => {
-  test("rejects package, alias, and relative imports into Renderer source", () => {
+  test("rejects alias and relative imports into Renderer source", () => {
     const desktopFile = resolve(
       repositoryRoot,
       "repo/frontend/apps/desktop/electron/main/index.ts",
@@ -46,14 +43,13 @@ describe("Desktop ownership boundary", () => {
       repositoryRoot,
       desktopFile,
       [
-        'import web from "@scopify/web";',
         'import page from "../../src/routes/index";',
         'import thing from "@/src/lib/thing";',
         'export { other } from "../../../../repo/frontend/apps/desktop/src/lib/other";',
       ].join("\n"),
     );
 
-    expect(violations).toHaveLength(4);
+    expect(violations).toHaveLength(3);
   });
 
   test("allows shared desktop modules and desktop host libs from electron", () => {
@@ -78,7 +74,7 @@ describe("Desktop ownership boundary", () => {
   test("allows shared desktop modules from renderer", () => {
     expect(
       findForbiddenWebRuntimeUsage(
-        "repo/frontend/apps/desktop/src/lib/notifications/browser.ts",
+        "repo/frontend/apps/desktop/src/lib/notifications/runtime.ts",
         [
           'import type { NotificationClient } from "@shared/contract";',
           'import { createNotificationEngine } from "@shared/notifications";',

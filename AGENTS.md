@@ -10,7 +10,7 @@ Scopify 是 **Next.js App Router + Electron** 的网易云音乐客户端。根�
 
 本地在提交时运行暂存文件检查与轻量架构检查，在 push 前对本次推送改动的工作区运行类型检查。Agent 通常不 push，类型问题不会被任何本地钩子发现，所以 Agent 在**整项任务完成时**补一次受影响工作区的类型检查，过程中不做。全仓 lint 由开发者按需执行，并由 CI 兜底。不要把“提交前检查”理解为 Agent 必须额外执行一轮检查。
 
-- **正常提交即可**：只暂存本次任务文件，通过 `git commit` 触发 `.husky/pre-commit`，由 Turbo 的根任务 `lint:staged` 依赖 `lint:architecture` 后执行 `lint-staged`。暂存文件交给 Prettier 和所在工作区的 Oxlint；工作区依据自身 `package.json` 的 `lint` 声明自动识别。无需手动重复钩子检查。
+- **正常提交即可**：只暂存本次任务文件，通过 `git commit` 触发 `.husky/pre-commit`，由 Turbo 的根任务 `lint:staged` 依赖 `check:architecture` 后执行 `lint-staged`。暂存文件交给 Prettier 和所在工作区的 Oxlint；工作区依据自身 `package.json` 的 `lint` 声明自动识别。无需手动重复钩子检查。
 - **推送前集中修类型**：`.husky/pre-push` 运行 `scripts/pre-push-typecheck.ts`，按推送范围找出改动到的工作区，经 Turbo 对它们及依赖它们的工作区运行增量 `typecheck`（Web 有改动时另带上通过路径别名编译 Web 源码的 docs）；根 `tsconfig.json`、`package.json`、锁文件变化或推送 tag 时检查全部工作区。提交时不做类型检查，被拦下时按下文“发现问题就修”处理。push 时不执行 lint 或 build；CI 独立执行全仓质量检查。
 - **任务完成时检查一次类型**：用户交给的整件事做完、准备报告完成之前，对本次任务改动到的工作区运行一次增量类型检查，无论是否提交、是否 push：`pnpm exec turbo run typecheck --filter=...<包名>`，改动跨几个工作区就加几个 `--filter`，`...` 会带上依赖它们的工作区；docs 通过路径别名直接编译 Web 源码，不在 `...` 的依赖图里，改了 Web 时另加 `--filter=@scopify/docs`；改了根 `tsconfig.json`、`package.json` 或锁文件时改用 `pnpm run typecheck`。检查读取工作区当前文件，未提交的改动也在内。
   - **只在完成时跑一次**：写代码过程中、每完成一步、每次 commit 之后都不跑；子步骤、单个 commit、阶段性汇报都不算“任务完成”。中途只在出现报错或用户要求时排查。同一会话里用户追加的后续修改，各自完成时再跑一次。
@@ -37,7 +37,6 @@ Scopify 是 **Next.js App Router + Electron** 的网易云音乐客户端。根�
 pnpm install
 pnpm run dev               # Web + Electron
 pnpm run dev:web           # 仅 Web
-pnpm run dev:desktop       # 仅 Electron
 pnpm run dev:full          # Web + Electron + 后端联调
 pnpm run bump              # 统一升级版本（4 个 package.json）
 pnpm run changelog:preview # 预览下个版本的更新说明

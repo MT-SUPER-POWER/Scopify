@@ -87,7 +87,7 @@ Desktop 的构建任务图集中定义在 `repo/frontend/apps/desktop/turbo.json
 
 | 阶段 / 任务 | 说明 |
 | --- | --- |
-| `dev` / `dev:desktop` | 先确保 Electron 与本机 `wallpaper-helper` 就绪，再启动 `electron-vite dev` 与 `i18n:watch` |
+| `dev` | 先确保 Electron 与本机 `wallpaper-helper` 就绪，再启动 `electron-vite dev` 与 `i18n:watch` |
 | `build:host` | 生成 i18n 类型、准备 Stem Mixer 资源并用 `electron-vite build` 输出 Main / Preload / Renderer |
 | `prepare:app` | 组装待打包应用目录 `build/desktop/app/`（含后端入口、资源与原生 `.node`） |
 | `check:runtime-bundle` | 校验 `build/desktop/app/` 运行时产物完整性 |
@@ -97,5 +97,5 @@ Desktop 的构建任务图集中定义在 `repo/frontend/apps/desktop/turbo.json
 
 - **磁盘预算**：根目录 `turbo.json` 配置本地缓存上限为 `2GB` / `7d`；构建产物目录与打包输出（`out/`、`build/`）不纳入 Turbo 缓存，native 模块复用 Rust `target/` 编译缓存。
 - **增量并行类型检查**：各工作区 `typecheck` 输出 `.cache/typecheck.tsbuildinfo` 并通过虚拟节点 `typecheck:transit` 传播上游依赖变化；`@scopify/docs#typecheck` 显式依赖 `@scopify/desktop#typecheck:transit`，保证路径别名修改也能触发文档站重新校验。
-- **架构与共享包门禁**：`pnpm run check:architecture` 强制渲染层仅通过 `src/lib/runtime/index.ts` 访问宿主能力并隔离 Desktop 与后端源码；`pnpm run check:packages` 校验 `repo/frontend/packages/*` 必须声明 `lint`、`typecheck`、`tsconfig.json`（含测试时声明 `test`）。
+- **架构边界门禁**：`pnpm run check:architecture` 强制渲染层仅通过 `src/lib/runtime/index.ts` 访问宿主能力并隔离 Desktop 与后端源码。
 - **Git 钩子分工**：`pre-commit` 执行 `turbo run lint:staged`（轻量架构检查 + `lint-staged` Prettier / Oxlint）；`pre-push` 运行 `scripts/pre-push-typecheck.ts`，按推送范围对改动工作区及下游运行增量 `typecheck`。

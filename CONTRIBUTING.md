@@ -26,7 +26,6 @@ Scopify 是 Next.js App Router 加 Electron 的网易云音乐客户端。根目
 pnpm install
 pnpm run dev            # Web + Electron
 pnpm run dev:web        # 仅 Web
-pnpm run dev:desktop    # 仅 Electron（需要 Web dev server）
 pnpm run dev:full       # Web + Electron + 后端联调
 ```
 

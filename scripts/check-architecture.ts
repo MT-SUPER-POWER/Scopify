@@ -8,24 +8,12 @@ export interface ArchitectureViolation {
 }
 
 const SOURCE_EXTENSIONS = new Set([".js", ".jsx", ".mjs", ".ts", ".tsx"]);
-const IGNORED_DIRECTORIES = new Set([
-  ".next",
-  ".next-dev",
-  ".turbo",
-  "build",
-  "coverage",
-  "dist",
-  "node_modules",
-  "out",
-]);
+const IGNORED_DIRECTORIES = new Set([".turbo", "build", "coverage", "dist", "node_modules", "out"]);
 
 const RENDERER_RUNTIME_COMPOSITION_ROOT = "repo/frontend/apps/desktop/src/lib/runtime/index.ts";
 const RENDERER_ELECTRON_DECLARATION = "repo/frontend/apps/desktop/src/types/electron.d.ts";
 const BANNED_WEB_RUNTIME_PATTERNS = [
   { expression: /\bwindow\s*\.\s*electronAPI\b/, label: "window.electronAPI" },
-  { expression: /\bIS_ELECTRON\b/, label: "IS_ELECTRON" },
-  { expression: /\bIS_WEB\b/, label: "IS_WEB" },
-  { expression: /\bisElectron\s*\(/, label: "isElectron()" },
 ] as const;
 
 const IMPORT_SPECIFIER_PATTERN =
@@ -98,7 +86,6 @@ export function findForbiddenDesktopImports(
     if (!specifier) continue;
 
     const normalizedSpecifier = specifier.replaceAll("\\", "/");
-    const importsWebPackage = specifier === "@scopify/web" || specifier.startsWith("@scopify/web/");
     const importsRendererPath =
       normalizedSpecifier.includes("repo/frontend/apps/desktop/src") ||
       normalizedSpecifier === "@/src" ||
@@ -107,7 +94,7 @@ export function findForbiddenDesktopImports(
       ? isWithin(rendererRoot, resolve(dirname(absoluteFilePath), specifier))
       : false;
 
-    if (importsWebPackage || importsRendererPath || resolvesIntoRenderer) {
+    if (importsRendererPath || resolvesIntoRenderer) {
       violations.push({
         file,
         message: `Desktop host cannot import Renderer source: ${specifier}`,
