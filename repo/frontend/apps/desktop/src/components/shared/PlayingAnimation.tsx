@@ -9,47 +9,31 @@ export const PlayingAnimation = React.memo(function PlayingAnimation({
   size = 14,
 }: PlayingAnimationProps) {
   const { t } = useTranslation();
+  const unit = size / 14;
 
   return (
-    <div className={cn("flex shrink-0 items-end gap-0.5", className)}>
-      <svg
-        viewBox="0 0 14 14"
+    <div className={cn("flex shrink-0 items-end text-brand", className)}>
+      <span
         role="img"
         aria-label={t("common.status.playing")}
-        width={size}
-        height={size}
-        className="text-brand"
+        className="flex shrink-0 items-end justify-center"
+        style={{ width: size, height: size, gap: unit }}
       >
-        <rect
-          className="origin-bottom [transform-box:fill-box] motion-safe:animate-equalizer"
-          x="1.5"
-          y="2"
-          width="3"
-          height="12"
-          rx="1"
-          fill="currentColor"
-        />
-        <rect
-          className="origin-bottom [transform-box:fill-box] motion-safe:animate-equalizer"
-          style={{ animationDelay: "0.2s" }}
-          x="5.5"
-          y="2"
-          width="3"
-          height="12"
-          rx="1"
-          fill="currentColor"
-        />
-        <rect
-          className="origin-bottom [transform-box:fill-box] motion-safe:animate-equalizer"
-          style={{ animationDelay: "0.4s" }}
-          x="9.5"
-          y="2"
-          width="3"
-          height="12"
-          rx="1"
-          fill="currentColor"
-        />
-      </svg>
+        {/* The bars travel about 7 px at 14 px. Avoid updating SVG geometry at display rate. */}
+        {["0s", "0.2s", "0.4s"].map((delay) => (
+          <span
+            key={delay}
+            className="origin-bottom bg-current motion-safe:animate-equalizer"
+            style={{
+              width: 3 * unit,
+              height: 12 * unit,
+              borderRadius: unit,
+              animationDelay: delay,
+              animationTimingFunction: "steps(8)",
+            }}
+          />
+        ))}
+      </span>
     </div>
   );
 });

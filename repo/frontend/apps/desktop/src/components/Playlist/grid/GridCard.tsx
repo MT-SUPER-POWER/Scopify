@@ -109,7 +109,7 @@ export const GridCard = memo(function GridCard({
             )}
             {playing && (
               <span className="pointer-events-none absolute bottom-2 left-2 grid place-items-center rounded-full bg-black/55 p-1.5 backdrop-blur-sm transition-opacity duration-200 group-hover/card:opacity-0 group-data-[centered=true]/card:opacity-0">
-                <PlayingAnimation size={12} className="[&_svg]:text-white" />
+                <PlayingAnimation size={12} className="text-white" />
               </span>
             )}
           </div>
