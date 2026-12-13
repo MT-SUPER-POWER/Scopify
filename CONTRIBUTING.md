@@ -65,8 +65,8 @@ pnpm run skills
 | 内容 | 位置 |
 | --- | --- |
 | 共享 UI 包（`@scopify/ui`）的 shadcn / Scopify 扩展边界 | [skills/ui-package-boundaries](./skills/ui-package-boundaries/SKILL.md) |
-| Desktop 与 Web 的契约、IPC、构建产物 | [docs/architecture](./docs/architecture/) |
-| 导航与滚动恢复的设计 | [navigation-scroll-architecture](./docs/architecture/navigation-scroll-architecture.md) |
+| 系统架构、进程契约与构建产物 | [docs/architecture.md](./docs/architecture.md) |
+| 仓库文档总览 | [docs/index.md](./docs/index.md) |
 | 后端 API 规范 | [repo/backend/ncm-api/AGENTS.md](./repo/backend/ncm-api/AGENTS.md) |
 | i18n 类型生成与文案审计 | [Web README](./repo/frontend/apps/web/README.md#internationalization) |
 | AI Agent 的工作约定 | [AGENTS.md](./AGENTS.md) |

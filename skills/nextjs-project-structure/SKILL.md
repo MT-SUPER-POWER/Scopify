@@ -6,7 +6,7 @@ allowed-tools: Bash(find . -type f -name "*.tsx" -o -name "*.ts" | grep -v node_
 
 # Scopify 代码结构
 
-> 规则写在本 skill 的 [rules/](./rules/) 下，是唯一来源；贡献者入口是 [CONTRIBUTE.md](../../CONTRIBUTE.md)，`docs/rules/` 是给人浏览的索引。本 skill 只负责提醒你读哪一篇。
+> 规则写在本 skill 的 [rules/](./rules/) 下，是唯一来源；贡献者入口是 [CONTRIBUTING.md](../../CONTRIBUTING.md)，仓库文档总入口见 `docs/index.md`。本 skill 只负责提醒你读哪一篇。
 
 ## 按任务读文档
 

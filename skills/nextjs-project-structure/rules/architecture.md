@@ -111,7 +111,7 @@ comment/
 - template 只做一层很薄的包装，逻辑放组件里（如 `RouteScrollSurface`），写法见 `(dashboard)/template.tsx`
 - 不在 `@slot` 目录里建 template
 - 本项目目前只有 `(dashboard)/template.tsx` 一个。新增 template 要在改动说明里写清为什么 layout 不够用
-- 滚动恢复的完整设计见 [navigation-scroll-architecture](../../../docs/architecture/navigation-scroll-architecture.md)
+- 系统架构与构建总览见 [architecture.md](../../../docs/architecture.md)
 
 ## 非路由代码放哪
 
