@@ -45,8 +45,8 @@ Web 与 Electron 的应用源码位于 `repo/frontend/apps/`，共享包位于 `
 ```bash
 pnpm run build:web      # 构建 Web
 pnpm run build:desktop  # 构建 Renderer 与 Electron 主进程
-pnpm run build:win      # 生成 Windows 安装包
-pnpm run build:mac      # 生成 macOS 安装包
+pnpm run package:win    # 生成 Windows 安装包
+pnpm run package:mac    # 生成 macOS 安装包
 ```
 
 生产 Web 使用 `pnpm run build:web` 构建，并从 `repo/frontend/apps/web` 启动 Next.js 服务。Electron 的静态 Renderer 是独立构建目标，不用于普通 Web 部署。

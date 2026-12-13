@@ -24,8 +24,6 @@
     "build:desktop": "turbo run build --filter=@scopify/desktop",
     "package:win": "turbo run package:win --filter=@scopify/desktop",
     "package:mac": "turbo run package:mac --filter=@scopify/desktop",
-    "build:win": "turbo run package:win --filter=@scopify/desktop",
-    "build:mac": "turbo run package:mac --filter=@scopify/desktop",
     "check": "pnpm run check:format && pnpm run check:architecture && pnpm run check:packages && pnpm run check:i18n",
     "check:format": "prettier --check .",
     "check:architecture": "bun scripts/check-architecture.ts",
