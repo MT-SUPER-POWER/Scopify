@@ -1,0 +1,4533 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Scopify QQ 音乐 API",
+    "version": "4.10.0",
+    "description": "Scopify 实际调用的 QQ 音乐本地后端接口规范（基于 `@yakult-green-tea/qq-music-api`）。\n\n### 认证约定\n- 登录成功后，`/login/qr/check` 返回 `qqmusic_session=<token>` 会话凭据，客户端单独保存在 `scopify:qq-session`，与网易云会话互不干扰。\n- 同源请求通过 `x-qq-session` 请求头传递会话令牌；跨源请求（如 Desktop 托管后端或独立开发端口）通过查询参数 `?cookie=qqmusic_session=<token>` 传递，且不携带浏览器 Cookie（`withCredentials: false`）。\n- 公开只读接口（如热门评论、歌单分类、扫码登录流程等）不发送会话凭据。\n\n### 响应约定\n- 新版路由通过 HTTP 状态码表示错误（如 401 表示会话失效、422 表示资源不存在或无结果），成功时返回 `code: 200`。\n- 历史透传路由（如 `/getAlbumInfo`、`/getSongListDetail/{disstid}`、`/getLyric`、`/getSingerAlbum`、`/getSingerHotsong`）返回 HTTP 200 并将上游响应包装在 `response` 字段下，由 `response.code === 0` 判断成功。"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3200",
+      "description": "本地默认 QQ 音乐后端服务（DEFAULT_WEB_CONFIG.backend.qq / scripts/dev-backend-qq.ts）"
+    }
+  ],
+  "tags": [
+    {
+      "name": "登录与认证",
+      "description": "扫码登录渠道查询、二维码生命周期、会话状态与登出"
+    },
+    {
+      "name": "歌曲与播放",
+      "description": "歌曲播放链接获取、批量详情、收藏数、标签与关联 MV"
+    },
+    {
+      "name": "歌词",
+      "description": "歌词与翻译获取"
+    },
+    {
+      "name": "歌单与曲库",
+      "description": "歌单详情、用户歌单/收藏专辑/喜欢歌曲读写操作"
+    },
+    {
+      "name": "专辑",
+      "description": "专辑详情与专辑收藏/取消收藏"
+    },
+    {
+      "name": "歌手",
+      "description": "热门歌手列表、歌手详情、歌曲、粉丝数与专辑列表"
+    },
+    {
+      "name": "搜索",
+      "description": "分类搜索、热搜词、搜索建议与精确直达匹配"
+    },
+    {
+      "name": "推荐与榜单",
+      "description": "首页推荐、每日推荐与历史日推、私人 FM、猜你喜欢、榜单与分类歌单"
+    },
+    {
+      "name": "评论",
+      "description": "歌曲热门评论、最新评论与评论数查询"
+    },
+    {
+      "name": "MV",
+      "description": "MV 列表、MV 详情与播放地址获取"
+    },
+    {
+      "name": "云盘与听歌排行",
+      "description": "用户音乐云盘与各周期听歌排行"
+    }
+  ],
+  "paths": {
+    "/login/channels": {
+      "get": {
+        "tags": ["登录与认证"],
+        "operationId": "qqGetLoginChannels",
+        "summary": "获取登录渠道与后端能力声明",
+        "description": "返回后端支持的扫码渠道（qq / wechat / qqmusic）、会话模式与功能开关。无需会话，Desktop 主进程同时用此接口探测 QQ 后端健康状态。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqLoginChannelsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login/qr/key": {
+      "get": {
+        "tags": ["登录与认证"],
+        "operationId": "qqGetQrKey",
+        "summary": "申请扫码登录 Key",
+        "description": "为指定扫码渠道（手 Q、微信或 QQ 音乐 App）创建新的登录会话 key。",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "description": "扫码渠道：qq（手机 QQ）、wechat（微信）、qqmusic（QQ 音乐 App）",
+            "schema": {
+              "type": "string",
+              "enum": ["qq", "wechat", "qqmusic"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqQrKeyDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login/qr/create": {
+      "get": {
+        "tags": ["登录与认证"],
+        "operationId": "qqCreateQr",
+        "summary": "生成登录二维码图片",
+        "description": "根据已申请的登录 key 生成二维码 Base64 Data URL。",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "description": "由 /login/qr/key 返回的 unikey",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqQrCreateDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login/qr/check": {
+      "get": {
+        "tags": ["登录与认证"],
+        "operationId": "qqCheckQr",
+        "summary": "轮询二维码扫码状态",
+        "description": "查询指定 key 的扫码状态：800 已过期，801 等待扫码，802 已扫码待确认，803 登录成功并返回 `cookie`（格式为 `qqmusic_session=<token>`）。",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "description": "由 /login/qr/key 返回的 unikey",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqQrCheckDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login/qr/cancel": {
+      "get": {
+        "tags": ["登录与认证"],
+        "operationId": "qqCancelQr",
+        "summary": "取消扫码登录会话",
+        "description": "释放不再扫码的登录 key。即使 key 不存在或已过期也会成功返回。",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "description": "待释放的 unikey",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqCodeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login/status": {
+      "get": {
+        "tags": ["登录与认证"],
+        "operationId": "qqGetLoginStatus",
+        "summary": "获取当前登录状态与用户资料",
+        "description": "返回当前 QQ 会话对应的账号资料；若会话无效则 `data.profile` 为空。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqLoginStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
+      "get": {
+        "tags": ["登录与认证"],
+        "operationId": "qqLogout",
+        "summary": "退出登录",
+        "description": "销毁后端保存的当前 QQ 会话。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqCodeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getMusicPlay": {
+      "get": {
+        "tags": ["歌曲与播放"],
+        "operationId": "qqGetMusicPlay",
+        "summary": "获取歌曲播放链接",
+        "description": "按歌曲 MID 和目标音质获取播放地址。未登录时后端使用匿名 key 仅能提供非 VIP 曲目的 128 kbps 链接；登录后按账号权益返回对应音质。`best` 会按 flac → 320 → 128 自动降级。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "songmid",
+            "in": "query",
+            "required": true,
+            "description": "歌曲 MID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quality",
+            "in": "query",
+            "required": true,
+            "description": "目标音质档位（128 / 320 / flac / best）",
+            "schema": {
+              "type": "string",
+              "enum": ["128", "320", "flac", "best"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqMusicPlayDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/song/batch": {
+      "post": {
+        "tags": ["歌曲与播放"],
+        "operationId": "qqGetSongBatch",
+        "summary": "批量获取歌曲详情",
+        "description": "一次最多查询 20 首歌曲的完整元数据，响应按请求顺序返回，单曲失败携带各自错误码。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "待批量查询的歌曲 MID 列表",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["songs"],
+                "properties": {
+                  "songs": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "description": "待查询歌曲列表（最多 20 首）",
+                    "items": {
+                      "type": "object",
+                      "required": ["mid"],
+                      "properties": {
+                        "mid": {
+                          "type": "string",
+                          "description": "歌曲 MID"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSongBatchDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/song/fav-count": {
+      "get": {
+        "tags": ["歌曲与播放"],
+        "operationId": "qqGetSongFavCount",
+        "summary": "获取歌曲收藏/喜欢人数",
+        "description": "按数字歌曲 ID 查询收藏数量及格式化展示文本，公开只读接口。",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "description": "歌曲数字 ID（非 MID）",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqFavCountDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/song/labels": {
+      "get": {
+        "tags": ["歌曲与播放"],
+        "operationId": "qqGetSongLabels",
+        "summary": "获取歌曲标签",
+        "description": "返回平台展示在歌曲上的标签列表，公开只读接口。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "歌曲数字 ID（非 MID）",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSongLabelsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/song/mvs": {
+      "get": {
+        "tags": ["歌曲与播放"],
+        "operationId": "qqGetSongMvs",
+        "summary": "获取歌曲关联 MV 列表",
+        "description": "按歌曲数字 ID 获取其关联的 MV 列表，公开只读接口。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "歌曲数字 ID（非 MID）",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSongMvsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getLyric": {
+      "get": {
+        "tags": ["歌词"],
+        "operationId": "qqGetLyric",
+        "summary": "获取歌曲歌词与翻译",
+        "description": "历史透传路由，响应位于 `response` 下。`lyric` 为已解码的 LRC 原文歌词，`trans` 为上游返回的 Base64 编码 UTF-8 LRC 翻译（无翻译时为空）。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "songmid",
+            "in": "query",
+            "required": true,
+            "description": "歌曲 MID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trans",
+            "in": "query",
+            "required": false,
+            "description": "是否返回翻译歌词（Scopify 固定传 1）",
+            "schema": {
+              "type": "integer",
+              "enum": [0, 1],
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqLyricDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getSongListDetail/{disstid}": {
+      "get": {
+        "tags": ["歌单与曲库"],
+        "operationId": "qqGetPlaylistDetail",
+        "summary": "获取歌单详情与曲目",
+        "description": "历史透传路由，响应位于 `response.cdlist[0]`。后端先尝试匿名读取，若为仅本人或系统生成歌单则自动以会话重试。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "disstid",
+            "in": "path",
+            "required": true,
+            "description": "歌单全局 ID（disstid / tid）",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqPlaylistDetailResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/playlist": {
+      "get": {
+        "tags": ["歌单与曲库"],
+        "operationId": "qqGetUserPlaylists",
+        "summary": "获取用户创建与收藏的歌单",
+        "description": "先返回用户创建的歌单，再返回从 `favoriteOffset` 开始的收藏歌单分页。若 `more` 为 true，可用 `nextFavoriteOffset` 继续拉取。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "favoriteOffset",
+            "in": "query",
+            "required": false,
+            "description": "收藏歌单分页偏移量（首屏可不传）",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqUserPlaylistsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/liked-songs": {
+      "get": {
+        "tags": ["歌单与曲库"],
+        "operationId": "qqGetLikedSongs",
+        "summary": "获取“我喜欢”歌曲列表",
+        "description": "分页获取账号内置“我喜欢”曲库，后端单页上限 100 首。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "分页偏移量",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "单页数量（最大 100）",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqLikedSongsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/albums": {
+      "get": {
+        "tags": ["歌单与曲库"],
+        "operationId": "qqGetUserAlbums",
+        "summary": "获取用户收藏的专辑",
+        "description": "分页获取当前登录账号收藏的专辑列表。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "分页偏移量",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "单页数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqUserAlbumsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/song/like": {
+      "post": {
+        "tags": ["歌单与曲库"],
+        "operationId": "qqSetSongLiked",
+        "summary": "喜欢或取消喜欢歌曲",
+        "description": "修改当前账号对指定歌曲的喜欢状态，后端要求同时提供数字 `id` 与 `mid` 并校验匹配。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "喜欢/取消喜欢歌曲请求体",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["song", "liked"],
+                "properties": {
+                  "song": {
+                    "type": "object",
+                    "required": ["id", "mid", "type"],
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "description": "歌曲数字 ID"
+                      },
+                      "mid": {
+                        "type": "string",
+                        "description": "歌曲 MID"
+                      },
+                      "type": {
+                        "type": "integer",
+                        "enum": [0],
+                        "description": "歌曲类型，固定传 0"
+                      }
+                    }
+                  },
+                  "liked": {
+                    "type": "boolean",
+                    "description": "true 表示喜欢，false 表示取消喜欢"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSongLikeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/playlist/create": {
+      "post": {
+        "tags": ["歌单与曲库"],
+        "operationId": "qqCreatePlaylist",
+        "summary": "新建用户歌单",
+        "description": "在当前登录账号下创建新歌单，返回新歌单的 `tid` 与目录 `dirId`。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "请求体 JSON 数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "歌单名称"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqPlaylistCreateDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/playlist/rename": {
+      "post": {
+        "tags": ["歌单与曲库"],
+        "operationId": "qqRenamePlaylist",
+        "summary": "重命名用户歌单",
+        "description": "修改当前登录账号创建的指定歌单名称。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "请求体 JSON 数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tid", "name"],
+                "properties": {
+                  "tid": {
+                    "type": "integer",
+                    "description": "歌单全局 ID"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "新歌单名称"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqPlaylistWriteDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/playlist/delete": {
+      "post": {
+        "tags": ["歌单与曲库"],
+        "operationId": "qqDeletePlaylist",
+        "summary": "删除用户歌单",
+        "description": "删除当前登录账号创建的指定歌单。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "请求体 JSON 数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tid"],
+                "properties": {
+                  "tid": {
+                    "type": "integer",
+                    "description": "待删除歌单的全局 ID"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqPlaylistWriteDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/playlist/subscribe": {
+      "post": {
+        "tags": ["歌单与曲库"],
+        "operationId": "qqSubscribePlaylist",
+        "summary": "收藏或取消收藏歌单",
+        "description": "切换当前登录账号对指定公开歌单的收藏状态。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "请求体 JSON 数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tid", "subscribed"],
+                "properties": {
+                  "tid": {
+                    "type": "integer",
+                    "description": "歌单全局 ID"
+                  },
+                  "subscribed": {
+                    "type": "boolean",
+                    "description": "true 表示收藏，false 表示取消收藏"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqPlaylistWriteDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/playlist/tracks": {
+      "post": {
+        "tags": ["歌单与曲库"],
+        "operationId": "qqChangePlaylistTracks",
+        "summary": "向歌单添加或移除歌曲",
+        "description": "向当前登录账号创建的歌单批量添加或删除最多 100 首歌曲。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "请求体 JSON 数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tid", "op", "songs"],
+                "properties": {
+                  "tid": {
+                    "type": "integer",
+                    "description": "歌单全局 ID"
+                  },
+                  "op": {
+                    "type": "string",
+                    "enum": ["add", "del"],
+                    "description": "操作类型：add 添加，del 删除"
+                  },
+                  "songs": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "description": "待操作的歌曲列表（最多 100 首）",
+                    "items": {
+                      "type": "object",
+                      "required": ["id", "type"],
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "歌曲数字 ID"
+                        },
+                        "type": {
+                          "type": "integer",
+                          "enum": [0],
+                          "description": "歌曲类型，固定传 0"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqPlaylistTracksWriteDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getAlbumInfo": {
+      "get": {
+        "tags": ["专辑"],
+        "operationId": "qqGetAlbumInfo",
+        "summary": "获取专辑详情与曲目",
+        "description": "历史透传路由，响应位于 `response.data`。专辑不存在时仍返回 HTTP 200，业务码 `response.code` 为非 0（如 1101）。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "albummid",
+            "in": "query",
+            "required": true,
+            "description": "专辑 MID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqAlbumDetailResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/album/subscribe": {
+      "post": {
+        "tags": ["专辑"],
+        "operationId": "qqSubscribeAlbum",
+        "summary": "收藏或取消收藏专辑",
+        "description": "修改当前登录账号对指定专辑的收藏状态。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "请求体 JSON 数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["id", "subscribed"],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "专辑 MID"
+                  },
+                  "subscribed": {
+                    "type": "boolean",
+                    "description": "true 表示收藏，false 表示取消收藏"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqAlbumSubscribeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/singer/detail": {
+      "get": {
+        "tags": ["歌手"],
+        "operationId": "qqGetSingerDetail",
+        "summary": "获取歌手详情",
+        "description": "按歌手 MID 获取头像、简介与 Wiki 详情；歌手不存在时返回 HTTP 422。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "query",
+            "required": true,
+            "description": "歌手 MID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSingerDetailResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/singer/songs": {
+      "get": {
+        "tags": ["歌手"],
+        "operationId": "qqGetSingerSongs",
+        "summary": "分页获取歌手歌曲",
+        "description": "按热度排序分页返回歌手作品，单次最多返回 30 首。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "query",
+            "required": true,
+            "description": "歌手 MID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "跳过的歌曲数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "单页数量（上限 30）",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSingerSongsResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getSingerHotsong": {
+      "get": {
+        "tags": ["歌手"],
+        "operationId": "qqGetSingerHotSongs",
+        "summary": "获取歌手热门歌曲（含粉丝数）",
+        "description": "历史透传路由，Scopify 使用 `limit=1&page=0` 提取 `response.singer.data.singer_info.fans` 粉丝数。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "singermid",
+            "in": "query",
+            "required": true,
+            "description": "歌手 MID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "返回歌曲数",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "起始偏移",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSingerHotSongsResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getSingerAlbum": {
+      "get": {
+        "tags": ["歌手"],
+        "operationId": "qqGetSingerAlbums",
+        "summary": "分页获取歌手专辑列表",
+        "description": "历史透传路由，注意参数 `page` 实际含义为跳过的专辑偏移量（offset）而非页码。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "singermid",
+            "in": "query",
+            "required": true,
+            "description": "歌手 MID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "description": "跳过的专辑数量（offset）",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "单页数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSingerAlbumsResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/singer/list": {
+      "get": {
+        "tags": ["歌手"],
+        "operationId": "qqGetPopularSingers",
+        "summary": "获取热门歌手列表",
+        "description": "按人气排序返回热门歌手，公开只读接口。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSingerListDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "tags": ["搜索"],
+        "operationId": "qqSearch",
+        "summary": "分类搜索（歌曲/歌手/专辑/歌单）",
+        "description": "按类型分页搜索 QQ 音乐曲库，`page` 从 1 开始，单页上限 20 条。文本字段中可能包含 `<em>` 关键词高亮标签。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": true,
+            "description": "搜索关键词",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "description": "搜索类型：song 歌曲、singer 歌手、album 专辑、playlist 歌单",
+            "schema": {
+              "type": "string",
+              "enum": ["song", "singer", "album", "playlist"]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "description": "页码（从 1 开始）",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "每页条数（上限 20）",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSearchResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search/hot": {
+      "get": {
+        "tags": ["搜索"],
+        "operationId": "qqGetHotSearches",
+        "summary": "获取热门搜索词",
+        "description": "返回当前 QQ 音乐热门搜索关键词列表。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqHotSearchResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search/suggest": {
+      "get": {
+        "tags": ["搜索"],
+        "operationId": "qqGetSearchSuggestions",
+        "summary": "获取搜索输入建议",
+        "description": "返回指定关键词的联想词列表；若无建议词后端返回 HTTP 422。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": true,
+            "description": "输入中的搜索关键词",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSearchSuggestResponseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search/match": {
+      "get": {
+        "tags": ["搜索"],
+        "operationId": "qqGetSearchMatch",
+        "summary": "获取搜索直达匹配实体",
+        "description": "按歌曲、歌手、专辑、MV 分组返回与关键词直接命中的实体卡片，公开只读接口。",
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": true,
+            "description": "搜索关键词",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSearchMatchDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/playlists": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetRecommendPlaylists",
+        "summary": "获取推荐歌单",
+        "description": "返回推荐歌单列表；携带会话时按当前登录账号个性化推荐。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "返回歌单数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqRecommendPlaylistsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/new-songs": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetNewSongs",
+        "summary": "获取新歌速递",
+        "description": "返回默认地区最新发行单曲列表，公开只读接口。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqNewSongsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/new-albums": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetNewAlbums",
+        "summary": "获取新碟上架",
+        "description": "返回默认地区最新发行专辑列表，公开只读接口。",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "返回专辑数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqNewAlbumsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/daily-songs": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetDailySongs",
+        "summary": "获取每日推荐歌曲",
+        "description": "获取当前登录账号的今日推荐歌曲列表。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqDailySongsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/daily-songs/history/dates": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetDailyHistoryDates",
+        "summary": "获取历史日推可用日期列表",
+        "description": "返回账号可回溯的历史每日推荐日期列表（按时间倒序，`YYYY-MM-DD`）。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqDailyHistoryDatesDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/daily-songs/history": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetDailyHistory",
+        "summary": "获取指定日期的历史日推歌曲",
+        "description": "根据 `YYYY-MM-DD` 日期查询该日历史每日推荐歌曲。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "description": "日期（YYYY-MM-DD）",
+            "schema": {
+              "type": "string",
+              "example": "2026-11-09"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqDailyHistoryDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/personal-fm": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetPersonalFm",
+        "summary": "获取私人漫游 / 私人 FM 歌曲",
+        "description": "获取当前账号的一页私人 FM 歌曲流，可通过响应的 `nextPage` 继续翻页。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "description": "页码",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqPersonalFmDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/toplists": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetToplists",
+        "summary": "获取全部排行榜分组摘要",
+        "description": "按分组（巅峰榜、地区榜等）返回全部排行榜元数据与前三首预览，公开只读接口。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqToplistsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/toplist": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetToplistSongs",
+        "summary": "获取单个排行榜歌曲列表",
+        "description": "按榜单 ID 分页获取最新一期的榜单歌曲，公开只读接口。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "排行榜 ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "分页偏移量",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "单页歌曲数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqToplistSongsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/feed": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetHomeFeed",
+        "summary": "获取首页个性推荐流",
+        "description": "返回当前登录账号的首页推荐货架（包含歌曲卡片与歌单卡片）。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqFeedDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/guess-you-like": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetGuessYouLike",
+        "summary": "获取猜你喜欢电台歌曲",
+        "description": "返回当前登录账号“猜你喜欢”电台的一批歌曲。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqSongBatchStationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/categories": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetPlaylistCategories",
+        "summary": "获取歌单分类目录",
+        "description": "返回分组后的全部歌单分类标签，公开只读接口。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqPlaylistCategoriesDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommend/category-playlists": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "qqGetCategoryPlaylists",
+        "summary": "获取指定分类下的歌单",
+        "description": "根据分类 ID 返回对应歌单列表，公开只读接口。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "歌单分类 ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "返回歌单数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqCategoryPlaylistsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comment/hot": {
+      "get": {
+        "tags": ["评论"],
+        "operationId": "qqGetHotComments",
+        "summary": "获取歌曲热门评论",
+        "description": "按歌曲数字 ID 分页读取热门评论，公开只读接口；无评论时后端返回 HTTP 422。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "歌曲数字 ID（非 MID）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "分页偏移量",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "单页数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqCommentsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comment/new": {
+      "get": {
+        "tags": ["评论"],
+        "operationId": "qqGetNewComments",
+        "summary": "获取歌曲最新评论",
+        "description": "按歌曲数字 ID 分页读取最新评论，公开只读接口；无评论时后端返回 HTTP 422。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "歌曲数字 ID（非 MID）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "分页偏移量",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "单页数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqCommentsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comment/count": {
+      "get": {
+        "tags": ["评论"],
+        "operationId": "qqGetCommentCount",
+        "summary": "获取歌曲评论总数",
+        "description": "按歌曲数字 ID 查询评论总数，公开只读接口。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "歌曲数字 ID（非 MID）",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqCommentCountDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mv/list": {
+      "get": {
+        "tags": ["MV"],
+        "operationId": "qqGetMvList",
+        "summary": "分页获取 MV 列表",
+        "description": "分页获取 MV 广场列表，公开只读接口。",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "分页偏移量",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "单页数量",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqMvListDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mv/detail": {
+      "get": {
+        "tags": ["MV"],
+        "operationId": "qqGetMvDetail",
+        "summary": "获取 MV 详情",
+        "description": "按 MV 的 VID 获取详细信息及简介，公开只读接口。",
+        "parameters": [
+          {
+            "name": "vid",
+            "in": "query",
+            "required": true,
+            "description": "MV VID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqMvDetailDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mv/url": {
+      "get": {
+        "tags": ["MV"],
+        "operationId": "qqGetMvUrl",
+        "summary": "获取 MV 播放地址",
+        "description": "返回 MV 各可用清晰度的播放链接；携带登录会话时可按账号权限获得更多清晰度。",
+        "security": [
+          {},
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vid",
+            "in": "query",
+            "required": true,
+            "description": "MV VID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqMvUrlDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/cloud": {
+      "get": {
+        "tags": ["云盘与听歌排行"],
+        "operationId": "qqGetUserCloud",
+        "summary": "获取用户音乐云盘列表",
+        "description": "分页获取当前登录账号的 QQ 音乐云盘歌曲，单次请求上限 1000 首。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "分页偏移量",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "单页数量（上限 1000）",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqCloudDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/listening-rank": {
+      "get": {
+        "tags": ["云盘与听歌排行"],
+        "operationId": "qqGetListeningRank",
+        "summary": "获取用户听歌排行",
+        "description": "按日、周、月或年维度获取账号播放次数最高的歌曲排行。",
+        "security": [
+          {
+            "QqSessionHeader": []
+          },
+          {
+            "QqSessionCookieQuery": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "range",
+            "in": "query",
+            "required": true,
+            "description": "统计周期：day 日榜、week 周榜、month 月榜、year 年榜",
+            "schema": {
+              "type": "string",
+              "enum": ["day", "week", "month", "year"]
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "description": "指定历史统计日期（可选，后端周期格式）",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QqListeningRankDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "QqSessionHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-qq-session",
+        "description": "同源请求时优先通过 `x-qq-session` 请求头传递 QQ 会话令牌（不带 `qqmusic_session=` 前缀）。"
+      },
+      "QqSessionCookieQuery": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "cookie",
+        "description": "跨源请求时通过查询参数传递会话凭据，格式为 `qqmusic_session=<token>`（来自 `/login/qr/check` 的 803 响应）。"
+      }
+    },
+    "schemas": {
+      "QqCodeResponse": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200,
+            "description": "业务状态码"
+          }
+        }
+      },
+      "QqLoginChannelsResponse": {
+        "type": "object",
+        "required": ["code", "data"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "data": {
+            "type": "object",
+            "required": ["channels", "sessionMode", "configured", "features"],
+            "properties": {
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["qq", "wechat", "qqmusic"]
+                },
+                "description": "支持的扫码登录渠道列表"
+              },
+              "sessionMode": {
+                "type": "string",
+                "description": "会话存储模式（如 memory / sealed）"
+              },
+              "configured": {
+                "type": "boolean",
+                "description": "后端会话配置是否就绪"
+              },
+              "features": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "后端各模块功能开关声明"
+              }
+            }
+          }
+        }
+      },
+      "QqQrKeyDto": {
+        "type": "object",
+        "required": ["code", "data"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "data": {
+            "type": "object",
+            "required": ["unikey"],
+            "properties": {
+              "unikey": {
+                "type": "string",
+                "description": "本次扫码登录唯一标识"
+              }
+            }
+          }
+        }
+      },
+      "QqQrCreateDto": {
+        "type": "object",
+        "required": ["code", "data"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "data": {
+            "type": "object",
+            "required": ["qrimg"],
+            "properties": {
+              "qrimg": {
+                "type": "string",
+                "description": "二维码图片 Data URL（Base64）"
+              }
+            }
+          }
+        }
+      },
+      "QqQrCheckDto": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "enum": [800, 801, 802, 803],
+            "description": "800 已过期、801 等待扫码、802 已扫码待确认、803 确认成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "状态提示文案"
+          },
+          "cookie": {
+            "type": "string",
+            "description": "仅 803 时返回，格式为 `qqmusic_session=<token>`"
+          },
+          "retryAfterMs": {
+            "type": "integer",
+            "description": "建议下次轮询等待时间（毫秒）"
+          }
+        }
+      },
+      "QqLoginProfileDto": {
+        "type": "object",
+        "properties": {
+          "musicid": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "QQ 音乐用户 ID"
+          },
+          "str_musicid": {
+            "type": "string",
+            "description": "字符串形式用户 ID"
+          },
+          "nickname": {
+            "type": "string",
+            "description": "用户昵称"
+          },
+          "nick": {
+            "type": "string",
+            "description": "备用昵称字段"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "description": "头像地址"
+          },
+          "info": {
+            "type": "object",
+            "description": "上游 GetLoginUserInfo 账号扩展字段",
+            "properties": {
+              "nick": {
+                "type": "string"
+              },
+              "logo": {
+                "type": "string"
+              },
+              "headpic": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "QqLoginStatusDto": {
+        "type": "object",
+        "required": ["code", "data"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "profile": {
+                "$ref": "#/components/schemas/QqLoginProfileDto"
+              }
+            }
+          }
+        }
+      },
+      "QqSingerRef": {
+        "type": "object",
+        "required": ["id", "mid", "name"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "歌手数字 ID"
+          },
+          "mid": {
+            "type": "string",
+            "description": "歌手 MID"
+          },
+          "name": {
+            "type": "string",
+            "description": "歌手名称"
+          }
+        }
+      },
+      "QqSingerMidName": {
+        "type": "object",
+        "required": ["mid", "name"],
+        "properties": {
+          "mid": {
+            "type": "string",
+            "description": "歌手 MID"
+          },
+          "name": {
+            "type": "string",
+            "description": "歌手名称"
+          }
+        }
+      },
+      "QqTrackDto": {
+        "type": "object",
+        "required": ["id", "mid", "name", "interval", "singer", "album"],
+        "description": "QQ 音乐现代 `track_info` 格式歌曲对象",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "歌曲数字 ID"
+          },
+          "mid": {
+            "type": "string",
+            "description": "歌曲 MID"
+          },
+          "name": {
+            "type": "string",
+            "description": "歌曲名称"
+          },
+          "interval": {
+            "type": "integer",
+            "description": "时长（秒）"
+          },
+          "singer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqSingerRef"
+            },
+            "description": "演唱歌手列表"
+          },
+          "album": {
+            "type": "object",
+            "required": ["id", "mid", "name"],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "专辑数字 ID"
+              },
+              "mid": {
+                "type": "string",
+                "description": "专辑 MID"
+              },
+              "name": {
+                "type": "string",
+                "description": "专辑名称"
+              }
+            }
+          },
+          "mv": {
+            "type": "object",
+            "properties": {
+              "vid": {
+                "type": "string",
+                "description": "关联 MV VID，空字符串表示无 MV"
+              }
+            }
+          },
+          "pay": {
+            "type": "object",
+            "properties": {
+              "pay_play": {
+                "type": "integer",
+                "description": "付费播放标记（1 表示需 VIP/付费）"
+              }
+            }
+          },
+          "file": {
+            "type": "object",
+            "description": "各高音质文件体积信息",
+            "properties": {
+              "size_flac": {
+                "type": "integer",
+                "description": "FLAC 文件字节数"
+              },
+              "size_hires": {
+                "type": "integer",
+                "description": "Hi-Res 文件字节数"
+              },
+              "size_dolby": {
+                "type": "integer",
+                "description": "杜比全景声文件字节数"
+              },
+              "size_360ra": {
+                "type": "array",
+                "items": {},
+                "description": "360 Reality Audio 信息"
+              }
+            }
+          }
+        }
+      },
+      "QqPlaybackRestrictionDto": {
+        "type": "object",
+        "required": ["key"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "不可播原因标识键"
+          },
+          "hint": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "QqPlayUrlEntryDto": {
+        "type": "object",
+        "required": ["url", "error"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "音频播放地址；无法播放时为空字符串"
+          },
+          "error": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean",
+                "enum": [false]
+              }
+            ],
+            "description": "失败原因描述；成功时为 false"
+          },
+          "quality": {
+            "type": "string",
+            "description": "实际下发的音质档位"
+          },
+          "preview": {
+            "type": "boolean",
+            "enum": [true],
+            "description": "为 true 时表示仅试听片段"
+          },
+          "restriction": {
+            "$ref": "#/components/schemas/QqPlaybackRestrictionDto"
+          }
+        }
+      },
+      "QqMusicPlayDto": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["playUrl"],
+            "properties": {
+              "playUrl": {
+                "type": "object",
+                "description": "以歌曲 MID 为键的播放地址映射表",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/QqPlayUrlEntryDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqSongBatchEntry": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["index", "code", "song", "info"],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "description": "对应请求数组下标"
+              },
+              "code": {
+                "type": "integer",
+                "enum": [200]
+              },
+              "song": {
+                "$ref": "#/components/schemas/QqTrackDto"
+              },
+              "info": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "歌曲扩展信息"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["index", "code"],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "description": "对应请求数组下标"
+              },
+              "code": {
+                "type": "integer",
+                "description": "单曲失败状态码"
+              },
+              "kind": {
+                "type": "string",
+                "description": "错误分类"
+              },
+              "message": {
+                "type": "string",
+                "description": "错误说明"
+              }
+            }
+          }
+        ]
+      },
+      "QqSongBatchDto": {
+        "type": "object",
+        "required": ["code", "results", "partial"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqSongBatchEntry"
+            }
+          },
+          "partial": {
+            "type": "boolean",
+            "description": "是否存在部分歌曲查询失败"
+          }
+        }
+      },
+      "QqFavCountDto": {
+        "type": "object",
+        "required": ["code", "items"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "count", "display"],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "歌曲数字 ID"
+                },
+                "count": {
+                  "type": "integer",
+                  "nullable": true,
+                  "description": "收藏人数，未上报时为 null"
+                },
+                "display": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "格式化展示文案"
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqSongLabelsDto": {
+        "type": "object",
+        "required": ["code", "id", "labels"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "id": {
+            "type": "integer",
+            "description": "歌曲数字 ID"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["text"],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "标签文案"
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqLyricDto": {
+        "type": "object",
+        "required": ["response"],
+        "properties": {
+          "response": {
+            "type": "object",
+            "required": ["code"],
+            "properties": {
+              "retcode": {
+                "type": "integer"
+              },
+              "code": {
+                "type": "integer",
+                "description": "0 表示成功"
+              },
+              "subcode": {
+                "type": "integer"
+              },
+              "lyric": {
+                "type": "string",
+                "nullable": true,
+                "description": "已解码的 LRC 原文歌词"
+              },
+              "trans": {
+                "type": "string",
+                "nullable": true,
+                "description": "Base64 编码的 UTF-8 LRC 翻译歌词"
+              }
+            }
+          }
+        }
+      },
+      "QqPlaylistDetailDto": {
+        "type": "object",
+        "required": ["disstid", "dissname"],
+        "properties": {
+          "disstid": {
+            "type": "string",
+            "description": "歌单 ID"
+          },
+          "dissname": {
+            "type": "string",
+            "description": "歌单名称"
+          },
+          "logo": {
+            "type": "string",
+            "description": "封面地址"
+          },
+          "desc": {
+            "type": "string",
+            "description": "歌单简介"
+          },
+          "nickname": {
+            "type": "string",
+            "description": "创建者昵称"
+          },
+          "nick": {
+            "type": "string",
+            "description": "备用创建者昵称"
+          },
+          "uin": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "创建者 UIN"
+          },
+          "encrypt_uin": {
+            "type": "string",
+            "description": "加密 UIN"
+          },
+          "headurl": {
+            "type": "string",
+            "description": "创建者头像"
+          },
+          "ctime": {
+            "type": "integer",
+            "description": "创建时间（秒级时间戳）"
+          },
+          "dir_show": {
+            "type": "integer",
+            "description": "1 表示公开歌单"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "name"],
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "songnum": {
+            "type": "integer",
+            "description": "曲目数"
+          },
+          "total_song_num": {
+            "type": "integer",
+            "description": "总曲目数"
+          },
+          "visitnum": {
+            "type": "integer",
+            "description": "播放量（匿名读取）"
+          },
+          "listennum": {
+            "type": "integer",
+            "description": "播放量（会话读取）"
+          },
+          "hasmore": {
+            "type": "integer",
+            "description": "是否存在未返回完的曲目"
+          },
+          "songlist": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqTrackDto"
+            },
+            "description": "歌单歌曲列表"
+          }
+        }
+      },
+      "QqPlaylistDetailResponseDto": {
+        "type": "object",
+        "required": ["response"],
+        "properties": {
+          "response": {
+            "type": "object",
+            "required": ["code"],
+            "properties": {
+              "code": {
+                "type": "integer",
+                "description": "0 成功，10 不可访问"
+              },
+              "subcode": {
+                "type": "integer"
+              },
+              "cdlist": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/QqPlaylistDetailDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqLibraryPlaylistEntryDto": {
+        "type": "object",
+        "required": ["tid"],
+        "properties": {
+          "tid": {
+            "type": "integer",
+            "description": "歌单全局 ID"
+          },
+          "dirId": {
+            "type": "integer",
+            "description": "账号内目录 ID（201 为“我喜欢”）"
+          },
+          "dirType": {
+            "type": "integer",
+            "description": "目录类型（0 为普通歌单）"
+          },
+          "dirName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dissname": {
+            "type": "string"
+          },
+          "songNum": {
+            "type": "integer"
+          },
+          "songnum": {
+            "type": "integer"
+          },
+          "dirShow": {
+            "type": "integer",
+            "description": "1 为公开"
+          },
+          "picUrl": {
+            "type": "string"
+          },
+          "bigpicUrl": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string"
+          },
+          "albumPicUrl": {
+            "type": "string"
+          },
+          "createTime": {
+            "type": "integer",
+            "description": "创建时间戳（秒）"
+          },
+          "uin": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "nick": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "headurl": {
+            "type": "string"
+          }
+        }
+      },
+      "QqUserPlaylistsDto": {
+        "type": "object",
+        "required": ["code", "playlist", "total", "more"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "playlist": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqLibraryPlaylistEntryDto"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "nextFavoriteOffset": {
+            "type": "integer",
+            "description": "下一页收藏歌单偏移量"
+          }
+        }
+      },
+      "QqLikedSongsDto": {
+        "type": "object",
+        "required": ["code", "songs", "total", "more"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "songs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqTrackDto"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QqLibraryAlbumEntryDto": {
+        "type": "object",
+        "properties": {
+          "albummid": {
+            "type": "string"
+          },
+          "album_mid": {
+            "type": "string"
+          },
+          "albumMid": {
+            "type": "string"
+          },
+          "albumname": {
+            "type": "string"
+          },
+          "album_name": {
+            "type": "string"
+          },
+          "albumName": {
+            "type": "string"
+          },
+          "singername": {
+            "type": "string"
+          },
+          "singer_name": {
+            "type": "string"
+          },
+          "picurl": {
+            "type": "string"
+          },
+          "pic": {
+            "type": "string"
+          },
+          "songnum": {
+            "type": "integer"
+          },
+          "song_num": {
+            "type": "integer"
+          },
+          "ordertime": {
+            "type": "integer",
+            "description": "收藏时间（秒）"
+          },
+          "order_time": {
+            "type": "integer",
+            "description": "收藏时间（秒）"
+          }
+        }
+      },
+      "QqUserAlbumsDto": {
+        "type": "object",
+        "required": ["code", "albums", "total", "more"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "albums": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqLibraryAlbumEntryDto"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QqSongLikeDto": {
+        "type": "object",
+        "required": ["code", "liked"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "liked": {
+            "type": "boolean",
+            "description": "操作后的喜欢状态"
+          }
+        }
+      },
+      "QqPlaylistCreateDto": {
+        "type": "object",
+        "required": ["code", "tid", "dirId", "name"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "tid": {
+            "type": "integer",
+            "description": "新建歌单全局 ID"
+          },
+          "dirId": {
+            "type": "integer",
+            "description": "新建歌单目录 ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "歌单名称"
+          }
+        }
+      },
+      "QqPlaylistWriteDto": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          }
+        }
+      },
+      "QqPlaylistTracksWriteDto": {
+        "type": "object",
+        "required": ["code", "changed"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "changed": {
+            "type": "boolean",
+            "description": "歌单曲目是否发生实际变更"
+          }
+        }
+      },
+      "QqAlbumSongDto": {
+        "type": "object",
+        "required": ["songid", "songmid", "songname", "interval", "singer"],
+        "description": "GET /getAlbumInfo 返回的旧版字段格式歌曲",
+        "properties": {
+          "songid": {
+            "type": "integer"
+          },
+          "songmid": {
+            "type": "string"
+          },
+          "songname": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "integer",
+            "description": "时长（秒）"
+          },
+          "singer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqSingerRef"
+            }
+          },
+          "albumid": {
+            "type": "integer"
+          },
+          "albummid": {
+            "type": "string"
+          },
+          "albumname": {
+            "type": "string"
+          }
+        }
+      },
+      "QqAlbumDetailDto": {
+        "type": "object",
+        "required": ["mid", "name"],
+        "properties": {
+          "mid": {
+            "type": "string",
+            "description": "专辑 MID"
+          },
+          "name": {
+            "type": "string",
+            "description": "专辑名称"
+          },
+          "aDate": {
+            "type": "string",
+            "description": "发行日期（YYYY-MM-DD）"
+          },
+          "desc": {
+            "type": "string",
+            "description": "专辑简介"
+          },
+          "company": {
+            "type": "string",
+            "description": "发行公司"
+          },
+          "genre": {
+            "type": "string",
+            "description": "流派"
+          },
+          "singermid": {
+            "type": "string",
+            "description": "主歌手 MID"
+          },
+          "singername": {
+            "type": "string",
+            "description": "主歌手名称"
+          },
+          "total_song_num": {
+            "type": "integer",
+            "description": "总曲目数"
+          },
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqAlbumSongDto"
+            },
+            "description": "专辑曲目列表"
+          }
+        }
+      },
+      "QqAlbumDetailResponseDto": {
+        "type": "object",
+        "required": ["response"],
+        "properties": {
+          "response": {
+            "type": "object",
+            "required": ["code"],
+            "properties": {
+              "code": {
+                "type": "integer",
+                "description": "0 成功，1101 专辑不存在"
+              },
+              "subcode": {
+                "type": "integer"
+              },
+              "message": {
+                "type": "string"
+              },
+              "data": {
+                "$ref": "#/components/schemas/QqAlbumDetailDto"
+              }
+            }
+          }
+        }
+      },
+      "QqAlbumSubscribeDto": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          }
+        }
+      },
+      "QqSingerDetailResponseDto": {
+        "type": "object",
+        "required": ["code", "singer"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "singer": {
+            "type": "object",
+            "required": ["mid", "id", "name"],
+            "properties": {
+              "mid": {
+                "type": "string"
+              },
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "pic": {
+                "type": "string",
+                "description": "300px 头像地址"
+              },
+              "desc": {
+                "type": "string",
+                "description": "简短简介"
+              },
+              "wiki": {
+                "type": "string",
+                "description": "XML 包装的详细百科简介"
+              },
+              "foreignName": {
+                "type": "string",
+                "description": "外文名"
+              }
+            }
+          }
+        }
+      },
+      "QqSingerSongsResponseDto": {
+        "type": "object",
+        "required": ["code", "songs", "more"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "songs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqTrackDto"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QqSingerAlbumDto": {
+        "type": "object",
+        "required": ["albumMid", "albumName"],
+        "properties": {
+          "albumMid": {
+            "type": "string"
+          },
+          "albumName": {
+            "type": "string"
+          },
+          "publishDate": {
+            "type": "string",
+            "description": "发行日期（YYYY-MM-DD）"
+          },
+          "albumType": {
+            "type": "string",
+            "description": "发行类型（如 Album / Single）"
+          }
+        }
+      },
+      "QqSingerAlbumsResponseDto": {
+        "type": "object",
+        "required": ["response"],
+        "properties": {
+          "response": {
+            "type": "object",
+            "required": ["code"],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "singer": {
+                "type": "object",
+                "required": ["code"],
+                "properties": {
+                  "code": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "albumList": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/QqSingerAlbumDto"
+                        }
+                      },
+                      "total": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqSingerHotSongsResponseDto": {
+        "type": "object",
+        "required": ["response"],
+        "properties": {
+          "response": {
+            "type": "object",
+            "required": ["code"],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "singer": {
+                "type": "object",
+                "required": ["code"],
+                "properties": {
+                  "code": {
+                    "type": "integer"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "singer_info": {
+                        "type": "object",
+                        "properties": {
+                          "fans": {
+                            "type": "integer",
+                            "description": "歌手粉丝数"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqSingerListItemDto": {
+        "type": "object",
+        "required": ["mid", "name"],
+        "properties": {
+          "mid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "pic": {
+            "type": "string"
+          },
+          "otherName": {
+            "type": "string"
+          }
+        }
+      },
+      "QqSingerListDto": {
+        "type": "object",
+        "required": ["code", "singers"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "singers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqSingerListItemDto"
+            }
+          }
+        }
+      },
+      "QqSearchSingerDto": {
+        "type": "object",
+        "required": ["singerMID", "singerName"],
+        "properties": {
+          "singerMID": {
+            "type": "string"
+          },
+          "singerName": {
+            "type": "string"
+          }
+        }
+      },
+      "QqSearchAlbumDto": {
+        "type": "object",
+        "required": ["albummid", "name", "singer"],
+        "properties": {
+          "albummid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "singer": {
+            "type": "string",
+            "description": "歌手展示名"
+          },
+          "publish_date": {
+            "type": "string",
+            "description": "发行日期（YYYY-MM-DD）"
+          },
+          "pic": {
+            "type": "string"
+          }
+        }
+      },
+      "QqSearchPlaylistDto": {
+        "type": "object",
+        "required": ["dissid", "dissname"],
+        "properties": {
+          "dissid": {
+            "type": "string"
+          },
+          "dissname": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "songnum": {
+            "type": "integer"
+          },
+          "listennum": {
+            "type": "integer"
+          }
+        }
+      },
+      "QqSearchResponseDto": {
+        "type": "object",
+        "required": ["code", "type", "page", "limit", "more", "items"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "type": {
+            "type": "string",
+            "enum": ["song", "singer", "album", "playlist"]
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "description": "元素结构随请求参数 type 变化",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/QqTrackDto"
+                },
+                {
+                  "$ref": "#/components/schemas/QqSearchSingerDto"
+                },
+                {
+                  "$ref": "#/components/schemas/QqSearchAlbumDto"
+                },
+                {
+                  "$ref": "#/components/schemas/QqSearchPlaylistDto"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "QqHotSearchResponseDto": {
+        "type": "object",
+        "required": ["code", "hotkeys"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "hotkeys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["keyword"],
+              "properties": {
+                "keyword": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqSearchSuggestResponseDto": {
+        "type": "object",
+        "required": ["code", "keyword", "suggestions"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "QqMatchGroupDto": {
+        "type": "object",
+        "required": ["order", "itemlist"],
+        "properties": {
+          "order": {
+            "type": "integer",
+            "description": "分组展示排序权重"
+          },
+          "itemlist": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["mid", "name"],
+              "properties": {
+                "mid": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "singer": {
+                  "type": "string"
+                },
+                "pic": {
+                  "type": "string"
+                },
+                "vid": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqSearchMatchDto": {
+        "type": "object",
+        "required": ["code", "keyword", "data"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "song": {
+                "$ref": "#/components/schemas/QqMatchGroupDto"
+              },
+              "singer": {
+                "$ref": "#/components/schemas/QqMatchGroupDto"
+              },
+              "album": {
+                "$ref": "#/components/schemas/QqMatchGroupDto"
+              },
+              "mv": {
+                "$ref": "#/components/schemas/QqMatchGroupDto"
+              }
+            }
+          }
+        }
+      },
+      "QqRecommendPlaylistDto": {
+        "type": "object",
+        "required": ["tid", "title", "picurl"],
+        "properties": {
+          "tid": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "picurl": {
+            "type": "string"
+          },
+          "songnum": {
+            "type": "integer"
+          },
+          "play_cnt": {
+            "type": "integer"
+          },
+          "creator": {
+            "type": "object",
+            "properties": {
+              "uin": {
+                "type": "string"
+              },
+              "nick": {
+                "type": "string"
+              },
+              "avatar": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "QqRecommendPlaylistsDto": {
+        "type": "object",
+        "required": ["code", "playlists", "more"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "playlists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqRecommendPlaylistDto"
+            }
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QqNewSongsDto": {
+        "type": "object",
+        "required": ["code", "area", "songs"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "area": {
+            "type": "integer"
+          },
+          "songs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqTrackDto"
+            }
+          }
+        }
+      },
+      "QqNewAlbumDto": {
+        "type": "object",
+        "required": ["mid", "name", "singers"],
+        "properties": {
+          "mid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "singers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqSingerMidName"
+            }
+          },
+          "publishDate": {
+            "type": "string",
+            "description": "发行日期（YYYY-MM-DD）"
+          }
+        }
+      },
+      "QqNewAlbumsDto": {
+        "type": "object",
+        "required": ["code", "albums"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "albums": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqNewAlbumDto"
+            }
+          }
+        }
+      },
+      "QqDailySongsDto": {
+        "type": "object",
+        "required": ["code", "songs"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "songs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqTrackDto"
+            }
+          }
+        }
+      },
+      "QqDailyHistoryDatesDto": {
+        "type": "object",
+        "required": ["code", "dates"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "YYYY-MM-DD 日期列表"
+          }
+        }
+      },
+      "QqDailyHistoryDto": {
+        "type": "object",
+        "required": ["code", "date", "songs"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "date": {
+            "type": "string"
+          },
+          "songs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqTrackDto"
+            }
+          }
+        }
+      },
+      "QqPersonalFmDto": {
+        "type": "object",
+        "required": ["code", "page", "songs", "more", "station"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "page": {
+            "type": "integer"
+          },
+          "songs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqTrackDto"
+            }
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "station": {
+            "type": "string",
+            "enum": ["personal-fm"]
+          },
+          "nextPage": {
+            "type": "integer"
+          },
+          "paginationLimitReached": {
+            "type": "boolean",
+            "enum": [true]
+          }
+        }
+      },
+      "QqToplistMetaDto": {
+        "type": "object",
+        "required": ["id", "title"],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string",
+            "description": "榜单期数（如 2026-11-09）"
+          },
+          "updateType": {
+            "type": "integer",
+            "description": "1 日更，0 周更"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "listenNum": {
+            "type": "integer"
+          },
+          "cover": {
+            "type": "string"
+          }
+        }
+      },
+      "QqToplistDto": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/QqToplistMetaDto"
+          },
+          {
+            "type": "object",
+            "required": ["preview"],
+            "properties": {
+              "preview": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["rank", "title", "singer"],
+                  "properties": {
+                    "rank": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "singer": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "QqToplistsDto": {
+        "type": "object",
+        "required": ["code", "groups"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "toplists"],
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "toplists": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QqToplistDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqToplistSongsDto": {
+        "type": "object",
+        "required": ["code", "toplist", "songs", "more"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "toplist": {
+            "$ref": "#/components/schemas/QqToplistMetaDto"
+          },
+          "songs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqTrackDto"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QqFeedItemDto": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["type", "song"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["song"]
+              },
+              "song": {
+                "$ref": "#/components/schemas/QqTrackDto"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["type", "playlist"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["playlist"]
+              },
+              "playlist": {
+                "type": "object",
+                "required": ["id", "title"],
+                "properties": {
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "subtitle": {
+                    "type": "string"
+                  },
+                  "cover": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "QqFeedDto": {
+        "type": "object",
+        "required": ["code", "page", "more", "shelves"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "page": {
+            "type": "integer"
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "shelves": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "items"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "titleTemplate": {
+                  "type": "string",
+                  "description": "可含 `{String}` 占位符的标题模板"
+                },
+                "titleContent": {
+                  "type": "string",
+                  "description": "填入模板的标题文本"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QqFeedItemDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqSongBatchStationDto": {
+        "type": "object",
+        "required": ["code", "songs"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "songs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqTrackDto"
+            }
+          }
+        }
+      },
+      "QqPlaylistCategoriesDto": {
+        "type": "object",
+        "required": ["code", "groups"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "categories"],
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "name"],
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "QqCategoryPlaylistsDto": {
+        "type": "object",
+        "required": ["code", "playlists"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "playlists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqRecommendPlaylistDto"
+            }
+          }
+        }
+      },
+      "QqCommentDto": {
+        "type": "object",
+        "required": ["id", "content", "nick"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "评论不透明 ID"
+          },
+          "content": {
+            "type": "string",
+            "description": "评论正文"
+          },
+          "nick": {
+            "type": "string",
+            "description": "评论者昵称"
+          },
+          "avatar": {
+            "type": "string",
+            "description": "评论者头像"
+          },
+          "praiseCount": {
+            "type": "integer",
+            "description": "点赞数"
+          },
+          "time": {
+            "type": "integer",
+            "description": "发布时间（秒级时间戳）"
+          },
+          "replyCount": {
+            "type": "integer",
+            "description": "回复数"
+          },
+          "location": {
+            "type": "string",
+            "description": "IP 属地"
+          }
+        }
+      },
+      "QqCommentsDto": {
+        "type": "object",
+        "required": ["code", "comments", "more"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqCommentDto"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QqCommentCountDto": {
+        "type": "object",
+        "required": ["code", "id", "count"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "id": {
+            "type": "integer",
+            "description": "歌曲数字 ID"
+          },
+          "count": {
+            "type": "integer",
+            "description": "评论总数"
+          }
+        }
+      },
+      "QqMvDto": {
+        "type": "object",
+        "required": ["vid", "title", "singers"],
+        "properties": {
+          "vid": {
+            "type": "string",
+            "description": "MV VID"
+          },
+          "title": {
+            "type": "string",
+            "description": "MV 标题"
+          },
+          "id": {
+            "type": "integer",
+            "description": "数字 ID"
+          },
+          "cover": {
+            "type": "string",
+            "description": "封面地址"
+          },
+          "playCount": {
+            "type": "integer",
+            "description": "播放量"
+          },
+          "duration": {
+            "type": "integer",
+            "description": "时长（秒）"
+          },
+          "publishTime": {
+            "type": "integer",
+            "description": "发布时间（秒级时间戳）"
+          },
+          "singers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqSingerMidName"
+            }
+          }
+        }
+      },
+      "QqMvListDto": {
+        "type": "object",
+        "required": ["code", "mvs", "more"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "mvs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqMvDto"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QqMvDetailDto": {
+        "type": "object",
+        "required": ["code", "mv"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "mv": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QqMvDto"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "string",
+                    "description": "MV 简介"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "QqMvFileDto": {
+        "type": "object",
+        "required": ["quality", "urls"],
+        "properties": {
+          "quality": {
+            "type": "integer",
+            "description": "QQ 清晰度档位（如 10 / 20 / 30）"
+          },
+          "size": {
+            "type": "integer",
+            "description": "文件大小（字节）"
+          },
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "可用播放地址列表"
+          }
+        }
+      },
+      "QqMvUrlDto": {
+        "type": "object",
+        "required": ["code", "vid", "files"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "vid": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqMvFileDto"
+            }
+          }
+        }
+      },
+      "QqSongMvsDto": {
+        "type": "object",
+        "required": ["code", "mvs", "more"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "mvs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QqMvDto"
+            }
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QqCloudDto": {
+        "type": "object",
+        "required": ["code", "data", "count", "hasMore"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["song", "fileName", "addTime", "playable"],
+              "properties": {
+                "song": {
+                  "type": "object",
+                  "nullable": true,
+                  "additionalProperties": true,
+                  "description": "匹配到的上游曲目对象；未匹配曲库时为 null"
+                },
+                "fileName": {
+                  "type": "string",
+                  "description": "上传文件名"
+                },
+                "addTime": {
+                  "type": "integer",
+                  "nullable": true,
+                  "description": "上传时间戳（毫秒）"
+                },
+                "playable": {
+                  "type": "boolean",
+                  "description": "是否可直接播放"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer",
+            "description": "云盘歌曲总数"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QqListeningRankDto": {
+        "type": "object",
+        "required": ["code", "range", "items"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "range": {
+            "type": "string",
+            "enum": ["day", "week", "month", "year"]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["track", "listenCount"],
+              "properties": {
+                "track": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "上游歌曲对象"
+                },
+                "listenCount": {
+                  "type": "integer",
+                  "description": "周期内播放次数"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
