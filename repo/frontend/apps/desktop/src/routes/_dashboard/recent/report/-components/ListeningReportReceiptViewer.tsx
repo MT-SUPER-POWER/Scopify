@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Maximize2, Minus, Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { useReceiptZoom } from "@/hooks/listeningReport/useReceiptZoom";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ export function ListeningReportReceiptViewer({
   children,
   ...receipt
 }: ListeningReportReceiptViewerProps) {
+  const { t } = useTranslation();
   const zoom = useReceiptZoom();
 
   return (
@@ -41,8 +43,8 @@ export function ListeningReportReceiptViewer({
             className={toolButton}
             onClick={zoom.zoomOut}
             disabled={!zoom.canZoomOut}
-            aria-label="缩小"
-            title="缩小 (-)"
+            aria-label={t("library.listeningReport.receipt.zoomOut")}
+            title={`${t("library.listeningReport.receipt.zoomOut")} (-)`}
           >
             <Minus className="size-4" />
           </button>
@@ -54,8 +56,8 @@ export function ListeningReportReceiptViewer({
             className={toolButton}
             onClick={zoom.zoomIn}
             disabled={!zoom.canZoomIn}
-            aria-label="放大"
-            title="放大 (+)"
+            aria-label={t("library.listeningReport.receipt.zoomIn")}
+            title={`${t("library.listeningReport.receipt.zoomIn")} (+)`}
           >
             <Plus className="size-4" />
           </button>
@@ -64,8 +66,8 @@ export function ListeningReportReceiptViewer({
             className={toolButton}
             onClick={zoom.reset}
             disabled={!zoom.isZoomed}
-            aria-label="适应屏幕"
-            title="适应屏幕 (0)"
+            aria-label={t("library.listeningReport.receipt.fitScreen")}
+            title={`${t("library.listeningReport.receipt.fitScreen")} (0)`}
           >
             <Maximize2 className="size-3.5" />
           </button>

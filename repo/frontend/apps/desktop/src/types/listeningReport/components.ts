@@ -1,9 +1,9 @@
 import type { ReactNode, Ref } from "react";
 
-import type { MonthOption, WeekOption } from "@/lib/listeningReport/dateHelpers";
 import type { SongPlayRankItem, TodayListeningSongDTO } from "@/types/listeningReport/api";
 import type { ListeningReportSummary } from "@/types/listeningReport/model";
 import type { ListeningReportFooterSummary } from "@/types/listeningReport/narrative";
+import type { MonthOption, WeekOption } from "@/types/listeningReport/calendar";
 
 export interface ListeningReportActivityChartProps {
   summary: ListeningReportSummary;
@@ -84,11 +84,11 @@ export interface ListeningReportStoryHeroProps {
   onPeriodChange: (period: "month" | "week" | "year") => void;
   onRefresh: () => void;
   onSelectMonth: (option: MonthOption) => void;
-  onSelectWeek: (option: import("@/lib/listeningReport/dateHelpers").WeekOption) => void;
+  onSelectWeek: (option: WeekOption) => void;
   period: "month" | "week" | "year";
   selectedMonth: MonthOption;
   selectedMonthKey: string;
-  selectedWeek: import("@/lib/listeningReport/dateHelpers").WeekOption;
+  selectedWeek: WeekOption;
   selectedWeekKey: string;
   summary: ListeningReportSummary;
 }

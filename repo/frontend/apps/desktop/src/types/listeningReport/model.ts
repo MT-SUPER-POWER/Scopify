@@ -1,4 +1,5 @@
 import type { ListeningReportPeriod } from "@/types/listeningReport/api";
+import type { MonthOption, WeekOption } from "@/types/listeningReport/calendar";
 
 export interface ListeningReportSummary {
   activeDays: number | null;
@@ -110,8 +111,8 @@ export interface ListeningReportHeaderProps {
   isRefetching: boolean;
   onPeriodChange: (period: ListeningReportPeriod) => void;
   onRefresh: () => void;
-  onSelectMonth: (month: import("@/lib/listeningReport/dateHelpers").MonthOption) => void;
-  onSelectWeek: (week: import("@/lib/listeningReport/dateHelpers").WeekOption) => void;
+  onSelectMonth: (month: MonthOption) => void;
+  onSelectWeek: (week: WeekOption) => void;
   period: ListeningReportPeriod;
   selectedMonthKey: string;
   selectedWeekKey: string;
@@ -121,12 +122,12 @@ export interface ListeningReportStoryHeroProps {
   isRefetching: boolean;
   onPeriodChange: (period: ListeningReportPeriod) => void;
   onRefresh: () => void;
-  onSelectMonth: (month: import("@/lib/listeningReport/dateHelpers").MonthOption) => void;
-  onSelectWeek: (week: import("@/lib/listeningReport/dateHelpers").WeekOption) => void;
+  onSelectMonth: (month: MonthOption) => void;
+  onSelectWeek: (week: WeekOption) => void;
   period: ListeningReportPeriod;
-  selectedMonth: import("@/lib/listeningReport/dateHelpers").MonthOption;
+  selectedMonth: MonthOption;
   selectedMonthKey: string;
-  selectedWeek: import("@/lib/listeningReport/dateHelpers").WeekOption;
+  selectedWeek: WeekOption;
   selectedWeekKey: string;
   summary: ListeningReportSummary;
 }
