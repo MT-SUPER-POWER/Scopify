@@ -970,6 +970,16 @@ export default interface Resources {
     "options.pendoloTiltDeg": "表盘倾斜";
     "options.pendoloWheelCenterX": "轮盘水平位置 (0 = 左边缘)";
     "options.pendoloWheelCenterXMirrored": "轮盘水平位置 (0 = 右边缘)";
+    "options.poemArcStrength": "弧线摆幅";
+    "options.poemGlow": "高光辉度";
+    "options.poemGroupStage": "绸光与镜头";
+    "options.poemLineSpacing": "行距倍率";
+    "options.poemPaletteAurora": "夜色极光";
+    "options.poemPaletteDusk": "暮色暖霞";
+    "options.poemPaletteMist": "晨雾微蓝";
+    "options.poemPaletteMode": "绸光配色";
+    "options.poemPaletteTheme": "跟随主题";
+    "options.poemSilkIntensity": "绸光浓度";
     "options.previewBackgroundHotspot": "背景设置";
     "options.previewBackgroundSettings": "背景";
     "options.previewCommonSettings": "通用";
@@ -1347,6 +1357,7 @@ export default interface Resources {
     "ui.visualizerNebbia": "雾笺";
     "ui.visualizerPartita": "云阶";
     "ui.visualizerPendolo": "时计";
+    "ui.visualizerPoem": "长镜流诗";
     "ui.visualizerPrisma": "聚散";
     "ui.visualizerRandom": "随机";
     "ui.visualizerRoom": "房间";

@@ -11,6 +11,7 @@ import type {
   MonetTuning,
   PartitaTuning,
   PendoloTuning,
+  PoemTuning,
   RoomTuning,
   SonnetTuning,
   TemperaTuning,
@@ -34,6 +35,7 @@ import prismaTuning from "./prisma/tuning";
 import type { PrismaTuning } from "@/types/lyrics/prisma/model";
 import partitaTuning from "./partita/tuning";
 import pendoloTuning from "./pendolo/tuning";
+import poemTuning from "./poem/tuning";
 import roomTuning from "./room/tuning";
 import sonnetTuning from "./sonnet/tuning";
 import temperaTuning from "./tempera/tuning";
@@ -60,6 +62,7 @@ export interface VisualizerTuningMap {
   nebbia: NebbiaTuning;
   prisma: PrismaTuning;
   room: RoomTuning;
+  poem: PoemTuning;
 }
 
 export type VisualizerTuningMode = keyof VisualizerTuningMap;
@@ -103,6 +106,7 @@ const tuningModules: Record<string, VisualizerTuningModule> = {
   "./nebbia/tuning.ts": { default: nebbiaTuning as VisualizerTuningAdapter },
   "./partita/tuning.ts": { default: partitaTuning as VisualizerTuningAdapter },
   "./pendolo/tuning.ts": { default: pendoloTuning as VisualizerTuningAdapter },
+  "./poem/tuning.ts": { default: poemTuning as VisualizerTuningAdapter },
   "./prisma/tuning.ts": { default: prismaTuning as VisualizerTuningAdapter },
   "./room/tuning.ts": { default: roomTuning as VisualizerTuningAdapter },
   "./sonnet/tuning.ts": { default: sonnetTuning as VisualizerTuningAdapter },

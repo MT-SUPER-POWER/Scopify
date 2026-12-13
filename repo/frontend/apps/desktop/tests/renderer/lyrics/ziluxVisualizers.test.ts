@@ -3,12 +3,14 @@ import type { Line } from "@/components/lyrics/folia/src/types";
 import { hasVisualizerTuningMode } from "@/components/lyrics/folia/src/components/visualizer/tuningRegistry";
 import { normalizeFoliaStageSettings } from "@/lib/lyrics/foliaStageSettings";
 import { extractZiluxKeywords, matchZiluxKeyword } from "@/lib/lyrics/zilux/keywords";
+import { poemActiveIndex, poemCamera } from "@/lib/lyrics/zilux/poemMotion";
+import { DEFAULT_POEM_TUNING, normalizePoemTuning } from "@/lib/lyrics/zilux/poemTuning";
 import { DEFAULT_ROOM_TUNING, normalizeRoomTuning } from "@/lib/lyrics/zilux/roomTuning";
 import { adaptFoliaLinesToZiluxSong, normalizeAudioEnergy } from "@/lib/lyrics/zilux/songAdapter";
 
 describe("Zilux visualizers registration", () => {
-  it("registers room in tuning registry", () => {
-    for (const mode of ["room"] as const) {
+  it("registers room and poem in tuning registry", () => {
+    for (const mode of ["room", "poem"] as const) {
       expect(hasVisualizerTuningMode(mode)).toBe(true);
     }
   });
@@ -32,6 +34,24 @@ describe("Zilux keyword extraction", () => {
 
     const matched = matchZiluxKeyword("Midnight,", keywords);
     expect(matched?.text).toBe("midnight");
+  });
+});
+
+describe("Poem deterministic motion", () => {
+  it("resolves active index and deterministic seek camera without overlapping windows", () => {
+    const starts = [1000, 4000, 4400, 9000];
+    expect(poemActiveIndex(starts, 500)).toBe(-1);
+    expect(poemActiveIndex(starts, 4000)).toBe(1);
+    expect(poemActiveIndex(starts, 4500)).toBe(2);
+
+    const atStart = poemCamera(starts, 1200);
+    expect(atStart).toBe(0);
+
+    const seekFirst = poemCamera(starts, 4200);
+    const seekSecond = poemCamera(starts, 4200);
+    expect(seekFirst).toBe(seekSecond);
+    expect(seekFirst).toBeGreaterThanOrEqual(1);
+    expect(seekFirst).toBeLessThanOrEqual(2);
   });
 });
 
@@ -126,26 +146,38 @@ describe("Zilux song adapter & audio normalization", () => {
 });
 
 describe("Zilux tuning & stage settings normalization", () => {
-  it("clamps invalid Room tuning inputs to safe bounds", () => {
+  it("clamps invalid Room and Poem tuning inputs to safe bounds", () => {
     expect(
       normalizeRoomTuning({ preset: "invalid", spread: 99, neighborLines: 5, rugVisible: "no" }),
     ).toEqual({
       ...DEFAULT_ROOM_TUNING,
       spread: 1.5,
     });
+
+    expect(
+      normalizePoemTuning({ paletteMode: "dusk", silkIntensity: 5, lineSpacing: 0.1 }),
+    ).toEqual({
+      ...DEFAULT_POEM_TUNING,
+      paletteMode: "dusk",
+      silkIntensity: 1.5,
+      lineSpacing: 0.75,
+    });
   });
 
-  it("persists and normalizes room modes inside FoliaStageSettings", () => {
+  it("persists and normalizes room and poem modes inside FoliaStageSettings", () => {
     const normalized = normalizeFoliaStageSettings({
       mode: "room",
       tunings: {
         room: { preset: "sakura", spread: 1.3 },
+        poem: { paletteMode: "theme", glow: 1.1 },
       },
     });
 
     expect(normalized.mode).toBe("room");
     expect(normalized.tunings.room?.preset).toBe("sakura");
     expect(normalized.tunings.room?.spread).toBe(1.3);
+    expect(normalized.tunings.poem?.paletteMode).toBe("theme");
+    expect(normalized.tunings.poem?.glow).toBe(1.1);
 
     const legacyVinyl = normalizeFoliaStageSettings({ mode: "vinyl" });
     expect(legacyVinyl.mode).toBe("classic");

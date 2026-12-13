@@ -14,6 +14,7 @@ import {
   DEFAULT_NOMAND_BACKGROUND_TUNING,
   DEFAULT_SORA_BACKGROUND_TUNING,
   DEFAULT_PENDOLO_TUNING,
+  DEFAULT_POEM_TUNING,
   DEFAULT_PARTITA_TUNING,
   DEFAULT_ROOM_TUNING,
   DEFAULT_SONNET_TUNING,
@@ -32,6 +33,7 @@ import { DEFAULT_METAPHOR_TUNING, normalizeMetaphorTuning } from "@/lib/lyrics/m
 import { normalizePrismaTuning } from "@/lib/lyrics/prisma/tuning";
 import { DEFAULT_PRISMA_TUNING } from "@/types/lyrics/prisma/model";
 import { normalizeNebbiaTuning } from "@/components/lyrics/folia/src/components/visualizer/nebbia/nebbiaTuning";
+import { normalizePoemTuning } from "@/lib/lyrics/zilux/poemTuning";
 import { normalizeRoomTuning } from "@/lib/lyrics/zilux/roomTuning";
 import {
   createBuiltinFoliaStageThemes,
@@ -197,6 +199,7 @@ const STRING_ENUMS = {
     "nebbia",
     "partita",
     "pendolo",
+    "poem",
     "prisma",
     "room",
     "sonnet",
@@ -284,6 +287,7 @@ export function createDefaultFoliaStageSettings(): FoliaStageSettings {
       nebbia: structuredClone(DEFAULT_NEBBIA_TUNING),
       partita: structuredClone(DEFAULT_PARTITA_TUNING),
       pendolo: structuredClone(DEFAULT_PENDOLO_TUNING),
+      poem: structuredClone(DEFAULT_POEM_TUNING),
       prisma: structuredClone(DEFAULT_PRISMA_TUNING),
       room: structuredClone(DEFAULT_ROOM_TUNING),
       sonnet: structuredClone(DEFAULT_SONNET_TUNING),
@@ -392,6 +396,10 @@ function normalizeAgainstSchema<T>(candidate: unknown, schema: T, path: string):
 
   if (path === "tunings.room") {
     return (candidate === undefined ? schema : normalizeRoomTuning(candidate)) as T;
+  }
+
+  if (path === "tunings.poem") {
+    return (candidate === undefined ? schema : normalizePoemTuning(candidate)) as T;
   }
 
   if (path === "tunings.metaphor") {

@@ -13,6 +13,7 @@ import monetEntry from "./monet/entry";
 import nebbiaEntry from "./nebbia/entry";
 import partitaEntry from "./partita/entry";
 import pendoloEntry from "./pendolo/entry";
+import poemEntry from "./poem/entry";
 import roomEntry from "./room/entry";
 import sonnetEntry from "./sonnet/entry";
 import stillEntry from "./still/entry";
@@ -45,6 +46,7 @@ const visualizerEntryModules: Record<string, VisualizerEntryModule> = {
   "./nebbia/entry.tsx": { default: nebbiaEntry },
   "./partita/entry.tsx": { default: partitaEntry },
   "./pendolo/entry.tsx": { default: pendoloEntry },
+  "./poem/entry.tsx": { default: poemEntry },
   "./prisma/entry.tsx": { default: prismaEntry },
   "./room/entry.tsx": { default: roomEntry },
   "./sonnet/entry.tsx": { default: sonnetEntry },

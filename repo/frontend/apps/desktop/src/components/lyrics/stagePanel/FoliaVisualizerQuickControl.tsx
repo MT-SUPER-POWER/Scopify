@@ -53,6 +53,8 @@ export function FoliaVisualizerQuickControl({
     onPrismaTuningChange: (patch) => settings.patchTuning("prisma", patch),
     roomTuning: settings.tunings.room,
     onRoomTuningChange: (patch) => settings.patchTuning("room", patch),
+    poemTuning: settings.tunings.poem,
+    onPoemTuningChange: (patch) => settings.patchTuning("poem", patch),
     onClosePanel,
   };
   return getVisualizerRegistryEntry(settings.mode).renderQuickControls?.(props);

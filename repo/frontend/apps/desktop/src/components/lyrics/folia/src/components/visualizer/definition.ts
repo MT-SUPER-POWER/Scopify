@@ -21,6 +21,7 @@ import {
   type MonetTuning,
   type PartitaTuning,
   type PendoloTuning,
+  type PoemTuning,
   type RoomTuning,
   type SonnetTuning,
   type SubtitleContentMode,
@@ -54,7 +55,8 @@ export type VisualizerTuningKind =
   | "nebbia"
   | "metaphor"
   | "prisma"
-  | "room";
+  | "room"
+  | "poem";
 
 export interface VisualizerSharedProps {
   currentTime: MotionValue<number>;
@@ -125,6 +127,8 @@ export interface VisualizerSharedProps {
   onPrismaTuningChange?: (patch: Partial<PrismaTuning>) => void;
   roomTuning?: RoomTuning;
   onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
+  poemTuning?: PoemTuning;
+  onPoemTuningChange?: (patch: Partial<PoemTuning>) => void;
 }
 
 export interface VisualizerSettingsPanelProps {
@@ -184,6 +188,8 @@ export interface VisualizerSettingsPanelProps {
   onPrismaTuningChange?: (patch: Partial<PrismaTuning>) => void;
   roomTuning?: RoomTuning;
   onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
+  poemTuning?: PoemTuning;
+  onPoemTuningChange?: (patch: Partial<PoemTuning>) => void;
   /** Closes the player panel the controls sit in: for a control that opens something on the player page itself (Machi's viewfinder bar). */
   onClosePanel?: () => void;
   /** Mark slider drag start so onChange only updates draft. */
@@ -210,6 +216,7 @@ export interface VisualizerSettingsResetProps {
   resetNebbiaTuning?: () => void;
   resetPrismaTuning?: () => void;
   resetRoomTuning?: () => void;
+  resetPoemTuning?: () => void;
   setDraftCadenzaTuning?: (tuning: CadenzaTuning) => void;
   setDraftFumeTuning?: (tuning: FumeTuning) => void;
   setDraftCladdaghTuning?: (tuning: CladdaghTuning) => void;
@@ -221,6 +228,7 @@ export interface VisualizerSettingsResetProps {
   setDraftNebbiaTuning?: (tuning: NebbiaTuning) => void;
   setDraftPrismaTuning?: (tuning: PrismaTuning) => void;
   setDraftRoomTuning?: (tuning: RoomTuning) => void;
+  setDraftPoemTuning?: (tuning: PoemTuning) => void;
 }
 
 export interface VisualizerRegistryEntry {
