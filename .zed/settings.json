@@ -1,0 +1,12 @@
+{
+  "file_scan_exclusions": [
+    "...",
+    "**/node_modules",
+    "**/.next",
+    "**/.turbo",
+    "**/dist",
+    "**/target",
+    "**/coverage",
+    "**/.vite"
+  ]
+}
