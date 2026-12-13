@@ -1,8 +1,25 @@
-import type { DiscordNativeActivity, DiscordNativeStatus } from "@scopify/media-ctrl";
 import type { DiscordPresenceStatus } from "@shared/contract";
 import type { NativeModuleLoader } from "@/types/service/nativeModules/loader";
 
-export type { DiscordNativeActivity, DiscordNativeStatus } from "@scopify/media-ctrl";
+/** Rich Presence activity payload accepted by `scopify-media-ctrl`. */
+export interface DiscordNativeActivity {
+  applicationId: string;
+  details: string;
+  endTimestampMs?: number;
+  largeImageKey?: string;
+  largeImageText?: string;
+  smallImageKey?: string;
+  smallImageText?: string;
+  startTimestampMs?: number;
+  state: string;
+}
+
+/** Connection status returned by `scopify-media-ctrl`. */
+export interface DiscordNativeStatus {
+  applicationId: string | null;
+  connected: boolean;
+  error: string | null;
+}
 
 /** Native Discord RPC bindings exposed by `scopify-media-ctrl`. */
 export interface DiscordPresenceNativeClient {

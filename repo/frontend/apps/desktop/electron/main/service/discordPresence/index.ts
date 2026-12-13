@@ -1,9 +1,10 @@
 import { createRequire } from "node:module";
 import type { App } from "electron";
-import type { DiscordNativeActivity, DiscordNativeStatus } from "@scopify/media-ctrl";
 import type { DiscordPresenceSnapshot, DiscordPresenceStatus } from "@shared/contract";
 import { createNativeModuleLoader } from "@main/service/nativeModules/loader";
 import type {
+  DiscordNativeActivity,
+  DiscordNativeStatus,
   DiscordPresenceControllerOptions,
   DiscordPresenceNativeClient,
 } from "@/types/service/discordPresence";
