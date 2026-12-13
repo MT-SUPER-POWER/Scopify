@@ -1360,10 +1360,12 @@ export * from "./components/visualizer/machi/types";
 export * from "./components/visualizer/nebbia/types";
 export type { MetaphorTuning } from "@/types/lyrics/folia/metaphor";
 
-// Zilux2-derived visualizers (huayu, room, poem) keep their types in types/lyrics/zilux and defaults in lib/lyrics/zilux.
+// Zilux2-derived visualizers (huayu, room, poem, wenflash) keep their types in types/lyrics/zilux and defaults in lib/lyrics/zilux.
 export type { HuayuTuning } from "@/types/lyrics/zilux/huayu";
 export type { PoemTuning } from "@/types/lyrics/zilux/poem";
 export type { RoomTuning } from "@/types/lyrics/zilux/room";
+export type { WenflashTuning } from "@/types/lyrics/zilux/wenflash";
 export { DEFAULT_HUAYU_TUNING } from "@/lib/lyrics/zilux/huayuTuning";
 export { DEFAULT_POEM_TUNING } from "@/lib/lyrics/zilux/poemTuning";
 export { DEFAULT_ROOM_TUNING } from "@/lib/lyrics/zilux/roomTuning";
+export { DEFAULT_WENFLASH_TUNING } from "@/lib/lyrics/zilux/wenflash/wenflashConfig";

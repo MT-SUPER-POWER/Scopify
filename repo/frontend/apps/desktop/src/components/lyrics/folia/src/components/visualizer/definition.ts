@@ -27,6 +27,7 @@ import {
   type Theme,
   type TiltTuning,
   type VisualizerMode,
+  type WenflashTuning,
 } from "../../types";
 import type { PrismaTuning } from "@/types/lyrics/prisma/model";
 import type { VisualizerTuningBundle } from "./tuningRegistry";
@@ -54,7 +55,8 @@ export type VisualizerTuningKind =
   | "metaphor"
   | "prisma"
   | "room"
-  | "poem";
+  | "poem"
+  | "wenflash";
 
 export interface VisualizerSharedProps {
   currentTime: MotionValue<number>;
@@ -126,6 +128,8 @@ export interface VisualizerSharedProps {
   onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
   poemTuning?: PoemTuning;
   onPoemTuningChange?: (patch: Partial<PoemTuning>) => void;
+  wenflashTuning?: WenflashTuning;
+  onWenflashTuningChange?: (patch: Partial<WenflashTuning>) => void;
 }
 
 export interface VisualizerSettingsPanelProps {
@@ -176,6 +180,8 @@ export interface VisualizerSettingsPanelProps {
   onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
   poemTuning?: PoemTuning;
   onPoemTuningChange?: (patch: Partial<PoemTuning>) => void;
+  wenflashTuning?: WenflashTuning;
+  onWenflashTuningChange?: (patch: Partial<WenflashTuning>) => void;
   /** Closes the player panel the controls sit in: for a control that opens something on the player page itself (Machi's viewfinder bar). */
   onClosePanel?: () => void;
   /** Mark slider drag start so onChange only updates draft. */
@@ -203,6 +209,7 @@ export interface VisualizerSettingsResetProps {
   resetPrismaTuning?: () => void;
   resetRoomTuning?: () => void;
   resetPoemTuning?: () => void;
+  resetWenflashTuning?: () => void;
   setDraftCadenzaTuning?: (tuning: CadenzaTuning) => void;
   setDraftFumeTuning?: (tuning: FumeTuning) => void;
   setDraftCladdaghTuning?: (tuning: CladdaghTuning) => void;
@@ -216,6 +223,7 @@ export interface VisualizerSettingsResetProps {
   setDraftRoomTuning?: (tuning: RoomTuning) => void;
   setDraftHuayuTuning?: (tuning: HuayuTuning) => void;
   setDraftPoemTuning?: (tuning: PoemTuning) => void;
+  setDraftWenflashTuning?: (tuning: WenflashTuning) => void;
 }
 
 export interface VisualizerRegistryEntry {

@@ -163,6 +163,12 @@ const VISUALIZER_GLYPHS: Record<string, ReactNode> = {
       <path d="M5 16.5l14-3" opacity="0.55" />
     </>
   ),
+  wenflash: (
+    <>
+      <rect x="4" y="6" width="9" height="12" rx="1" opacity="0.3" />
+      <path d="M13 4.5L7.5 13h5L11 19.5l5.5-8.5h-5L13 4.5z" />
+    </>
+  ),
 };
 
 const BACKGROUND_GLYPHS: Record<string, ReactNode> = {

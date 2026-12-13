@@ -106,6 +106,7 @@ export function FoliaSettingsPreview({
           onCladdaghTuningChange={(patch) => settings.patchTuning("claddagh", patch)}
           onHuayuTuningChange={(patch) => settings.patchTuning("huayu", patch)}
           onMonetTuningChange={(patch) => settings.patchTuning("monet", patch)}
+          onWenflashTuningChange={(patch) => settings.patchTuning("wenflash", patch)}
         />
       </div>
 
