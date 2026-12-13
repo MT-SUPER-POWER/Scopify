@@ -19,4 +19,5 @@ export const FOLIA_VISUALIZER_DESCRIPTIONS: Record<LyricVisualizerMode, string> 
   machi: "微缩街景里的招牌与 LED 屏上点亮歌词",
   nebbia: "雨夜公交车窗，在起雾的玻璃上一笔一划写歌词",
   prisma: "每句歌词碎成粒子随气流飞散，又在唱到时聚成下一句",
+  room: "纵深空间与隧道地毯，歌词词云随镜头推进掠过",
 };

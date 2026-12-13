@@ -124,6 +124,12 @@ const VISUALIZER_GLYPHS: Record<string, ReactNode> = {
       <path d="M16 14h4" opacity="0.55" />
     </>
   ),
+  room: (
+    <>
+      <path d="M9.5 20L3 20l5.5-8.5h7L21 20h-6.5" opacity="0.5" />
+      <path d="M6 6.5h5M13 8.5h5M8 10h4" />
+    </>
+  ),
   sonnet: (
     <>
       <path d="M4 7V4.5h2.5M17.5 4.5H20V7M20 17v2.5h-2.5M6.5 19.5H4V17" />

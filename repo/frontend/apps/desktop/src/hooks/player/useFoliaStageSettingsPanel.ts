@@ -16,6 +16,7 @@ import {
   DEFAULT_MONET_TUNING,
   DEFAULT_PENDOLO_TUNING,
   DEFAULT_PARTITA_TUNING,
+  DEFAULT_ROOM_TUNING,
   DEFAULT_SONNET_TUNING,
   DEFAULT_TEMPERA_TUNING,
   DEFAULT_TILT_TUNING,
@@ -190,6 +191,7 @@ export function useFoliaStageSettingsPanel(
     monetPortraitImage: assets.monetPortraitImage,
     monetTuning: settings.tunings.monet ?? DEFAULT_MONET_TUNING,
     pendoloTuning: settings.tunings.pendolo ?? DEFAULT_PENDOLO_TUNING,
+    roomTuning: settings.tunings.room ?? DEFAULT_ROOM_TUNING,
     sonnetTuning: settings.tunings.sonnet ?? DEFAULT_SONNET_TUNING,
     temperaTuning: settings.tunings.tempera ?? DEFAULT_TEMPERA_TUNING,
     onCadenzaTuningChange: (patch: Partial<typeof DEFAULT_CADENZA_TUNING>) =>
@@ -234,6 +236,8 @@ export function useFoliaStageSettingsPanel(
       settings.patchTuning("partita", patch),
     onPendoloTuningChange: (patch: Partial<typeof DEFAULT_PENDOLO_TUNING>) =>
       settings.patchTuning("pendolo", patch),
+    onRoomTuningChange: (patch: Partial<typeof DEFAULT_ROOM_TUNING>) =>
+      settings.patchTuning("room", patch),
     onSonnetTuningChange: (patch: Partial<typeof DEFAULT_SONNET_TUNING>) =>
       settings.patchTuning("sonnet", patch),
     onTemperaTuningChange: (patch: Partial<typeof DEFAULT_TEMPERA_TUNING>) =>

@@ -48,6 +48,7 @@ export const FOLIA_VISUALIZER_ICONS: Record<LyricVisualizerMode, IconType> = {
   machi: PiStorefront,
   nebbia: PiCloudRain,
   prisma: PiSparkle,
+  room: PiCube,
 };
 
 const visualizerIconsByCommand = new Map(

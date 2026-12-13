@@ -1400,3 +1400,7 @@ export interface AudioBands {
 export * from "./components/visualizer/machi/types";
 export * from "./components/visualizer/nebbia/types";
 export type { MetaphorTuning } from "@/types/lyrics/folia/metaphor";
+
+// Zilux2-derived visualizers (room) keep their types in types/lyrics/zilux and defaults in lib/lyrics/zilux.
+export type { RoomTuning } from "@/types/lyrics/zilux/room";
+export { DEFAULT_ROOM_TUNING } from "@/lib/lyrics/zilux/roomTuning";

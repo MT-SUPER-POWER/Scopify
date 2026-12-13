@@ -13,6 +13,7 @@ import monetEntry from "./monet/entry";
 import nebbiaEntry from "./nebbia/entry";
 import partitaEntry from "./partita/entry";
 import pendoloEntry from "./pendolo/entry";
+import roomEntry from "./room/entry";
 import sonnetEntry from "./sonnet/entry";
 import stillEntry from "./still/entry";
 import prismaEntry from "./prisma/entry";
@@ -28,7 +29,7 @@ export type {
   VisualizerTuningKind,
 } from "./definition";
 
-// Next.js host adapter: pinned Folia modes plus Scopify's archive visualizer.
+// Explicit entries keep Folia and the Scopify visualizers available to both desktop and docs.
 const visualizerEntryModules: Record<string, VisualizerEntryModule> = {
   "./archive/entry.tsx": { default: archiveEntry },
   "./cadenza/entry.tsx": { default: cadenzaEntry },
@@ -45,6 +46,7 @@ const visualizerEntryModules: Record<string, VisualizerEntryModule> = {
   "./partita/entry.tsx": { default: partitaEntry },
   "./pendolo/entry.tsx": { default: pendoloEntry },
   "./prisma/entry.tsx": { default: prismaEntry },
+  "./room/entry.tsx": { default: roomEntry },
   "./sonnet/entry.tsx": { default: sonnetEntry },
   "./still/entry.tsx": { default: stillEntry },
   "./tempera/entry.tsx": { default: temperaEntry },

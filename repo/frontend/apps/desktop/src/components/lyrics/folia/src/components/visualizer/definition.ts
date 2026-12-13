@@ -21,6 +21,7 @@ import {
   type MonetTuning,
   type PartitaTuning,
   type PendoloTuning,
+  type RoomTuning,
   type SonnetTuning,
   type SubtitleContentMode,
   type TemperaTuning,
@@ -52,7 +53,8 @@ export type VisualizerTuningKind =
   | "machi"
   | "nebbia"
   | "metaphor"
-  | "prisma";
+  | "prisma"
+  | "room";
 
 export interface VisualizerSharedProps {
   currentTime: MotionValue<number>;
@@ -67,6 +69,7 @@ export interface VisualizerSharedProps {
   songTitle?: string | null;
   songArtist?: string | null;
   songAlbum?: string | null;
+  songDurationSeconds?: number;
   coverUrl?: string | null;
   temperaLayerImageAssets?: { id: string; name: string; url: string }[];
   seed?: string | number;
@@ -120,6 +123,8 @@ export interface VisualizerSharedProps {
   onMetaphorTuningChange?: (patch: Partial<MetaphorTuning>) => void;
   prismaTuning?: PrismaTuning;
   onPrismaTuningChange?: (patch: Partial<PrismaTuning>) => void;
+  roomTuning?: RoomTuning;
+  onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
 }
 
 export interface VisualizerSettingsPanelProps {
@@ -177,6 +182,8 @@ export interface VisualizerSettingsPanelProps {
   onMetaphorTuningChange?: (patch: Partial<MetaphorTuning>) => void;
   prismaTuning?: PrismaTuning;
   onPrismaTuningChange?: (patch: Partial<PrismaTuning>) => void;
+  roomTuning?: RoomTuning;
+  onRoomTuningChange?: (patch: Partial<RoomTuning>) => void;
   /** Closes the player panel the controls sit in: for a control that opens something on the player page itself (Machi's viewfinder bar). */
   onClosePanel?: () => void;
   /** Mark slider drag start so onChange only updates draft. */
@@ -202,6 +209,7 @@ export interface VisualizerSettingsResetProps {
   resetMachiTuning?: () => void;
   resetNebbiaTuning?: () => void;
   resetPrismaTuning?: () => void;
+  resetRoomTuning?: () => void;
   setDraftCadenzaTuning?: (tuning: CadenzaTuning) => void;
   setDraftFumeTuning?: (tuning: FumeTuning) => void;
   setDraftCladdaghTuning?: (tuning: CladdaghTuning) => void;
@@ -212,6 +220,7 @@ export interface VisualizerSettingsResetProps {
   setDraftMachiTuning?: (tuning: MachiTuning) => void;
   setDraftNebbiaTuning?: (tuning: NebbiaTuning) => void;
   setDraftPrismaTuning?: (tuning: PrismaTuning) => void;
+  setDraftRoomTuning?: (tuning: RoomTuning) => void;
 }
 
 export interface VisualizerRegistryEntry {

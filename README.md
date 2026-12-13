@@ -90,6 +90,7 @@ repo/
 3. [SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next)
 4. [Rhine](https://github.com/LBEILC/RhineLabUI)
 5. [QQ Music API](https://github.com/yakult-green-tea/qq-music-api)
+6. [Zilux2](https://github.com/KaFuuChino2006/Zilux2)
 
 ### 参考文档
 

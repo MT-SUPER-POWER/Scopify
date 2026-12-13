@@ -26,6 +26,7 @@ export const DESKTOP_FOLIA_VISUALIZER_OPTIONS = [
   { labelKey: "folia.ui.visualizerNebbia", value: "nebbia" },
   { labelKey: "folia.ui.visualizerMetaphor", value: "metaphor" },
   { labelKey: "folia.ui.visualizerPrisma", value: "prisma" },
+  { labelKey: "folia.ui.visualizerRoom", value: "room" },
 ] as const satisfies readonly { labelKey: string; value: LyricVisualizerMode }[];
 
 export const DESKTOP_FOLIA_BACKGROUND_OPTIONS = [
