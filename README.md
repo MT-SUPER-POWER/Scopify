@@ -68,8 +68,7 @@ repo/
 ├── frontend/
 │   ├── apps/
 │   │   ├── web/                 # Next.js Web 与 Electron Renderer 源码
-│   │   ├── desktop/             # Electron 主进程、预加载与打包配置
-│   │   └── mobile/              # Flutter 预留入口（submodule）
+│   │   └── desktop/             # Electron 主进程、预加载与打包配置
 │   └── packages/
 │       └── desktop-contract/    # Web 与 Electron 之间的类型化契约
 └── backend/

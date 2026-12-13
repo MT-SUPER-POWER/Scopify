@@ -66,20 +66,19 @@ Scopify/
 │   │   │   │   ├── tests/           # Web 测试
 │   │   │   │   └── scripts/         # Web 构建/开发脚本
 │   │   │   ├── docs/                # Fumadocs UI 组件文档与交互预览
-│   │   │   ├── desktop/             # Electron host，不反向 import Web 源码
-│   │   │   │   ├── electron/        # Electron 宿主源码（main/ 与 preload/）
-│   │   │   │   ├── electron.vite.config.ts     # Main / Preload 构建配置
-│   │   │   │   ├── electron-builder.config.ts  # 平台打包与发布配置
-│   │   │   │   ├── lib/runtimePaths.ts         # 构建产物目录定义
-│   │   │   │   ├── out/main/        # 开发宿主产物（不提交）
-│   │   │   │   ├── build/desktop/app/          # 待打包应用（不提交）
-│   │   │   │   │   ├── out/main/    # 生产宿主产物
-│   │   │   │   │   └── renderer/    # Web 静态制品插槽
-│   │   │   │   ├── build/release/   # 安装包输出（不提交）
-│   │   │   │   ├── config/          # 桌面配置
-│   │   │   │   ├── public/          # 静态资源管理（图标、Splash、系统脚本等，对齐 SPlayer 结构）
-│   │   │   │   └── tests/           # Electron 测试
-│   │   │   └── mobile/              # Flutter 预留入口（submodule）
+│   │   │   └── desktop/             # Electron host，不反向 import Web 源码
+│   │   │       ├── electron/        # Electron 宿主源码（main/ 与 preload/）
+│   │   │       ├── electron.vite.config.ts     # Main / Preload 构建配置
+│   │   │       ├── electron-builder.config.ts  # 平台打包与发布配置
+│   │   │       ├── lib/runtimePaths.ts         # 构建产物目录定义
+│   │   │       ├── out/main/        # 开发宿主产物（不提交）
+│   │   │       ├── build/desktop/app/          # 待打包应用（不提交）
+│   │   │       │   ├── out/main/    # 生产宿主产物
+│   │   │       │   └── renderer/    # Web 静态制品插槽
+│   │   │       ├── build/release/   # 安装包输出（不提交）
+│   │   │       ├── config/          # 桌面配置
+│   │   │       ├── public/          # 静态资源管理（图标、Splash、系统脚本等，对齐 SPlayer 结构）
+│   │   │       └── tests/           # Electron 测试
 │   │   └── packages/
 │   │       └── desktop-contract/    # Web/Desktop 之间的版本化纯 TS 契约
 │   └── backend/

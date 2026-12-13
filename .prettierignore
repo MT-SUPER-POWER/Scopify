@@ -24,7 +24,6 @@ repo/frontend/apps/desktop/src/public/data/
 
 # isolated submodules & external apps
 repo/backend/
-repo/frontend/apps/mobile/
 **/docs/references/**
 
 # auto-generated & lock files

@@ -1,5 +1,4 @@
 repo/backend/ncm-api
-repo/frontend/apps/mobile
 repo/frontend/apps/desktop
 node_modules
 **/node_modules
