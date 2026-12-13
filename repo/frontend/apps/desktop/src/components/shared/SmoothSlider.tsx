@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProgressRangeMarkers } from "@/components/shared/ProgressRangeMarkers";
+import { cn } from "@/lib/utils";
 import type { SmoothSliderProps } from "@/types/shared/sliderComponents";
 
 export const SmoothSlider = ({
@@ -204,30 +205,19 @@ export const SmoothSlider = ({
           }}
         />
 
-        {/* 进度层：去除高频 transition 打架问题，并保留圆润端点 */}
-        <div
-          className="pointer-events-none absolute rounded-full"
-          style={{
-            backgroundColor: currentFillColor,
-            transition: isDragging ? "none" : "background-color 0.2s", // ⚠️ 彻底砍掉进度的过渡动画
-            willChange: "clip-path",
-            ...(isVertical
-              ? {
-                  width: "100%",
-                  height: "100%",
-                  bottom: 0,
-                  left: 0,
-                  clipPath: `inset(${(1 - scaleValue) * 100}% 0 0 0 round 999px)`,
-                }
-              : {
-                  height: "100%",
-                  width: "100%",
-                  top: 0,
-                  left: 0,
-                  clipPath: `inset(0 ${(1 - scaleValue) * 100}% 0 0 round 999px)`,
-                }),
-          }}
-        />
+        {/* 固定圆角裁剪，只平移填充层。副歌标记留在裁剪区域之外。 */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+          <div
+            className="size-full rounded-full will-change-transform"
+            style={{
+              backgroundColor: currentFillColor,
+              transition: isDragging ? "none" : "background-color 0.2s",
+              transform: isVertical
+                ? `translateY(${(1 - scaleValue) * 100}%)`
+                : `translateX(${(scaleValue - 1) * 100}%)`,
+            }}
+          />
+        </div>
 
         <ProgressRangeMarkers
           appearance={markerAppearance}
@@ -248,25 +238,24 @@ export const SmoothSlider = ({
         )}
       </div>
 
-      {/* 滑块：可拖动，体验与轨道一致 */}
+      {/* 隐藏后退出布局，避免播放时持续计算不可见滑块的位置。 */}
       <div
-        className="absolute z-10 cursor-pointer rounded-full shadow-md"
+        className={cn(
+          "absolute z-10 cursor-pointer rounded-full shadow-md transition-[opacity,scale,display] transition-discrete duration-200",
+          isThumbVisible ? "starting:scale-0 starting:opacity-0" : "hidden scale-0 opacity-0",
+        )}
         style={{
           width: thumbSize,
           height: thumbSize,
           backgroundColor: thumbColor,
-          transition: "opacity 0.2s, transform 0.2s",
-          opacity: isThumbVisible ? 1 : 0,
           ...(isVertical
             ? {
                 left: `calc(50% - ${thumbSize / 2}px)`,
                 bottom: `calc(${value}% - ${thumbSize / 2}px)`,
-                transform: isThumbVisible ? "scale(1)" : "scale(0)",
               }
             : {
                 top: `calc(50% - ${thumbSize / 2}px)`,
                 left: `calc(${value}% - ${thumbSize / 2}px)`,
-                transform: isThumbVisible ? "scale(1)" : "scale(0)",
               }),
         }}
         onMouseDown={handleMouseDown}
