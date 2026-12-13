@@ -25,6 +25,15 @@
 }
 
 @layer utilities {
+  /* 主内容区使用按滚动显示的滚动条。滚动时保留即时悬停反馈，避免逐张卡片叠加过渡。 */
+  [data-dashboard-main]
+    [data-slot="scroll-area-viewport"]:has(
+      ~ [data-slot="scroll-area-scrollbar"][data-state="visible"]
+    )
+    :is(.group.transition-colors, .group [class*="group-hover:"]) {
+    transition-property: none;
+  }
+
   /* 同一区块只做一次透明度动画，避免长列表的每个占位元素都参与逐帧合成。 */
   .skeleton-group [data-slot="skeleton"] {
     animation: none;
