@@ -19,6 +19,8 @@ export function createMainWindow(options: MainWindowOptions) {
   const { workAreaSize } = screen.getPrimaryDisplay();
   const window = new BrowserWindow({
     autoHideMenuBar: true,
+    // Match the startup layer during the first compositor frame, before the renderer paints.
+    backgroundColor: "#05080e",
     height: Math.min(DEFAULT_WINDOW_SIZE.height, workAreaSize.height),
     width: Math.min(DEFAULT_WINDOW_SIZE.width, workAreaSize.width),
     minHeight: 780,
@@ -53,7 +55,7 @@ export function createMainWindow(options: MainWindowOptions) {
   // Playback transports must be registered before loading the Renderer Authority.
   options.onBeforeLoad(window);
 
-  window.webContents.once("did-finish-load", () => {
+  window.once("ready-to-show", () => {
     void Promise.resolve(options.onRendererReady(window)).catch((error) => {
       rendererLog.error("[renderer] post-load initialization failed", error);
     });

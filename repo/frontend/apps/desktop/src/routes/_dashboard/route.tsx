@@ -154,7 +154,10 @@ function DashboardShell({ children }: { children: ReactNode }) {
 
   return (
     <PlaybackMediaRuntimeProvider>
-      <div className="flex h-screen flex-1 flex-col gap-2 overflow-hidden bg-surface p-2 font-sans text-content">
+      <div
+        data-startup-ready={isMounted || undefined}
+        className="flex h-screen flex-1 flex-col gap-2 overflow-hidden bg-surface p-2 font-sans text-content"
+      >
         <CommandWorkspaceModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
         <KeyboardShortcutHelp />
         <WhatsNewModal />

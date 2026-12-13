@@ -19,11 +19,110 @@
       } catch (error) {}
     </script>
     <!-- SCOPIFY_LAYOUT_BOOT -->
+    <!-- The first frame must be available before Vite resolves the renderer module graph. -->
+    <style>
+      #startup-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        user-select: none;
+      }
+      #startup-overlay:not([data-painted][data-revealing]) {
+        background: #05080e;
+      }
+      #startup-overlay:not([data-painted][data-revealing])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse 26% 17% at 38% 38%, #00867e, transparent),
+          radial-gradient(ellipse 39% 18% at 56% 61%, #015da7, transparent),
+          radial-gradient(ellipse 48% 24% at 50% 46%, #6d4aba, transparent);
+        background-size: 135% 120%;
+        background-position: 50% 50%;
+      }
+      #startup-overlay img {
+        width: min(41vw, 77vh);
+        height: auto;
+        color: #ebfbff;
+      }
+      #startup-overlay img,
+      #startup-overlay::before {
+        mask: radial-gradient(circle, #000 33%, transparent 47%) center / 5px 5px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #startup-overlay:not([data-painted])::before {
+          animation: startup-drift 2.6s ease-in-out infinite alternate;
+        }
+        #startup-overlay[data-painted]:not([data-revealing]) canvas {
+          animation: startup-blend 160ms ease-out;
+        }
+      }
+      @keyframes startup-blend {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes startup-drift {
+        to {
+          background-position: 82% 4%, 18% 94%, 38% 58%;
+        }
+      }
+      #startup-overlay[data-painted][data-revealing] img {
+        display: none;
+      }
+      #startup-overlay canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      #startup-overlay:not([data-revealing])::after {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: env(titlebar-area-height, 56px);
+        -webkit-app-region: drag;
+      }
+      #startup-overlay[data-painted][data-revealing] {
+        pointer-events: none;
+      }
+    </style>
   </head>
   <body
     class="selection:bg-brand selection:text-brand-foreground fixed inset-0 flex overflow-hidden antialiased"
   >
     <div id="root" class="flex min-w-0 flex-1"></div>
+    <script>
+      // Only the main window starts at the root. Secondary windows load their own routes.
+      if (
+        document.documentElement.hasAttribute("data-boot-desktop") &&
+        (location.pathname === "/" || location.pathname.endsWith("/index.html")) &&
+        performance.getEntriesByType("navigation")[0]?.type !== "reload"
+      ) {
+        const layer = document.createElement("div");
+        layer.id = "startup-overlay";
+        layer.setAttribute("aria-hidden", "true");
+        const wordmark = new Image();
+        wordmark.alt = "Scopify";
+        wordmark.src = "/brand-kits/ivory/wordmark-on-dark.png";
+        layer.append(wordmark);
+        document.body.append(layer);
+        // A missing boot module must never leave an otherwise usable page covered.
+        window.addEventListener(
+          "load",
+          () => {
+            if (!layer.hasAttribute("data-mounted")) layer.remove();
+          },
+          { once: true },
+        );
+      }
+    </script>
+    <script type="module" src="/src/lib/startup/overlay.ts"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

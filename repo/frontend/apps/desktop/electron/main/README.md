@@ -41,14 +41,15 @@ electron/
 
 ### `core/`
 
-`core/index.ts` 是进程级 composition root，只记录固定启动顺序。窗口策略由 `window/mainWindow.ts` 和 `window/splash.ts` 管理，Renderer 制品由 `service/renderer/index.ts` 管理，依赖主窗口的服务集中在 `core/serviceHost.ts` 组装。
+`core/index.ts` 是进程级 composition root，只记录固定启动顺序。窗口策略由 `window/mainWindow.ts` 管理，Renderer 制品由 `service/renderer/index.ts` 管理，依赖主窗口的服务集中在 `core/serviceHost.ts` 组装。
 
 ```text
 Chromium 参数与单实例锁
 → Electron ready
 → Renderer 制品验证与代理
-→ Splash 和主窗口
+→ 创建主窗口
 → 窗口相关能力与 IPC
+→ 主窗口首帧可显示且壁纸初始化完成后，按当前模式显示窗口
 → 启动更新检查
 → before-quit 反向释放资源
 ```

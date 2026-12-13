@@ -23,7 +23,6 @@ import { startProcessMemoryMonitor } from "@main/utils/processMemory";
 import { registerLoggingIpc } from "@main/ipc/logging";
 import { disposeAppCloseWindow } from "@main/window/appCloseWindow";
 import { createMainWindow, notifyMainWindowVisibility } from "@main/window/mainWindow";
-import { createSplashWindowController } from "@main/window/splash";
 import { scheduleStartupUpdateCheck } from "@main/service/updates";
 import { createWindowServiceHost } from "./serviceHost";
 import { createApplicationShutdown } from "./shutdown";
@@ -41,7 +40,6 @@ let stopProcessMemoryMonitor: (() => void) | null = null;
 let notifications: ReturnType<typeof createDesktopNotifications> | null = null;
 
 const renderer = createDesktopRendererHost();
-const splash = createSplashWindowController();
 const backend = createDesktopBackendController({ log: backendLog }, desktopConfig.backend.netease);
 const qqBackend = createQqMusicBackendController({ log: backendLog }, desktopConfig.backend.qq);
 backend.onStatusChanged((status) => {
@@ -75,7 +73,6 @@ const shutdown = createApplicationShutdown({
     stopProcessMemoryMonitor?.();
     stopProcessMemoryMonitor = null;
     notifications?.dispose();
-    splash.dismiss();
     disposeAppCloseWindow();
     await Promise.allSettled([
       services.dispose(),
@@ -101,7 +98,6 @@ const shutdown = createApplicationShutdown({
 async function createApplicationWindow() {
   if (mainWindow || creatingWindow) return;
   creatingWindow = true;
-  splash.begin();
 
   void backend
     .reconcile(loadDesktopHostConfig().backend.netease)
@@ -125,9 +121,6 @@ async function createApplicationWindow() {
       onRendererReady: releaseMainWindow,
       renderer,
     });
-  } catch (error) {
-    splash.dismiss();
-    throw error;
   } finally {
     creatingWindow = false;
   }
@@ -137,9 +130,10 @@ async function releaseMainWindow(window: BrowserWindow) {
   await services.waitUntilReady().catch((error) => {
     wallpaperLog.error("[desktop-playback-wallpaper] initialization failed", error);
   });
-  notifyMainWindowVisibility(window);
-  if (services.isWallpaperActive()) splash.dismiss();
-  else await splash.reveal(window);
+  if (quitting || window.isDestroyed() || window !== mainWindow) return;
+  // The normal show event publishes visibility. The wallpaper driver owns its own window state.
+  if (!services.isWallpaperActive() && !window.isVisible()) window.show();
+  else notifyMainWindowVisibility(window);
   stopProcessMemoryMonitor ??= startProcessMemoryMonitor(() => mainWindow);
 }
 

@@ -37,11 +37,6 @@ export function publicAsset(...segments: string[]): string {
   return relative;
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SPLASH ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export const __splashHtmlPath = publicAsset("splash.html");
-export const __splashHtmlDesc = `[SPLASH] Electron 启动页: ${__splashHtmlPath}`;
-
 const desktopConfig = loadDesktopHostConfig();
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ICON ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
