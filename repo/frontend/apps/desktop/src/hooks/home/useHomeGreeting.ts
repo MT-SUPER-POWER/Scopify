@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useHomeUserProfileQuery } from "@/hooks/home/useHomeQueries";
 import { useActiveAccount } from "@/hooks/auth/useProviderAccounts";
 import { getHomeGreetingKey } from "@/lib/home/greeting";
@@ -31,7 +31,7 @@ export function useHomeGreeting() {
   const name = account.provider === "netease" ? user?.nickname : account.profile?.nickname;
   const validName = isLogin && name?.trim() && name !== t("common.meta.unknownUser");
   const greeting = t(getHomeGreetingKey());
-  const today = new Date();
+  const [today] = useState(() => new Date());
   const accountId =
     account.provider === "netease"
       ? String(user?.userId ?? "")

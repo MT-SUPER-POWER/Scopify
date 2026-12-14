@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "@/lib/router/navigation";
 import { PlaylistContent } from "@/components/Playlist/PlaylistContent";
 import { PlaylistViewLoading } from "@/components/Playlist/lattice/PlaylistViewLoading";
@@ -39,7 +39,8 @@ function DailyCategoryPageBody({ accountId }: DailyCategoryPageBodyProps) {
   const dailyUrl = dailyDate
     ? `/playlist/?isDailyRecommend=true&dailyDate=${encodeURIComponent(dailyDate)}`
     : "/playlist/?isDailyRecommend=true";
-  const date = new Date().toISOString().slice(0, 10);
+  const [today] = useState(() => new Date());
+  const date = today.toISOString().slice(0, 10);
   const query = useDailyCategorySongs(accountId, date);
   const tracks = useMemo(
     () => query.data?.dailySongs.map((song) => adaptNeteaseTrack(pruneSongDetail(song))) ?? [],
@@ -66,7 +67,7 @@ function DailyCategoryPageBody({ accountId }: DailyCategoryPageBodyProps) {
         tags: query.data.tags.tagVOList.map((tag) => tag.tagName),
         title,
         cover: null,
-        createTime: new Date().toLocaleDateString(),
+        createTime: today.toLocaleDateString(),
         creator: "Scopify",
         creatorID: null,
         creatorAvatar: "",

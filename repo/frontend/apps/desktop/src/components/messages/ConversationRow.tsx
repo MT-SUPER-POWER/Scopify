@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ChevronRight, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@scopify/ui/shadcn/components/avatar";
 import { cn } from "@/lib/utils";
@@ -8,8 +9,9 @@ import type { ConversationRowProps } from "@/types/messages/components";
 export function ConversationRow({ conversation, unread, onOpen }: ConversationRowProps) {
   const { t } = useTranslation(),
     locale = useI18nStore((state) => state.locale);
+  const [now] = useState(() => new Date());
   const date = new Date(conversation.time);
-  const today = date.toDateString() === new Date().toDateString();
+  const today = date.toDateString() === now.toDateString();
   return (
     <button
       type="button"

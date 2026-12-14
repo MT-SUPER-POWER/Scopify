@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   usePlaybackProjection,
   usePlaybackProjectionStore,
@@ -11,6 +11,7 @@ import { isChineseSubtitleText } from "@/lib/lyrics/subtitleLanguage";
 import { useLyricStageStore } from "@/store/module/lyrics";
 import type { Line as FoliaLine } from "@/components/lyrics/folia/src/types";
 import type { LyricChorusRange, LyricData } from "@/types/lyrics/model";
+import type { SubtitlePlayback } from "@/types/lyrics/subtitlePreview";
 
 export const INTERLUDE_FULL_TEXT = "......";
 const EMPTY_CHORUS_RANGES: LyricChorusRange[] = [];
@@ -113,31 +114,66 @@ export function useCompanionLyricLine() {
     [lines],
   );
 
-  const playback = useMemo(
+  const [playbackState, setPlaybackState] = useState<{
+    activeLine: FoliaLine | null;
+    connection: string;
+    isPlaying: boolean;
+    offset: number;
+    playback: SubtitlePlayback;
+    playbackStore: typeof playbackStore;
+    positionMs: number;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const positionMs =
+      projection.connection === "connected"
+        ? playbackStore.samplePositionMs()
+        : projection.positionMs;
+    setPlaybackState({
+      activeLine,
+      connection: projection.connection,
+      isPlaying: projection.isPlaying,
+      offset,
+      playback: {
+        position: activeLine
+          ? Math.max(0, applyLyricOffsetMs(positionMs, offset) - activeLine.startTime * 1_000)
+          : 0,
+        startedAt: projection.isPlaying ? performance.now() : null,
+      },
+      playbackStore,
+      positionMs: projection.positionMs,
+    });
+  }, [
+    activeLine,
+    offset,
+    playbackStore,
+    projection.connection,
+    projection.isPlaying,
+    projection.positionMs,
+  ]);
+
+  const isPlaybackCurrent =
+    playbackState !== null &&
+    playbackState.activeLine === activeLine &&
+    playbackState.connection === projection.connection &&
+    playbackState.isPlaying === projection.isPlaying &&
+    playbackState.offset === offset &&
+    playbackState.playbackStore === playbackStore &&
+    playbackState.positionMs === projection.positionMs;
+
+  const fallbackPlayback = useMemo<SubtitlePlayback>(
     () => ({
       position: activeLine
         ? Math.max(
             0,
-            applyLyricOffsetMs(
-              projection.connection === "connected"
-                ? playbackStore.samplePositionMs()
-                : projection.positionMs,
-              offset,
-            ) -
-              activeLine.startTime * 1_000,
+            applyLyricOffsetMs(projection.positionMs, offset) - activeLine.startTime * 1_000,
           )
         : 0,
-      startedAt: projection.isPlaying ? performance.now() : null,
+      startedAt: null,
     }),
-    [
-      activeLine,
-      projection.connection,
-      projection.isPlaying,
-      projection.positionMs,
-      playbackStore,
-      offset,
-    ],
+    [activeLine, offset, projection.positionMs],
   );
+  const playback = isPlaybackCurrent ? playbackState.playback : fallbackPlayback;
 
   useEffect(() => {
     // 偏移在主窗口里调整，伴随窗口靠 storage 事件和聚焦时重新读取。

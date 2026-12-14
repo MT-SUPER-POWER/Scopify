@@ -229,7 +229,7 @@ export function ScratchpadOverviewView({
         return next;
       });
     },
-    [],
+    [setSelected],
   );
 
   const handlePlay = useCallback(

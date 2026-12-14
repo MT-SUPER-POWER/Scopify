@@ -30,11 +30,15 @@ const writeFrame = (
 /** Endless hex card wall: the shared lattice camera plus a per-frame distance falloff written straight to the DOM. */
 export function useGridWall(trackCount: number) {
   // Cells are cached per track count so a card keeps its identity while the wall scrolls.
-  const cache = useMemo(() => new Map<string, GridCell>(), [trackCount]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cacheEntryRef = useRef<{ count: number; map: Map<string, GridCell> }>({
+    count: trackCount,
+    map: new Map(),
+  });
+  if (cacheEntryRef.current.count !== trackCount) {
+    cacheEntryRef.current = { count: trackCount, map: new Map() };
+  }
   const countRef = useRef(trackCount);
   countRef.current = trackCount;
-  const cacheRef = useRef(cache);
-  cacheRef.current = cache;
   const cards = useRef(new Map<string, { element: HTMLElement; cell: GridCell }>());
   const centerCell = useRef<GridCell | null>(null);
   const frameRef = useRef<(camera: LatticeCamera) => void>(() => undefined);
@@ -64,14 +68,20 @@ export function useGridWall(trackCount: number) {
   const visible = useMemo(
     () =>
       viewport.width && viewport.height
-        ? visibleHexCells(bounds, trackCount, GRID_METRICS, GRID_OVERSCAN, cache)
+        ? visibleHexCells(
+            bounds,
+            trackCount,
+            GRID_METRICS,
+            GRID_OVERSCAN,
+            cacheEntryRef.current.map,
+          )
         : [],
-    [bounds, cache, trackCount, viewport],
+    [bounds, trackCount, viewport],
   );
   // Drops cells nobody is looking at any more, so a long session cannot grow the cache without bound.
   useEffect(() => {
-    if (cache.size > 4000) cache.clear();
-  }, [cache, visible]);
+    if (cacheEntryRef.current.map.size > 4000) cacheEntryRef.current.map.clear();
+  }, [visible]);
   const register = useCallback(
     (cell: GridCell, element: HTMLElement | null) => {
       if (!element) {
@@ -107,7 +117,7 @@ export function useGridWall(trackCount: number) {
           y: (view.height / 2 - current.y) / current.scale,
         },
         GRID_METRICS,
-        cacheRef.current,
+        cacheEntryRef.current.map,
       );
       panToCell(cell);
     },
@@ -156,7 +166,9 @@ export function useGridWall(trackCount: number) {
     if (!direction || !from) return;
     event.preventDefault();
     event.stopPropagation();
-    panToCell(adjacentHexCell(from, direction, countRef.current, GRID_METRICS, cacheRef.current));
+    panToCell(
+      adjacentHexCell(from, direction, countRef.current, GRID_METRICS, cacheEntryRef.current.map),
+    );
   };
   return { ...camera, visible, register, panTo, panToCell, onKeyDown };
 }

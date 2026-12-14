@@ -27,8 +27,10 @@ export function usePlaylist(playlistIdOverride?: null | string) {
   const isRecommend = searchParams.get("isRecommend") === "true";
   const isDailyRecommend = searchParams.get("isDailyRecommend") === "true";
   const requestedDailyDate = searchParams.get("dailyDate");
+  const [today] = useState(() => new Date());
   const dailyRecommendationRequest = resolveDailyRecommendationRequest(
     isDailyRecommend ? requestedDailyDate : null,
+    today,
   );
   const dailyDate = isDailyRecommend ? dailyRecommendationRequest.dailyDate : null;
   const reportedError = useRef<unknown>(null);
@@ -62,7 +64,7 @@ export function usePlaylist(playlistIdOverride?: null | string) {
           ? t("playlist.meta.historicalDailyTitle", { date: dailyDate })
           : t("playlist.meta.dailyTitle"),
         cover: null,
-        createTime: dailyDate ?? new Date().toLocaleDateString(),
+        createTime: dailyDate ?? today.toLocaleDateString(),
         creator: t("playlist.meta.spotify"),
         creatorID: null,
         creatorAvatar: "",
@@ -107,7 +109,7 @@ export function usePlaylist(playlistIdOverride?: null | string) {
       totalSongs: detail.trackCount,
       subscribed: neteaseExtras?.subscribed ?? false,
     };
-  }, [dailyDate, detail, hasContent, isDailyRecommend, t, trackCount]);
+  }, [dailyDate, detail, hasContent, isDailyRecommend, t, today, trackCount]);
 
   const colorCacheKey = isDailyRecommend ? "daily" : playlistInfo?.cover;
   const cachedColor = colorCacheKey ? (colorCache.get(colorCacheKey) ?? null) : null;

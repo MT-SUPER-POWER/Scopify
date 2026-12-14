@@ -29,6 +29,7 @@ export function useRadioTracklistColumnLayout(visibility: RadioTracklistColumnVi
   const { showPlayCountColumn, showUpdatedAtColumn } = visibility;
   const containerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<RadioTracklistColumnResizeDragState | null>(null);
+  const cleanupListenersRef = useRef<(() => void) | null>(null);
   const bodyStyleRef = useRef({ cursor: "", userSelect: "" });
   const visibleColumns = useMemo(
     () => getRadioTracklistVisibleColumns({ showPlayCountColumn, showUpdatedAtColumn }),
@@ -85,21 +86,17 @@ export function useRadioTracklistColumnLayout(visibility: RadioTracklistColumnVi
     );
   }, []);
 
-  const stopResize = useCallback(
-    (event?: PointerEvent) => {
-      const drag = dragRef.current;
-      if (event && drag && event.pointerId !== drag.pointerId) return;
+  const stopResize = useCallback((event?: PointerEvent) => {
+    const drag = dragRef.current;
+    if (event && drag && event.pointerId !== drag.pointerId) return;
 
-      dragRef.current = null;
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerup", stopResize);
-      window.removeEventListener("pointercancel", stopResize);
-      document.body.style.cursor = bodyStyleRef.current.cursor;
-      document.body.style.userSelect = bodyStyleRef.current.userSelect;
-      setActiveDivider(null);
-    },
-    [handlePointerMove],
-  );
+    dragRef.current = null;
+    cleanupListenersRef.current?.();
+    cleanupListenersRef.current = null;
+    document.body.style.cursor = bodyStyleRef.current.cursor;
+    document.body.style.userSelect = bodyStyleRef.current.userSelect;
+    setActiveDivider(null);
+  }, []);
 
   useEffect(() => () => stopResize(), [stopResize]);
 
@@ -130,6 +127,11 @@ export function useRadioTracklistColumnLayout(visibility: RadioTracklistColumnVi
       window.addEventListener("pointermove", handlePointerMove, { passive: false });
       window.addEventListener("pointerup", stopResize);
       window.addEventListener("pointercancel", stopResize);
+      cleanupListenersRef.current = () => {
+        window.removeEventListener("pointermove", handlePointerMove);
+        window.removeEventListener("pointerup", stopResize);
+        window.removeEventListener("pointercancel", stopResize);
+      };
     },
     [handlePointerMove, resizePairs, stopResize, widths],
   );

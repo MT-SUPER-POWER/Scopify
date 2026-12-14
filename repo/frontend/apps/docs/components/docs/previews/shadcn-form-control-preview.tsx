@@ -13,7 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from "@scopify/ui/shadcn/components/togg
 import type { ShadcnPreviewProps } from "@/types/component-docs";
 
 export function ShadcnFormControlPreview({ name }: ShadcnPreviewProps) {
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>(() => new Date());
   const [sliderValue, setSliderValue] = useState([42]);
 
   switch (name) {

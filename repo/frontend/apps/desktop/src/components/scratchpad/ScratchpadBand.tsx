@@ -42,14 +42,18 @@ const Decos: React.FC<{
   decos: readonly ScratchpadDeco[];
   covers: readonly string[];
 }> = ({ shape, decos, covers }) => {
+  const items: Array<{ item: ScratchpadDeco; cover: string | undefined }> = [];
   let coverIndex = 0;
+  for (const item of decos) {
+    const cover =
+      item.style === "image" && covers.length > 0
+        ? covers[coverIndex++ % covers.length]
+        : undefined;
+    items.push({ item, cover });
+  }
   return (
     <>
-      {decos.map((item, key) => {
-        const cover =
-          item.style === "image" && covers.length > 0
-            ? covers[coverIndex++ % covers.length]
-            : undefined;
+      {items.map(({ item, cover }, key) => {
         if (cover) {
           return (
             <span

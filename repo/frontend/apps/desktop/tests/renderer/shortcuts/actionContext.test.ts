@@ -111,16 +111,30 @@ mock.module("@/lib/shortcuts/developerTools", () => ({ toggleApplicationDevelope
 
 const { useShortcutActionContext } = await import("@/hooks/shortcuts/useShortcutActionContext");
 const { useShortcutCommands } = await import("@/hooks/shortcuts/useShortcutCommands");
-let context: ShortcutActionContext;
-let execute: (id: ShortcutCommandId) => void;
-function Harness() {
-  context = useShortcutActionContext({ navigateTo: navigate, focusPlaylistSearch: focusSearch });
-  execute = useShortcutCommands({ navigateTo: navigate, focusPlaylistSearch: focusSearch });
+
+function Harness({
+  onRender,
+}: {
+  onRender: (context: ShortcutActionContext, execute: (id: ShortcutCommandId) => void) => void;
+}) {
+  onRender(
+    useShortcutActionContext({ navigateTo: navigate, focusPlaylistSearch: focusSearch }),
+    useShortcutCommands({ navigateTo: navigate, focusPlaylistSearch: focusSearch }),
+  );
   return null;
 }
 
 test("action context reads live state and preserves command behavior", () => {
-  renderToString(createElement(Harness));
+  let context!: ShortcutActionContext;
+  let execute!: (id: ShortcutCommandId) => void;
+  renderToString(
+    createElement(Harness, {
+      onRender: (nextContext, nextExecute) => {
+        context = nextContext;
+        execute = nextExecute;
+      },
+    }),
+  );
   execute("increase-volume");
   expect(commands.setVolume).toHaveBeenLastCalledWith(100);
   playback = { ...playback, volume: 2 };

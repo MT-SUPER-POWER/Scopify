@@ -135,7 +135,7 @@ export function useSearchData(keywords: string, activeCategory: Category) {
         : loadSongs
           ? (songQuery.data?.pages.flatMap((page) => page.items) ?? [])
           : [],
-    [loadSongs, overview?.songs, songQuery.data?.pages, usesOverview],
+    [loadSongs, overview?.songs, songQuery.data, usesOverview],
   );
   const lyrics = useMemo(
     () =>
@@ -144,7 +144,7 @@ export function useSearchData(keywords: string, activeCategory: Category) {
             .map((resource) => mapLyricSearchResource(resource, unknownAlbumName, unknownSongName))
             .filter((item): item is LyricSearchItem => item !== null)
         : [],
-    [loadLyrics, lyricQuery.data?.pages, unknownAlbumName, unknownSongName],
+    [loadLyrics, lyricQuery.data, unknownAlbumName, unknownSongName],
   );
   const albums = useMemo(
     () =>
@@ -153,7 +153,7 @@ export function useSearchData(keywords: string, activeCategory: Category) {
         : loadAlbums
           ? (albumQuery.data?.pages.flatMap((page) => page.items) ?? [])
           : [],
-    [albumQuery.data?.pages, loadAlbums, overview?.albums, usesOverview],
+    [albumQuery.data, loadAlbums, overview?.albums, usesOverview],
   );
   const playlists = useMemo(
     () =>
@@ -162,7 +162,7 @@ export function useSearchData(keywords: string, activeCategory: Category) {
         : loadPlaylists
           ? (playlistQuery.data?.pages.flatMap((page) => page.items) ?? [])
           : [],
-    [loadPlaylists, overview?.playlists, playlistQuery.data?.pages, usesOverview],
+    [loadPlaylists, overview?.playlists, playlistQuery.data, usesOverview],
   );
   const artists = useMemo(
     () =>
@@ -171,7 +171,7 @@ export function useSearchData(keywords: string, activeCategory: Category) {
         : loadArtists
           ? (artistQuery.data?.pages.flatMap((page) => page.items) ?? [])
           : [],
-    [artistQuery.data?.pages, loadArtists, overview?.artists, usesOverview],
+    [artistQuery.data, loadArtists, overview?.artists, usesOverview],
   );
   const podcasts = useMemo(
     () =>
@@ -182,13 +182,7 @@ export function useSearchData(keywords: string, activeCategory: Category) {
               .map((voiceList) => mapVoiceListSearchItem(voiceList, unknownPodcastName))
               .filter((podcast): podcast is Podcast => podcast !== null)
           : [],
-    [
-      loadPodcasts,
-      overviewMedia.podcasts,
-      unknownPodcastName,
-      usesOverview,
-      voiceListQuery.data?.pages,
-    ],
+    [loadPodcasts, overviewMedia.podcasts, unknownPodcastName, usesOverview, voiceListQuery.data],
   );
   const voices = useMemo(
     () =>
@@ -209,12 +203,12 @@ export function useSearchData(keywords: string, activeCategory: Category) {
       unknownPodcastName,
       unknownSongName,
       usesOverview,
-      voiceSearchQuery.data?.pages,
+      voiceSearchQuery.data,
     ],
   );
   const mvs = useMemo(
     () => (loadMvs ? (mvQuery.data?.pages.flatMap((page) => page.result?.mvs ?? []) ?? []) : []),
-    [loadMvs, mvQuery.data?.pages],
+    [loadMvs, mvQuery.data],
   );
   const bestMatch = usesOverview ? (overview?.bestMatch ?? null) : (directHit.data ?? null);
   const loading = usesOverview

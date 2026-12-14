@@ -2,27 +2,26 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Suspense as RouteSuspense } from "react";
 import RouteLoading from "./-loading";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import type { LoginHydrationGateProps } from "@/types/auth/login";
 import { LoginForm } from "./-components/LoginForm";
 import LoginSkeletonLoading from "./-components/LoginSkeletonLoading";
 
 let hydrationReady = false;
-let hydrationPromise: Promise<void> | null = null;
 
 function HydrationGate({ children }: LoginHydrationGateProps) {
-  if (!hydrationReady && typeof window !== "undefined") {
-    if (!hydrationPromise) {
-      hydrationPromise = new Promise((resolve) => {
-        requestAnimationFrame(() => {
-          hydrationReady = true;
-          resolve();
-        });
-      });
-    }
-    throw hydrationPromise;
-  }
+  const [ready, setReady] = useState(() => hydrationReady || typeof window === "undefined");
 
+  useEffect(() => {
+    if (ready) return;
+    const frame = requestAnimationFrame(() => {
+      hydrationReady = true;
+      setReady(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [ready]);
+
+  if (!ready) return <LoginSkeletonLoading />;
   return <>{children}</>;
 }
 

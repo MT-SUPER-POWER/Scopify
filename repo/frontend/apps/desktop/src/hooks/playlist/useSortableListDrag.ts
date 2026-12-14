@@ -63,16 +63,23 @@ export function useSortableListDrag({
   const activeRef = useRef<UniqueIdentifier | null>(null);
   const pointerRef = useRef<TrackDragPoint | null>(null);
   const tracksDragging = useAppDragStore((state) => state.isDragging);
+  const clear = useCallback(() => {
+    activeRef.current = null;
+    targetRef.current = null;
+    pointerRef.current = null;
+    setActiveId(null);
+    setInsertion(null);
+    useAppDragStore.getState().endDrag();
+  }, []);
   useEffect(() => {
     if (activeId === null || !tracksDragging) return;
     document.body.dataset.trackDragging = "true";
-    const cancel = () => clear();
-    window.addEventListener("blur", cancel);
+    window.addEventListener("blur", clear);
     return () => {
       delete document.body.dataset.trackDragging;
-      window.removeEventListener("blur", cancel);
+      window.removeEventListener("blur", clear);
     };
-  }, [activeId, tracksDragging]);
+  }, [activeId, clear, tracksDragging]);
   const sensors = useSensors(
     // Moving while holding the mouse must not permanently cancel the pending drag.
     // Touch keeps a movement tolerance so swiping can still scroll the list.
@@ -102,14 +109,6 @@ export function useSortableListDrag({
       if (activeRef.current !== null) useAppDragStore.getState().endDrag();
     };
   }, []);
-  const clear = () => {
-    activeRef.current = null;
-    targetRef.current = null;
-    pointerRef.current = null;
-    setActiveId(null);
-    setInsertion(null);
-    useAppDragStore.getState().endDrag();
-  };
   const onDragStart = ({ active, activatorEvent }: DragStartEvent) => {
     if (disabled) return;
     snapshot.current = [...ids];

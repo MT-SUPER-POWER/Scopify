@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
@@ -27,9 +27,12 @@ export function NotificationRow({
   const sourceLabel =
     item.social?.action || (titleDivider < 0 ? null : item.title.slice(titleDivider + 3));
   const date = new Date(item.occurredAt);
-  const yesterday = new Date();
-  yesterday.setHours(0, 0, 0, 0);
-  yesterday.setDate(yesterday.getDate() - 1);
+  const [yesterday] = useState(() => {
+    const value = new Date();
+    value.setHours(0, 0, 0, 0);
+    value.setDate(value.getDate() - 1);
+    return value;
+  });
   const time =
     date >= yesterday
       ? date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })

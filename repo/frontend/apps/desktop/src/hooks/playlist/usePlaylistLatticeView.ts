@@ -12,12 +12,13 @@ export function usePlaylistLatticeView() {
     () => useLatticePreferences.getState().viewMode,
   );
   useLayoutEffect(() => {
-    if (!container) return;
-    container.dataset.latticeActive = "true";
+    const host = contentRef.current?.closest<HTMLElement>("[data-dashboard-main]");
+    if (!container || !host) return;
+    host.dataset.latticeActive = "true";
     const { setActive } = useLatticeView.getState();
     setActive(true);
     return () => {
-      delete container.dataset.latticeActive;
+      delete host.dataset.latticeActive;
       setActive(false);
     };
   }, [container]);

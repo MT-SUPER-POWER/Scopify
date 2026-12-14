@@ -35,9 +35,9 @@ export function UpdatePlaylistDialog({
   useEffect(() => {
     if (!open || !primaryScrollSurface) return;
     const prevOverflow = primaryScrollSurface.style.overflow;
-    primaryScrollSurface.style.overflow = "hidden";
+    primaryScrollSurface.style.setProperty("overflow", "hidden");
     return () => {
-      primaryScrollSurface.style.overflow = prevOverflow;
+      primaryScrollSurface.style.setProperty("overflow", prevOverflow);
     };
   }, [open, primaryScrollSurface]);
 

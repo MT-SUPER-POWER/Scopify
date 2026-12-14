@@ -16,9 +16,10 @@ export function ListeningReportIsometricHeatmap({
   const dayUnit = (count: number) =>
     count === 1 ? t("library.listeningReport.unit.day") : t("library.listeningReport.unit.days");
   const [hoveredDay, setHoveredDay] = useState<MonthHeatmapDay | null>(null);
+  const [fallbackDate] = useState(() => new Date());
 
-  const year = reportYear ?? new Date().getFullYear();
-  const month = reportMonth ?? new Date().getMonth() + 1;
+  const year = reportYear ?? fallbackDate.getFullYear();
+  const month = reportMonth ?? fallbackDate.getMonth() + 1;
   const heatmap = useMemo(
     () => getMonthHeatmapGrid(year, month, dailyActivity, activeDays),
     [activeDays, dailyActivity, month, year],

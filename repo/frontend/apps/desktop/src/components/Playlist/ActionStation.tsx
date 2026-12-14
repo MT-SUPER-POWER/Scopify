@@ -153,7 +153,7 @@ export default function PlaylistActions(props: PlaylistActionsProps) {
     () => new Set(history.data?.dates ?? []),
     [history.data?.dates],
   );
-  const today = useMemo(() => new Date(), []);
+  const [today] = useState(() => new Date());
   const todayKey = formatDateKey(today);
   const selectedCalendarDate = dailyDate ? parseDateKey(dailyDate) : today;
   const calendarLocale = locale === "zh-CN" ? zhCN : locale === "zh-TW" ? zhTW : enUS;

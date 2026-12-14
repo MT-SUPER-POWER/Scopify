@@ -140,7 +140,12 @@ function SegmentationLineEditor({
     setDraft(ends.map((end, index) => text.slice(ends[index - 1] ?? 0, end)));
   }
 
+  const graphemes: Array<{ character: string; cut: number }> = [];
   let characterOffset = 0;
+  for (const character of splitLyricGraphemes(text)) {
+    characterOffset += character.length;
+    graphemes.push({ character, cut: characterOffset });
+  }
   const hasChanges =
     draft.length !== initial.length || draft.some((piece, index) => piece !== initial[index]);
   return (
@@ -149,9 +154,7 @@ function SegmentationLineEditor({
         {t("lyrics.segmentation.hint")}
       </p>
       <div className="flex flex-wrap items-center rounded-lg bg-[var(--st-fill)] px-2 py-1">
-        {splitLyricGraphemes(text).map((character, index) => {
-          characterOffset += character.length;
-          const cut = characterOffset;
+        {graphemes.map(({ character, cut }, index) => {
           const active = cuts.has(cut);
           return (
             <Fragment key={cut}>

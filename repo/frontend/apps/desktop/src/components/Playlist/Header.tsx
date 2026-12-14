@@ -1,5 +1,5 @@
 import Image from "@/components/shared/AppImage";
-import React from "react";
+import React, { useState } from "react";
 
 import { HeaderDescription } from "@/components/shared/HeaderDescription";
 import { ResponsiveHeaderTitle } from "@/components/shared/ResponsiveHeaderTitle";
@@ -7,8 +7,9 @@ import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import type { PlaylistInfo } from "@/types/playlist/model";
 
 const DailyCalendarCover = ({ dailyDate }: { dailyDate?: string }) => {
-  const requestedDate = dailyDate ? new Date(`${dailyDate}T00:00:00`) : new Date();
-  const displayDate = Number.isNaN(requestedDate.getTime()) ? new Date() : requestedDate;
+  const [fallbackDate] = useState(() => new Date());
+  const requestedDate = dailyDate ? new Date(`${dailyDate}T00:00:00`) : fallbackDate;
+  const displayDate = Number.isNaN(requestedDate.getTime()) ? fallbackDate : requestedDate;
   const days = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
   const dayOfWeek = days[displayDate.getDay()];
   const dateNum = displayDate.getDate();

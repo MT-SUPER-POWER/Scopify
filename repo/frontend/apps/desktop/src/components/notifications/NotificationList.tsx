@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BellRing } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useI18nStore } from "@/store/module/i18n";
@@ -32,8 +33,11 @@ export function NotificationList({
 >) {
   const { t } = useTranslation(),
     locale = useI18nStore((state) => state.locale);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const [today] = useState(() => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    return date;
+  });
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
   const groups = [

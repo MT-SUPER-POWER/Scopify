@@ -27,14 +27,20 @@ export function RankPeriodPicker({ range, date, onChange }: RankPeriodPickerProp
   const { t } = useTranslation();
   const locale = useI18nStore((state) => state.locale);
   const [open, setOpen] = useState(false);
-  const today = new Date();
+  const [today, setToday] = useState(() => new Date());
   const calendarLocale = locale === "zh-CN" ? zhCN : locale === "zh-TW" ? zhTW : enUS;
   const label = date
     ? `${t(`library.rank.range.${range}`)} · ${formatRankDateKey(date)}`
     : t(`library.rank.current.${range}`);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (nextOpen) setToday(new Date());
+        setOpen(nextOpen);
+      }}
+    >
       <PopoverTrigger asChild>
         <button
           type="button"

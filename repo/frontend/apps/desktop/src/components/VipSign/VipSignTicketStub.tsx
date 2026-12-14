@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Play } from "lucide-react";
 import Image from "@/components/shared/AppImage";
 import { useTranslation } from "react-i18next";
@@ -6,7 +7,8 @@ import type { VipSignTicketStubProps } from "@/types/vipSign/components";
 
 export function VipSignTicketStub({ todayRecord, onPlay, isPlaying }: VipSignTicketStubProps) {
   const { t } = useTranslation();
-  const date = new Date(todayRecord?.time ?? Date.now());
+  const [fallbackNow] = useState(() => Date.now());
+  const date = new Date(todayRecord?.time ?? fallbackNow);
   const song = todayRecord?.songInfo;
   return (
     <div className="relative z-1 flex flex-col items-center gap-2 px-[26px] pt-[30px] max-[650px]:px-3.5 max-[650px]:pt-[26px] max-[650px]:pb-2">
