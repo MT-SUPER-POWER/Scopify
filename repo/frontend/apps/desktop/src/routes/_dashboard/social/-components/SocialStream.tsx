@@ -53,9 +53,9 @@ export function SocialStream() {
 
   const handleSelectGroup = (gid: string | null) => {
     if (!gid || gid === "all") {
-      router.push("/social", { scroll: false });
+      router.push("/social");
     } else {
-      router.push(`/social?group=${gid}`, { scroll: false });
+      router.push(`/social?group=${gid}`);
     }
   };
 

@@ -93,7 +93,7 @@ export function MvListItem({
 
   if (href) {
     return (
-      <Link href={href} scroll={false} aria-current={isActive || undefined} className={ROW_CLASS}>
+      <Link href={href} aria-current={isActive || undefined} className={ROW_CLASS}>
         {content}
       </Link>
     );

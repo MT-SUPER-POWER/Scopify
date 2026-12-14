@@ -35,7 +35,7 @@ function SubtitleThemeEditor(props: SubtitleThemeEditorProps) {
   const params = useSearchParams();
   const editor = useSubtitleThemeEditor(props);
   const finish = (id: string | null) => {
-    if (id) router.replace(`${subtitleThemeEditorHref(id)}&saved=1`, { scroll: false });
+    if (id) router.replace(`${subtitleThemeEditorHref(id)}&saved=1`);
   };
   return (
     <ThemeEditorFrame

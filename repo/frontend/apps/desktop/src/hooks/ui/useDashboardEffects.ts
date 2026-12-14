@@ -37,7 +37,7 @@ export function useDashboardEffects() {
         path === DESKTOP_PLAYBACK_CONTROLLER_THEME_EDITOR_PATH
       )
         return;
-      router.push(path, { scroll: false });
+      router.push(path);
     });
   }, [router]);
 

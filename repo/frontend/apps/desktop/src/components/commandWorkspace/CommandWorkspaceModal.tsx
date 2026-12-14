@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { CommandWorkspaceCommand } from "@/components/commandWorkspace/CommandWorkspaceCommand";
 import { CommandWorkspaceDirectSearch } from "@/components/commandWorkspace/CommandWorkspaceDirectSearch";

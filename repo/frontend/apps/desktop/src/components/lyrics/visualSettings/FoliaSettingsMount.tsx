@@ -2,9 +2,8 @@ import dynamic from "@/lib/dynamic";
 import { useFoliaSettingsStore } from "@/store/module/foliaSettings";
 import { useLyricStageStore } from "@/store/module/lyrics";
 
-const FoliaSettingsHost = dynamic(
-  () => import("./FoliaSettingsHost").then((module) => module.FoliaSettingsHost),
-  { ssr: false },
+const FoliaSettingsHost = dynamic(() =>
+  import("./FoliaSettingsHost").then((module) => module.FoliaSettingsHost),
 );
 
 export function FoliaSettingsMount() {

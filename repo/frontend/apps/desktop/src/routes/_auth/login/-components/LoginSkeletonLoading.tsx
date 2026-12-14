@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 import { LoginBrand } from "./LoginBrand";
 
 // 提取骨架屏组件，保持代码整洁

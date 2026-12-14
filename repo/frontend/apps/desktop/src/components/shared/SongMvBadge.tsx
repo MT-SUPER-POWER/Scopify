@@ -11,7 +11,6 @@ export function SongMvBadge({ mvId, onNavigate }: SongMvBadgeProps) {
   return (
     <Link
       href={`/mv?id=${mvId}`}
-      scroll={false}
       title={t("mv.action.watch")}
       aria-label={t("mv.action.watch")}
       onNavigate={onNavigate}

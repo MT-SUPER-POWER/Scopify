@@ -63,12 +63,12 @@ export function SocialProfileHero({ user, isSelf, onEdit, onMessage }: SocialPro
               </span>
             )}
             <span>
-              <Link href={base + "&tab=following"} scroll={false}>
+              <Link href={base + "&tab=following"}>
                 {user.following.toLocaleString()} {t("social.following")}
               </Link>
             </span>
             <span>
-              <Link href={base + "&tab=followers"} scroll={false}>
+              <Link href={base + "&tab=followers"}>
                 {user.followers.toLocaleString()} {t("social.followers")}
               </Link>
             </span>

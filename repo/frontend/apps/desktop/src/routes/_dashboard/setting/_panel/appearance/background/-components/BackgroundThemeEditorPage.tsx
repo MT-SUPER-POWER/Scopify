@@ -30,10 +30,7 @@ function BackgroundThemeEditor(props: BackgroundThemeEditorProps) {
   const params = useSearchParams();
   const editor = useBackgroundThemeEditor(props);
   const finish = (id: string | null) => {
-    if (id)
-      router.replace(`${BACKGROUND_THEME_EDITOR_PATH}?id=${encodeURIComponent(id)}&saved=1`, {
-        scroll: false,
-      });
+    if (id) router.replace(`${BACKGROUND_THEME_EDITOR_PATH}?id=${encodeURIComponent(id)}&saved=1`);
   };
   return (
     <ThemeEditorFrame

@@ -12,7 +12,6 @@ export function NowPlayingCreditRow({ artist, role }: NowPlayingCreditRowProps) 
       <div className="min-w-0">
         <Link
           href={`/artist?id=${artist.id}`}
-          scroll={false}
           className="block truncate text-sm font-bold text-content hover:underline"
         >
           {artist.name}

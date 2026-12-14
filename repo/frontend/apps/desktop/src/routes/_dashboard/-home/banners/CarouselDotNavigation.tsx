@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "framer-motion";
 
 import { useCarouselSwipe } from "@/hooks/home/useCarouselSwipe";
 import type { CarouselDotNavigationProps } from "@/types/home/components";

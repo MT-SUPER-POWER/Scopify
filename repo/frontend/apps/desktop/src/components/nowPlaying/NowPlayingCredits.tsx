@@ -38,7 +38,6 @@ export function NowPlayingCredits({ song }: NowPlayingSectionProps) {
       {hasAlbum && (
         <Link
           href={`/album?id=${song.al.id}`}
-          scroll={false}
           className="group mx-2 mt-3 flex items-center gap-3 rounded-md p-2 transition-colors hover:bg-content/5"
         >
           <span className="relative size-10 shrink-0 overflow-hidden rounded bg-surface-elevated">

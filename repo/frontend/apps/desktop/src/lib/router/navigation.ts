@@ -27,8 +27,8 @@ export function useSearchParams(): URLSearchParams {
 }
 
 export interface AppRouter {
-  push: (href: string, options?: { scroll?: boolean }) => void;
-  replace: (href: string, options?: { scroll?: boolean }) => void;
+  push: (href: string) => void;
+  replace: (href: string) => void;
   back: () => void;
   forward: () => void;
 }

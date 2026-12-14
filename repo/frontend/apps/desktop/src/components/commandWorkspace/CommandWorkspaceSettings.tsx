@@ -25,7 +25,7 @@ export function CommandWorkspaceSettings({
   const commands = useShortcutRegistry().commands;
   const navigate = useCallback(
     (path: string) => {
-      router.push(path, { scroll: false });
+      router.push(path);
     },
     [router],
   );

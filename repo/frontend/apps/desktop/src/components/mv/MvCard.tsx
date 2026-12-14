@@ -68,7 +68,6 @@ export function MvCard({ mv }: MvCardProps) {
     >
       <Link
         href={href}
-        scroll={false}
         className="relative block aspect-video w-full overflow-hidden rounded-xl bg-surface-sunken"
       >
         {cover && (
@@ -98,7 +97,7 @@ export function MvCard({ mv }: MvCardProps) {
 
       <div className="mt-3 flex min-w-0 gap-3">
         {artistHref ? (
-          <Link href={artistHref} scroll={false} aria-label={artistNames} className="h-fit">
+          <Link href={artistHref} aria-label={artistNames} className="h-fit">
             <MvArtistAvatar artistId={artistId} name={artistNames} className="size-9" />
           </Link>
         ) : (
@@ -108,7 +107,6 @@ export function MvCard({ mv }: MvCardProps) {
         <div className="min-w-0 flex-1 pr-6">
           <Link
             href={href}
-            scroll={false}
             title={mv.name}
             className="line-clamp-2 text-base leading-[22px] font-medium text-content"
           >
@@ -118,7 +116,6 @@ export function MvCard({ mv }: MvCardProps) {
             {artistHref ? (
               <Link
                 href={artistHref}
-                scroll={false}
                 title={artistNames}
                 className="block truncate transition-colors hover:text-content"
               >

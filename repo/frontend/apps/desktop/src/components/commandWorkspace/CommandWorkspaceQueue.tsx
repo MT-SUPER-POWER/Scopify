@@ -89,7 +89,7 @@ export function CommandWorkspaceQueue({ onClose }: CommandWorkspaceQueueProps) {
     clearDragState();
   };
   const navigate = (path: string) => {
-    router.push(path, { scroll: false });
+    router.push(path);
     onClose?.();
   };
 

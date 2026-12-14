@@ -90,7 +90,6 @@ export function LibraryNavigation({ isCollapsed, headerAction }: LibraryNavigati
               <Link
                 key={item.href}
                 href={item.href}
-                scroll={false}
                 data-track-drop-blocked
                 title={label}
                 aria-label={label}

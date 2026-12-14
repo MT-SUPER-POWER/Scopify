@@ -100,7 +100,6 @@ export function NowPlayingHero({ song }: NowPlayingSectionProps) {
                 {index > 0 && ", "}
                 <Link
                   href={`/artist?id=${artist.id}`}
-                  scroll={false}
                   className="hover:text-content hover:underline"
                 >
                   {artist.name}
@@ -122,7 +121,6 @@ export function NowPlayingHero({ song }: NowPlayingSectionProps) {
         )}
         <Link
           href={`/comment?songId=${song.id}`}
-          scroll={false}
           aria-label={t("contextMenu.comments")}
           title={t("contextMenu.comments")}
           className={cn(ACTION_BTN, "text-content-muted hover:text-content")}

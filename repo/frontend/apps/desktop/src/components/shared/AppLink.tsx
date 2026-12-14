@@ -4,15 +4,12 @@ import { isInternalHref, useRouter } from "@/lib/router/navigation";
 export interface AppLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> {
   href: string;
   replace?: boolean;
-  /** 兼容旧的 Next.js 写法，路由器不再按链接预取，也不在跳转时重置滚动。 */
-  scroll?: boolean;
-  prefetch?: boolean;
   onNavigate?: () => void;
 }
 
 /** 站内链接：普通点击走路由器，修饰键、外链与新窗口保持浏览器默认行为。 */
 const AppLink = forwardRef<HTMLAnchorElement, AppLinkProps>(function AppLink(
-  { href, replace, scroll: _scroll, prefetch: _prefetch, onNavigate, onClick, target, ...rest },
+  { href, replace, onNavigate, onClick, target, ...rest },
   ref,
 ) {
   const router = useRouter();

@@ -71,13 +71,7 @@ function TrackIndexCell({
       {/* 播放中：频谱动画 */}
       {isActive && isPlaying && (
         <div className="flex h-3 shrink-0 items-end gap-0.5 group-hover:hidden">
-          <Image
-            src={SPOTIFYANIME}
-            alt={t("common.status.playing")}
-            width={14}
-            height={14}
-            unoptimized
-          />
+          <Image src={SPOTIFYANIME} alt={t("common.status.playing")} width={14} height={14} />
         </div>
       )}
 

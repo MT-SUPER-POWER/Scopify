@@ -1,6 +1,6 @@
 import Image from "@/components/shared/AppImage";
 import Link from "@/components/shared/AppLink";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { MvChannel } from "@/components/mv/MvChannel";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
 import { resolveCoverUrl } from "@/lib/music/resolveCoverUrl";
@@ -80,7 +80,6 @@ export function TrackPreviewDetails({
         {song.album?.ref.id ? (
           <Link
             href={`/album?id=${song.album.ref.id}`}
-            scroll={false}
             onClick={onClose}
             className="w-fit truncate text-sm text-content/60 hover:text-content hover:underline"
           >

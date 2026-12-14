@@ -42,7 +42,7 @@ export function useShortcutActionContext(
   return useMemo<ShortcutActionContext>(() => {
     const navigateTo = (path: string) => {
       if (navigateToOverride) navigateToOverride(path);
-      else router.push(path, { scroll: false });
+      else router.push(path);
     };
     return {
       playback: {

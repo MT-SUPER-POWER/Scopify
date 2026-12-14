@@ -30,7 +30,6 @@ export function SocialEventActions({ event, detail, liking, onLike }: SocialEven
     <>
       <div className={socialActionsClass}>
         <Link
-          scroll={false}
           href={detail ? href + "#social-comments" : href}
           className={socialActionClass}
           aria-label={t("social.comments") + " " + event.comments}

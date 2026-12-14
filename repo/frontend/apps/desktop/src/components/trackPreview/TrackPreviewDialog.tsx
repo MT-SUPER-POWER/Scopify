@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TrackPreviewDetails } from "./TrackPreviewDetails";
 import { TrackPreviewControls } from "./TrackPreviewControls";

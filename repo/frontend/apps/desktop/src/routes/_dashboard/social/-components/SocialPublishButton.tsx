@@ -27,8 +27,7 @@ export function SocialPublishButton() {
   // 个人动态只会出现在「关注」流中；在其他视图发布后跳过去，让用户看到自己刚发的内容
   const handleDone = () => {
     setOpen(false);
-    if (params.get("view") !== "following")
-      router.push("/social?view=following", { scroll: false });
+    if (params.get("view") !== "following") router.push("/social?view=following");
   };
   return (
     <>

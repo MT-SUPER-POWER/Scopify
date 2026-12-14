@@ -32,7 +32,6 @@ export function NowPlayingArtistCard({
     <section className="overflow-hidden rounded-lg bg-surface-raised pb-4">
       <Link
         href={href}
-        scroll={false}
         className="group relative block aspect-[4/3] overflow-hidden bg-surface-elevated"
       >
         {imageUrl ? (
@@ -59,7 +58,6 @@ export function NowPlayingArtistCard({
         <div className="min-w-0">
           <Link
             href={href}
-            scroll={false}
             className="block truncate text-base font-bold text-content hover:underline"
           >
             {artist?.name ?? credited.name}

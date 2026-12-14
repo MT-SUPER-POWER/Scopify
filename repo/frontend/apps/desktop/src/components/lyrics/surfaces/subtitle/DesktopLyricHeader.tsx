@@ -59,7 +59,6 @@ export function DesktopLyricHeader({ hovered, locked }: DesktopLyricHeaderProps)
           width={28}
           height={28}
           loading="eager"
-          unoptimized
           draggable={false}
           className="size-7 shrink-0 drop-shadow-[0_1px_2px_rgb(0_0_0/60%)]"
         />

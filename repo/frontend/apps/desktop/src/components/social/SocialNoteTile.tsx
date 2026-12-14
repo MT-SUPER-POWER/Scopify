@@ -42,7 +42,7 @@ export function SocialNoteTile({ event, source }: SocialNoteTileProps) {
   return (
     <article className="group/tile min-w-0">
       {picture ? (
-        <Link href={href} scroll={false} className={tileMediaClass}>
+        <Link href={href} className={tileMediaClass}>
           <img
             src={picture}
             alt=""
@@ -58,7 +58,7 @@ export function SocialNoteTile({ event, source }: SocialNoteTileProps) {
           )}
         </Link>
       ) : resource?.cover ? (
-        <Link href={href} scroll={false} className={tileMediaClass} data-square="true">
+        <Link href={href} className={tileMediaClass} data-square="true">
           <img
             src={resource.cover}
             alt=""
@@ -71,7 +71,6 @@ export function SocialNoteTile({ event, source }: SocialNoteTileProps) {
         // 没有图片的动态：以文字本身做封面
         <Link
           href={href}
-          scroll={false}
           className="flex min-h-[150px] items-end rounded-[14px] bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] p-[18px] transition-[background-color] duration-200 ease-[ease] hover:bg-[color-mix(in_srgb,var(--primary)_16%,var(--card))]"
         >
           <p className="leading-1.7 line-clamp-7 text-[15px] font-semibold wrap-anywhere whitespace-pre-line">
@@ -84,7 +83,6 @@ export function SocialNoteTile({ event, source }: SocialNoteTileProps) {
         {(picture || resource?.cover) && caption && (
           <Link
             href={href}
-            scroll={false}
             className="leading-1.55 line-clamp-2 text-[14px] font-semibold wrap-anywhere text-foreground"
           >
             <SocialInlineText text={caption} />
@@ -99,7 +97,7 @@ export function SocialNoteTile({ event, source }: SocialNoteTileProps) {
           <span data-slot="social-tile-author" className={tileAuthorClass}>
             <SocialAuthor user={event.user} />
             {source ? (
-              <Link href={source.href} scroll={false} title={source.name}>
+              <Link href={source.href} title={source.name}>
                 {source.name}
               </Link>
             ) : (

@@ -30,7 +30,7 @@ function ProfileLink({
 }) {
   if (!href) return <span className={className}>{children}</span>;
   return (
-    <Link href={href} scroll={false} className={className}>
+    <Link href={href} className={className}>
       {children}
     </Link>
   );

@@ -34,11 +34,7 @@ export function ProfilePlaylistShelves({ uid }: ProfilePlaylistShelvesProps) {
         <section key={shelf.key} className={profileSectionClass}>
           <div className={profileSectionTitleClass}>
             <h2>{shelf.title}</h2>
-            <Link
-              href={profileHref(uid) + "&tab=playlists"}
-              scroll={false}
-              className={socialTextButtonClass}
-            >
+            <Link href={profileHref(uid) + "&tab=playlists"} className={socialTextButtonClass}>
               {t("social.all")}
             </Link>
           </div>

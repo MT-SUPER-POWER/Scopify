@@ -47,7 +47,6 @@ export function SocialProfileBody({ user, tab, isSelf }: SocialProfileBodyProps)
           <Link
             key={item}
             href={profileHref(user.id) + "&tab=" + item}
-            scroll={false}
             className={socialUnderlineTabClass}
             data-active={tab === item}
             aria-current={tab === item ? "page" : undefined}

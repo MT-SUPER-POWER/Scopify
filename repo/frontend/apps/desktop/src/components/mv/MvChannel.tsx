@@ -14,13 +14,12 @@ export function MvChannel({ artist }: MvChannelProps) {
 
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <Link href={href} scroll={false} aria-label={artist.name}>
+      <Link href={href} aria-label={artist.name}>
         <MvArtistAvatar artistId={artist.id} name={artist.name} className="size-10" />
       </Link>
       <div className="min-w-0">
         <Link
           href={href}
-          scroll={false}
           className="block truncate text-base font-bold text-content hover:underline"
         >
           {artist.name}

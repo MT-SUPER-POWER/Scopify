@@ -1,9 +1,8 @@
 import dynamic from "@/lib/dynamic";
 import { memo } from "react";
 
-const PaperTexture = dynamic(
-  () => import("@paper-design/shaders-react").then((module) => module.PaperTexture),
-  { ssr: false },
+const PaperTexture = dynamic(() =>
+  import("@paper-design/shaders-react").then((module) => module.PaperTexture),
 );
 
 const TICKET_PAPER_FRONT_COLOR = "\x23fcf5e6";

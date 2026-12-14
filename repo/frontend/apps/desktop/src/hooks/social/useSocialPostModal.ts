@@ -29,7 +29,7 @@ export function useSocialPostModal() {
     next.delete(POST_PARAM);
     next.delete(POST_UID_PARAM);
     const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    router.replace(query ? `${pathname}?${query}` : pathname);
   };
 
   return { target, hrefFor, close };

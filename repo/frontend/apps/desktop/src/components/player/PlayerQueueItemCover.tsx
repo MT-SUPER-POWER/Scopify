@@ -42,13 +42,7 @@ export function PlayerQueueItemCover({
         <div className="absolute inset-0 flex items-center justify-center">
           {isActive ? (
             isPlaying ? (
-              <Image
-                src={SPOTIFYANIME}
-                alt={t("common.status.playing")}
-                width={14}
-                height={14}
-                unoptimized
-              />
+              <Image src={SPOTIFYANIME} alt={t("common.status.playing")} width={14} height={14} />
             ) : (
               <Play className="size-4 fill-current text-brand" />
             )

@@ -62,7 +62,6 @@ export function SocialHeader({ view, groupId, groups }: SocialHeaderProps) {
     context = (
       <Link
         href="/social"
-        scroll={false}
         className={cn("inline-flex items-center gap-1.5 font-semibold", contextHoverClass)}
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
@@ -140,7 +139,6 @@ export function SocialHeader({ view, groupId, groups }: SocialHeaderProps) {
           >
             <Link
               href="/social?view=following"
-              scroll={false}
               className={streamTabClass}
               data-active={view === "friends"}
               aria-current={view === "friends" ? "page" : undefined}
@@ -149,7 +147,6 @@ export function SocialHeader({ view, groupId, groups }: SocialHeaderProps) {
             </Link>
             <Link
               href="/social"
-              scroll={false}
               className={streamTabClass}
               data-active={view === "hot"}
               aria-current={view === "hot" ? "page" : undefined}
@@ -172,7 +169,6 @@ export function SocialHeader({ view, groupId, groups }: SocialHeaderProps) {
             )}
             <Link
               href="/social?view=people"
-              scroll={false}
               className={cn(
                 socialIconButtonClass,
                 "data-[active=true]:bg-secondary data-[active=true]:text-foreground",

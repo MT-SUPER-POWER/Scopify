@@ -5,9 +5,8 @@ import { TrackContextMenu } from "@/components/shared/TrackContextMenu";
 import { toNeteaseSongDetail } from "@/lib/providers/netease/adapters/track";
 import type { PlayerTrackContextMenuProps } from "@/types/song/contextMenuComponents";
 
-const SimilarSongsDialog = dynamic(
-  () => import("@/components/song/SimilarSongsDialog").then((module) => module.SimilarSongsDialog),
-  { ssr: false },
+const SimilarSongsDialog = dynamic(() =>
+  import("@/components/song/SimilarSongsDialog").then((module) => module.SimilarSongsDialog),
 );
 
 /**

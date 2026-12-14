@@ -11,7 +11,7 @@ import {
 export function ProfilePlaylistTile({ item, caption }: ProfilePlaylistTileProps) {
   const { t } = useTranslation();
   return (
-    <Link href={"/playlist?id=" + item.id} scroll={false} className={profilePlaylistTileClass}>
+    <Link href={"/playlist?id=" + item.id} className={profilePlaylistTileClass}>
       <span className={profilePlaylistCoverClass}>
         {item.cover ? (
           <img src={item.cover} alt="" loading="lazy" referrerPolicy="no-referrer" />

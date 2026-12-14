@@ -1,7 +1,7 @@
 import type React from "react";
 
 import { Heart } from "lucide-react";
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";

@@ -34,7 +34,7 @@ export function SocialResourceCard({ resource, compact }: SocialResourceProps) {
       </span>
       <div className="min-w-0 flex-1">
         {href ? (
-          <Link href={href} scroll={false}>
+          <Link href={href}>
             <strong className={resourceTitleClass}>{resource.name}</strong>
           </Link>
         ) : (

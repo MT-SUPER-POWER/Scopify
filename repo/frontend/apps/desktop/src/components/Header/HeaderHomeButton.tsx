@@ -14,7 +14,6 @@ export function HeaderHomeButton() {
   return (
     <Link
       href="/"
-      scroll={false}
       aria-label={label}
       title={label}
       aria-current={isHome ? "page" : undefined}

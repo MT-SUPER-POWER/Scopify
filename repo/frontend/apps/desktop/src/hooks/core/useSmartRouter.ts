@@ -29,14 +29,14 @@ export function useSmartRouter() {
 
   const push = useCallback(
     (url: string, query?: QueryParams) => {
-      router.push(buildUrlWithQuery(url, query), { scroll: false });
+      router.push(buildUrlWithQuery(url, query));
     },
     [router],
   );
 
   const replace = useCallback(
     (url: string, query?: QueryParams) => {
-      router.replace(buildUrlWithQuery(url, query), { scroll: false });
+      router.replace(buildUrlWithQuery(url, query));
     },
     [router],
   );

@@ -43,7 +43,6 @@ export function SocialAvatar({ user, size, linked = true, className = "" }: Soci
   );
   return linked && user.id ? (
     <Link
-      scroll={false}
       href={profileHref(user.id)}
       className={classes}
       aria-label={user.name || t("social.unknownUser")}
@@ -57,7 +56,7 @@ export function SocialAvatar({ user, size, linked = true, className = "" }: Soci
 export function SocialAuthor({ user, className = "" }: SocialUserProps) {
   const { t } = useTranslation();
   return user.id ? (
-    <Link scroll={false} className={cn(socialAuthorClass, className)} href={profileHref(user.id)}>
+    <Link className={cn(socialAuthorClass, className)} href={profileHref(user.id)}>
       {user.name || t("social.unknownUser")}
     </Link>
   ) : (

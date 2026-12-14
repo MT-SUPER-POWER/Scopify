@@ -21,11 +21,11 @@ export function CommandWorkspacePlaybackTrack({ onClose }: CommandWorkspaceNowPl
   const albumId =
     canNavigate && currentSong.album?.ref.id !== "0" ? currentSong.album?.ref.id : null;
   const navigateToArtist = (artistId: string) => {
-    router.push(`/artist?id=${artistId}`, { scroll: false });
+    router.push(`/artist?id=${artistId}`);
     onClose?.();
   };
   const navigateToAlbum = (albumId: string) => {
-    router.push(`/album?id=${albumId}`, { scroll: false });
+    router.push(`/album?id=${albumId}`);
     onClose?.();
   };
   return (

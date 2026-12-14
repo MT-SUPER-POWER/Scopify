@@ -31,7 +31,6 @@ export function NowPlayingHotComments({
       action={
         <Link
           href={getCommentHref("song", track.id)}
-          scroll={false}
           className="shrink-0 text-xs font-bold text-content-muted transition-colors hover:text-content hover:underline"
         >
           {t("nowPlaying.allComments", {

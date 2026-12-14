@@ -7,9 +7,8 @@ import { SortableTrackRow } from "@/components/Playlist/SortableTrackRow";
 import { toNeteaseSongDetail } from "@/lib/providers/netease/adapters/track";
 import type { PlaylistTableSongRowProps } from "@/types/playlist/components";
 
-const SimilarSongsDialog = dynamic(
-  () => import("@/components/song/SimilarSongsDialog").then((module) => module.SimilarSongsDialog),
-  { ssr: false },
+const SimilarSongsDialog = dynamic(() =>
+  import("@/components/song/SimilarSongsDialog").then((module) => module.SimilarSongsDialog),
 );
 
 export const PlaylistTableSongRow = memo(function PlaylistTableSongRow({

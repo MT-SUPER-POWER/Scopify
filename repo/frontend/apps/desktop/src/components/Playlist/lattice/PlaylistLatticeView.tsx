@@ -11,15 +11,12 @@ import type { ComponentType } from "react";
 import { PlaylistViewSkeleton } from "./PlaylistViewSkeleton";
 
 const PlaylistLattice = dynamic(() => import("./PlaylistLattice"), {
-  ssr: false,
   loading: () => <PlaylistViewSkeleton mode="lattice" arm={false} />,
 });
 const PlaylistGrid = dynamic(() => import("../grid/PlaylistGrid"), {
-  ssr: false,
   loading: () => <PlaylistViewSkeleton mode="grid" arm={false} />,
 });
 const RadioWall = dynamic(() => import("./RadioWall"), {
-  ssr: false,
   loading: () => <PlaylistViewSkeleton mode="radio" arm={false} />,
 });
 

@@ -17,7 +17,6 @@ const Renderer = dynamic(loadRenderer, {
   loading: () => (
     <div data-desktop-playback-wallpaper-loading="true" className="absolute inset-0" />
   ),
-  ssr: false,
 });
 
 /** 桌面壁纸窗口：整个主界面被替换成只有壁纸渲染器的一层。 */

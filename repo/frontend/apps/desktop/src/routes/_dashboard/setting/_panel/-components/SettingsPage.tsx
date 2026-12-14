@@ -38,7 +38,7 @@ const SettingsPage = () => {
   const handleTabChange = (tab: string) => {
     const nextTab = tab as SettingsTabId;
     setActiveTab(nextTab);
-    router.replace(`${pathname}?tab=${nextTab}`, { scroll: false });
+    router.replace(`${pathname}?tab=${nextTab}`);
   };
 
   return (

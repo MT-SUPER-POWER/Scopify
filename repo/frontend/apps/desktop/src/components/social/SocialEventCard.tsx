@@ -45,7 +45,7 @@ export function SocialEventCard({ event, quoted = false, detail = false }: Socia
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1 pt-[5px]">
             <SocialAuthor user={event.user} />
             {event.time > 0 && (
-              <Link href={href} scroll={false} title={new Date(event.time).toLocaleString(locale)}>
+              <Link href={href} title={new Date(event.time).toLocaleString(locale)}>
                 <time dateTime={new Date(event.time).toISOString()}>
                   {formatSocialTime(event.time, locale)}
                 </time>
@@ -74,7 +74,7 @@ export function SocialEventCard({ event, quoted = false, detail = false }: Socia
               "mt-2 mb-1 leading-normal font-[650] wrap-anywhere",
             )}
           >
-            <Link href={href} scroll={false} className="hover:underline hover:underline-offset-4">
+            <Link href={href} className="hover:underline hover:underline-offset-4">
               <SocialInlineText text={event.title} />
             </Link>
           </h2>
@@ -105,7 +105,7 @@ export function SocialEventCard({ event, quoted = false, detail = false }: Socia
         {event.pictures.length > 0 && <SocialEventMedia event={event} />}
         {event.resource && <SocialResourceCard resource={event.resource} compact={quoted} />}
         {quoted ? (
-          <Link href={href} scroll={false} className={socialTextButtonClass}>
+          <Link href={href} className={socialTextButtonClass}>
             {t("social.viewOriginal")}
           </Link>
         ) : (

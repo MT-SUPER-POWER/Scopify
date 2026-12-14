@@ -78,7 +78,7 @@ export function createMainWindow(options: MainWindowOptions) {
       if (loadDesktopHostConfig().app.devTools) window.reload();
     }
   });
-  // 切换路由时 Next.js 先写入页面标题，渲染层随即改回「歌名 - 歌手」；
+  // 切换路由或渲染层更新文档标题时，标题可能在页面标题与「歌名 - 歌手」之间连续变化；
   // Electron 默认会把每次中间值都同步到原生标题栏，造成闪烁。这里合并短时间内的连续变更，
   // 只把最终标题写到窗口上。
   let titleSyncTimer: ReturnType<typeof setTimeout> | null = null;

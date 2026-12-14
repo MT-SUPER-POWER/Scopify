@@ -47,12 +47,8 @@ import { useQueueRadioWall } from "@/store/module/lattice";
 import { useScratchpadStore } from "@/store/module/scratchpad";
 import { useUiStore } from "@/store/module/ui";
 
-const PlaybackQueueWall = dynamic(() => import("@/components/Playlist/lattice/PlaybackQueueWall"), {
-  ssr: false,
-});
-const ScratchpadWorkspace = dynamic(() => import("@/components/scratchpad/ScratchpadWorkspace"), {
-  ssr: false,
-});
+const PlaybackQueueWall = dynamic(() => import("@/components/Playlist/lattice/PlaybackQueueWall"));
+const ScratchpadWorkspace = dynamic(() => import("@/components/scratchpad/ScratchpadWorkspace"));
 
 const RESIZE_HANDLE_CLASS = cn(
   "relative flex w-2 items-center justify-center bg-transparent transition-colors",

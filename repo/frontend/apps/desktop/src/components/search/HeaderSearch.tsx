@@ -1,6 +1,6 @@
 import type { MusicSearchSuggestion } from "@scopify/music-domain/search";
 import { Clock, Search, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCommandWorkspaceSearchFilterForCategory } from "@/lib/commandWorkspace/search";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
