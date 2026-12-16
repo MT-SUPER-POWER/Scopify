@@ -15,6 +15,7 @@ import {
 } from "@scopify/ui/shadcn/components/tooltip";
 import { musicResourceKey } from "@scopify/music-domain/identity";
 import { useTrackLikes } from "@/hooks/library/useLikedTracks";
+import { getMusicShareUrl } from "@/lib/music/shareUrl";
 import { trackMvRef } from "@/lib/player/trackMv";
 
 const ACTION_BTN =
@@ -68,29 +69,34 @@ export function TrackPreviewActions({
       label: t(isLiked ? "common.action.unlike" : "common.action.like"),
       onClick: () => likeMutation.mutate({ like: !isLiked, track: song.ref }),
     },
-    {
-      key: "link",
-      icon: <Link2 className="size-5" />,
-      label: t("mv.action.copyLink"),
-      onClick: async () => {
-        try {
-          await navigator.clipboard.writeText(`${window.location.origin}/mv?id=${mvRef?.id ?? ""}`);
-          toast.success(t("mv.toast.linkCopied"));
-        } catch {
-          toast.error(t("common.message.requestFailed", { message: "" }));
-        }
-      },
-    },
-    {
-      key: "mv",
-      icon: <MonitorPlay className="size-5" />,
-      label: t("trackPreview.openMv"),
-      onClick: () => {
-        onClose();
-        void smartRouter.push(`/mv?id=${mvRef?.id ?? ""}`);
-      },
-    },
   ];
+
+  if (mvRef) {
+    actions.push(
+      {
+        key: "link",
+        icon: <Link2 className="size-5" />,
+        label: t("mv.action.copyLink"),
+        onClick: async () => {
+          try {
+            await navigator.clipboard.writeText(getMusicShareUrl(mvRef));
+            toast.success(t("mv.toast.linkCopied"));
+          } catch {
+            toast.error(t("common.message.requestFailed", { message: "" }));
+          }
+        },
+      },
+      {
+        key: "mv",
+        icon: <MonitorPlay className="size-5" />,
+        label: t("trackPreview.openMv"),
+        onClick: () => {
+          onClose();
+          void smartRouter.push(`/mv?id=${encodeURIComponent(mvRef.id)}`);
+        },
+      },
+    );
+  }
 
   return (
     <TooltipProvider>

@@ -26,7 +26,7 @@ export function useArtistData(artistId: null | string) {
       avatar: detail.avatarUrl ?? "",
       bio: detail.description || t("artist.about.noBio"),
       headerImageUrl: detail.coverUrl ?? detail.avatarUrl ?? "",
-      id: detail.ref.id,
+      ref: detail.ref,
       isVerified: detail.verified,
       listeners: detail.followerCount,
       name: detail.name,

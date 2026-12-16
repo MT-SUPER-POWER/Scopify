@@ -14,6 +14,7 @@ import {
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
 import { getMvArtistNames, getMvCover } from "@/lib/music/mvCover";
+import { getMusicShareUrl } from "@/lib/music/shareUrl";
 import { cn, formatDuration, formatPlayCount } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -33,6 +34,7 @@ export function MvCard({ mv }: MvCardProps) {
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const cover = getMvCover(mv);
+  const mvRef = { provider: "netease", kind: "mv", id: String(mv.id) } as const;
   const href = `/mv?id=${mv.id}`;
   const artistId = mv.artists?.[0]?.id ?? mv.artistId;
   const artistNames = getMvArtistNames(mv);
@@ -49,7 +51,7 @@ export function MvCard({ mv }: MvCardProps) {
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}${href}`);
+      await navigator.clipboard.writeText(getMusicShareUrl(mvRef));
       toast.success(t("mv.toast.linkCopied"));
     } catch {
       toast.error(t("common.message.requestFailed", { message: "" }));
@@ -79,9 +81,7 @@ export function MvCard({ mv }: MvCardProps) {
             className="object-cover"
           />
         )}
-        {isPreviewing && (
-          <MvCardPreview mv={{ provider: "netease", kind: "mv", id: String(mv.id) }} />
-        )}
+        {isPreviewing && <MvCardPreview mv={mvRef} />}
         {mv.playCount && !isPreviewing ? (
           <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-black/60 px-1.5 py-px text-xs leading-[18px] font-medium text-white tabular-nums">
             <Play className="size-3 fill-current" />

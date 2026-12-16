@@ -17,7 +17,7 @@ export interface DiscographyAlbum {
 }
 
 export interface ArtistInfo {
-  id: string;
+  ref: MusicResourceRef<"artist">;
   name: string;
   isVerified: boolean;
   /** Followers (fans); null when the platform does not report them. */

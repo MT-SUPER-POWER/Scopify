@@ -4,6 +4,7 @@ import { Share2 } from "lucide-react";
 import { MvInteractions, MV_ACTION_BTN, MV_IDLE_BTN } from "./MvInteractions";
 import { MvChannel } from "@/components/mv/MvChannel";
 import { CapabilityGate } from "@/components/provider/CapabilityGate";
+import { getMusicShareUrl } from "@/lib/music/shareUrl";
 import { cn, formatPlayCount } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { useI18nStore } from "@/store/module/i18n";
@@ -26,7 +27,7 @@ export function MvInfo({ detail }: MvInfoProps) {
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/mv?id=${detail.ref.id}`);
+      await navigator.clipboard.writeText(getMusicShareUrl(detail.ref));
       toast.success(t("mv.toast.linkCopied"));
     } catch {
       toast.error(t("common.message.requestFailed", { message: "" }));

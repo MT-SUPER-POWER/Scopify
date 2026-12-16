@@ -51,7 +51,7 @@ function ArtistPage() {
 
       <div className="hero-content-transition mx-auto w-full max-w-7xl pb-24">
         <ActionBar
-          artistId={artist.id}
+          artistRef={artist.ref}
           isPlayingArtist={isPlayingArtist}
           disabled={popularTracks.length === 0}
           onPlayArtist={handlePlayArtist}
