@@ -5,6 +5,12 @@ packages:
 
 overrides:
   "cross-spawn@>=7.0.0 <7.1.2": "7.1.2"
+  "get-uri@6>basic-ftp": "6.2.6"
+  # node-gyp 12 expects a writable stream from tar.extract(), removed in tar 8.
+  "@electron/rebuild@4>node-gyp": "13.2.0"
+  "app-builder-lib@26>tar": "8.1.8"
+  "@yao-pkg/pkg@6>tar": "8.1.8"
+  "mocha@11>serialize-javascript": "7.1.5"
 
 # Dependencies allowed to run install scripts (replaces bun's trustedDependencies).
 allowBuilds:
