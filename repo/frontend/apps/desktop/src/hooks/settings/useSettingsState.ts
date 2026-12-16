@@ -409,10 +409,10 @@ export function useSettingsState() {
       setIsModalOpen(false);
       toast.success(translate(nextWebConfig.app.locale, "settings.saveSuccess"));
 
+      // Relaunching Electron cannot restart the parent electron-vite dev server.
       if (
-        savedDesktopConfig &&
         originalConfig?.desktop &&
-        checkRequiresRestart(savedDesktopConfig, originalConfig.desktop)
+        savedDesktopConfig.app.gpuAcceleration !== originalConfig.desktop.app.gpuAcceleration
       ) {
         runtime.app.relaunch();
       }

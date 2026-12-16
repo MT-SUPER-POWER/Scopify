@@ -10,7 +10,7 @@ backend:
     autoStart: true
     port: 3200
 frontend:
-  devPort: 3000
+  devPort: 5173
   host: 127.0.0.1
 logging:
   dir: ""

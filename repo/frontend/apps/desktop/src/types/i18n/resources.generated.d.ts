@@ -2740,7 +2740,7 @@ export default interface Resources {
     "confirm.cancel": "取消";
     "confirm.confirm": "确认";
     "confirm.subtitle.instant": "确认保存更改？所有设置会立即生效。";
-    "confirm.subtitle.restart": "标记为“需要重启”的设置会在重启应用后完全生效，其余设置会立即生效。";
+    "confirm.subtitle.restart": "标记为“需要重启”的设置会在相应程序重启后生效，其余设置会立即生效。";
     "confirm.title": "确认保存";
     "desktopLyrics.alwaysOnTop.label": "保持窗口置顶";
     "desktopLyrics.alwaysOnTop.sublabel": "使桌面歌词窗口始终悬浮在其他应用程序窗口上方。";
@@ -2777,10 +2777,10 @@ export default interface Resources {
     "discord.test.sublabel": "测试已保存的 Discord 设置是否能连接本机 Discord 桌面端。";
     "discord.test.testing": "检测中...";
     "discord.test.unknownError": "未知错误";
-    "frontendHost.label": "前端主机";
-    "frontendHost.sublabel": "桌面端本地开发时关联的 Web 前端 IP 或主机名。";
+    "frontendHost.label": "监听地址";
+    "frontendHost.sublabel": "Vite 监听的 IP 或主机名。保存后重新运行 pnpm run dev 生效。";
     "frontendPort.label": "开发端口";
-    "frontendPort.sublabel": "桌面端本地开发时关联的 Web 前端端口。";
+    "frontendPort.sublabel": "Vite 监听的端口。保存后重新运行 pnpm run dev 生效。";
     "gpu.label": "硬件加速";
     "gpu.sublabel": "当应用卡顿或 GPU 兼容性较差时，可以关闭。";
     "keepDays.label": "日志保留天数";
@@ -2900,7 +2900,7 @@ export default interface Resources {
     "section.application": "应用与显示";
     "section.desktopLyrics": "桌面歌词";
     "section.discord": "Discord";
-    "section.frontend": "前端服务";
+    "section.frontend": "渲染进程开发服务器";
     "section.generalCache": "通用设置";
     "section.logging": "日志与诊断";
     "section.mcp": "MCP 连接";
