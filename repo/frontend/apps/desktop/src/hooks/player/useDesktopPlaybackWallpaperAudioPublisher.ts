@@ -1,8 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
-import type { PlaybackProjection } from "@shared/contract";
-
-import { usePlaybackProjection } from "@/hooks/player/usePlaybackProjection";
+import { usePlaybackProjectionStore } from "@/hooks/player/usePlaybackProjection";
 import { createAudioFeaturePublisherConnection } from "@/lib/audioFeature/publisherConnection";
 import { AudioFeatureSourceSampler } from "@/lib/audioFeature/source";
 import { runtime } from "@/lib/runtime";
@@ -10,19 +8,13 @@ import { runtime } from "@/lib/runtime";
 const PUBLISHER_CONNECTION_ID = "main-renderer-audio-feature-publisher";
 const RECONNECT_DELAY_MS = 1_000;
 
-/**
- * The desktop Main Authority samples its own analyser at 30fps. Companion
- * window lifecycle cannot interrupt the desktop background's feature stream.
- */
+/** Only the remote spectrum stream depends on controller demand. Folia samples locally. */
 export function useDesktopPlaybackWallpaperAudioPublisher() {
-  const projection = usePlaybackProjection();
-  const projectionRef = useRef<PlaybackProjection>(projection);
-
-  projectionRef.current = projection;
+  const projection = usePlaybackProjectionStore();
 
   useEffect(() => {
     const sampler = new AudioFeatureSourceSampler({
-      getProjection: () => projectionRef.current,
+      projection,
       publish: (frame) => runtime.audioFeature.publish(frame),
     });
     const connection = createAudioFeaturePublisherConnection({
@@ -34,5 +26,5 @@ export function useDesktopPlaybackWallpaperAudioPublisher() {
 
     connection.start();
     return () => connection.dispose();
-  }, []);
+  }, [projection]);
 }

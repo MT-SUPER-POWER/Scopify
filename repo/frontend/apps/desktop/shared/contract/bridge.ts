@@ -1,4 +1,4 @@
-import type { AudioFeatureFrameV1, AudioFeatureTransportRole } from "./audioFeature";
+import type { AudioFeatureConnectionArgs, AudioFeatureFrameV1 } from "./audioFeature";
 import type {
   DesktopLyricCommand,
   DesktopLyricPreferences,
@@ -122,12 +122,7 @@ export interface DesktopBridge<TLyrics = unknown> {
   toggleTaskbarLyric(): Promise<boolean>;
   isDesktopPlaybackControllerOpen(): Promise<boolean>;
   toggleDesktopPlaybackController(): Promise<boolean>;
-  connectAudioFeatureTransport(
-    role: AudioFeatureTransportRole,
-    connectionId: string,
-    onFrame: (frame: AudioFeatureFrameV1) => void,
-    onClose: () => void,
-  ): Unsubscribe;
+  connectAudioFeatureTransport(...args: AudioFeatureConnectionArgs): Unsubscribe;
   connectPlaybackTransport(
     role: PlaybackTransportRole,
     connectionId: string,

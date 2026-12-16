@@ -1,4 +1,6 @@
 import { contextBridge, ipcRenderer } from "electron";
+import { isAudioFeatureDemand } from "@shared/contract/audioFeature";
+import type { ElectronRendererMessagePort } from "@/types/preload";
 import type {
   DesktopBridge,
   DesktopIconVisibilityState,
@@ -15,8 +17,8 @@ import type {
   TaskbarLyricCommand,
   TaskbarLyricPreferencesUpdate,
   AudioFeatureAck,
+  AudioFeatureConnectionArgs,
   AudioFeatureFrameV1,
-  AudioFeatureTransportRole,
   McpClientConfiguration,
   McpConnectionTestResult,
   McpStatus,
@@ -24,10 +26,6 @@ import type {
   PlaybackTransportRole,
   RendererLogEvent,
 } from "@shared/contract";
-
-type ElectronRendererMessagePort = MessagePort & {
-  onclose: ((event: Event) => void) | null;
-};
 
 /** 订阅主进程单向推送的频道，返回取消订阅函数。 */
 function subscribeChannel<T>(channel: string, callback: (value: T) => void) {
@@ -81,21 +79,22 @@ const electronAPI: DesktopBridge = {
   },
   getBackendStatus: () => ipcRenderer.invoke("backend:get-status"),
   getQqBackendStatus: () => ipcRenderer.invoke("qq-backend:get-status"),
-  connectAudioFeatureTransport: (
-    role: AudioFeatureTransportRole,
-    connectionId: string,
-    onFrame: (frame: AudioFeatureFrameV1) => void,
-    onClose: () => void,
-  ) => {
+  connectAudioFeatureTransport: (...args: AudioFeatureConnectionArgs) => {
+    const [role, connectionId, receive, onClose] = args;
     closeAudioFeatureTransportPort();
     const channel = new MessageChannel();
     const port = channel.port1 as ElectronRendererMessagePort;
     audioFeatureTransportPort = port;
     port.onmessage = (event) => {
-      if (role !== "subscriber") return;
+      if (audioFeatureTransportPort !== port) return;
+      if (role === "publisher") {
+        if (isAudioFeatureDemand(event.data)) receive(event.data.active);
+        return;
+      }
       const frame = event.data as AudioFeatureFrameV1;
+      if (frame?.type !== "audio-feature-frame") return;
       try {
-        onFrame(frame);
+        receive(frame);
       } finally {
         try {
           port.postMessage({

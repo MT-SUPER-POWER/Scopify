@@ -61,11 +61,12 @@ export function createAnalyserAudioFeatureSource({
 }
 
 /**
- * Fixed-rate publisher decoupled from DOM events and wallpaper presentation.
- * It samples the main renderer's analyser even while the window is hidden.
+ * Subscription demand owns the lifetime. Playback controls the timer, independent
+ * of whether the main renderer is visible or serving as the desktop wallpaper.
  */
 export class AudioFeatureSourceSampler {
   private interval: ReturnType<typeof setInterval> | null = null;
+  private unsubscribe: (() => void) | null = null;
   private readonly sampler: AudioFeatureSampler;
 
   constructor(private readonly options: AudioFeatureSourceSamplerOptions) {
@@ -76,28 +77,41 @@ export class AudioFeatureSourceSampler {
   }
 
   start(): void {
+    if (this.unsubscribe) return;
+    this.unsubscribe = this.options.projection.subscribe(this.syncPlayback);
+    this.syncPlayback();
+  }
+
+  private playingIdentity() {
+    const { connection, isPlaying, authorityId, sessionId } = this.options.projection.getSnapshot();
+    return connection === "connected" && isPlaying && authorityId && sessionId
+      ? { authorityId, sessionId }
+      : null;
+  }
+
+  private readonly syncPlayback = () => {
+    if (!this.playingIdentity()) {
+      this.pause();
+      return;
+    }
     if (this.interval !== null) return;
     const timer = this.options.timer ?? globalThis;
     this.interval = timer.setInterval(() => {
       this.sample();
     }, this.options.intervalMs ?? AUDIO_FEATURE_SAMPLE_INTERVAL_MS);
-  }
+    this.sample();
+  };
 
   sample(): boolean {
-    const projection = this.options.getProjection();
-    if (projection.connection !== "connected" || !projection.authorityId || !projection.sessionId) {
-      this.sampler.setIdentity(null);
-      return false;
-    }
+    if (this.interval === null) return false;
+    const identity = this.playingIdentity();
+    if (!identity) return false;
 
     const source = (this.options.getSource ?? getAudioFeatureSource)();
     const bands = source?.readBands();
     if (!bands) return false;
 
-    this.sampler.setIdentity({
-      authorityId: projection.authorityId,
-      sessionId: projection.sessionId,
-    });
+    this.sampler.setIdentity(identity);
     const published = this.sampler.publish({
       ...bands,
       spectrum: downsampleSpectrum(bands.spectrum, AUDIO_FEATURE_MAX_SPECTRUM_BINS),
@@ -109,17 +123,19 @@ export class AudioFeatureSourceSampler {
     return published;
   }
 
-  /** Clears the current stream when a transport closes before a reconnect. */
-  disconnect(): void {
-    this.sampler.stop();
-  }
-
-  stop(): void {
+  // A pause within the same session must not reset sequence numbers or invalidate pending ACKs.
+  private pause(): void {
     if (this.interval !== null) {
       (this.options.timer ?? globalThis).clearInterval(this.interval);
       this.interval = null;
     }
-    this.disconnect();
+  }
+
+  stop(): void {
+    this.unsubscribe?.();
+    this.unsubscribe = null;
+    this.pause();
+    this.sampler.stop();
   }
 }
 

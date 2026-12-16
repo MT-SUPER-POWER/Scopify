@@ -1,6 +1,7 @@
 import type { AudioFeatureFrameV1 } from "@shared/contract";
 
 import type { LyricAudioBands } from "@/types/lyrics/model";
+import type { PlaybackProjectionExternalStore } from "@/types/playback/transport";
 
 export interface AudioFeatureStreamIdentity {
   authorityId: string;
@@ -61,7 +62,7 @@ export interface AudioFeatureSourceSamplerTimer {
 }
 
 export interface AudioFeatureSourceSamplerOptions {
-  getProjection: () => import("@shared/contract").PlaybackProjection;
+  projection: Pick<PlaybackProjectionExternalStore, "getSnapshot" | "subscribe">;
   getSource?: () => AudioFeatureSource | null;
   intervalMs?: number;
   nowMs?: () => number;
@@ -77,7 +78,6 @@ export interface AudioFeaturePublisherTimer {
 
 /** The fixed-rate source sampler controlled by the transport lifecycle. */
 export interface AudioFeaturePublisherSampler {
-  disconnect(): void;
   start(): void;
   stop(): void;
 }
@@ -87,7 +87,7 @@ export interface AudioFeaturePublisherTransport {
   connect(
     role: "publisher",
     connectionId: string,
-    onFrame: (frame: AudioFeatureFrameV1) => void,
+    onDemand: (active: boolean) => void,
     onClose: () => void,
   ): () => void;
 }

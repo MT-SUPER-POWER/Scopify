@@ -26,8 +26,7 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
       getHostname: () => bridge.getHostname(),
     },
     audioFeature: {
-      connect: (role, connectionId, onFrame, onClose) =>
-        bridge.connectAudioFeatureTransport(role, connectionId, onFrame, onClose),
+      connect: (...args) => bridge.connectAudioFeatureTransport(...args),
       publish: (frame) => bridge.publishAudioFeatureFrame(frame),
     },
     auth: {

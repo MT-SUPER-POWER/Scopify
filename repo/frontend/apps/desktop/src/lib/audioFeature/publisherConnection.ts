@@ -14,9 +14,8 @@ const DEFAULT_TIMER = {
 };
 
 /**
- * Owns the publisher transport independently from React. A passive port close
- * resets only the frame stream, preserves the fixed-rate sampler, and retries
- * one fresh transport after the configured delay.
+ * Keep the port available to receive demand, even when no window needs FFT data.
+ * Each new connection waits for the broker's own initial subscriber state.
  */
 export function createAudioFeaturePublisherConnection(
   options: AudioFeaturePublisherConnectionOptions,
@@ -40,10 +39,15 @@ export function createAudioFeaturePublisherConnection(
     unsubscribeTransport = options.transport.connect(
       "publisher",
       options.connectionId,
-      NOOP,
+      (active) => {
+        if (disposed || connectionGeneration !== transportGeneration) return;
+        if (active) options.sampler.start();
+        else options.sampler.stop();
+      },
       () => {
         if (disposed || connectionGeneration !== transportGeneration) return;
-        options.sampler.disconnect();
+        transportGeneration++;
+        options.sampler.stop();
         if (reconnectTimer !== null) return;
         reconnectTimer = timer.setTimeout(() => {
           reconnectTimer = null;
@@ -65,7 +69,6 @@ export function createAudioFeaturePublisherConnection(
     start() {
       if (disposed || started) return;
       started = true;
-      options.sampler.start();
       connectTransport();
     },
   };

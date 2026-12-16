@@ -34,7 +34,28 @@ export interface AudioFeatureAck {
   type: "audio-feature-ack";
 }
 
-export type AudioFeatureTransportPayload = AudioFeatureAck | AudioFeatureFrameV1;
+/** The broker sends demand only on the publisher port. Subscriber frames and ACKs stay unchanged. */
+export interface AudioFeatureDemand {
+  type: "audio-feature-demand";
+  active: boolean;
+}
+
+export type AudioFeatureConnectionArgs =
+  | [
+      role: "publisher",
+      connectionId: string,
+      onDemand: (active: boolean) => void,
+      onClose: () => void,
+    ]
+  | [
+      role: "subscriber",
+      connectionId: string,
+      onFrame: (frame: AudioFeatureFrameV1) => void,
+      onClose: () => void,
+    ];
+
+export type AudioFeatureTransportPayload =
+  AudioFeatureAck | AudioFeatureFrameV1 | AudioFeatureDemand;
 
 export type AudioFeatureFrameValidationResult =
   { frame: AudioFeatureFrameV1; success: true } | { reason: string; success: false };
@@ -131,9 +152,16 @@ export function isAudioFeatureAck(value: unknown): value is AudioFeatureAck {
   return validateAudioFeatureAck(value).success;
 }
 
+export function isAudioFeatureDemand(value: unknown): value is AudioFeatureDemand {
+  return (
+    isRecord(value) && value.type === "audio-feature-demand" && typeof value.active === "boolean"
+  );
+}
+
 export function validateAudioFeatureTransportPayload(
   value: unknown,
 ): AudioFeatureTransportPayloadValidationResult {
+  if (isAudioFeatureDemand(value)) return { payload: value, success: true };
   const frame = validateAudioFeatureFrame(value);
   if (frame.success) return { payload: frame.frame, success: true };
 

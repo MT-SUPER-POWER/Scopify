@@ -1,6 +1,6 @@
 import type {
+  AudioFeatureConnectionArgs,
   AudioFeatureFrameV1,
-  AudioFeatureTransportRole,
   DesktopBackendStatus,
   DesktopIconVisibilityState,
   McpClientConfiguration,
@@ -67,12 +67,7 @@ export interface RuntimeAuthentication {
 
 /** Bounded high-frequency audio feature transport; payload delivery is best-effort. */
 export interface RuntimeAudioFeature {
-  connect(
-    role: AudioFeatureTransportRole,
-    connectionId: string,
-    onFrame: (frame: AudioFeatureFrameV1) => void,
-    onClose: () => void,
-  ): RuntimeUnsubscribe;
+  connect(...args: AudioFeatureConnectionArgs): RuntimeUnsubscribe;
   publish(frame: AudioFeatureFrameV1): boolean;
 }
 

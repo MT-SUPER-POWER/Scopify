@@ -21,7 +21,7 @@ export type {
   AudioFeatureBrokerOptions,
   AudioFeatureBroker,
 } from "@/types/service/audio/featureBroker";
-import type { AudioFeatureAck, AudioFeatureFrameV1 } from "@shared/contract";
+import type { AudioFeatureAck, AudioFeatureDemand, AudioFeatureFrameV1 } from "@shared/contract";
 import { isAudioFeatureAck, isAudioFeatureFrame } from "@shared/contract";
 
 import type { AudioFeatureBrokerPort } from "@/types/service/audio/featureBroker/port";
@@ -69,6 +69,7 @@ export function createAudioFeatureBroker(
   let disposed = false;
   let lastRejection: AudioFeatureBrokerRejection | null = null;
   let publisher: PortConnection | null = null;
+  let lastDemand: boolean | null = null;
   const subscribers = new Map<string, SubscriberConnection>();
   const counters = {
     ackTimeouts: 0,
@@ -83,6 +84,17 @@ export function createAudioFeatureBroker(
     subscriberReplacements: 0,
   };
 
+  function syncPublisherDemand() {
+    const active = subscribers.size > 0;
+    if (disposed || !publisher || lastDemand === active) return;
+    const connection = publisher;
+    lastDemand = active;
+    const message: AudioFeatureDemand = { type: "audio-feature-demand", active };
+    if (!postToConnection(connection, message)) {
+      disconnectPublisher(connection, "transport-error", true);
+    }
+  }
+
   function registerPublisher(publisherId: string, port: AudioFeatureBrokerPort) {
     requireConnectionId(publisherId, "publisher");
     requireActiveBroker();
@@ -91,6 +103,7 @@ export function createAudioFeatureBroker(
 
     const connection = createConnection(publisherId, port);
     publisher = connection;
+    lastDemand = null;
     try {
       attachConnection(
         connection,
@@ -102,6 +115,7 @@ export function createAudioFeatureBroker(
       closeConnection(connection, true);
       throw error;
     }
+    syncPublisherDemand();
     return once(() => disconnectPublisher(connection, "disconnected", true));
   }
 
@@ -128,6 +142,7 @@ export function createAudioFeatureBroker(
       disconnectSubscriber(subscriber, "transport-error", true);
       throw error;
     }
+    syncPublisherDemand();
     return once(() => disconnectSubscriber(subscriber, "disconnected", true));
   }
 
@@ -146,6 +161,8 @@ export function createAudioFeatureBroker(
       return;
     }
 
+    // An in-flight frame can arrive after the final subscriber has closed.
+    if (subscribers.size === 0) return;
     const frame = cloneFrame(connection, "publisher", value);
     if (!frame) return;
     counters.framesAccepted += 1;
@@ -268,7 +285,10 @@ export function createAudioFeatureBroker(
     clearSubscriberGate(subscriber);
     closeConnection(connection, closePort);
     if (reason === "replaced") counters.subscriberReplacements += 1;
-    else counters.subscriberDisconnects += 1;
+    else {
+      counters.subscriberDisconnects += 1;
+      syncPublisherDemand();
+    }
   }
 
   function clearSubscriberGates() {
