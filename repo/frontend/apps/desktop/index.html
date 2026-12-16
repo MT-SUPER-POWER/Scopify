@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Resolve electron-vite's relative assets from the app root even on a nested route reload. -->
+    <base href="/" />
+    <script>
+      // The loadFile fallback needs assets relative to index.html on disk.
+      if (location.protocol === "file:") document.querySelector("base").remove();
+    </script>
     <link rel="icon" href="/icon.ico" />
     <title>Scopify</title>
     <!-- The first frame must be available before Vite resolves the renderer module graph. -->
