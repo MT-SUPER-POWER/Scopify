@@ -49,7 +49,7 @@ export function ProfileMenuNavigation({ isLoggedIn }: ProfileMenuNavigationProps
       <DropdownMenuGroup className="px-3 py-2">
         {capabilities.has("messages") && (
           <DropdownMenuItem
-            onSelect={() => smartRouter.push("/setting?tab=desktop#app-updater")}
+            onSelect={() => smartRouter.push("/setting?tab=notifications")}
             className={`${itemClassName} md:hidden`}
           >
             <Bell className={iconClassName} />
