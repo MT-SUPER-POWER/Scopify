@@ -86,6 +86,7 @@ export const SCOPIFY_THEME_TOKENS = [
   token("--scopify-home-atmosphere-evening", "傍晚氛围", "首页氛围", "scopify"),
   token("--scopify-home-atmosphere-late-night", "午夜氛围", "首页氛围", "scopify"),
   token("--scopify-page-accent-recent", "最近播放强调", "产品语义", "scopify"),
+  token("--scopify-page-accent-cloud", "音乐云盘强调", "产品语义", "scopify"),
   token("--scopify-skeleton", "骨架屏", "反馈", "scopify"),
   token("--scopify-skeleton-subtle", "弱骨架屏", "反馈", "scopify"),
   token("--scopify-scrollbar-thumb", "滚动条", "反馈", "scopify"),
