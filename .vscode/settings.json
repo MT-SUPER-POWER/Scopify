@@ -1,4 +1,10 @@
 {
+  "rust-analyzer.linkedProjects": [
+    "repo/frontend/apps/desktop/native/audio-engine/Cargo.toml",
+    "repo/frontend/apps/desktop/native/media-ctrl/Cargo.toml",
+    "repo/frontend/apps/desktop/native/taskbar-lyric/Cargo.toml",
+    "repo/frontend/apps/desktop/native/wallpaper-helper/Cargo.toml"
+  ],
   "files.associations": {
     "*.css": "tailwindcss"
   },
