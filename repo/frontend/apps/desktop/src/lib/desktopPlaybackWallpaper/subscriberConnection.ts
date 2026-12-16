@@ -1,27 +1,12 @@
 import type { AudioFeatureFrameV1 } from "@shared/contract";
 
-import type { RuntimeAudioFeature, RuntimeUnsubscribe } from "@/lib/runtime";
+import type {
+  AudioFeatureSubscriberConnectionOptions,
+  AudioFeatureSubscriberTimer,
+  SubscriberAttempt,
+} from "@/types/audio/featureSubscriber";
 
 export const AUDIO_FEATURE_SUBSCRIBER_RECONNECT_DELAY_MS = 1_000;
-
-interface AudioFeatureSubscriberTimer {
-  clearTimeout(handle: ReturnType<typeof setTimeout>): void;
-  setTimeout(callback: () => void, delayMs: number): ReturnType<typeof setTimeout>;
-}
-
-export interface AudioFeatureSubscriberConnectionOptions {
-  connectionId: string;
-  onFrame: (frame: AudioFeatureFrameV1) => void;
-  port: Pick<RuntimeAudioFeature, "connect">;
-  reconnectDelayMs?: number;
-  timer?: AudioFeatureSubscriberTimer;
-}
-
-interface SubscriberAttempt {
-  closed: boolean;
-  generation: number;
-  unsubscribe: RuntimeUnsubscribe | null;
-}
 
 /**
  * Owns one best-effort wallpaper subscription at a time. A MessagePort close is
@@ -76,7 +61,7 @@ export class AudioFeatureSubscriberConnection {
       const unsubscribe = this.options.port.connect(
         "subscriber",
         this.options.connectionId,
-        (frame) => {
+        (frame: AudioFeatureFrameV1) => {
           if (this.isAttemptCurrent(attempt)) this.options.onFrame(frame);
         },
         () => this.handleClose(attempt),
