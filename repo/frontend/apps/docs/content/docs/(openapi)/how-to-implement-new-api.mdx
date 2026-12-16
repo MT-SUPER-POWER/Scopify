@@ -1,349 +1,131 @@
 ---
 title: 新增 Scopify 前端接口指南
-description: 按 Scopify API 三层规范扩展一个新的前端接口能力。
+description: 以网易乐签为例，说明桌面渲染层如何接入音乐平台接口并处理缓存、鉴权和错误。
 ---
 
-Scopify 新增接口的中心原则是：**请求、类型、数据管理和 UI 业务分层，各自只做一件事**。
-
-这篇文档描述的是 Scopify 应用如何接入和扩展一个接口，不是要求每次都去修改 NetEase API Enhanced。网易云已有接口优先复用；只有确实需要新的上游能力时，才再处理后端扩展，并把接口说明同步到 [Apifox](https://vdoonnridu.apifox.cn/)。
+从 `repo/frontend/apps/desktop/src/` 开始。桌面客户端使用 React 和 TanStack Router。组件调用业务 Hook，Hook 通过平台请求函数获取数据，类型按业务领域维护。
 
 ## 三层架构
 
-```text
-组件 / 页面
-      ↓
-hooks/<domain>/             数据获取、缓存、状态同步与副作用
-      ↓
-lib/api/<domain>.ts         纯请求函数，只负责发请求
-      ↓
-lib/providers/<平台>/client.ts  平台 Axios 实例（网易云 / QQ 音乐）
-      ↓
-lib/web/http/createApiClient.ts  共用的 base URL、超时、trace、错误上报
+以网易云音乐的七日签到记录为例，下表中的路径都相对于 `src/`。
 
-types/api/<domain>.ts        独立的请求、响应和领域类型
-```
-
-| 层级 | 目录 | 负责什么 | 不负责什么 |
-| --- | --- | --- | --- |
-| 类型层 | `types/api/` | 请求参数、响应结构、领域类型 | 发请求、缓存、Toast、UI |
-| 请求层 | `lib/api/` | 组装路径和参数，调用统一 request | 业务判断、Store、路由、UI |
-| 数据层 | `hooks/` | Query、Mutation、缓存、加载和错误状态 | JSX、页面布局、视觉交互 |
-| 业务层 | `components/`、`app/` | 组合 Hook、处理用户交互和页面展示 | 重复实现请求生命周期 |
-
-## 1. 先确认是否真的需要新增接口
-
-开始编码前先检查：
-
-- `lib/api/` 是否已经存在同路径或同领域的请求函数；
-- `types/api/` 是否已有可复用的响应类型；
-- 是否只是已有接口的另一种筛选、分页或展示方式；
-- 是否可以通过现有参数、Query Key 和 Hook 扩展完成。
-
-如果已有接口可以满足需求，扩展现有函数或 Hook，不要创建同义接口。只有当数据来源、权限边界或返回契约确实不同，才创建新的接口。
-
-## 2. 先写清楚接口契约
-
-新增接口至少需要确定以下内容：
-
-| 项目 | 要求 |
-| --- | --- |
-| 方法与路径 | 明确 GET、POST 等方法以及完整路径 |
-| 参数 | 区分必填、可选、默认值和取值范围 |
-| 响应 | 描述成功、空结果、分页和字段可选性 |
-| 认证 | 明确是否依赖登录、Cookie、Token 或权限 |
-| 错误 | 区分网络错误、参数错误、鉴权错误和业务错误 |
-| 副作用 | 标记点赞、关注、删除、签到等会修改数据的操作 |
-| 缓存 | 判断是否可缓存，以及哪些参数会影响 Query Key |
-
-如果接口来自 NetEase API Enhanced，后端模块和上游文档由外部服务维护；Scopify 只负责自己的类型、请求封装和数据使用方式。
-
-## 3. 类型层：`types/api/`
-
-所有长期使用的请求和响应类型放在 `types/api/<domain>.ts`，按领域组织，不要把类型散落在页面、组件或 Hook 内。
-
-推荐结构：
-
-```text
-types/api/
-├── user.ts
-├── playlist.ts
-├── music.ts
-├── comment.ts
-├── vipSign.ts
-└── index.ts
-```
-
-以签到领域为例：
-
-```ts
-// types/api/vipSign.ts
-export interface VipSignParams {
-  cookie?: string;
-}
-
-export interface VipSignSongInfo {
-  songId: number;
-  songName: string;
-  artistName: string;
-  album: string;
-  cover: string;
-  artistIds: number[];
-}
-
-export interface VipSignDetail {
-  recordId: number;
-  userId: number;
-  time: number;
-  today?: boolean;
-  songInfo?: VipSignSongInfo;
-}
-
-export interface VipSignInfoResponse {
-  code: number;
-  data: VipSignDetail[];
-  message: string;
-}
-```
-
-类型规范：
-
-- 使用体现领域和方向的名字，例如 `VipSignParams`、`VipSignInfoResponse`；
-- 不确定的上游字段使用可选属性或明确联合类型；
-- 不要用大面积 `any` 隐藏接口不稳定；
-- `lib/api/`、Hook 和组件不能定义应该共享的接口类型；
-- 类型只描述数据，不读取 Store、不发请求、不执行转换副作用。
-
-## 4. 请求层：`lib/api/`
-
-`lib/api/` 是网易云接口的薄封装层，只负责调用 `@/lib/providers/netease/client`。QQ 音乐接口调用 `@/lib/providers/qq/client`，不混用；网易云专属的会话凭据、默认参数和 `code: 250` 只在网易云客户端里处理。一个领域的请求放在同一个文件中：
-
-```ts
-// lib/api/user.ts
-import request from "@/lib/providers/netease/client";
-import type { VipSignInfoResponse, VipSignParams } from "@/types/api/vipSign";
-
-/** POST /vip/sign */
-export function vipSign(params: VipSignParams = {}) {
-  return request.post("/vip/sign", {}, { params, noRetry: true });
-}
-
-/** GET /vip/sign/info */
-export function vipSignInfo(params: VipSignParams = {}) {
-  return request.get<VipSignInfoResponse>("/vip/sign/info", {
-    params,
-    noRetry: true,
-  });
-}
-```
-
-请求层可以做：
-
-- 选择 HTTP 方法和接口路径；
-- 传递 query、body、headers 和请求选项；
-- 指定已经存在的响应类型；
-- 复用统一的 retry、timeout 和认证配置。
-
-请求层不可以做：
-
-- 读取 `localStorage`、Cookie 或 Zustand Store；
-- 弹 Toast、跳转页面或改变 UI 状态；
-- 判断“今天是否已经签到”这类业务语义；
-- 把一个接口拆成多个业务动作；
-- 在 `lib/api/` 内定义长期使用的 `interface`。
-
-需要登录态的接口只声明会话语义，不读取或传递 Cookie：
-
-```ts
-export function vipSign() {
-  return request.post("/vip/sign", {}, requestConfig({ requiresMusicSession: true }));
-}
-```
-
-Browser/Electron CookieJar 会自动把 Backend Session 附加到请求；`requiresMusicSession` 只负责旧凭据迁移和登录失效处理。
-
-反例：
-
-```ts
-// ❌ 不要把业务逻辑塞进 lib/api/
-export async function doVipSign() {
-  const cookie = getCookie();
-  const response = await request.post("/vip/sign", { cookie });
-
-  if (response.code === 200) {
-    toast.success("签到成功");
-  }
-
-  return response;
-}
-```
-
-## 5. 数据层：`hooks/`
-
-需要缓存、跨组件共享、加载状态或自动刷新时，使用 TanStack Query。Hook 负责把请求函数转换成页面可用的数据状态：
-
-```ts
-// hooks/vipSign/useVipSign.ts
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
-import { vipSign, vipSignInfo } from "@/lib/api/user";
-
-export const vipSignKeys = {
-  all: ["vipSign"] as const,
-  info: () => [...vipSignKeys.all, "info"] as const,
-};
-
-export function useVipSign(cookie?: string) {
-  const queryClient = useQueryClient();
-
-  const infoQuery = useQuery({
-    queryKey: vipSignKeys.info(),
-    queryFn: () => vipSignInfo({ cookie }),
-    staleTime: 2 * 60 * 1000,
-  });
-
-  const signMutation = useMutation({
-    mutationFn: () => vipSign({ cookie }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: vipSignKeys.info() });
-    },
-  });
-
-  return {
-    signRecords: infoQuery.data?.data ?? [],
-    isLoading: infoQuery.isLoading,
-    error: infoQuery.error,
-    isSigning: signMutation.isPending,
-    doSign: signMutation.mutateAsync,
-  };
-}
-```
-
-### Query 和 Mutation 的选择
-
-| 场景 | 选择 | 原因 |
+| 层级 | 现有文件 | 职责 |
 | --- | --- | --- |
-| 需要缓存的查询数据 | `useQuery` | 自动管理缓存、加载和错误 |
-| 跨组件共享服务端数据 | `useQuery` | 保持单一数据源 |
-| 需要自动刷新 | `useQuery` | 支持 `staleTime` 和 refetch 策略 |
-| 签到、点赞、删除、更新 | `useMutation` | 表达有副作用的操作 |
-| 播放进度、音量等高频本地状态 | Zustand | 不需要服务端缓存 |
-| 纯表单草稿 | 表单状态 | 提交时再调用 Mutation |
+| 类型 | `types/vipSign/api.ts` | 定义签到记录、日历和操作结果 |
+| 请求 | `lib/providers/netease/api/user.ts` | 封装查询日历和提交签到的 HTTP 请求 |
+| 数据 | `hooks/vipSign/useVipSign.ts` | 处理登录条件、账号缓存、当天状态和成功后的刷新 |
 
-### Query Key 规则
+展示逻辑放在 `routes/` 或 `components/`。例如，用户菜单中的 `components/VipSign/VipSignMenuCard.tsx` 展示签到状态。涉及路由、账号或业务翻译的组件留在桌面应用内。
 
-Query Key 必须包含所有影响返回结果的参数：
+## 1. 确认平台和既有能力
+
+先查 `lib/providers/netease/api/` 或 `lib/providers/qq/api/` 是否已有对应函数，再检查 `hooks/<领域>/` 的查询和缓存键。增加筛选条件、调整分页或改变展示方式时，优先复用现有接口。
+
+- 网易云音乐请求使用 `@/lib/providers/netease/client`。
+- QQ 音乐请求使用 `@/lib/providers/qq/client`。
+- 两个平台共用 `lib/web/http/createApiClient.ts` 的网络基础设施。平台独有的请求参数、会话和业务码由各自的客户端处理。
+- 跨平台功能先检查 `@scopify/music-domain` 的资源类型、能力和接口，在对应平台适配器中转换原始数据。
+
+确实缺少网易云音乐后端能力时，参阅 [新增 NetEase API 模块](/docs/how-to-add-backend-module)。
+
+## 2. 确认接口契约
+
+| 项目 | 核对内容 |
+| --- | --- |
+| 方法和路径 | HTTP 方法、完整路径、参数位置、必填项和默认值 |
+| 响应 | 业务码、成功空结果、可选字段、分页游标和结束条件 |
+| 鉴权 | 所需平台能力、账号身份和会话失效时的处理 |
+| 写操作 | 是否修改数据、重复操作的结果、能否重试以及是否需要用户确认 |
+| 缓存 | 哪些参数改变返回内容，写操作成功后哪些查询需要刷新 |
+
+例如，`GET /vip/sign/history?type=1` 返回七日记录，`POST /vip/sign` 执行签到。获取日历与修改签到状态分别使用 Query 和 Mutation。
+
+## 3. 类型层
+
+请求和响应类型放在 `types/<领域>/api.ts`，平台原始数据类型也可以放在 `types/providers/<平台>/<主题>Api.ts`。业务实体和复用组件参数分别放在 `model.ts` 和 `components.ts`。直接导入具体文件。
+
+下面是 `types/vipSign/api.ts` 中的单日记录。用 `today` 找出当天条目，再读 `sign` 判断是否签到。
 
 ```ts
-export const playlistKeys = {
-  all: ["playlist"] as const,
-  detail: (id: number) => ["playlist", "detail", id] as const,
-  tracks: (id: number, page: number) => ["playlist", "tracks", id, page] as const,
-};
+export interface VipSignHistoryItem {
+  dayText: string;
+  sign: boolean;
+  songCoverUrl: string | null;
+  signTime: number;
+  today: boolean;
+}
 ```
 
-Mutation 成功后只失效相关领域的 Key，不要无差别清空全部缓存。组件只消费 Hook 返回的 `data`、`isLoading`、`error` 和操作函数，不要重复实现请求生命周期。
+## 4. 请求层
 
-## 6. 错误处理与副作用
-
-Hook 层统一处理业务错误和缓存失效，API 层保持纯请求：
+在 `lib/providers/netease/api/user.ts` 中，两个请求复用同一套会话配置。组件和 Hook 无需读取或传递 Cookie。
 
 ```ts
-const { mutateAsync } = useMutation({
-  mutationFn: signApi,
-  onSuccess: (data) => {
-    void queryClient.invalidateQueries({ queryKey: vipSignKeys.info() });
+import request, { requestConfig } from "@/lib/providers/netease/client";
+import type { VipSignHistoryResponse, VipSignResponse } from "@/types/vipSign/api";
 
-    if (data.code === 200) {
-      toast.success("签到成功");
-    } else {
-      toast.error(data.message);
-    }
-  },
-  onError: (error) => {
-    toast.error(error instanceof Error ? error.message : "请求失败");
-  },
-});
-```
+export function vipSignHistory() {
+  return request.get<VipSignHistoryResponse>(
+    "/vip/sign/history",
+    requestConfig({ params: { type: 1 }, requiresMusicSession: true }),
+  );
+}
 
-需要特别检查：
-
-- 未登录、Cookie 失效和权限不足；
-- 空数组、空对象、分页结束和字段缺失；
-- 网络失败、超时、重试和上游业务错误；
-- 成功后哪些 Query 必须重新获取；
-- 是否会改变用户数据，以及 UI 是否需要二次确认。
-
-真实 Cookie、Token 和用户信息只能由现有认证/请求基础设施注入，不要写进文档、截图、测试快照或提交记录。
-
-## 7. 组件层如何使用
-
-页面或业务组件只负责组合 Hook 与展示状态：
-
-```tsx
-export function VipSignPanel() {
-  const { signRecords, isLoading, isSigning, doSign } = useVipSign();
-
-  if (isLoading) return <Skeleton />;
-
-  return (
-    <section>
-      <Button disabled={isSigning} onClick={() => void doSign()}>
-        今日签到
-      </Button>
-      <SignRecordList records={signRecords} />
-    </section>
+export function vipSign() {
+  return request.post<VipSignResponse>(
+    "/vip/sign",
+    {},
+    requestConfig({ requiresMusicSession: true }),
   );
 }
 ```
 
-组件不要直接 `useEffect + useState` 请求接口：
+请求函数只处理 HTTP 方法、路径、参数和请求选项。让失败继续向上传递。业务判断、缓存刷新和操作反馈由调用方处理。
 
-```tsx
-// ❌ 不要在组件内手写请求生命周期
-useEffect(() => {
-  vipSignInfo().then((response) => setRecords(response.data));
-}, []);
+## 5. 数据层
+
+下面摘自 `hooks/vipSign/useVipSign.ts`。仅在平台支持乐签、用户已登录且账号 ID 可用时发起查询。把用户 ID 放入缓存键，可以隔离切换账号前后的记录。
+
+```ts
+const { data: signHistory, isLoading } = useQuery<VipSignHistoryResponse>({
+  queryKey: vipSignKeys.history(userId),
+  queryFn: async () => {
+    const res = await vipSignHistory();
+    return res.data;
+  },
+  enabled: hasVip && isLoggedIn && userId !== undefined,
+  staleTime: 2 * 60 * 1000,
+  refetchOnWindowFocus: true,
+});
 ```
 
-如果组件需要路由、Store、API 或业务 i18n，它属于 Web 业务层，不应移动到共享 UI package。
+平台、资源 ID、筛选条件和页码影响结果时，也要纳入查询身份。无限列表通过 `pageParam` 传递游标。播放进度和音量等高频本地状态由 Zustand 管理。
 
-## 8. 文档与外部服务同步
+## 6. 错误处理与副作用
 
-### NetEase API Enhanced
+- 签到成功后，`useVipSign` 通过 `queryClient.refetchQueries({ queryKey: vipSignKeys.history(userId) })` 刷新当前账号的记录。
+- 写操作失败时在操作附近提供反馈。乐签接口的重复签到有单独的业务提示，其他错误不能当作已签到。
+- 对新接入的查询，区分首次失败、后台刷新失败、成功空结果、暂停和取消。请求失败时保留错误，避免用空数组伪造成功。
+- 由认证基础设施处理会话失效。真实 Cookie、Token 和用户信息不得进入文档、日志、截图和测试快照。
 
-NetEase API 的公开接口说明统一维护在 [Apifox](https://vdoonnridu.apifox.cn/)。只有在确认上游确实缺少能力时，才新增后端模块；前端实现仍然遵循本页的 `types/api`、`lib/api`、`hooks` 三层结构。
+## 7. 组件和页面
 
-新增或修改上游接口后，在 Apifox 补充：
+按用户可以单独重试的区域放置 `QueryBoundary`，在边界内部的子组件调用查询。首次加载无数据时展示骨架，首次请求失败时让对应边界接管。后台刷新或加载下一页失败时保留已有内容。
 
-1. 方法、路径和参数说明；
-2. 成功、空结果和常见错误响应；
-3. 登录、Cookie、Token 和特殊 Header 要求；
-4. 删除、点赞、关注、签到等副作用警告；
-5. 脱敏后的请求示例。
+可参照 `routes/_dashboard/comment/-header/Slot.tsx`。评论头部与评论列表可以分别加载和恢复。页面布局由 `route.tsx` 负责，随地址变化的内容放在 `index.tsx`。
 
-### Scopify 自有 API
+## 8. 同步接口文档
 
-Scopify 自有接口的契约说明放在当前 OpenAPI 文档域。如果后续引入机器可读 Schema，应同时提交 Schema 来源、生成方式和版本策略，不要只提交一张没有来源的 JSON 快照。
+对照仓库根目录的 `docs/openapi/netease.openapi.json` 或 `docs/openapi/qq-music.openapi.json` 核对接口。更新对应规范和 [Apifox](https://vdoonnridu.apifox.cn/) 说明时，补齐参数、认证要求、成功和失败示例，标明删除、关注、点赞和签到等操作的副作用。
 
-## 9. 验证与提交清单
+## 9. 验证与提交
 
-Web 前端至少执行：
+从仓库根目录运行 `pnpm run dev` 启动桌面客户端，或用 `pnpm run dev:full` 联调两个后端。重点验证切换账号、空结果、网络失败和写入后的刷新。
+
+桌面渲染层有改动时，在任务结束时检查 Desktop 和直接引用其源码的 Docs。
 
 ```bash
-pnpm run typecheck
-pnpm run lint
-pnpm run build:web
+pnpm exec turbo run typecheck --filter=...@scopify/desktop --filter=@scopify/docs
 ```
 
-提交前逐项确认：
-
-- [ ] 已确认没有可复用的既有 API、类型或 Hook。
-- [ ] 请求/响应类型已放入 `types/api/<domain>.ts`。
-- [ ] 请求函数已放入 `lib/api/<domain>.ts`，且没有业务逻辑。
-- [ ] Query、Mutation、缓存 Key 和副作用已放入对应 `hooks/`。
-- [ ] 组件只负责展示和用户交互，没有重复请求生命周期。
-- [ ] 已覆盖空结果、鉴权失败、网络失败和上游错误。
-- [ ] 已确认真实凭据不会进入文档、日志、截图和提交记录。
-- [ ] NetEase API 已同步 Apifox；Scopify 自有 API 已同步 OpenAPI 文档。
-- [ ] 类型检查、Lint、构建和相关测试已通过。
-- [ ] 已在 `docs/CHANGELOG.md` 记录所属分类和变更。
+按改动选择相关测试。需要验证桌面构建时，使用 `pnpm run build:desktop`。提交钩子检查暂存文件和架构，CI 运行全仓质量检查。发布时 git-cliff 从提交信息生成更新日志。

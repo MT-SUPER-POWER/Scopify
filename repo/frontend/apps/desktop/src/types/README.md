@@ -1,6 +1,6 @@
 # types
 
-Web 与 Desktop Renderer 共用的 TypeScript 类型。**先按业务领域找目录，再按文件名找层次。**
+桌面渲染层的 TypeScript 类型。**先按业务领域找目录，再按文件名找层次。**
 
 ## 怎么找
 
@@ -9,7 +9,7 @@ Web 与 Desktop Renderer 共用的 TypeScript 类型。**先按业务领域找�
 | 文件 | 放什么 |
 | --- | --- |
 | `model.ts` | 业务实体、状态、枚举 |
-| `api.ts` | 后端请求/响应类型（`lib/api/` 只引用，不定义） |
+| `api.ts` | 后端请求与响应类型，供 `lib/providers/<平台>/api/` 引用 |
 | `components.ts` | 被多处复用或字段较多的组件 Props |
 | `<主题>.ts` / `<主题>Api.ts` / `<主题>Components.ts` | 同一领域下的其他主题，后缀表示层次 |
 
@@ -88,5 +88,5 @@ Web 与 Desktop Renderer 共用的 TypeScript 类型。**先按业务领域找�
 ## 放哪个目录
 
 - 新类型先看它服务哪个业务；找不到再考虑 `shared/`（纯 UI）或 `core/`（应用级）。
-- 依赖 `@scopify/desktop-contract` 不代表属于 `desktop/`：通知、缓存、设置等仍归各自业务，`desktop/` 只放桌面端独有的能力。
+- 引用 `@shared/contract` 的类型仍按业务归类。通知、缓存、设置等各自维护，`desktop/` 只放桌面端独有的能力。
 - 全局声明（`declare global`）和生成文件之外，不要在 `types/` 根目录新增文件。

@@ -42,7 +42,7 @@ pnpm run deploy:docs:preview
 
 ## Docker Compose
 
-Docker Compose 适用于在本机、局域网或私有服务器独立运行网易云音乐后端：
+根目录的 Docker Compose 只启动网易云音乐后端。需要自定义镜像、端口或跨域来源时，在启动前把根目录的 `.env.example` 复制为 `.env` 并修改对应项。
 
 ```bash
 git clone --recurse-submodules https://github.com/MT-SUPER-POWER/Scopify.git
@@ -50,14 +50,7 @@ cd Scopify
 docker compose up -d --build
 ```
 
-默认服务地址为 `http://127.0.0.1:3838`。根目录环境变量可覆盖容器名与端口：
-
-```bash
-BACKEND_PORT=3838
-CORS_ALLOW_ORIGIN=*
-```
-
-其他设备访问服务器时，请在桌面端 **设置 → 后端** 中填入服务器 IP 或域名地址，不要填写 `127.0.0.1`。
+默认服务地址为 `http://127.0.0.1:3838`。从其他设备连接时，在桌面端 **设置 → 网络** 中打开后端设置，填入服务器的 IP 或域名与对外端口。
 
 ## Electron 后端模式
 
@@ -72,8 +65,12 @@ CORS_ALLOW_ORIGIN=*
 
 ```yaml
 backend:
-  autoStart: true
-  port: 3838
+  netease:
+    autoStart: true
+    port: 3838
+  qq:
+    autoStart: true
+    port: 3200
 ```
 
 桌面端会检查端口占用并显示服务状态；设置中的 Ping 可以验证目标接口是否可访问。
