@@ -3,6 +3,9 @@ packages:
   - "repo/frontend/packages/*"
   - "repo/backend/*"
 
+overrides:
+  "cross-spawn@>=7.0.0 <7.1.2": "7.1.2"
+
 # Dependencies allowed to run install scripts (replaces bun's trustedDependencies).
 allowBuilds:
   sharp: true

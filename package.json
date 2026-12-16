@@ -3,6 +3,13 @@
   "version": "4.10.0",
   "private": true,
   "packageManager": "pnpm@12.8.1",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.24.0",
+      "onFail": "download"
+    }
+  },
   "scripts": {
     "prepare": "husky",
     "bump": "bun scripts/bump-version.ts",

@@ -18,6 +18,7 @@
     },
     "build:host": {
       "dependsOn": ["^build", "electron:ensure"],
+      "passThroughEnv": ["NODE_OPTIONS"],
       "cache": false
     },
     "prepare:app": {

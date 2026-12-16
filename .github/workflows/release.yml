@@ -45,7 +45,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .node-version
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -128,7 +128,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .node-version
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -171,6 +171,8 @@ jobs:
 
       - name: Build host, renderer, and native modules, then validate and package Desktop
         env:
+          # The React Compiler renderer graph exceeds the default macOS runner heap.
+          NODE_OPTIONS: --max-old-space-size=6144
           GITHUB_SHA: ${{ inputs.revision }}
           SCOPIFY_RELEASE_NOTES_STRICT: "1"
         run: pnpm exec turbo run ${{ matrix.package-script }} --filter=@scopify/desktop
@@ -299,7 +301,7 @@ jobs:
         if: steps.on-master.outputs.apply == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .node-version
 
       - name: Setup pnpm
         if: steps.on-master.outputs.apply == 'true'

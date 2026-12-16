@@ -114,7 +114,7 @@
     "@types/bun": "latest",
     "@types/colorthief": "^2.6.1",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^20.19.43",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@types/three": "^0.185.1",
@@ -132,6 +132,6 @@
     "shadcn": "^3.8.5",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vite": "^7.3.7"
+    "vite": "^7.3.8"
   }
 }
