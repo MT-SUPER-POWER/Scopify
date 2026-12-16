@@ -32,6 +32,8 @@ const config = {
   files: ["out/**/*", "package.json", "public/**/*", "!**/node_modules", "!**/*.map"],
   asarUnpack: ["public/**/*"],
   win: {
+    // NSIS drops "-${arch}" for the universal installer. A leftover ".." breaks GitHub update URLs.
+    artifactName: "${productName}.Setup.v${version}.${platform}-${arch}.${ext}",
     executableName: "Scopify",
     extraResources: [
       {

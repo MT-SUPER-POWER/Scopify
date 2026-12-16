@@ -102,8 +102,9 @@ jobs:
               repo/frontend/apps/desktop/build/release/*.blockmap
               repo/frontend/apps/desktop/build/release/latest*.yml
             required-artifacts: |
-              repo/frontend/apps/desktop/build/release/*x64*.exe
-              repo/frontend/apps/desktop/build/release/*arm64*.exe
+              repo/frontend/apps/desktop/build/release/*.win32.exe
+              repo/frontend/apps/desktop/build/release/*.win32-x64.exe
+              repo/frontend/apps/desktop/build/release/*.win32-arm64.exe
               repo/frontend/apps/desktop/build/release/*.blockmap
               repo/frontend/apps/desktop/build/release/latest.yml
           - platform: macos
