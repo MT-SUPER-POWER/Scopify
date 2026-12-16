@@ -27,7 +27,7 @@ export function PopularTracks({ tracks, artist }: PopularTracksProps) {
         <div className="py-4 text-sm text-content-subtle">{t("artist.popular.noTracks")}</div>
       )}
       <Link
-        href={`/artist/songs?id=${encodeURIComponent(String(artist.id))}`}
+        href={`/artist/songs?id=${encodeURIComponent(artist.ref.id)}`}
         className="mt-4 inline-block w-fit rounded-full border border-content/10 px-4 py-2 text-sm font-semibold text-content-muted transition hover:border-content/30 hover:text-content"
       >
         {t("artist.songs.title")}

@@ -4,6 +4,7 @@ import { app } from "electron";
 import * as yaml from "js-yaml";
 
 import type { DesktopHostConfig } from "@shared/contract";
+import { readDesktopHostConfig } from "@/lib/desktopConfig";
 import { DEFAULT_DESKTOP_HOST_CONFIG, normalizeDesktopHostConfig } from "@/types/config";
 
 const resourceConfigDir = app?.isPackaged
@@ -31,21 +32,13 @@ export function ensureConfigFile() {
   }
 }
 
-function readYamlConfig(filePath: string): unknown {
-  if (!fs.existsSync(filePath)) return null;
-  const raw = fs.readFileSync(filePath, "utf-8");
-  return yaml.load(raw) ?? null;
-}
-
 export function loadDefaultDesktopHostConfig(): DesktopHostConfig {
-  const defaultConfig = readYamlConfig(appConfigDefaultPathValue);
-  return normalizeDesktopHostConfig(defaultConfig ?? DEFAULT_DESKTOP_HOST_CONFIG);
+  return readDesktopHostConfig(appConfigDefaultPathValue);
 }
 
 export function loadDesktopHostConfig(): DesktopHostConfig {
   ensureConfigFile();
-  const config = readYamlConfig(appConfigPathValue);
-  return normalizeDesktopHostConfig(config ?? loadDefaultDesktopHostConfig());
+  return readDesktopHostConfig(appConfigPathValue, appConfigDefaultPathValue);
 }
 
 export function saveDesktopHostConfig(newConfig: DesktopHostConfig): DesktopHostConfig {

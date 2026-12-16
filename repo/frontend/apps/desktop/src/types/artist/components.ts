@@ -5,6 +5,17 @@ export interface ArtistSongsContentProps {
   artistId: string;
 }
 
+export interface ArtistActionBarProps {
+  artistRef: ArtistInfo["ref"];
+  isPlayingArtist: boolean;
+  disabled: boolean;
+  onPlayArtist: () => void;
+}
+
+export interface ArtistFollowButtonProps {
+  artistId: string;
+}
+
 export interface PopularTracksProps {
   tracks: readonly PlayerTrack[];
   artist: ArtistInfo;

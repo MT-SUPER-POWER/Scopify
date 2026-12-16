@@ -1,10 +1,10 @@
 import { z } from "zod";
+import type { DesktopHostConfig } from "@shared/contract";
 import {
   DEFAULT_DESKTOP_MCP_CONFIG,
   MCP_CAPABILITY_VALUES,
-  type DesktopHostConfig,
   type McpCapability,
-} from "@shared/contract";
+} from "../shared/contract/mcp";
 
 export const ELECTRON_PROXY_MODES = ["system", "direct", "custom"] as const;
 export const DEFAULT_DESKTOP_HOST_CONFIG = {
@@ -24,7 +24,7 @@ export const DEFAULT_DESKTOP_HOST_CONFIG = {
     },
   },
   frontend: {
-    devPort: 3000,
+    devPort: 5173,
     host: "127.0.0.1",
   },
   logging: {
@@ -201,7 +201,7 @@ export const desktopHostConfigSchema = z.preprocess(
       frontend: z.preprocess(
         toRecord,
         z.object({
-          devPort: positiveNumber(DEFAULT_DESKTOP_HOST_CONFIG.frontend.devPort),
+          devPort: portNumber(DEFAULT_DESKTOP_HOST_CONFIG.frontend.devPort),
           host: trimmedString(DEFAULT_DESKTOP_HOST_CONFIG.frontend.host),
         }),
       ),

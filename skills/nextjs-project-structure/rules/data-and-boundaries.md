@@ -7,28 +7,30 @@
 ## 请求封装三层
 
 ```text
-lib/api/              只发请求的纯函数
-types/<领域>/api.ts   请求与响应的类型
-hooks/<领域>/         TanStack Query：缓存、状态、副作用
+lib/providers/<平台>/api/  只发请求的纯函数
+types/<领域>/api.ts        请求与响应的类型
+hooks/<领域>/              TanStack Query 的缓存、状态、副作用
 ```
 
 | 层 | 职责 | 不能有 |
 | --- | --- | --- |
-| `lib/api/` | 封装 HTTP 请求，声明预期业务码，失败继续 reject | 状态、UI、业务判断、`interface` 定义、吞错 |
+| `lib/providers/<平台>/api/` | 封装 HTTP 请求，声明预期业务码，失败继续 reject | 状态、UI、业务判断、`interface` 定义、吞错 |
 | `types/<领域>/api.ts` | 请求与响应类型 | 状态、逻辑 |
 | `hooks/<领域>/` | Query key、请求条件、缓存策略、错误抛出策略 | UI、跨独立区域汇总 `isError` / `isFetching` |
 
 ```ts
-// lib/api/comment.ts：薄封装，只发请求
+// lib/providers/netease/api/comment.ts
 export function getMVComments(params: MusicCommentParams, signal?: AbortSignal) {
   return request.get<SongComment>("/comment/mv", { params, signal });
 }
 
 // hooks/comment/useCommentHeader.ts：Query 在这里
 export function useCommentHeader(resource: CommentResource) {
+  const provider = useActiveProvider();
+  const target = useCommentTarget(resource);
   return useSuspenseQuery({
-    queryKey: musicQueryKeys.comment.header(resource.kind, resource.id),
-    queryFn: () => getCommentResourceHeader(resource.kind, resource.id),
+    queryKey: musicQueryKeys.comment.header(provider.provider, resource.kind, resource.id),
+    queryFn: ({ signal }) => provider.getCommentTargetHeader(target, signal),
     staleTime: 5 * 60_000,
   });
 }
@@ -116,7 +118,7 @@ slot 区域优先用 Suspense：单一请求、无条件的读取用 `useSuspens
 
 ## 新增一个数据区域
 
-1. 在 `lib/api/`（或 `lib/providers/<平台>/api/`）加请求函数，类型放 `types/<领域>/api.ts`。
+1. 在 `lib/providers/<平台>/api/` 加请求函数，类型放 `types/<领域>/api.ts`。
 2. 在 `hooks/<领域>/` 加 Query hook：单一无条件请求用 `useSuspenseQuery`，其余用 `useQuery` 加统一的错误抛出策略。
 3. 区域入口（`-<slot>/Slot.tsx` 或 `index.tsx`）放 `QueryBoundary`，`resetKey` 带资源身份。
 4. 骨架屏：Suspense 区域写 `Loading.tsx`；其他区域在区域内按首次无数据渲染。

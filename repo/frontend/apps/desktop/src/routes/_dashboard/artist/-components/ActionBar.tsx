@@ -9,18 +9,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CapabilityGate } from "@/components/provider/CapabilityGate";
 import { useArtistFollow } from "@/hooks/artist/useArtistFollow";
+import { getMusicShareUrl } from "@/lib/music/shareUrl";
+import type { ArtistActionBarProps, ArtistFollowButtonProps } from "@/types/artist/components";
 import { useTranslation } from "react-i18next";
 
 import { ArtistFansGroupItem } from "./ArtistFansGroupItem";
 
-interface Props {
-  artistId: string;
-  isPlayingArtist: boolean;
-  disabled: boolean;
-  onPlayArtist: () => void;
-}
-
-function FollowButton({ artistId }: { artistId: string }) {
+function FollowButton({ artistId }: ArtistFollowButtonProps) {
   const { t } = useTranslation();
   const { isFollowStatusLoading, isFollowing, toggleFollow } = useArtistFollow(artistId);
 
@@ -53,17 +48,22 @@ function FollowButton({ artistId }: { artistId: string }) {
   );
 }
 
-export function ActionBar({ artistId, isPlayingArtist, disabled, onPlayArtist }: Props) {
+export function ActionBar({
+  artistRef,
+  isPlayingArtist,
+  disabled,
+  onPlayArtist,
+}: ArtistActionBarProps) {
   const { t } = useTranslation();
 
   const handleCopyLink = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/artist?id=${artistId}`);
+      await navigator.clipboard.writeText(getMusicShareUrl(artistRef));
       toast.success(t("artist.track.copySuccess"));
     } catch {
       toast.error(t("artist.track.copyFailed"));
     }
-  }, [artistId, t]);
+  }, [artistRef, t]);
 
   return (
     <div className="flex items-center gap-6 p-6 md:p-8">
@@ -81,7 +81,7 @@ export function ActionBar({ artistId, isPlayingArtist, disabled, onPlayArtist }:
       </button>
 
       <CapabilityGate requires="artist.follow">
-        <FollowButton artistId={artistId} />
+        <FollowButton artistId={artistRef.id} />
       </CapabilityGate>
 
       <DropdownMenu>
@@ -96,7 +96,7 @@ export function ActionBar({ artistId, isPlayingArtist, disabled, onPlayArtist }:
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-48">
           <CapabilityGate requires="social">
-            <ArtistFansGroupItem artistId={artistId} />
+            <ArtistFansGroupItem artistId={artistRef.id} />
           </CapabilityGate>
           <DropdownMenuItem className="cursor-pointer" onSelect={() => void handleCopyLink()}>
             <Copy className="size-4" />

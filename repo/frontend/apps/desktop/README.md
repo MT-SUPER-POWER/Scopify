@@ -21,6 +21,8 @@ Scopify's Electron desktop application. It owns the main process, preload script
 
 根 `package.json` 只选择目标，由 Desktop 的 `turbo.json` 编排叶子脚本。开发请使用根目录 `pnpm run dev`，由任务图准备 Electron 和本机 `wallpaper-helper`；生产 `pnpm run build:desktop` 组装并校验应用，`pnpm run package:win` / `package:mac` 自动补齐 native 后生成安装包。CI 使用 `package:win:prebuilt` / `package:mac:prebuilt` 复用预构建的原生模块产物。打包命令显式使用 `electron-builder.config.ts`。完整任务图见 [系统架构与构建](../../../../docs/architecture.md)。
 
+开发服务器默认监听 `127.0.0.1:5173`。在开发版的 **设置 → 常规** 中修改地址或端口后，停止并重新运行 `pnpm run dev`。Vite 会读取本机的 `config/app.config.yml` 中的 `frontend.host` 和 `frontend.devPort`，首次启动时使用 `config/app.config.default.yml`。安装版通过 `scopify://-/` 加载本地页面。
+
 Main-process architecture, lifecycle, and contribution rules are documented in [`electron/main/README.md`](./electron/main/README.md).
 
 Playback-related maintenance notes:

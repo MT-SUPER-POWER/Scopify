@@ -4,6 +4,7 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { BuildOptions } from "vite";
+import { rendererDevServer } from "./lib/desktopConfig";
 import { buildReleaseNotes } from "./scripts/renderer/release-notes";
 
 const root = __dirname;
@@ -88,10 +89,7 @@ export default defineConfig(({ command }) => ({
       }),
       tailwindcss(),
     ],
-    server: {
-      host: "127.0.0.1",
-      port: 5173,
-    },
+    server: command === "serve" ? rendererDevServer(resolve(root, "config")) : undefined,
     build: {
       rollupOptions: {
         input: resolve(root, "index.html"),
