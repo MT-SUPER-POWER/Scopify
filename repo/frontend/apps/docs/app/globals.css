@@ -8,6 +8,12 @@
 /* Lightning CSS 不认识 `::highlight()`，生成这两个类会在构建时报警告；等价样式见 search-highlight.css。 */
 @source not inline("[&_::highlight(fd-search)]:text-fd-primary");
 @source not inline("[&_::highlight(fd-search)]:underline");
+/* shadcn 4 为现有类新增了渐隐和闪光效果。保持附件与消息列表预览的原有外观。 */
+@source not inline("scroll-fade-x scroll-fade-b");
+@source not
+  inline(
+    "group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer"
+  );
 
 /* 覆写 Fumadocs 主题色为 Scopify 绿色系 */
 @theme {
