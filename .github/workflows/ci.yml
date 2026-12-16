@@ -139,6 +139,9 @@ jobs:
       - name: Run Shared Package Tests
         run: pnpm run test:packages
 
+      - name: Run Desktop Main and Renderer Tests
+        run: pnpm --filter @scopify/desktop run test
+
   quality-gate:
     name: Typecheck, Format, Lint and Test
     if: always() && github.event.pull_request.draft == false
