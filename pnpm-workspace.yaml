@@ -5,6 +5,7 @@ packages:
 
 overrides:
   "cross-spawn@>=7.0.0 <7.1.2": "7.1.2"
+  "get-uri@6>basic-ftp": "6.2.6"
 
 # Dependencies allowed to run install scripts (replaces bun's trustedDependencies).
 allowBuilds:
