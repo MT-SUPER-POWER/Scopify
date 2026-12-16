@@ -1,6 +1,7 @@
+import { createAudioBranch } from "@/lib/player/audioBranch";
 import type { AudioEffectSettings, AudioPostEffectsGraph } from "@/types/audio/equalizer";
 
-export type { AudioPostEffectsGraph } from "@/types/audio/equalizer";
+const IMPULSE_SECONDS = 2.2;
 
 const createDriveCurve = (amount: number) => {
   const curve = new Float32Array(1024);
@@ -23,7 +24,7 @@ const createCrushCurve = (amount: number) => {
 };
 
 const createImpulse = (context: AudioContext) => {
-  const length = Math.round(context.sampleRate * 2.2);
+  const length = Math.round(context.sampleRate * IMPULSE_SECONDS);
   const buffer = context.createBuffer(2, length, context.sampleRate);
   for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
     const data = buffer.getChannelData(channel);
@@ -66,8 +67,7 @@ export function connectAudioPostEffectsGraph(
   const crossRight = context.createGain();
   const dry = context.createGain();
   const wet = context.createGain();
-  const convolver = context.createConvolver();
-  convolver.buffer = createImpulse(context);
+  let impulse: AudioBuffer | undefined;
   const noiseGain = context.createGain();
   const mixBus = context.createGain();
   const limiter = context.createDynamicsCompressor();
@@ -76,12 +76,7 @@ export function connectAudioPostEffectsGraph(
   limiter.ratio.value = 20;
   limiter.attack.value = 0.003;
   limiter.release.value = 0.12;
-  const noise = context.createBufferSource();
-  noise.buffer = createNoiseBuffer(context);
-  noise.loop = true;
-  const wowLfo = context.createOscillator();
   const wowDepth = context.createGain();
-  wowLfo.frequency.value = 0.72;
 
   input
     .connect(highpass)
@@ -96,11 +91,52 @@ export function connectAudioPostEffectsGraph(
   splitter.connect(crossLeft, 0).connect(merger, 0, 1);
   splitter.connect(crossRight, 1).connect(merger, 0, 0);
   merger.connect(dry).connect(mixBus);
-  merger.connect(convolver).connect(wet).connect(mixBus);
-  noise.connect(noiseGain).connect(mixBus);
-  wowLfo.connect(wowDepth).connect(wowDelay.delayTime);
+  wet.connect(mixBus);
+  noiseGain.connect(mixBus);
+  wowDepth.connect(wowDelay.delayTime);
+
+  const space = createAudioBranch(
+    context,
+    () => {
+      const convolver = context.createConvolver();
+      impulse ??= createImpulse(context);
+      convolver.buffer = impulse;
+      merger.connect(convolver).connect(wet);
+      return () => {
+        merger.disconnect(convolver);
+        convolver.disconnect();
+      };
+    },
+    IMPULSE_SECONDS,
+  );
+
+  const noise = createAudioBranch(context, () => {
+    const source = context.createBufferSource();
+    source.buffer = createNoiseBuffer(context);
+    source.loop = true;
+    source.connect(noiseGain);
+    source.start();
+    return () => {
+      source.stop();
+      source.disconnect();
+    };
+  });
+
+  const wow = createAudioBranch(context, () => {
+    const oscillator = context.createOscillator();
+    oscillator.frequency.value = 0.72;
+    oscillator.connect(wowDepth);
+    oscillator.start();
+    return () => {
+      oscillator.stop();
+      oscillator.disconnect();
+    };
+  });
 
   const apply = (effects: AudioEffectSettings, initialise = false) => {
+    space.setActive(effects.space > 0);
+    noise.setActive(effects.noise > 0);
+    wow.setActive(effects.wow > 0);
     const now = context.currentTime;
     const setParameter = (parameter: AudioParam, value: number, timeConstant: number) => {
       if (initialise) parameter.setValueAtTime(value, now);
@@ -129,14 +165,14 @@ export function connectAudioPostEffectsGraph(
   // generated source can reach the output; only later user edits should ramp.
   apply(initial, true);
   mixBus.connect(limiter).connect(output);
-  noise.start();
-  wowLfo.start();
   return {
     apply: (effects) => apply(effects),
     input,
     dispose: () => {
-      noise.stop();
-      wowLfo.stop();
+      space.dispose();
+      noise.dispose();
+      wow.dispose();
+      limiter.disconnect();
       input.disconnect();
     },
   };

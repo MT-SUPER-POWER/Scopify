@@ -14,6 +14,15 @@ export interface AudioEffectGroup {
   id: AudioEffectGroupId;
 }
 
+export interface AudioContextWindow extends Window {
+  webkitAudioContext?: typeof AudioContext;
+}
+
+export interface AudioEqualizerGraph {
+  apply: (settings: AudioEqualizerSettings) => void;
+  dispose: () => void;
+}
+
 export interface AudioPostEffectsGraph {
   apply: (effects: AudioEffectSettings) => void;
   dispose: () => void;

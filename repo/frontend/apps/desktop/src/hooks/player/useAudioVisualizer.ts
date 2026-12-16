@@ -1,16 +1,9 @@
 import { type MutableRefObject, useEffect, useRef } from "react";
 
 import { useStemMixer } from "@/hooks/player/useStemMixer";
-import {
-  applyAudioEqualizerSettings,
-  connectAudioEqualizerGraph,
-  type AudioEqualizerGraph,
-} from "@/lib/player/audioEqualizerGraph";
+import { connectAudioEqualizerGraph } from "@/lib/player/audioEqualizerGraph";
 import { DEFAULT_AUDIO_EFFECT_SETTINGS } from "@/constants/audioEqualizer";
-import {
-  connectAudioPostEffectsGraph,
-  type AudioPostEffectsGraph,
-} from "@/lib/player/audioPostEffectsGraph";
+import { connectAudioPostEffectsGraph } from "@/lib/player/audioPostEffectsGraph";
 import {
   createAnalyserAudioFeatureSource,
   registerAudioFeatureSource,
@@ -25,10 +18,11 @@ import type { AudioFeatureSource } from "@/types/audio/featurePublisher";
 import type { StemMixerAudioGraph } from "@/types/audio/stemMixer";
 import type { MusicReplayGain } from "@scopify/music-domain/playback";
 import type { ReplayGainMode } from "@/types/player/model";
-
-interface AudioContextWindow extends Window {
-  webkitAudioContext?: typeof AudioContext;
-}
+import type {
+  AudioContextWindow,
+  AudioEqualizerGraph,
+  AudioPostEffectsGraph,
+} from "@/types/audio/equalizer";
 
 function resolveReplayGainRatio(gain: MusicReplayGain | null, mode: ReplayGainMode) {
   if (!gain || mode === "off") return 1;
@@ -44,7 +38,6 @@ function resolveReplayGainRatio(gain: MusicReplayGain | null, mode: ReplayGainMo
  * broadcasts the upstream frequency bands for the playback stage.
  */
 export function useAudioVisualizer(audioRef: MutableRefObject<HTMLAudioElement | null>) {
-  const analyserRef = useRef<AnalyserNode | null>(null);
   const equalizerGraphRef = useRef<AudioEqualizerGraph | null>(null);
   const postEffectsRef = useRef<AudioPostEffectsGraph | null>(null);
   const replayGainNodeRef = useRef<GainNode | null>(null);
@@ -61,7 +54,7 @@ export function useAudioVisualizer(audioRef: MutableRefObject<HTMLAudioElement |
     if (!audio || typeof window === "undefined") return;
 
     let animationFrame = 0;
-    let analyser = analyserRef.current;
+    let disposeGraph: (() => void) | undefined;
     let didFail = false;
     let audioFeatureSource: AudioFeatureSource | null = null;
     let unregisterAudioFeatureSource: (() => void) | undefined;
@@ -69,7 +62,7 @@ export function useAudioVisualizer(audioRef: MutableRefObject<HTMLAudioElement |
     let localSamplingActive = false;
 
     const prepare = () => {
-      if (analyser || didFail) return;
+      if (disposeGraph || didFail) return;
       try {
         const AudioContextClass =
           window.AudioContext || (window as AudioContextWindow).webkitAudioContext;
@@ -78,39 +71,42 @@ export function useAudioVisualizer(audioRef: MutableRefObject<HTMLAudioElement |
         contextRef.current = context;
         const source = mediaSourceRef.current ?? context.createMediaElementSource(audio);
         mediaSourceRef.current = source;
-        if (!analyser) {
-          const replayGainNode = context.createGain();
-          replayGainNode.gain.value = resolveReplayGainRatio(
-            usePlayerStore.getState().currentReplayGain,
-            usePlayerStore.getState().replayGainMode,
-          );
-          source.connect(replayGainNode);
-          replayGainNodeRef.current = replayGainNode;
-          analyser = context.createAnalyser();
-          analyser.fftSize = 2048;
-          analyser.smoothingTimeConstant = 0.6;
-          postEffectsRef.current = connectAudioPostEffectsGraph(
-            context,
-            analyser,
-            useAudioEqualizerStore.getState().settings.enabled
-              ? useAudioEqualizerStore.getState().settings.effects
-              : DEFAULT_AUDIO_EFFECT_SETTINGS,
-          );
-          equalizerGraphRef.current = connectAudioEqualizerGraph(
-            context,
-            replayGainNode,
-            postEffectsRef.current.input,
-            useAudioEqualizerStore.getState().settings,
-          );
-          analyser.connect(context.destination);
-          analyserRef.current = analyser;
-          stemMixerGraphRef.current = { source, replayGain: replayGainNode };
-          audioFeatureSource = createAnalyserAudioFeatureSource({
-            analyser,
-            isPaused: () => audio.paused,
-          });
-          unregisterAudioFeatureSource = registerAudioFeatureSource(audioFeatureSource);
-        }
+        const replayGainNode = context.createGain();
+        replayGainNode.gain.value = resolveReplayGainRatio(
+          usePlayerStore.getState().currentReplayGain,
+          usePlayerStore.getState().replayGainMode,
+        );
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.6;
+        const settings = useAudioEqualizerStore.getState().settings;
+        const post = connectAudioPostEffectsGraph(
+          context,
+          analyser,
+          settings.enabled ? settings.effects : DEFAULT_AUDIO_EFFECT_SETTINGS,
+        );
+        const eq = connectAudioEqualizerGraph(context, replayGainNode, post.input, settings);
+        source.connect(replayGainNode);
+        analyser.connect(context.destination);
+        replayGainNodeRef.current = replayGainNode;
+        equalizerGraphRef.current = eq;
+        postEffectsRef.current = post;
+        stemMixerGraphRef.current = { source, replayGain: replayGainNode };
+        disposeGraph = () => {
+          source.disconnect();
+          eq.dispose();
+          post.dispose();
+          analyser.disconnect();
+          stemMixerGraphRef.current = null;
+          equalizerGraphRef.current = null;
+          postEffectsRef.current = null;
+          replayGainNodeRef.current = null;
+        };
+        audioFeatureSource = createAnalyserAudioFeatureSource({
+          analyser,
+          isPaused: () => audio.paused,
+        });
+        unregisterAudioFeatureSource = registerAudioFeatureSource(audioFeatureSource);
       } catch (error) {
         didFail = true;
         console.warn("[lyrics] audio analyser is unavailable", error);
@@ -167,14 +163,12 @@ export function useAudioVisualizer(audioRef: MutableRefObject<HTMLAudioElement |
       unsubscribeDemand();
       stopLocalSampling();
       unregisterAudioFeatureSource?.();
+      disposeGraph?.();
     };
   }, [audioRef]);
 
   useEffect(() => {
-    const context = contextRef.current;
-    const graph = equalizerGraphRef.current;
-    if (!context || !graph) return;
-    applyAudioEqualizerSettings(context, graph, equalizerSettings);
+    equalizerGraphRef.current?.apply(equalizerSettings);
     postEffectsRef.current?.apply(
       equalizerSettings.enabled ? equalizerSettings.effects : DEFAULT_AUDIO_EFFECT_SETTINGS,
     );
