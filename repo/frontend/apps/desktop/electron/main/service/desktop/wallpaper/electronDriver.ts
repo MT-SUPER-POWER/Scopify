@@ -99,7 +99,9 @@ function createWindowsDriver(
       if (window.isMinimized()) window.restore();
       window.show();
       if (focus) window.focus();
-    } else {
+    } else if (state || wasAttached) {
+      // A disabled wallpaper also reconciles on startup. Hiding the unpainted
+      // window then can suspend its first frame before Electron emits ready-to-show.
       window.hide();
     }
     return { changed: wasAttached, success: true } as const;

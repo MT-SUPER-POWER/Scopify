@@ -55,11 +55,17 @@ export function createMainWindow(options: MainWindowOptions) {
   // Playback transports must be registered before loading the Renderer Authority.
   options.onBeforeLoad(window);
 
-  window.once("ready-to-show", () => {
+  // A hidden window may never paint. The inline startup overlay is available
+  // at DOM readiness, so either event can release the window, exactly once.
+  const onRendererReady = () => {
+    window.off("ready-to-show", onRendererReady);
+    window.webContents.off("dom-ready", onRendererReady);
     void Promise.resolve(options.onRendererReady(window)).catch((error) => {
       rendererLog.error("[renderer] post-load initialization failed", error);
     });
-  });
+  };
+  window.once("ready-to-show", onRendererReady);
+  window.webContents.once("dom-ready", onRendererReady);
   window.webContents.on("before-input-event", (event, input) => {
     const isZoomShortcut =
       (input.control || input.meta) && ["0", "=", "+", "-"].includes(input.key);
