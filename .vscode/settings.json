@@ -2,6 +2,24 @@
   "files.associations": {
     "*.css": "tailwindcss"
   },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/.next/**": true,
+    "**/.turbo/**": true,
+    "**/dist/**": true,
+    "**/target/**": true,
+    "**/coverage/**": true,
+    "**/.vite/**": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.next": true,
+    "**/.turbo": true,
+    "**/dist": true,
+    "**/target": true,
+    "**/coverage": true,
+    "**/.vite": true
+  },
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "explicit"
   },
