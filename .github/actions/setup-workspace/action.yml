@@ -19,7 +19,8 @@ runs:
     - name: Setup Bun (script and test runtime)
       uses: oven-sh/setup-bun@v2
       with:
-        bun-version: 1.3.11
+        # Desktop tests use --isolate to keep module mocks local to each test file.
+        bun-version: 1.4.5
 
     - name: Resolve pnpm store path
       id: pnpm-store
