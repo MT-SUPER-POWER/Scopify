@@ -10,6 +10,7 @@ overrides:
   "@electron/rebuild@4>node-gyp": "13.2.0"
   "app-builder-lib@26>tar": "8.1.8"
   "@yao-pkg/pkg@6>tar": "8.1.8"
+  "mocha@11>serialize-javascript": "7.1.5"
 
 # Dependencies allowed to run install scripts (replaces bun's trustedDependencies).
 allowBuilds:
