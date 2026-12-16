@@ -30,8 +30,9 @@ Scopify 是 **Electron + electron-vite（React 19 + TanStack Router）** 的跨�
 | 项 | 值 |
 | --- | --- |
 | 包管理器 | **pnpm**（12.x，见 `packageManager`） |
-| 脚本 / 测试运行时 | **bun**（>= 1.3.11，运行 `*.ts` 脚本与 `bun test`） |
-| Node | >= 20 |
+| 脚本运行时 | **Bun**（>= 1.3.11，执行 TypeScript 工具脚本） |
+| 测试 | **Vitest**（使用对应工作区的 `pnpm run test`） |
+| Node | 24.24.0（`.node-version` 与根 `package.json` 的 `devEngines.runtime` 保持一致） |
 
 ```bash
 pnpm install

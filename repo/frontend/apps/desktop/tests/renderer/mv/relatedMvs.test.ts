@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import type { MusicMv } from "@scopify/music-domain/mv";
 import { getRelatedMvKeyword } from "@/lib/providers/netease/adapters/mv";
 import { getRelatedMvs } from "@/lib/music/relatedMvs";

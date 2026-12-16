@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 
 import { getSocialPublishErrorMessage } from "@/lib/social/publishError";
 import { ApiError } from "@/lib/web/apiError";

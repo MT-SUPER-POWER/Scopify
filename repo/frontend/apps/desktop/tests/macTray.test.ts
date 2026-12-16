@@ -1,4 +1,4 @@
-import { afterAll, expect, mock, test } from "bun:test";
+import { afterAll, expect, test, vi } from "vitest";
 import { EventEmitter } from "node:events";
 import { join } from "node:path";
 import type { PlaybackProjection } from "@shared/contract";
@@ -44,7 +44,7 @@ const image = (path = "") => ({
   },
   setTemplateImage() {},
 });
-mock.module("electron", () => ({
+vi.doMock("electron", () => ({
   app: { getLocale: () => "en-US", dock: { setMenu() {} }, once() {} },
   Tray: FakeTray,
   Menu: { buildFromTemplate: (template: unknown) => template },
@@ -59,32 +59,32 @@ mock.module("electron", () => ({
   },
   net: {},
 }));
-mock.module("../electron/main/constants", () => ({
+vi.doMock("../electron/main/constants", () => ({
   __iconMenuBarSourcePath: "logo.png",
   __iconTray: image(),
   __menuBarIconDir: "/icons",
 }));
-mock.module("../electron/main/utils/logger", () => ({ trayLog: { error() {}, warn() {} } }));
-mock.module("../electron/main/utils/userDataJson", () => ({
+vi.doMock("../electron/main/utils/logger", () => ({ trayLog: { error() {}, warn() {} } }));
+vi.doMock("../electron/main/utils/userDataJson", () => ({
   isRecord: (value: unknown) => value !== null && typeof value === "object",
   readUserDataJson: () => null,
   writeUserDataJson() {},
 }));
-mock.module("../electron/main/window/desktopLyric", () => ({
+vi.doMock("../electron/main/window/desktopLyric", () => ({
   getDesktopLyricPreferences: () => ({ enabled: false, locked: false }),
   setDesktopLyricLocked() {},
   toggleDesktopLyricWindow() {},
 }));
-mock.module("../electron/main/window/dynamicIsland", () => ({
+vi.doMock("../electron/main/window/dynamicIsland", () => ({
   getDynamicIslandWindow: () => null,
   toggleDynamicIslandWindow() {},
 }));
-mock.module("../electron/main/service/desktop/wallpaper", () => ({
+vi.doMock("../electron/main/service/desktop/wallpaper", () => ({
   isDesktopPlaybackControllerOpen: () => false,
   toggleDesktopPlaybackController() {},
 }));
 
-mock.module("../electron/main/service/renderer/menuBarText", () => ({
+vi.doMock("../electron/main/service/renderer/menuBarText", () => ({
   renderMenuBarText: async (text: string) => {
     const width = Array.from(text).length * 20;
     const pixels = Buffer.alloc(width * 4);
@@ -105,7 +105,7 @@ afterAll(() => {
   } else {
     Reflect.deleteProperty(process, "getSystemVersion");
   }
-  mock.restore();
+  vi.restoreAllMocks();
 });
 
 test("menu bar controls have separate native targets, actions, state and cleanup", async () => {
@@ -118,11 +118,11 @@ test("menu bar controls have separate native targets, actions, state and cleanup
     canControl: true,
   } as PlaybackProjection;
   let refresh = () => {};
-  const previous = mock(() => {});
-  const toggle = mock(() => {});
-  const next = mock(() => {});
-  const dispatch = mock(() => {});
-  const unsubscribe = mock(() => {});
+  const previous = vi.fn(() => {});
+  const toggle = vi.fn(() => {});
+  const next = vi.fn(() => {});
+  const dispatch = vi.fn(() => {});
+  const unsubscribe = vi.fn(() => {});
   const options = {
     playback: {
       getSnapshot: () => snapshot,

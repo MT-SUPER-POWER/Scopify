@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { accountTrackStateKey } from "@scopify/music-domain/library";
 import type { MusicAccountRef, MusicResourceRef } from "@scopify/music-domain/identity";
 import { toggleDemoTrackLike } from "../lib/provider-demo";

@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, test } from "vitest";
 import request from "@/lib/providers/netease/client";
 import { getYidunErrorMessage } from "@/lib/auth/yidunError";
 import { loginWithYidun, sendYidunCaptcha } from "@/lib/providers/netease/api/yidun";

@@ -16,10 +16,9 @@ runs:
     - name: Setup pnpm
       uses: pnpm/action-setup@v4
 
-    - name: Setup Bun (script and test runtime)
+    - name: Setup Bun for workspace scripts
       uses: oven-sh/setup-bun@v2
       with:
-        # Desktop tests use --isolate to keep module mocks local to each test file.
         bun-version: 1.4.5
 
     - name: Resolve pnpm store path

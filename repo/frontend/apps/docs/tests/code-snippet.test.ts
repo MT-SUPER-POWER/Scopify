@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 
 import { formatCodeSnippet } from "@/lib/format-code-snippet";
 
@@ -14,5 +14,5 @@ test("restores TSX indentation removed from MDX template attributes", async () =
 
   expect(formatted).toContain("\n  <Button>保存</Button>");
   expect(formatted).toContain('\n  <Button variant="outline">取消</Button>');
-  expect(formatted).toEndWith("</div>");
+  expect(formatted.endsWith("</div>")).toBe(true);
 });

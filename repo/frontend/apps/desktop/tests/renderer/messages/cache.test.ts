@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import { clearConversationsUnreadInCache } from "@/lib/messages/cache";
 import type { PrivateConversationResponse } from "@/types/messages/api";

@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { estimateDisplayRefreshRate } from "../../../src/lib/settings/displayRefreshRate";
 
 test("estimates common and high refresh rates without assuming 60 Hz", () => {

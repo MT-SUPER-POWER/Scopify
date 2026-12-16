@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import type { Line } from "@/components/lyrics/folia/src/types";
 import { hasVisualizerTuningMode } from "@/components/lyrics/folia/src/components/visualizer/tuningRegistry";
 import { normalizeFoliaStageSettings } from "@/lib/lyrics/foliaStageSettings";

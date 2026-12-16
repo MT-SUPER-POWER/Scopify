@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import { getQueryFailureKind, throwQueryErrorWithoutData } from "@/lib/query/errorPolicy";
 import { ApiError } from "@/lib/web/apiError";

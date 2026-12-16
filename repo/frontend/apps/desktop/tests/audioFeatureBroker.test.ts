@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { createAudioFeatureBroker } from "../electron/main/service/audio/featureBroker";
 import type { AudioFeatureBrokerPort } from "../types/service/audio/featureBroker/port";
 import { isAudioFeatureDemand, type AudioFeatureFrameV1 } from "@shared/contract";

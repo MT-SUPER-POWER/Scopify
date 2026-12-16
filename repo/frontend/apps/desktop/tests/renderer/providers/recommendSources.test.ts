@@ -1,4 +1,4 @@
-import { beforeEach, expect, mock, test } from "bun:test";
+import { beforeEach, expect, test, vi } from "vitest";
 
 import type {
   QqPersonalFmDto,
@@ -6,42 +6,42 @@ import type {
   QqToplistsDto,
 } from "@/types/providers/qq/recommendApi";
 
-const qqToplists = mock(async (_signal?: AbortSignal) => ({}) as QqToplistsDto);
-const qqToplistSongs = mock(
+const qqToplists = vi.fn(async (_signal?: AbortSignal) => ({}) as QqToplistsDto);
+const qqToplistSongs = vi.fn(
   async (_id: string, _page: { offset: number; limit: number }, _signal?: AbortSignal) =>
     ({}) as QqToplistSongsDto,
 );
-const qqPersonalFm = mock(async (_page: number, _signal?: AbortSignal) => ({}) as QqPersonalFmDto);
-const neteaseToplistDetail = mock(async () => ({ data: {} as unknown }));
-const neteaseFm = mock(async () => ({ data: {} as unknown }));
-const neteaseFmByMode = mock(async (_params: unknown) => ({ data: {} as unknown }));
+const qqPersonalFm = vi.fn(async (_page: number, _signal?: AbortSignal) => ({}) as QqPersonalFmDto);
+const neteaseToplistDetail = vi.fn(async () => ({ data: {} as unknown }));
+const neteaseFm = vi.fn(async () => ({ data: {} as unknown }));
+const neteaseFmByMode = vi.fn(async (_params: unknown) => ({ data: {} as unknown }));
 
-mock.module("@/lib/providers/qq/api/recommend", () => ({
+vi.doMock("@/lib/providers/qq/api/recommend", () => ({
   getQqToplists: qqToplists,
   getQqToplistSongs: qqToplistSongs,
   getQqPersonalFm: qqPersonalFm,
-  getQqDailySongs: mock(async () => ({})),
-  getQqDailyHistory: mock(async () => ({})),
-  getQqDailyHistoryDates: mock(async () => ({})),
-  getQqNewAlbums: mock(async () => ({})),
-  getQqNewSongs: mock(async () => ({})),
-  getQqRecommendPlaylists: mock(async () => ({})),
-  getQqPopularSingers: mock(async () => ({})),
-  getQqHomeFeed: mock(async () => ({})),
-  getQqGuessYouLike: mock(async () => ({})),
-  getQqPlaylistCategories: mock(async () => ({})),
-  getQqCategoryPlaylists: mock(async () => ({})),
+  getQqDailySongs: vi.fn(async () => ({})),
+  getQqDailyHistory: vi.fn(async () => ({})),
+  getQqDailyHistoryDates: vi.fn(async () => ({})),
+  getQqNewAlbums: vi.fn(async () => ({})),
+  getQqNewSongs: vi.fn(async () => ({})),
+  getQqRecommendPlaylists: vi.fn(async () => ({})),
+  getQqPopularSingers: vi.fn(async () => ({})),
+  getQqHomeFeed: vi.fn(async () => ({})),
+  getQqGuessYouLike: vi.fn(async () => ({})),
+  getQqPlaylistCategories: vi.fn(async () => ({})),
+  getQqCategoryPlaylists: vi.fn(async () => ({})),
 }));
-mock.module("@/lib/providers/qq/api/playlist", () => ({
-  getQqPlaylistDetail: mock(async () => ({})),
+vi.doMock("@/lib/providers/qq/api/playlist", () => ({
+  getQqPlaylistDetail: vi.fn(async () => ({})),
 }));
-mock.module("@/lib/providers/netease/api/toplist", () => ({
+vi.doMock("@/lib/providers/netease/api/toplist", () => ({
   getToplistDetail: neteaseToplistDetail,
 }));
-mock.module("@/lib/providers/netease/api/personalFm", () => ({
+vi.doMock("@/lib/providers/netease/api/personalFm", () => ({
   getPersonalFm: neteaseFm,
   getPersonalFmByMode: neteaseFmByMode,
-  trashPersonalFmSong: mock(async () => ({})),
+  trashPersonalFmSong: vi.fn(async () => ({})),
 }));
 
 const { qqRecommendSource } = await import("@/lib/providers/qq/recommend");

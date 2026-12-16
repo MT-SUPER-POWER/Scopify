@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "vitest";
 import { bindYidunDevice } from "@/lib/auth/yidunDevice";
 import { verifyYidunSlider } from "@/lib/auth/yidunSlider";
 import type { InitNECaptcha } from "@/types/auth/yidun";

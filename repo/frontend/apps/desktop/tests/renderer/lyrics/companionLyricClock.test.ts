@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { PlaybackProjection } from "@shared/contract";
 import type { Line } from "@/components/lyrics/folia/src/types";
 import type { PlaybackProjectionExternalStore } from "@/types/playback/transport";

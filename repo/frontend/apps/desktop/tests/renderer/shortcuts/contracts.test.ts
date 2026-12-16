@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import {
   DESKTOP_PLAYBACK_CONTROLLER_SHORTCUT_COMMAND_IDS,
   getCommandDefinition,

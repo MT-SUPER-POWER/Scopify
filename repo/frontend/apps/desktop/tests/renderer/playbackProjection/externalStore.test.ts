@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import type { PlaybackSessionState } from "@shared/contract";
 import { ManualPlaybackClock } from "@/lib/playbackProjection/clock";
 import { createPlaybackReplica } from "@/lib/playbackProjection/replica";

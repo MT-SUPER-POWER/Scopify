@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 
 import { computeCurvedTrackLayout, placeOnCylinder } from "@/lib/marketing/curved-track";
 

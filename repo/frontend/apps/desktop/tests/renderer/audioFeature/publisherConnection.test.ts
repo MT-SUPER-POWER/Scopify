@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import type { AudioFeatureFrameV1, PlaybackProjection } from "@shared/contract";
 import { createAudioFeaturePublisherConnection } from "@/lib/audioFeature/publisherConnection";
 import { AudioFeatureSourceSampler } from "@/lib/audioFeature/source";

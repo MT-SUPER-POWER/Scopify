@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { createMainWindowRenderingPolicy } from "../electron/main/window/mainWindowRendering";
 
 function createPolicy() {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
 import {
   getToolMode,
@@ -27,7 +27,7 @@ describe("skill-tool-targets script", () => {
   });
 
   it("exposes Antigravity as a manifest-mode built-in target", () => {
-    const targets = readToolTargets(resolve(import.meta.dir, "../.."));
+    const targets = readToolTargets(resolve(import.meta.dirname, "../.."));
     const antigravity = targets.find((t) => t.label === "Antigravity");
     expect(antigravity).toBeDefined();
     expect(antigravity?.directory).toBe(".agents/skills.json");

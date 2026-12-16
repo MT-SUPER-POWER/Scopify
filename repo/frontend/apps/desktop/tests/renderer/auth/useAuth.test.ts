@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { getAuthStatus } from "@/hooks/auth/useAuth";
 import { pruneUser } from "@/types/user/api";
 

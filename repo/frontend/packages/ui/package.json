@@ -32,7 +32,7 @@
   },
   "scripts": {
     "lint": "oxlint --deny-warnings",
-    "test": "bun test tests",
+    "test": "vitest run tests",
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile .cache/typecheck.tsbuildinfo"
   },
   "dependencies": {
@@ -61,10 +61,11 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@types/bun": "latest",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
     "react": "^19.2.3",

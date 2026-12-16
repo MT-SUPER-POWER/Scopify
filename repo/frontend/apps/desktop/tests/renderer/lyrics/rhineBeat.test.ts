@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { RHINE_SPECTRUM_COLUMNS, RhineBeatDetector } from "@/lib/lyrics/rhine/beat";
 import { RhineBeatField } from "@/lib/lyrics/rhine/beatField";
 import { idleWave } from "@/lib/lyrics/rhine/motion";

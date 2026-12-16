@@ -1,4 +1,4 @@
-import { afterEach, expect, mock, test } from "bun:test";
+import { afterEach, expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { i18n } from "@/lib/i18n";
 import { ApiError } from "@/lib/web/apiError";
@@ -16,9 +16,9 @@ const initial = {
   reload: async () => {},
 };
 let state = { ...initial };
-mock.module("@/hooks/auth/useLoginStatus", () => ({ useLoginStatus: () => loggedIn }));
-mock.module("@/hooks/sidebar/useSidebarPlaylists", () => ({ useSidebarPlaylists: () => state }));
-mock.module("@/components/Sidebar/SidebarSortablePlaylists", () => ({
+vi.doMock("@/hooks/auth/useLoginStatus", () => ({ useLoginStatus: () => loggedIn }));
+vi.doMock("@/hooks/sidebar/useSidebarPlaylists", () => ({ useSidebarPlaylists: () => state }));
+vi.doMock("@/components/Sidebar/SidebarSortablePlaylists", () => ({
   SidebarSortablePlaylists: ({ playlists }: SidebarSortablePlaylistsProps) => (
     <div data-testid="saved-playlists">{playlists.length} saved playlists</div>
   ),

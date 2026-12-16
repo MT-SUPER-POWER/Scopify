@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "bun:test";
+import { beforeAll, describe, expect, it } from "vitest";
 
 // test/unit/stemMixer/stemMixerWorklet.test.ts
 // 分轨调音台的 worklet（services/stemMixer/stemMixer.worklet.ts）：输入就是元素的声音。四个强度都是 1.0×、

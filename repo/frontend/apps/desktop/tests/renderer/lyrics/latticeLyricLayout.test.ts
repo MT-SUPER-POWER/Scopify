@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 
 import { layoutLatticeLine } from "@/lib/playlist/lattice/lyrics/latticeLyricLayout";
 import type { LatticeTypography } from "@/types/playlist/latticeLyrics";

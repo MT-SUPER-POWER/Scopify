@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { selectFallbackSource } from "@/lib/query/fallbackSource";
 import type { QueryFallbackSource } from "@/types/query/boundary";
 

@@ -1,4 +1,4 @@
-import { expect, it } from "bun:test";
+import { expect, it } from "vitest";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
 
 it("isolates home account regions across users without splitting numeric and string IDs", () => {

@@ -1,10 +1,10 @@
-import { afterAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeEach, expect, test, vi } from "vitest";
 import { EventEmitter } from "node:events";
 import type { BrowserWindow } from "electron";
 import { normalizeDesktopHostConfig } from "../types/config";
 
 const originalPlatform = process.platform;
-const openExternalLink = mock(async (_url: string) => {});
+const openExternalLink = vi.fn(async (_url: string) => {});
 class TestCancellationToken {
   cancelled = false;
   cancel() {
@@ -12,7 +12,7 @@ class TestCancellationToken {
   }
 }
 
-const downloadDifferentially = mock(async () => false);
+const downloadDifferentially = vi.fn(async () => false);
 let nativeUpdater: TestNsisUpdater;
 
 class TestNsisUpdater extends EventEmitter {
@@ -21,10 +21,10 @@ class TestNsisUpdater extends EventEmitter {
   allowDowngrade = true;
   channel = "latest";
   autoInstallOnAppQuit = true;
-  setFeedURL = mock(() => {});
-  checkForUpdates = mock(async () => {});
-  downloadUpdate = mock(async (_cancellation?: TestCancellationToken) => {});
-  quitAndInstall = mock(() => {});
+  setFeedURL = vi.fn(() => {});
+  checkForUpdates = vi.fn(async () => {});
+  downloadUpdate = vi.fn(async (_cancellation?: TestCancellationToken) => {});
+  quitAndInstall = vi.fn(() => {});
 
   constructor() {
     super();
@@ -37,19 +37,19 @@ class TestNsisUpdater extends EventEmitter {
   }
 }
 
-mock.module("electron", () => ({
+vi.doMock("electron", () => ({
   app: { isPackaged: true, getVersion: () => "2.0.4" },
 }));
-mock.module("electron-updater", () => ({
+vi.doMock("electron-updater", () => ({
   default: { NsisUpdater: TestNsisUpdater },
   CancellationToken: TestCancellationToken,
 }));
-mock.module("../electron/main/service/externalLinks", () => ({ openExternalLink }));
-mock.module("../electron/main/utils/logger", () => ({ updaterLog: { info() {}, warn() {} } }));
+vi.doMock("../electron/main/service/externalLinks", () => ({ openExternalLink }));
+vi.doMock("../electron/main/utils/logger", () => ({ updaterLog: { info() {}, warn() {} } }));
 
 Object.defineProperty(process, "platform", { value: "win32" });
 const updater = await import("../electron/main/service/updates");
-const setProgressBar = mock((_progress: number) => {});
+const setProgressBar = vi.fn((_progress: number) => {});
 updater.initializeUpdater(
   {
     webContents: { send() {} },
@@ -75,7 +75,7 @@ beforeEach(() => {
 
 afterAll(() => {
   Object.defineProperty(process, "platform", { value: originalPlatform });
-  mock.restore();
+  vi.restoreAllMocks();
 });
 
 test("macOS checks releases without downloading or opening the browser automatically", async () => {

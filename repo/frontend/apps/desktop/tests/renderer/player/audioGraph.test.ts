@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { DEFAULT_AUDIO_EQUALIZER_SETTINGS } from "@/constants/audioEqualizer";
 import { connectAudioEqualizerGraph } from "@/lib/player/audioEqualizerGraph";
 import { createAudioBranch } from "@/lib/player/audioBranch";

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 
 import { buildLyricMatchAliasQuery, toLyricMatchCandidates } from "@/lib/lyrics/match";
 import type { SongDetail } from "@/types/song/api";

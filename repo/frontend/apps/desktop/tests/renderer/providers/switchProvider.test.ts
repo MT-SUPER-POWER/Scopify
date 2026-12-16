@@ -1,11 +1,11 @@
-import { expect, mock, test } from "bun:test";
+import { expect, test, vi } from "vitest";
 
 import type { MusicProvider } from "@scopify/music-domain/identity";
 import type { ProviderSwitchSteps } from "@/types/music/provider";
 
-mock.module("@/lib/query/persister", () => ({ queryPersister: {} }));
-mock.module("@/store/module/player", () => ({ usePlayerStore: {} }));
-mock.module("@/store/module/provider", () => ({ useActiveProviderStore: {} }));
+vi.doMock("@/lib/query/persister", () => ({ queryPersister: {} }));
+vi.doMock("@/store/module/player", () => ({ usePlayerStore: {} }));
+vi.doMock("@/store/module/provider", () => ({ useActiveProviderStore: {} }));
 
 const { switchProvider } = await import("@/lib/providers/switchProvider");
 

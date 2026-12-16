@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 
 import { approachScale, focusRingDetent } from "@/lib/marketing/landing-stage-camera";
 

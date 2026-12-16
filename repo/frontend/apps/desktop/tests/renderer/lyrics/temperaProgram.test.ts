@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { compileTemperaProgram } from "@/components/lyrics/folia/src/components/visualizer/tempera/temperaProgram";
 import type { Line } from "@/components/lyrics/folia/src/types";
 

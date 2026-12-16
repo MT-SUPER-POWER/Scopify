@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import * as pixi from "pixi.js";
 import { AnimatedGraphics } from "@/components/lyrics/folia/src/components/visualizer/sonnet/sonnetAnimatedGraphics";
 

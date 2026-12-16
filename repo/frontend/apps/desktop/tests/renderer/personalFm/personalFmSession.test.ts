@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { create } from "zustand";
 import { createPlaybackQueue } from "@/lib/player/playbackQueue";
 import { adaptNeteaseTrack } from "@/lib/providers/netease/adapters/track";
@@ -53,14 +53,14 @@ const player = create(() => ({
   },
 }));
 
-mock.module("@/store/module/player", () => ({ usePlayerStore: player }));
-mock.module("@/store/module/i18n", () => ({
+vi.doMock("@/store/module/player", () => ({ usePlayerStore: player }));
+vi.doMock("@/store/module/i18n", () => ({
   useI18nStore: { getState: () => ({ locale: "zh-CN" }) },
 }));
-mock.module("@/store/module/provider", () => ({
+vi.doMock("@/store/module/provider", () => ({
   useActiveProviderStore: { getState: () => ({ activeProvider: "netease" }) },
 }));
-mock.module("@/lib/providers", () => ({
+vi.doMock("@/lib/providers", () => ({
   getMusicProvider: () => ({
     getPersonalFmTracks: () => {
       requests++;

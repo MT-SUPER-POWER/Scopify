@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 
 import { LANDING_STAGE_SCENES } from "@/constants/landing-stage";
 import { LANDING_VISUALIZER_MODES } from "@/constants/marketing";

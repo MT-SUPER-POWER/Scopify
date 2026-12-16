@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 
 import { adaptNeteaseComment } from "@/lib/providers/netease/adapters/comment";
 import { adaptNeteaseMvDetail } from "@/lib/providers/netease/adapters/mv";

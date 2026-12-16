@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { readFile } from "node:fs/promises";
+import { describe, expect, test } from "vitest";
 import { resolve } from "node:path";
 
 import { SCOPIFY_THEME_TOKENS, SHADCN_THEME_TOKENS } from "@/constants/theme-lab";
@@ -73,10 +74,10 @@ describe("theme lab", () => {
 
   test("keeps editor metadata aligned with the Scopify profile", async () => {
     const profilePath = resolve(
-      import.meta.dir,
+      import.meta.dirname,
       "../../../packages/ui/themes/scopify/scopify-default.css",
     );
-    const profile = await Bun.file(profilePath).text();
+    const profile = await readFile(profilePath, "utf8");
     const declared = [...profile.matchAll(/(--scopify-[a-z0-9-]+)\s*:/g)].map((match) => match[1]);
     expect([...new Set(declared)].sort()).toEqual(
       SCOPIFY_THEME_TOKENS.map(({ name }) => name).sort(),
@@ -85,10 +86,10 @@ describe("theme lab", () => {
 
   test("keeps the Shadcn default profile in hex", async () => {
     const profilePath = resolve(
-      import.meta.dir,
+      import.meta.dirname,
       "../../../packages/ui/themes/shadcn/shadcn-default.css",
     );
-    const profile = await Bun.file(profilePath).text();
+    const profile = await readFile(profilePath, "utf8");
     expect(profile).toContain("--background: #ffffff;");
     expect(profile).toContain("--border: #ffffff1a;");
     expect(profile).not.toContain("oklch(");

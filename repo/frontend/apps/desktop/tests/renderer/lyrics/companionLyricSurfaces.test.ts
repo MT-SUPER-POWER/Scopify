@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import type { Line as FoliaLine } from "@/components/lyrics/folia/src/types";
 import { DEFAULT_LYRICS_PREVIEW } from "@/constants/appearance";
 import {

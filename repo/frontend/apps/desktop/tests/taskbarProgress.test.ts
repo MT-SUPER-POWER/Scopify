@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import type { PlaybackProjection } from "@shared/contract";
 import { resolveTaskbarProgress } from "../electron/main/service/playback/taskbarProgress";
 

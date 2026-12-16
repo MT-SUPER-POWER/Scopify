@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { cropMacTrayLyric, getMacTrayLyricFrame } from "../electron/main/window/macTrayLyrics";
 
 test("short lines stay still without a scroll timer", () => {

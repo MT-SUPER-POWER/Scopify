@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { createPlaybackQueue, type PlaybackQueueItem } from "@/lib/playback-core";
 
 const a: PlaybackQueueItem = {

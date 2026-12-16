@@ -1,9 +1,9 @@
-import { expect, mock, test } from "bun:test";
+import { expect, test, vi } from "vitest";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 
-mock.module("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-mock.module("@/store/module/shortcuts", () => ({
+vi.doMock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.doMock("@/store/module/shortcuts", () => ({
   useShortcutStore: (
     select: (state: { overrides: { "toggle-playback": { key: string } } }) => unknown,
   ) => select({ overrides: { "toggle-playback": { key: "Home" } } }),

@@ -6,9 +6,10 @@
 
 | 工具 | 版本要求 | 说明 |
 | --- | --- | --- |
-| **Node.js** | `>= 20` | 主运行时 |
+| **Node.js** | `24.24.0` | CI 从 `.node-version` 读取，pnpm 按根 `devEngines.runtime` 安装项目运行时 |
 | **pnpm** | `12.x`（见根 `package.json` `packageManager`） | Monorepo 包管理 |
-| **Bun** | `>= 1.3.11` | 执行 TypeScript 工具脚本与 `bun test` |
+| **Bun** | `>= 1.3.11` | 执行 TypeScript 工具脚本 |
+| **Vitest** | 由 pnpm 安装 | 运行根脚本、桌面端、共享 UI 和文档站测试 |
 | **Rust 工具链** | stable（[rustup](https://rustup.rs/)） | 编译 `native/` 下 Rust NAPI-RS 原生模块时必需 |
 
 ## 快速开始
@@ -44,8 +45,9 @@ pnpm run typecheck           # 全仓增量类型检查 (Turbo)
 pnpm run lint                # 全仓架构、i18n 与 Oxlint 检查
 pnpm run check:architecture  # 架构边界检查
 pnpm run check:i18n          # 多语言完整性检查
-pnpm run test                # 根脚本治理测试 (bun test scripts/test)
+pnpm run test                # 根脚本治理测试
 pnpm --filter @scopify/desktop run test   # 桌面端主进程与渲染层单元测试
+pnpm --filter @scopify/docs run test      # 文档站测试
 pnpm run test:packages       # 共享包单元测试
 
 # 项目 Skills 管理

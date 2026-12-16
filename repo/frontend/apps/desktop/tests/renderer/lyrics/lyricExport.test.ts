@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { buildLyricExport } from "@/lib/lyrics/export";
 import type { LyricSource } from "@/types/lyrics/model";
 import type { SongDetail } from "@/types/song/api";

@@ -56,7 +56,7 @@ Release job 使用 `git-cliff --latest` 生成提交变更，并通过 `.github/
 
 `release-notes` job 在 Ubuntu 上执行：
 
-- Node.js 24；
+- Node.js 版本取自根目录 `.node-version`；
 - pnpm（版本取自根 `packageManager`）；
 - Bun 1.3.11（脚本运行时）；
 - `pnpm install --frozen-lockfile`；
@@ -76,7 +76,7 @@ Release job 使用 `git-cliff --latest` 生成提交变更，并通过 `.github/
 每个平台都会：
 
 1. 初始化 `repo/backend/ncm-api` 与 `repo/backend/qq-music-api` 后端 submodule；
-2. 使用 Node.js 24、pnpm 与 Bun 1.3.11 安装根依赖及 `repo/backend/ncm-api` 依赖；
+2. 使用 `.node-version` 指定的 Node.js、pnpm 与 Bun 1.3.11 安装根依赖及 `repo/backend/ncm-api` 依赖；
 3. 运行 `.github/scripts/apply-release.ts` 同步 tag 版本，并下载 `release-notes` 阶段生成的 `docs/CHANGELOG.md`；
 4. 安装对应平台的全架构 Rust targets（Windows `x86_64` / `aarch64`，macOS `aarch64` / `x86_64`）；
 5. 通过 `pnpm exec turbo run package:win:prebuilt --filter=@scopify/desktop` 或 `package:mac:prebuilt` 执行完整桌面构建链（`build:host`、`prepare:app`、`check:runtime-bundle:prebuilt`、全架构原生模块构建与 `electron-builder` `--publish never` 打包）；

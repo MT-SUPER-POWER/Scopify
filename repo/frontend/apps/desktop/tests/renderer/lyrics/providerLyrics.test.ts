@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 
 import { musicLyricsToSource } from "@/lib/lyrics/musicLyrics";
 import { adaptNeteaseLyric } from "@/lib/providers/netease/adapters/lyrics";

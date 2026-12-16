@@ -36,7 +36,7 @@
     "check:i18n": "x18n check --strict",
     "typecheck": "turbo run typecheck",
     "test:packages": "turbo run test --filter=\"./repo/frontend/packages/*\"",
-    "test": "bun test scripts/test",
+    "test": "vitest run scripts/test",
     "lint:staged": "lint-staged",
     "lint": "turbo run lint --filter=\"@scopify/*\"",
     "format": "prettier --write ."
@@ -55,6 +55,7 @@
     "prettier-plugin-markdown-compact-tables": "^1.0.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "turbo": "^2.11.10",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "5.1.2"
   }
 }

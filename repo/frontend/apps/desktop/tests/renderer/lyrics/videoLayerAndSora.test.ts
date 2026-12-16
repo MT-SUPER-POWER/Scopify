@@ -1,4 +1,4 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, vi } from "vitest";
 import React from "react";
 import { motionValue } from "framer-motion";
 import type { Theme } from "@/components/lyrics/folia/src/types";
@@ -7,7 +7,7 @@ import type { VisualizerBackgroundRenderProps } from "@/components/lyrics/folia/
 let storedHandle: FileSystemFileHandle | undefined;
 let storedBlob: { blob: Blob; name: string; mimeType: string } | undefined;
 
-mock.module("@/lib/lyrics/foliaVideoStorage", () => ({
+vi.doMock("@/lib/lyrics/foliaVideoStorage", () => ({
   saveVideoLayerFileHandle: async (handle: FileSystemFileHandle) => {
     storedHandle = handle;
   },

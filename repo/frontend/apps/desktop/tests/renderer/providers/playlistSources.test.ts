@@ -1,20 +1,20 @@
-import { beforeEach, expect, mock, test } from "bun:test";
+import { beforeEach, expect, test, vi } from "vitest";
 
 import type { QqPlaylistDetailDto } from "@/types/providers/qq/playlistApi";
 
-const qqDetail = mock(
+const qqDetail = vi.fn(
   async (_disstid: string, _signal?: AbortSignal) => ({}) as QqPlaylistDetailDto,
 );
-const neteaseDetail = mock(async (_params: unknown) => ({ data: {} as unknown }));
-const neteaseTracks = mock(async (_params: unknown) => ({ data: {} as unknown }));
-const neteaseUpdate = mock(async (_params: unknown) => ({ code: 200 }));
+const neteaseDetail = vi.fn(async (_params: unknown) => ({ data: {} as unknown }));
+const neteaseTracks = vi.fn(async (_params: unknown) => ({ data: {} as unknown }));
+const neteaseUpdate = vi.fn(async (_params: unknown) => ({ code: 200 }));
 
-mock.module("@/lib/providers/qq/api/playlist", () => ({ getQqPlaylistDetail: qqDetail }));
-mock.module("@/lib/providers/netease/api/playlist", () => ({
+vi.doMock("@/lib/providers/qq/api/playlist", () => ({ getQqPlaylistDetail: qqDetail }));
+vi.doMock("@/lib/providers/netease/api/playlist", () => ({
   getPlaylsitDetail: neteaseDetail,
   getPlaylistAllTracks: neteaseTracks,
 }));
-mock.module("@/lib/providers/netease/api/track", () => ({ updatePlaylistTrack: neteaseUpdate }));
+vi.doMock("@/lib/providers/netease/api/track", () => ({ updatePlaylistTrack: neteaseUpdate }));
 
 const { qqPlaylistSource } = await import("@/lib/providers/qq/playlist");
 const { neteasePlaylistSource } = await import("@/lib/providers/netease/playlist");

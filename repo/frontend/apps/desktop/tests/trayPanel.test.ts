@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { setTimeout as delay } from "node:timers/promises";
+import { describe, expect, test } from "vitest";
 import { createTrayPanelController, getTrayPanelPosition } from "../electron/main/window/trayPanel";
 
 const area = { x: 0, y: 0, width: 1920, height: 1040 };
@@ -98,11 +99,11 @@ describe("tray visibility", () => {
     controller.requestOpen({ x: 100, y: 100 });
     blur();
     controller.requestOpen({ x: 100, y: 100 });
-    await Bun.sleep(300);
+    await delay(300);
     expect(state().shows).toBe(1);
     expect(state().hides).toBe(0);
     blur();
-    await Bun.sleep(300);
+    await delay(300);
     expect(state().visible).toBe(false);
     expect(state().hides).toBe(1);
     controller.dispose();
@@ -113,7 +114,7 @@ describe("tray visibility", () => {
     controller.requestOpen({ x: 100, y: 100 });
     blur();
     controller.dispose();
-    await Bun.sleep(300);
+    await delay(300);
     expect(state().hides).toBe(0);
   });
 });

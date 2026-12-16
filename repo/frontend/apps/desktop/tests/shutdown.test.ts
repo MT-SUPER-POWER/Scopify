@@ -1,14 +1,15 @@
-import { describe, expect, mock, test } from "bun:test";
+import { setTimeout as delay } from "node:timers/promises";
+import { describe, expect, test, vi } from "vitest";
 import { createApplicationShutdown } from "../electron/main/core/shutdown";
 
 describe("application shutdown", () => {
   test("all quit requests share cleanup and exit exactly once", async () => {
     let finish!: () => void;
-    const dispose = mock(() => new Promise<void>((resolve) => (finish = resolve)));
-    const exit = mock(() => {});
-    const onStarted = mock(() => {});
+    const dispose = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    const exit = vi.fn(() => {});
+    const onStarted = vi.fn(() => {});
     const shutdown = createApplicationShutdown({ dispose, exit, onStarted, timeoutMs: 100 });
-    const event = { preventDefault: mock(() => {}) };
+    const event = { preventDefault: vi.fn(() => {}) };
     const pending = shutdown.handleBeforeQuit(event);
     expect(shutdown.handleBeforeQuit(event)).toBe(pending);
     await Promise.resolve();
@@ -24,8 +25,8 @@ describe("application shutdown", () => {
 
   test("a stuck service cannot prevent exit or trigger another exit after settling", async () => {
     let finish!: () => void;
-    const exit = mock(() => {});
-    const onError = mock(() => {});
+    const exit = vi.fn(() => {});
+    const onError = vi.fn(() => {});
     const shutdown = createApplicationShutdown({
       dispose: () => new Promise<void>((resolve) => (finish = resolve)),
       exit,
@@ -33,7 +34,7 @@ describe("application shutdown", () => {
       timeoutMs: 10,
     });
     const pending = shutdown.handleBeforeQuit({ preventDefault() {} });
-    await Bun.sleep(30);
+    await delay(30);
     expect(exit).toHaveBeenCalledTimes(1);
     expect(onError).toHaveBeenCalledTimes(1);
     finish();
@@ -42,8 +43,8 @@ describe("application shutdown", () => {
   });
 
   test("cleanup rejection still exits and cancels the deadline", async () => {
-    const exit = mock(() => {});
-    const onError = mock(() => {});
+    const exit = vi.fn(() => {});
+    const onError = vi.fn(() => {});
     const shutdown = createApplicationShutdown({
       dispose: async () => {
         throw new Error("cleanup failed");
@@ -53,7 +54,7 @@ describe("application shutdown", () => {
       timeoutMs: 10,
     });
     await shutdown.handleBeforeQuit({ preventDefault() {} });
-    await Bun.sleep(30);
+    await delay(30);
     expect(onError).toHaveBeenCalledTimes(1);
     expect(exit).toHaveBeenCalledTimes(1);
   });

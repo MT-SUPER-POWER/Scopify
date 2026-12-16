@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { join } from "node:path";
 import type { DiscordPresenceSnapshot, DiscordPresenceStatus } from "@shared/contract";
 import {
@@ -44,7 +44,7 @@ function createMockNativeClient() {
   };
 
   const client: DiscordPresenceNativeClient = {
-    discordConnect: mock(async (applicationId: string) => {
+    discordConnect: vi.fn(async (applicationId: string) => {
       calls.connect.push(applicationId);
       if (nextConnectResult) {
         const result = nextConnectResult;
@@ -55,7 +55,7 @@ function createMockNativeClient() {
       state = { applicationId, connected: true, error: null };
       return state;
     }),
-    discordSetActivity: mock(async (payload: DiscordNativeActivity) => {
+    discordSetActivity: vi.fn(async (payload: DiscordNativeActivity) => {
       calls.setActivity.push(payload);
       if (nextSetResult) {
         const result = nextSetResult;
@@ -66,7 +66,7 @@ function createMockNativeClient() {
       state = { applicationId: payload.applicationId, connected: true, error: null };
       return state;
     }),
-    discordClearActivity: mock(async () => {
+    discordClearActivity: vi.fn(async () => {
       calls.clear += 1;
       if (nextClearResult) {
         const result = nextClearResult;
@@ -77,7 +77,7 @@ function createMockNativeClient() {
       state = { ...state, connected: true, error: null };
       return state;
     }),
-    discordDisconnect: mock(async () => {
+    discordDisconnect: vi.fn(async () => {
       calls.disconnect += 1;
       state = { applicationId: null, connected: false, error: null };
       return state;

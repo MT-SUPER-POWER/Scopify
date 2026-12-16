@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import type { Rectangle } from "electron";
 import { resolveWallpaperTargetDisplay } from "../electron/main/service/desktop/wallpaper/wallpaperTargetDisplay";
 import type { WallpaperTargetDisplay } from "@/types/service/desktop/wallpaper/wallpaperTargetDisplay";

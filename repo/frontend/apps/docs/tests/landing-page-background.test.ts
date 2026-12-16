@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { readFile } from "node:fs/promises";
+import { describe, expect, test } from "vitest";
 import { resolve } from "node:path";
 
 import {
@@ -14,7 +15,7 @@ import { buildEqArea, buildEqCurve } from "@scopify/ui/scopify/components/equali
 import { paletteFromTheme, writePaletteRgb } from "@/lib/marketing/landing-palette";
 
 const readSource = (relativePath: string) =>
-  Bun.file(resolve(import.meta.dir, "..", relativePath)).text();
+  readFile(resolve(import.meta.dirname, "..", relativePath), "utf8");
 
 const commandShape = (path: string) => path.replace(/-?\d+(\.\d+)?/g, "#");
 
@@ -36,7 +37,17 @@ describe("landing page", () => {
 
   test("keeps the story data consistent", () => {
     const modes = new Set(LANDING_VISUALIZER_MODES.map((mode) => mode.value));
-    expect(LANDING_DAY_MOMENTS).toHaveLength(6);
+    expect(LANDING_DAY_MOMENTS.map((moment) => moment.scene)).toEqual([
+      "开场",
+      "找歌",
+      "随听",
+      "闲翻",
+      "专注",
+      "抬眼",
+      "沉浸",
+      "夜听",
+      "对话",
+    ]);
     expect(modes.size).toBe(LANDING_VISUALIZER_MODES.length);
     expect(modes.has(LANDING_DEFAULT_VISUALIZER)).toBe(true);
     expect(new Set(LANDING_CHAPTERS.map((chapter) => chapter.id)).size).toBe(

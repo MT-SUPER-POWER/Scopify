@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 
 import { adaptNeteaseLibraryPlaylist } from "@/lib/providers/netease/adapters/library";
 import { adaptQqLibraryAlbum, adaptQqLibraryPlaylist } from "@/lib/providers/qq/adapters/library";

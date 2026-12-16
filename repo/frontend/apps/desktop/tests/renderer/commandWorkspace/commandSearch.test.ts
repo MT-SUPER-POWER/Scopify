@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { getCommandFrecency, searchCommands } from "@/lib/commandWorkspace/commandSearch";
 import type { CommandSearchDocument } from "@/types/commandWorkspace/search";
 

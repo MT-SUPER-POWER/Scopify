@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import axios from "axios";
 import request from "@/lib/providers/netease/client";
 

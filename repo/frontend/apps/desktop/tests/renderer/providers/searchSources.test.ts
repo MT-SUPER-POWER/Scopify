@@ -1,4 +1,4 @@
-import { beforeEach, expect, mock, test } from "bun:test";
+import { beforeEach, expect, test, vi } from "vitest";
 
 import { ApiError } from "@/lib/web/apiError";
 import type {
@@ -7,29 +7,29 @@ import type {
   QqSearchSuggestResponseDto,
 } from "@/types/providers/qq/searchApi";
 
-const qqSearch = mock(async (..._args: unknown[]) => ({}) as QqSearchResponseDto<unknown>);
-const qqHot = mock(async (_signal?: AbortSignal) => ({}) as QqHotSearchResponseDto);
-const qqSuggest = mock(
+const qqSearch = vi.fn(async (..._args: unknown[]) => ({}) as QqSearchResponseDto<unknown>);
+const qqHot = vi.fn(async (_signal?: AbortSignal) => ({}) as QqHotSearchResponseDto);
+const qqSuggest = vi.fn(
   async (_keyword: string, _signal?: AbortSignal) => ({}) as QqSearchSuggestResponseDto,
 );
-const neteaseSongs = mock(async (..._args: unknown[]) => ({ data: {} as unknown }));
-const neteaseArtists = mock(async (..._args: unknown[]) => ({ data: {} as unknown }));
-const neteaseDefault = mock(async (_signal?: AbortSignal) => ({ data: {} as unknown }));
-const neteaseSuggest = mock(async (..._args: unknown[]) => ({ data: {} as unknown }));
-const neteaseComplex = mock(async (..._args: unknown[]) => ({ data: {} as unknown }));
+const neteaseSongs = vi.fn(async (..._args: unknown[]) => ({ data: {} as unknown }));
+const neteaseArtists = vi.fn(async (..._args: unknown[]) => ({ data: {} as unknown }));
+const neteaseDefault = vi.fn(async (_signal?: AbortSignal) => ({ data: {} as unknown }));
+const neteaseSuggest = vi.fn(async (..._args: unknown[]) => ({ data: {} as unknown }));
+const neteaseComplex = vi.fn(async (..._args: unknown[]) => ({ data: {} as unknown }));
 
-mock.module("@/lib/providers/qq/api/search", () => ({
+vi.doMock("@/lib/providers/qq/api/search", () => ({
   QQ_SEARCH_PAGE_LIMIT: 20,
   searchQq: qqSearch,
   getQqHotSearches: qqHot,
   getQqSearchSuggestions: qqSuggest,
-  getQqSearchMatch: mock(async () => ({})),
+  getQqSearchMatch: vi.fn(async () => ({})),
 }));
-mock.module("@/lib/providers/netease/api/search", () => ({
+vi.doMock("@/lib/providers/netease/api/search", () => ({
   searchSongs: neteaseSongs,
   searchArtists: neteaseArtists,
-  searchAlbums: mock(async () => ({ data: {} })),
-  searchPlaylists: mock(async () => ({ data: {} })),
+  searchAlbums: vi.fn(async () => ({ data: {} })),
+  searchPlaylists: vi.fn(async () => ({ data: {} })),
   searchDefault: neteaseDefault,
   searchSuggest: neteaseSuggest,
   searchComplex: neteaseComplex,

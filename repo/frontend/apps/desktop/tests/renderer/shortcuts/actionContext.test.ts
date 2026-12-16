@@ -1,4 +1,4 @@
-import { expect, mock, test } from "bun:test";
+import { expect, test, vi } from "vitest";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import type { ShortcutActionContext, ShortcutCommandId } from "@/types/shortcuts/model";
@@ -7,18 +7,18 @@ let playback = { durationMs: 10000, volume: 98 };
 let sampledPosition = 9800;
 const projection = { getSnapshot: () => playback, samplePositionMs: () => sampledPosition };
 const commands = {
-  toggle: mock(() => {}),
-  toggleLike: mock(() => {}),
-  previous: mock(() => {}),
-  next: mock(() => {}),
-  seek: mock((_position: number) => {}),
-  setVolume: mock((volume: number) => {
+  toggle: vi.fn(() => {}),
+  toggleLike: vi.fn(() => {}),
+  previous: vi.fn(() => {}),
+  next: vi.fn(() => {}),
+  seek: vi.fn((_position: number) => {}),
+  setVolume: vi.fn((volume: number) => {
     playback = { ...playback, volume };
   }),
 };
-const router = { push: mock((_path: string, _options: unknown) => {}) };
-const navigate = mock((_path: string) => {});
-const focusSearch = mock(() => {});
+const router = { push: vi.fn((_path: string, _options: unknown) => {}) };
+const navigate = vi.fn((_path: string) => {});
+const focusSearch = vi.fn(() => {});
 const ui = {
   isLyricsOpen: false,
   isSearchOpen: false,
@@ -35,16 +35,16 @@ const ui = {
   toggleLyrics() {
     this.isLyricsOpen = !this.isLyricsOpen;
   },
-  toggleSidebar: mock(() => {}),
-  toggleQueue: mock(() => {}),
-  toggleNowPlayingPanel: mock(() => {}),
-  setIsNowPlayingPanelOpen: mock(() => {}),
-  setNowPlayingPanelTab: mock(() => {}),
+  toggleSidebar: vi.fn(() => {}),
+  toggleQueue: vi.fn(() => {}),
+  toggleNowPlayingPanel: vi.fn(() => {}),
+  setIsNowPlayingPanelOpen: vi.fn(() => {}),
+  setNowPlayingPanelTab: vi.fn(() => {}),
 };
 const scratchpad = {
   workspaceOpen: false,
-  openWorkspace: mock(() => {}),
-  closeWorkspace: mock(() => {}),
+  openWorkspace: vi.fn(() => {}),
+  closeWorkspace: vi.fn(() => {}),
 };
 const folia = {
   stagePanelOpen: false,
@@ -54,8 +54,8 @@ const folia = {
   toggleStagePanel() {
     this.stagePanelOpen = !this.stagePanelOpen;
   },
-  toggleVisualSettings: mock(() => {}),
-  toggleThemeLibrary: mock(() => {}),
+  toggleVisualSettings: vi.fn(() => {}),
+  toggleThemeLibrary: vi.fn(() => {}),
 };
 const search = {
   query: "",
@@ -65,49 +65,49 @@ const search = {
 };
 const lattice = { active: false, controller: null as { open(): void; close(): void } | null };
 const desktop = {
-  dynamicIsland: { toggle: mock(() => {}) },
-  window: { reload: mock(() => {}) },
+  dynamicIsland: { toggle: vi.fn(() => {}) },
+  window: { reload: vi.fn(() => {}) },
 };
 
-mock.module("@/lib/router/navigation", () => ({ useRouter: () => router }));
-mock.module("@/hooks/player/usePlaybackCommands", () => ({ usePlaybackCommands: () => commands }));
-mock.module("@/hooks/player/usePlaybackProjection", () => ({
+vi.doMock("@/lib/router/navigation", () => ({ useRouter: () => router }));
+vi.doMock("@/hooks/player/usePlaybackCommands", () => ({ usePlaybackCommands: () => commands }));
+vi.doMock("@/hooks/player/usePlaybackProjection", () => ({
   usePlaybackProjectionStore: () => projection,
 }));
-mock.module("@/store/module/ui", () => ({ useUiStore: { getState: () => ui } }));
-mock.module("@/store/module/foliaSettings", () => ({
+vi.doMock("@/store/module/ui", () => ({ useUiStore: { getState: () => ui } }));
+vi.doMock("@/store/module/foliaSettings", () => ({
   useFoliaSettingsStore: { getState: () => folia },
 }));
-mock.module("@/store/module/search", () => ({ useSearchStore: { getState: () => search } }));
-mock.module("@/store/module/player", () => ({
+vi.doMock("@/store/module/search", () => ({ useSearchStore: { getState: () => search } }));
+vi.doMock("@/store/module/player", () => ({
   usePlayerStore: { getState: () => ({ currentTrack: null }) },
 }));
-mock.module("@/store/module/updates", () => ({
+vi.doMock("@/store/module/updates", () => ({
   useUpdatesStore: { getState: () => ({ open() {} }) },
 }));
-mock.module("@/store/module/audioEqualizer", () => ({
+vi.doMock("@/store/module/audioEqualizer", () => ({
   useAudioEqualizerStore: { getState: () => ({}) },
 }));
-mock.module("@/store/module/audioOutput", () => ({
+vi.doMock("@/store/module/audioOutput", () => ({
   useAudioOutputStore: { getState: () => ({}) },
 }));
-mock.module("@/store/module/desktopSubtitleControl", () => ({
+vi.doMock("@/store/module/desktopSubtitleControl", () => ({
   useDesktopSubtitleControl: { getState: () => ({}) },
 }));
-mock.module("@/store/module/lattice", () => ({
+vi.doMock("@/store/module/lattice", () => ({
   useLatticeView: { getState: () => lattice },
   useLatticePreferences: { getState: () => ({}) },
 }));
-mock.module("@/lib/runtime", () => ({ runtime: desktop }));
-mock.module("@/store/module/scratchpad", () => ({
+vi.doMock("@/lib/runtime", () => ({ runtime: desktop }));
+vi.doMock("@/store/module/scratchpad", () => ({
   useScratchpadStore: { getState: () => scratchpad },
-  collectTracksToScratchpad: mock(() => ({ added: 0, skipped: 0, addedKeys: [] })),
+  collectTracksToScratchpad: vi.fn(() => ({ added: 0, skipped: 0, addedKeys: [] })),
 }));
-mock.module("@/store/module/i18n", () => ({
+vi.doMock("@/store/module/i18n", () => ({
   useI18nStore: { getState: () => ({ locale: "zh-CN" }) },
 }));
-mock.module("@/lib/shortcuts/fullscreen", () => ({ toggleApplicationFullscreen() {} }));
-mock.module("@/lib/shortcuts/developerTools", () => ({ toggleApplicationDeveloperTools() {} }));
+vi.doMock("@/lib/shortcuts/fullscreen", () => ({ toggleApplicationFullscreen() {} }));
+vi.doMock("@/lib/shortcuts/developerTools", () => ({ toggleApplicationDeveloperTools() {} }));
 
 const { useShortcutActionContext } = await import("@/hooks/shortcuts/useShortcutActionContext");
 const { useShortcutCommands } = await import("@/hooks/shortcuts/useShortcutCommands");
@@ -182,7 +182,7 @@ test("action context reads live state and preserves command behavior", () => {
   execute("reload-window");
   expect(desktop.window.reload).toHaveBeenCalledTimes(1);
 
-  const open = mock(() => {});
+  const open = vi.fn(() => {});
   lattice.controller = { open, close() {} };
   execute("playlist-view-lattice");
   expect(open).toHaveBeenCalledTimes(1);

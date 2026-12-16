@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 
 import { adaptNeteaseAlbum } from "@/lib/providers/netease/adapters/album";
 import { adaptNeteaseArtistAlbum } from "@/lib/providers/netease/adapters/artist";

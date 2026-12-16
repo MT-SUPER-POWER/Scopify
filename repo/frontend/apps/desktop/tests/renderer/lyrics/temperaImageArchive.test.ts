@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { strToU8, zipSync } from "fflate";
 import type { StoredTemperaLayerImage } from "@/lib/lyrics/foliaAssetStorage";
 
@@ -6,7 +6,7 @@ import type { StoredTemperaLayerImage } from "@/lib/lyrics/foliaAssetStorage";
 const store = new Map<string, StoredTemperaLayerImage>();
 let failSaveAfter = Number.POSITIVE_INFINITY;
 
-mock.module("@/lib/lyrics/foliaAssetStorage", () => ({
+vi.doMock("@/lib/lyrics/foliaAssetStorage", () => ({
   clearTemperaLayerImage: async (id: string) => {
     store.delete(id);
   },

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { PLAYBACK_PROGRESS_SAMPLE_INTERVAL_MS } from "@/constants/performance";
 import { createCompanionLyricClock } from "@/lib/lyrics/companionLyricClock";
 import { ManualPlaybackClock } from "@/lib/playbackProjection/clock";
@@ -19,7 +19,7 @@ let id = 0;
 
 beforeEach(() => {
   time = new ManualPlaybackClock();
-  spyOn(performance, "now").mockImplementation(() => time.nowMs());
+  vi.spyOn(performance, "now").mockImplementation(() => time.nowMs());
   Object.assign(globalThis, {
     requestAnimationFrame(callback: FrameRequestCallback) {
       frames.set(++id, callback);
@@ -39,7 +39,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   Object.assign(globalThis, original);
-  spyOn(performance, "now").mockRestore();
+  vi.spyOn(performance, "now").mockRestore();
   timers.clear();
   frames.clear();
 });
@@ -77,7 +77,7 @@ function setup(rate = 1) {
     anchor: { sampledAtMs: 0, positionMs: 0, rate, timelineRevision: 0 },
   });
   const store = createPlaybackProjectionStore(replica);
-  const reads = spyOn(store, "samplePositionMs");
+  const reads = vi.spyOn(store, "samplePositionMs");
   return { store, replica, reads, envelope };
 }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 
 import { restorePersistedQueueState } from "@/lib/player/persistedPlayerState";
 import type { PlayerTrack } from "@/types/player/model";

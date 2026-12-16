@@ -1,9 +1,9 @@
-import { expect, it } from "bun:test";
+import { expect, it } from "vitest";
 import { resolve } from "node:path";
 import ts from "typescript";
 
 it("preserves TanStack error and data inference through the boundary policy", () => {
-  const root = resolve(import.meta.dir, "../../..");
+  const root = resolve(import.meta.dirname, "../../..");
   const fixturePath = resolve(root, "tests/renderer/query/fallback-types.fixture.ts");
   const fixture = `
     import { useQuery } from "@tanstack/react-query";

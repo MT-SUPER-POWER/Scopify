@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { musicAccountKey, musicResourceKey } from "@scopify/music-domain/identity";
 import { accountTrackStateKey } from "@scopify/music-domain/library";
 import { adaptNeteaseTrack } from "@/lib/providers/netease/adapters/track";

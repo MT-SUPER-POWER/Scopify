@@ -1,19 +1,19 @@
-import { beforeEach, expect, mock, test } from "bun:test";
+import { beforeEach, expect, test, vi } from "vitest";
 import type { YidunClientOptions, YidunResponse } from "@/types/auth/yidun";
 
 let backend = "https://backend.example";
-const send = mock(async (_params: unknown, _signal?: AbortSignal) => ({
+const send = vi.fn(async (_params: unknown, _signal?: AbortSignal) => ({
   data: { code: 200 } as YidunResponse,
 }));
-mock.module("@/lib/providers/netease/api/yidun", () => ({
+vi.doMock("@/lib/providers/netease/api/yidun", () => ({
   loginWithYidun: send,
   sendYidunCaptcha: send,
 }));
-mock.module("@/lib/providers/netease/client", () => ({ getNeteaseBaseUrl: () => backend }));
+vi.doMock("@/lib/providers/netease/client", () => ({ getNeteaseBaseUrl: () => backend }));
 const { createYidunClient, nextYidunStep } = await import("@/lib/auth/yidunClient");
 const params = { sid: "session", phone: "51234567", countrycode: "852" };
 
-function setup(verifySlider: YidunClientOptions["verifySlider"] = mock(async () => "validate")) {
+function setup(verifySlider: YidunClientOptions["verifySlider"] = vi.fn(async () => "validate")) {
   const controller = new AbortController();
   return {
     controller,
@@ -92,7 +92,7 @@ test("the real 8821 payload reaches verification before the submitting stage", a
   send.mockResolvedValueOnce({ data: challenge });
   const stages: string[] = [];
   const controller = new AbortController();
-  const verifySlider = mock(async () => {
+  const verifySlider = vi.fn(async () => {
     stages.push("slider");
     return "challenge-validate";
   });

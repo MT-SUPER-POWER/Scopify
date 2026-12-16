@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 
 import { buildMonetDisplayTokens } from "@/components/lyrics/folia/src/components/visualizer/monet/monetLyricsModel";
 import { adaptNeteaseLyric } from "@/lib/lyrics/neteaseLyricAdapter";

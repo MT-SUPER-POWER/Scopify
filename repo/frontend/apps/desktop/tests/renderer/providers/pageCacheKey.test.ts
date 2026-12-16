@@ -1,6 +1,6 @@
-import { expect, mock, test } from "bun:test";
+import { expect, test, vi } from "vitest";
 
-mock.module("@/lib/runtime", () => ({ runtime: {} }));
+vi.doMock("@/lib/runtime", () => ({ runtime: {} }));
 
 const { createPageCacheKey } = await import("@/lib/cache/pageCache");
 

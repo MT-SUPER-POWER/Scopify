@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { FacetMotion } from "@/lib/lyrics/facet/motion";
 import type { FacetLyricSample } from "@/types/lyrics/facet/background";
 

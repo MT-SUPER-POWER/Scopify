@@ -1,18 +1,18 @@
-import { beforeEach, expect, mock, test } from "bun:test";
+import { beforeEach, expect, test, vi } from "vitest";
 
 import { ApiError } from "@/lib/web/apiError";
 import type { QqTrackDto } from "@/types/providers/qq/trackApi";
 
-const qqBatch = mock(async (_mids: readonly string[], _signal?: AbortSignal) => ({}));
-const neteaseRequest = mock(async (_config: unknown) => ({}));
+const qqBatch = vi.fn(async (_mids: readonly string[], _signal?: AbortSignal) => ({}));
+const neteaseRequest = vi.fn(async (_config: unknown) => ({}));
 
-mock.module("@/lib/providers/qq/api/track", () => ({
+vi.doMock("@/lib/providers/qq/api/track", () => ({
   QQ_SONG_BATCH_LIMIT: 20,
   getQqSongBatch: qqBatch,
-  getQqFavCount: mock(async () => ({})),
-  getQqSongLabels: mock(async () => ({})),
+  getQqFavCount: vi.fn(async () => ({})),
+  getQqSongLabels: vi.fn(async () => ({})),
 }));
-mock.module("@/lib/providers/netease/client", () => ({
+vi.doMock("@/lib/providers/netease/client", () => ({
   default: {},
   requestConfig: (config: unknown) => config,
   requestData: neteaseRequest,

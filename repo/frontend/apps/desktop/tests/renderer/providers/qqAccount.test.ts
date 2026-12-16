@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 
 import { toQqAccountProfile } from "@/lib/providers/qq/adapters/account";
 import { qqSessionTokenFromCookie } from "@/lib/providers/qq/session";

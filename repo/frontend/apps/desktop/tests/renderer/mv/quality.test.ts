@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { getMvResolutions, restoreMvQualityPlayback } from "@/lib/music/mvQuality";
 
 describe("MV quality selection", () => {

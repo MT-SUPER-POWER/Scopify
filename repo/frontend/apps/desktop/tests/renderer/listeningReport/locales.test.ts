@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 
 import { createMonthOption, formatMinutesText } from "@/lib/listeningReport/dateHelpers";
 import { buildListeningReportNarrative } from "@/lib/listeningReport/reportNarrative";

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import type { Line } from "@/components/lyrics/folia/src/types";
 import { at } from "@/lib/lyrics/prisma/at";
 import { buildPrismaBatch, PRISMA_BATCH_STRIDE } from "@/lib/lyrics/prisma/batch";

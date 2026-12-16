@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { getMusicShareUrl } from "@/lib/music/shareUrl";
 
 test("NetEase links preserve IDs larger than a JavaScript safe integer", () => {

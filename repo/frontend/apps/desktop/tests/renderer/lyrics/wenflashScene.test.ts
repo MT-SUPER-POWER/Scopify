@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { motionValue } from "framer-motion";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -35,8 +35,8 @@ function makeSong(startMs: number): ZiluxSongInput {
 }
 
 function mockRuntime({ currentTime }: WenflashRuntimeOptions, frames: number[] = []) {
-  const destroy = mock(() => {});
-  const swapSong = mock<WenflashPixiRuntime["swapSong"]>(async () => {});
+  const destroy = vi.fn(() => {});
+  const swapSong = vi.fn<WenflashPixiRuntime["swapSong"]>(async () => {});
   const runtime = {
     destroy,
     isAnimating: () => false,
@@ -70,7 +70,7 @@ describe("Wenflash scene", () => {
   afterEach(() => {
     scene?.dispose();
     scene = undefined;
-    mock.restore();
+    vi.restoreAllMocks();
     if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
     else Reflect.deleteProperty(globalThis, "document");
     if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
@@ -79,7 +79,7 @@ describe("Wenflash scene", () => {
 
   it("recompiles changed timestamps for the same song and lyric text", async () => {
     const runtimes: ReturnType<typeof mockRuntime>[] = [];
-    const create = spyOn(WenflashPixiRuntime, "create").mockImplementation(async (options) => {
+    const create = vi.spyOn(WenflashPixiRuntime, "create").mockImplementation(async (options) => {
       const instance = mockRuntime(options);
       runtimes.push(instance);
       return instance.runtime;
@@ -95,9 +95,9 @@ describe("Wenflash scene", () => {
   });
 
   it("paints a paused seek immediately while keeping the playing frame cap", async () => {
-    const clock = spyOn(performance, "now").mockReturnValue(1000);
+    const clock = vi.spyOn(performance, "now").mockReturnValue(1000);
     const frames: number[] = [];
-    spyOn(WenflashPixiRuntime, "create").mockImplementation(
+    vi.spyOn(WenflashPixiRuntime, "create").mockImplementation(
       async (options) => mockRuntime(options, frames).runtime,
     );
     scene = createWenflashScene({ tuning: { renderFps: 2 } });
@@ -113,9 +113,10 @@ describe("Wenflash scene", () => {
 
   it("reports initialization failure once and can recover on explicit retry", async () => {
     const error = new Error("WebGL unavailable");
-    const onError = mock(() => {});
-    const onPainted = mock(() => {});
-    const create = spyOn(WenflashPixiRuntime, "create")
+    const onError = vi.fn(() => {});
+    const onPainted = vi.fn(() => {});
+    const create = vi
+      .spyOn(WenflashPixiRuntime, "create")
       .mockRejectedValueOnce(error)
       .mockImplementation(async (options) => mockRuntime(options).runtime);
     scene = createWenflashScene({ onError, onPainted });
@@ -133,7 +134,7 @@ describe("Wenflash scene", () => {
 
   it("recreates the renderer with changed antialiasing at the current playhead", async () => {
     const runtimes: ReturnType<typeof mockRuntime>[] = [];
-    const create = spyOn(WenflashPixiRuntime, "create").mockImplementation(async (options) => {
+    const create = vi.spyOn(WenflashPixiRuntime, "create").mockImplementation(async (options) => {
       const instance = mockRuntime(options);
       runtimes.push(instance);
       return instance.runtime;

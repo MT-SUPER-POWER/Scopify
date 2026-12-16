@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { createNativeWallpaperSession } from "../electron/main/service/desktop/wallpaper/nativeWallpaperSession";
 import type { NativeWallpaperSessionModule } from "../types/nativeWallpaper";
 
