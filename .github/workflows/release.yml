@@ -61,9 +61,14 @@ jobs:
       - name: Apply tag version and generate CHANGELOG
         run: bun .github/scripts/apply-release.ts "${RELEASE_TAG}" --changelog
 
-      - name: Generate release notes from commits
+      - name: Extract release notes from the generated CHANGELOG
         run: |
-          pnpm exec git-cliff --latest --strip all --output release_notes.md
+          # git-cliff --latest still uses unpublished tags as range boundaries.
+          awk -v tag="${RELEASE_TAG}" '
+            /^## / { if (found) exit; found = ($2 == tag) }
+            found
+          ' docs/CHANGELOG.md > release_notes.md
+          test -s release_notes.md
           bun .github/scripts/format-release-notes.ts "${RELEASE_TAG}" release_notes.md
 
       - name: Upload release notes
