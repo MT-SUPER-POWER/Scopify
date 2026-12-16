@@ -107,6 +107,7 @@ export class PlaybackReplica<TLyrics = unknown> implements PlaybackProjectionSou
       authorityId: this.authorityId,
       connection: this.connection,
       isPlaying: this.sessionState.phase === "playing",
+      playbackRate: this.anchor?.rate ?? 0,
       positionMs,
       sessionId: this.sessionId,
     };

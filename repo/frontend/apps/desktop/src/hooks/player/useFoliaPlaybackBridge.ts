@@ -13,6 +13,7 @@ import {
 } from "@/hooks/player/usePlaybackProjection";
 import { adaptLyricDataToFolia } from "@/lib/lyrics/foliaLyricAdapter";
 import { findLatestActiveFoliaLineIndex } from "@/lib/lyrics/timeline";
+import { subscribePlaybackFrames } from "@/lib/playbackProjection/frameClock";
 import { subscribeLocalAudioFeatures } from "@/lib/audioFeature/localBus";
 import { useLyricStageStore } from "@/store/module/lyrics";
 
@@ -75,9 +76,8 @@ export function useFoliaPlaybackBridge(active = true): FoliaPlaybackBridge {
   }, [active, audioPower, bass, lowMid, mid, spectrum, treble, vocal]);
 
   useEffect(() => {
-    let animationFrame = 0;
-    const sample = () => {
-      const nextTime = playbackStore.samplePositionMs() / 1_000;
+    const sample = (positionMs: number) => {
+      const nextTime = positionMs / 1_000;
       currentTime.set(nextTime);
       const effectiveLyricTime = nextTime - lyricOffsetMs / 1_000;
       lyricCurrentTime.set(effectiveLyricTime);
@@ -90,15 +90,11 @@ export function useFoliaPlaybackBridge(active = true): FoliaPlaybackBridge {
         setCurrentLineIndex(nextLineIndex);
       }
     };
-    const tick = () => {
-      sample();
-      animationFrame = requestAnimationFrame(tick);
-    };
-
-    sample();
-    if (!active) return;
-    animationFrame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animationFrame);
+    if (!active) {
+      sample(playbackStore.samplePositionMs());
+      return;
+    }
+    return subscribePlaybackFrames(playbackStore, { intervalMs: 0, onPosition: sample });
   }, [active, currentTime, lyricCurrentTime, lyricOffsetMs, lyrics, playbackStore]);
 
   return {

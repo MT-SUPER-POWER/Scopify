@@ -145,6 +145,32 @@ describe("companion lyric clock", () => {
     expect(subscribers.size).toBe(0);
   });
 
+  it("reuses stable line ranges and switches back to a held line after overlapping vocals", () => {
+    let checks = 0;
+    const first = line("lead", 1, 10);
+    const lines = [
+      first,
+      {
+        ...line("echo", 3, 5),
+        get startTime() {
+          checks++;
+          return 3;
+        },
+      },
+    ];
+    expect(getCompanionLyricCursor(lines, 1)).toBe(0);
+    const initial = checks;
+    for (let frame = 0; frame < 180; frame++) {
+      expect(getCompanionLyricCursor(lines, 1 + frame / 180)).toBe(0);
+    }
+    expect(checks).toBe(initial);
+    expect(getCompanionLyricCursor(lines, 3)).toBe(1);
+    expect(getCompanionLyricCursor(lines, 5)).toBe(1);
+    expect(getCompanionLyricCursor(lines, 5.001)).toBe(0);
+    expect(getCompanionLyricCursor(lines, 11)).toBe(-3);
+    expect(getCompanionLyricCursor(lines, 0)).toBe(-1);
+  });
+
   it("does not schedule frames without lyrics", () => {
     const { clock } = setup([]);
     const stop = clock.subscribe(() => {});

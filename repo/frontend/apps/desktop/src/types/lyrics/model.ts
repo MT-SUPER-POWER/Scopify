@@ -59,6 +59,13 @@ export interface AwlrcContainerTracks {
 /** The active source selected in the Folia-compatible lyrics tab. */
 export type LyricSourceSelection = "imported" | "online";
 
+export interface FoliaLineWindow {
+  activeIndex: number;
+  lastStartedIndex: number;
+  sampledAt: number;
+  nextChange: number;
+}
+
 /** Normalized FFT-derived values, using Folia's 0-255 scale. */
 export interface LyricAudioBands {
   bass: number;

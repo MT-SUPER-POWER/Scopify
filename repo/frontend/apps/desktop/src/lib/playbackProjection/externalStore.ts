@@ -1,4 +1,5 @@
 import { shallow } from "zustand/shallow";
+import { disposePlaybackFrames } from "@/lib/playbackProjection/frameClock";
 import type { PlaybackProjectionExternalStore } from "@/types/playback/transport";
 import type { PlaybackProjectionSource } from "@/types/playback/projection";
 const PLAYBACK_CONNECTION_WATCHDOG_MS = 1_000;
@@ -36,6 +37,7 @@ export function createPlaybackProjectionStore<TLyrics>(source: PlaybackProjectio
   const store: PlaybackProjectionExternalStore<TLyrics> & { dispose(): void } = {
     dispatch: (command) => source.dispatch(command),
     dispose() {
+      disposePlaybackFrames(store);
       stopWatching();
       listeners.clear();
     },

@@ -17,12 +17,9 @@ export const PLAYBACK_PROGRESS_REFRESH_RATE_LABEL_KEYS: Record<
 /** Follows the display; users on 120–180 Hz screens can trade smoothness for CPU. */
 export const DEFAULT_PLAYBACK_PROGRESS_REFRESH_RATE: PlaybackProgressRefreshRate = "display";
 
-/**
- * Minimum gap between position samples. Each sample re-renders its consumer; the 2 ms slack
- * absorbs vsync jitter so a matching display still updates on every frame.
- */
+/** Nominal cadence. The shared frame clock aligns these deadlines with display refreshes. */
 export const PLAYBACK_PROGRESS_SAMPLE_INTERVAL_MS: Record<PlaybackProgressRefreshRate, number> = {
   display: 0,
-  "60": 1_000 / 60 - 2,
-  "30": 1_000 / 30 - 2,
+  "60": 1_000 / 60,
+  "30": 1_000 / 30,
 };

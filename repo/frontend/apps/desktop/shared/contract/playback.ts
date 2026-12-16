@@ -111,6 +111,8 @@ export interface PlaybackProjection<TLyrics = unknown> extends PlaybackSessionSt
   authorityId: string | null;
   connection: PlaybackConnectionState;
   isPlaying: boolean;
+  /** Local projection of the current anchor. Unknown rates require frame-by-frame sampling. */
+  playbackRate?: number;
   positionMs: number;
   sessionId: string | null;
 }

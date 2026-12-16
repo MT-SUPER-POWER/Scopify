@@ -9,6 +9,11 @@ export interface PlaybackClock {
   nowMs(): number;
 }
 
+/** Progress has a wall-clock cadence. Lyric lines instead provide their next media-time boundary. */
+export type PlaybackFrameObserver = {
+  onPosition(positionMs: number): void;
+} & ({ intervalMs: number } | { nextPositionMs(): number });
+
 export interface AdjustablePlaybackClock extends PlaybackClock {
   advanceBy(durationMs: number): number;
   setNowMs(nowMs: number): void;
