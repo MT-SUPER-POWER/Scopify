@@ -1,30 +1,23 @@
 import { searchCommands } from "@/lib/commandWorkspace/commandSearch";
 import { useMemo, useRef, useState, useEffect, type KeyboardEvent } from "react";
 import { useTheme } from "@/components/providers/theme-provider";
-import { Laptop, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Laptop, Moon, Sun } from "lucide-react";
 import { useAppearanceStore } from "@/store/module/appearance";
+import { useMediaHeaderLayoutCommands } from "@/hooks/commandWorkspace/useMediaHeaderLayoutCommands";
 import { useAppearanceBackground } from "@/hooks/settings/useAppearanceBackground";
 import { useThemeOptions } from "@/hooks/settings/useThemeOptions";
 import { useTranslation } from "react-i18next";
 
 import type { BackgroundPresetId } from "@/types/appearance/model";
-import type { CommandWorkspaceThemeProps } from "@/types/commandWorkspace/model";
-
-export interface CommandWorkspaceThemeItem {
-  id: string;
-  category: "mode" | "preset";
-  label: string;
-  summary: string;
-  keywords: string;
-  active: boolean;
-  colors?: { top: string; bottom: string };
-  icon?: LucideIcon;
-  action(): void;
-}
+import type {
+  CommandWorkspaceThemeItem,
+  CommandWorkspaceThemeProps,
+} from "@/types/commandWorkspace/model";
 
 export function useCommandWorkspaceTheme({ onBack, onClose }: CommandWorkspaceThemeProps) {
   const { t } = useTranslation();
   const { setTheme, theme, resolvedTheme } = useTheme();
+  const headerCommands = useMediaHeaderLayoutCommands();
   const applyTheme = useAppearanceStore((state) => state.applyTheme);
   const { palette } = useAppearanceBackground();
   const options = useThemeOptions();
@@ -76,8 +69,16 @@ export function useCommandWorkspaceTheme({ onBack, onClose }: CommandWorkspaceTh
           onClose();
         },
       },
+      ...headerCommands.map((command) => ({
+        ...command,
+        category: "mode" as const,
+        action: () => {
+          command.action();
+          onClose();
+        },
+      })),
     ];
-  }, [onClose, resolvedTheme, setTheme, t, theme]);
+  }, [headerCommands, onClose, resolvedTheme, setTheme, t, theme]);
 
   const presetItems: CommandWorkspaceThemeItem[] = useMemo(() => {
     return options.map((option) => ({

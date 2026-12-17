@@ -1,7 +1,9 @@
 import { afterEach, expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useCommandWorkspaceQuickSettings } from "@/hooks/commandWorkspace/useCommandWorkspaceQuickSettings";
+import { searchCommands } from "@/lib/commandWorkspace/commandSearch";
 import { i18n } from "@/lib/i18n";
+import { useAppearanceStore } from "@/store/module/appearance";
 import { useI18nStore } from "@/store/module/i18n";
 import { usePerformanceStore } from "@/store/module/performance";
 import type { CommandWorkspaceSettingsItem } from "@/types/commandWorkspace/model";
@@ -17,8 +19,24 @@ function readCommands() {
 }
 
 afterEach(() => {
+  useAppearanceStore.getState().setMediaHeaderLayout("classic");
   useI18nStore.getState().setLocale("zh-CN");
   usePerformanceStore.getState().setProgressRefreshRate("display");
+});
+
+test("header commands match cover aliases and update the shared playlist and album layout", () => {
+  const commands = readCommands();
+  const search = (query: string) =>
+    searchCommands(commands, (item) => item, query).map((hit) => hit.item);
+
+  expect(search("头图")).toMatchObject([
+    { label: "歌单与专辑头图 · 经典分栏", active: true },
+    { label: "歌单与专辑头图 · 一体式大图", active: false },
+  ]);
+  search("封面 一体化")[0].action();
+  expect(useAppearanceStore.getState().mediaHeaderLayout).toBe("immersive");
+  search("单独")[0].action();
+  expect(useAppearanceStore.getState().mediaHeaderLayout).toBe("classic");
 });
 
 test("language commands update the settings store and active translation together", () => {

@@ -64,7 +64,9 @@ export default interface Resources {
     "lyrics.preview": "歌词预览";
     "lyrics.size": "字号";
     "mediaHeader.classic": "经典分栏";
+    "mediaHeader.classicDescription": "封面和标题左右并排显示";
     "mediaHeader.immersive": "一体式大图";
+    "mediaHeader.immersiveDescription": "放大封面并融入头图背景";
     "mediaHeader.title": "歌单与专辑头图";
     "preset.custom": "自定义";
     "preset.lavender": "淡紫";

@@ -27,7 +27,7 @@ export function CommandWorkspaceTheme(props: CommandWorkspaceThemeProps) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="搜索外观模式或主题配色…"
+          placeholder="搜索外观模式、头图或主题配色…"
           className="min-w-0 flex-1 border-none bg-transparent text-sm font-medium text-content outline-none placeholder:text-content/40"
         />
       </div>
@@ -52,6 +52,7 @@ export function CommandWorkspaceTheme(props: CommandWorkspaceThemeProps) {
                 <button
                   type="button"
                   data-selected={selectedIndex === index}
+                  aria-pressed={item.active}
                   onMouseEnter={() => setSelectedIndex(index)}
                   onClick={item.action}
                   className={cn(

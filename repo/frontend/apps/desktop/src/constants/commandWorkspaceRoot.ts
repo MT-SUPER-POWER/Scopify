@@ -18,7 +18,7 @@ export const COMMAND_WORKSPACE_ROOT_PAGES = [
     id: "theme",
     label: "外观与主题",
     page: "theme",
-    summary: "切换浅色、深色、跟随系统与主题配色",
+    summary: "切换浅色、深色、跟随系统、头图布局与主题配色",
   },
   { id: "settings", label: "设置", page: "settings", summary: "应用、Folia 与桌面播放设置" },
   {

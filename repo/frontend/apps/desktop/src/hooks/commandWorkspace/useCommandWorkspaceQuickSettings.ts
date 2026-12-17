@@ -6,6 +6,7 @@ import {
   PLAYBACK_PROGRESS_REFRESH_RATE_LABEL_KEYS,
   PLAYBACK_PROGRESS_REFRESH_RATES,
 } from "@/constants/performance";
+import { useMediaHeaderLayoutCommands } from "@/hooks/commandWorkspace/useMediaHeaderLayoutCommands";
 import { languageLabelKeys } from "@/lib/i18n";
 import { useI18nStore } from "@/store/module/i18n";
 import { usePerformanceStore } from "@/store/module/performance";
@@ -16,6 +17,7 @@ import type { CommandWorkspaceSettingsItem } from "@/types/commandWorkspace/mode
 export function useCommandWorkspaceQuickSettings(): CommandWorkspaceSettingsItem[] {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
+  const headerCommands = useMediaHeaderLayoutCommands();
   const locale = useI18nStore((state) => state.locale);
   const setLocale = useI18nStore((state) => state.setLocale);
   const refreshRate = usePerformanceStore((state) => state.progressRefreshRate);
@@ -41,6 +43,7 @@ export function useCommandWorkspaceQuickSettings(): CommandWorkspaceSettingsItem
         active: (theme ?? "system") === value,
         action: () => setTheme(value),
       })),
+      ...headerCommands,
       ...PLAYBACK_PROGRESS_REFRESH_RATES.map((value) => ({
         id: `setting:progress:${value}`,
         icon: Gauge,
@@ -51,6 +54,6 @@ export function useCommandWorkspaceQuickSettings(): CommandWorkspaceSettingsItem
         action: () => setRefreshRate(value),
       })),
     ],
-    [locale, refreshRate, setLocale, setRefreshRate, setTheme, t, theme],
+    [headerCommands, locale, refreshRate, setLocale, setRefreshRate, setTheme, t, theme],
   );
 }

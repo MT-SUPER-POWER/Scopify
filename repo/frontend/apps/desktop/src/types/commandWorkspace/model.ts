@@ -44,6 +44,18 @@ export interface CommandWorkspaceThemeProps {
   onClose(): void;
 }
 
+export interface CommandWorkspaceThemeItem {
+  id: string;
+  category: "mode" | "preset";
+  label: string;
+  summary: string;
+  keywords: string;
+  active: boolean;
+  colors?: { top: string; bottom: string };
+  icon?: LucideIcon;
+  action(): void;
+}
+
 export interface CommandWorkspaceSettingsItem {
   action(): void;
   icon: LucideIcon;
@@ -72,6 +84,7 @@ export interface CommandWorkspaceRootItem {
   active?: boolean;
   binding?: ShortcutBinding | null;
   href?: string;
+  icon?: LucideIcon;
   id: string;
   keywords?: string;
   label: string;
@@ -140,9 +153,7 @@ export interface CommandWorkspaceHelpProps {
   page: CommandWorkspacePage;
 }
 
-export interface CommandWorkspaceIconProps {
-  id: string;
-}
+export type CommandWorkspaceIconProps = Pick<CommandWorkspaceRootItem, "id" | "icon">;
 
 export interface CommandWorkspaceQueryInputProps {
   autoFocus?: boolean;
