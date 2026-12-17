@@ -1,9 +1,16 @@
+export type CacheMediaKind = "db" | "file";
+export type CacheFileBucket = "motion-covers" | "songs" | "covers";
 export type CacheScope = "page" | "playback";
 
 export type PageCacheCategory = "album" | "artist" | "daily" | "playlist" | "search" | "other";
-export type PlaybackCacheCategory =
-  "play-url" | "online-lyric" | "lyric-match" | "imported-lyric" | "lyric-source" | "other";
+export type PlaybackCacheCategory = "play-url" | "online-lyric" | "other";
 export type CacheCategory = PageCacheCategory | PlaybackCacheCategory;
+
+export type CacheManagedCategoryId =
+  | `page:${PageCacheCategory}`
+  | `playback:${PlaybackCacheCategory}`
+  | "motion-cover-map"
+  | CacheFileBucket;
 
 export interface CacheCategoryStats {
   category: CacheCategory;
@@ -21,13 +28,43 @@ export interface CacheScopeStats {
   sizeBytes: number;
 }
 
-export interface DesktopCacheStats {
-  page: CacheScopeStats;
-  playback: CacheScopeStats;
-  rootDir: string;
+export interface CacheRegistryEntryStat {
+  id: CacheManagedCategoryId;
+  kind: CacheMediaKind;
+  entryCount: number;
+  sizeBytes: number;
+  location: string;
+  scope?: CacheScope;
+  category?: CacheCategory;
+  bucket?: CacheFileBucket;
 }
 
-export interface ClearDesktopCacheRequest {
-  categories: CacheCategory[];
-  scope: CacheScope;
+export interface CacheKindSummary {
+  entryCount: number;
+  sizeBytes: number;
+}
+
+export interface DesktopCacheStats {
+  rootDir: string;
+  entries: CacheRegistryEntryStat[];
+  byKind: Record<CacheMediaKind, CacheKindSummary>;
+  page: CacheScopeStats;
+  playback: CacheScopeStats;
+}
+
+export type ClearDesktopCacheRequest =
+  | { categories: CacheCategory[]; scope: CacheScope }
+  | { categories: CacheManagedCategoryId[] }
+  | { kind: CacheMediaKind };
+
+export interface CacheStaleLookupResult<T = unknown> {
+  value: T;
+  fresh: boolean;
+  expiresAt: number;
+}
+
+export interface SwitchCacheRootResult {
+  ok: boolean;
+  dir: string;
+  reason?: "canceled" | "notEmpty" | "unsafe";
 }

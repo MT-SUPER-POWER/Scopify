@@ -1,123 +1,134 @@
 import { join } from "node:path";
-import { app, ipcMain, type BrowserWindow } from "electron";
+import { app, dialog, ipcMain, type BrowserWindow } from "electron";
 import type {
-  CacheCategory,
+  CacheMediaKind,
   CacheScope,
   ClearDesktopCacheRequest,
   DesktopHostConfig,
+  SwitchCacheRootResult,
 } from "@shared/contract";
-import { loadDesktopHostConfig } from "@main/store";
-import { createPageCacheStore } from "@main/service/cache/pageCache";
+import type { CacheHost } from "@main/service/cache/host";
+import { isCacheCategoryForScope } from "@main/service/cache/kvStore";
 import { isMainRenderer } from "./sender";
-
-function createConfiguredPageCacheStore() {
-  const config = loadDesktopHostConfig();
-  return createPageCacheStore({
-    config: config.cache,
-    defaultDir: join(app.getPath("userData"), "cache"),
-  });
-}
 
 export function configuredCacheRoot(config: DesktopHostConfig) {
   return config.cache.dir.trim() || join(app.getPath("userData"), "cache");
-}
-
-/** 注册页面与播放数据缓存的读写接口。所有写操作只接受主 Renderer。 */
-export function registerCacheIpc(mainWindow: BrowserWindow | null) {
-  ipcMain.handle("cache:get", (event, key: string) => {
-    if (!isMainRenderer(event, mainWindow) || typeof key !== "string") return null;
-    return createConfiguredPageCacheStore().get(key);
-  });
-  ipcMain.handle("cache:set", (event, key: string, value: unknown, ttlMs: number) => {
-    if (
-      !isMainRenderer(event, mainWindow) ||
-      typeof key !== "string" ||
-      !Number.isFinite(ttlMs) ||
-      ttlMs <= 0
-    ) {
-      return false;
-    }
-    createConfiguredPageCacheStore().set(key, value, ttlMs);
-    return true;
-  });
-  ipcMain.handle("cache:delete", (event, key: string) => {
-    if (!isMainRenderer(event, mainWindow) || typeof key !== "string") return false;
-    createConfiguredPageCacheStore().delete(key);
-    return true;
-  });
-  ipcMain.handle("cache:clear", (event) => {
-    if (!isMainRenderer(event, mainWindow)) return null;
-    const store = createConfiguredPageCacheStore();
-    store.clear();
-    return store.getStats();
-  });
-  ipcMain.handle("cache:get-stats", (event) => {
-    if (!isMainRenderer(event, mainWindow)) return null;
-    return createConfiguredPageCacheStore().getStats();
-  });
-  ipcMain.handle("cache:get-scoped", (event, scope: unknown, key: unknown) => {
-    if (!isMainRenderer(event, mainWindow) || !isCacheScope(scope) || typeof key !== "string")
-      return null;
-    return createConfiguredPageCacheStore().getScoped(scope, key);
-  });
-  ipcMain.handle(
-    "cache:set-scoped",
-    (event, scope: unknown, key: unknown, value: unknown, ttlMs: unknown, category: unknown) => {
-      if (
-        !isMainRenderer(event, mainWindow) ||
-        !isCacheScope(scope) ||
-        typeof key !== "string" ||
-        typeof ttlMs !== "number" ||
-        !Number.isFinite(ttlMs) ||
-        ttlMs <= 0 ||
-        (category !== undefined && !isCacheCategoryForScope(scope, category))
-      ) {
-        return false;
-      }
-      createConfiguredPageCacheStore().setScoped(scope, key, value, ttlMs, category);
-      return true;
-    },
-  );
-  ipcMain.handle("cache:delete-scoped", (event, scope: unknown, key: unknown) => {
-    if (!isMainRenderer(event, mainWindow) || !isCacheScope(scope) || typeof key !== "string")
-      return false;
-    createConfiguredPageCacheStore().deleteScoped(scope, key);
-    return true;
-  });
-  ipcMain.handle("cache:get-all-stats", (event) => {
-    if (!isMainRenderer(event, mainWindow)) return null;
-    return createConfiguredPageCacheStore().getStatsAll();
-  });
-  ipcMain.handle("cache:clear-selected", (event, request: unknown) => {
-    if (!isMainRenderer(event, mainWindow) || !isClearCacheRequest(request)) return null;
-    return createConfiguredPageCacheStore().clear(request);
-  });
 }
 
 function isCacheScope(value: unknown): value is CacheScope {
   return value === "page" || value === "playback";
 }
 
-function isCacheCategoryForScope(scope: CacheScope, value: unknown): value is CacheCategory {
-  const page = ["album", "artist", "daily", "playlist", "search", "other"];
-  const playback = [
-    "play-url",
-    "online-lyric",
-    "lyric-match",
-    "imported-lyric",
-    "lyric-source",
-    "other",
-  ];
-  return typeof value === "string" && (scope === "page" ? page : playback).includes(value);
+function isCacheKind(value: unknown): value is CacheMediaKind {
+  return value === "db" || value === "file";
 }
 
-function isClearCacheRequest(value: unknown): value is ClearDesktopCacheRequest {
+function isClearCacheRequest(value: unknown, host: CacheHost): value is ClearDesktopCacheRequest {
   if (!value || typeof value !== "object") return false;
-  const request = value as Partial<ClearDesktopCacheRequest>;
-  return (
-    isCacheScope(request.scope) &&
-    Array.isArray(request.categories) &&
-    request.categories.length > 0 &&
-    request.categories.every((category) => isCacheCategoryForScope(request.scope!, category))
-  );
+  if ("kind" in value) {
+    return !("scope" in value) && !("categories" in value) && isCacheKind(value.kind);
+  }
+  if (!("categories" in value) || !Array.isArray(value.categories) || !value.categories.length) {
+    return false;
+  }
+  if ("scope" in value) {
+    const scope = value.scope;
+    return (
+      isCacheScope(scope) && value.categories.every((item) => isCacheCategoryForScope(scope, item))
+    );
+  }
+  return value.categories.every((id) => typeof id === "string" && host.hasCategory(id));
+}
+
+export function registerCacheIpc(
+  mainWindow: BrowserWindow | null,
+  cacheHost: CacheHost,
+  options: { onRootSwitched?: (nextRoot: string) => void; defaultDir?: string } = {},
+) {
+  function handle(channel: string, denied: false | null, action: (...args: unknown[]) => unknown) {
+    ipcMain.handle(channel, (event, ...args: unknown[]) => {
+      if (!isMainRenderer(event, mainWindow)) return denied;
+      return action(...args);
+    });
+  }
+
+  function get(scope: unknown, key: unknown) {
+    if (!isCacheScope(scope) || typeof key !== "string") return null;
+    return cacheHost.kv.getScoped(scope, key);
+  }
+
+  function set(scope: unknown, key: unknown, value: unknown, ttlMs: unknown, category?: unknown) {
+    if (
+      !isCacheScope(scope) ||
+      typeof key !== "string" ||
+      typeof ttlMs !== "number" ||
+      !Number.isFinite(ttlMs) ||
+      ttlMs <= 0 ||
+      (category !== undefined && !isCacheCategoryForScope(scope, category))
+    ) {
+      return false;
+    }
+    cacheHost.kv.setScoped(scope, key, value, ttlMs, category);
+    return true;
+  }
+
+  function remove(scope: unknown, key: unknown) {
+    if (!isCacheScope(scope) || typeof key !== "string") return false;
+    cacheHost.kv.deleteScoped(scope, key);
+    return true;
+  }
+
+  async function switchRoot(nextRoot: string): Promise<SwitchCacheRootResult> {
+    try {
+      await cacheHost.switchRoot(nextRoot);
+    } catch (error) {
+      if (!(error instanceof Error)) throw error;
+      const dir = cacheHost.getRootDir();
+      if (error.message === "CACHE_TARGET_NOT_EMPTY") return { ok: false, dir, reason: "notEmpty" };
+      if (error.message === "CACHE_UNSAFE_ROOT") return { ok: false, dir, reason: "unsafe" };
+      throw error;
+    }
+    const dir = cacheHost.getRootDir();
+    options.onRootSwitched?.(dir);
+    return { ok: true, dir };
+  }
+
+  handle("cache:get", null, (key) => get("page", key));
+  handle("cache:set", false, (key, value, ttlMs) => set("page", key, value, ttlMs));
+  handle("cache:delete", false, (key) => remove("page", key));
+  handle("cache:clear", null, () => {
+    cacheHost.kv.clearScope("page");
+    return cacheHost.getPageStats();
+  });
+  handle("cache:get-stats", null, cacheHost.getPageStats);
+  handle("cache:get-scoped", null, get);
+  handle("cache:get-scoped-with-stale", null, (scope, key) => {
+    if (!isCacheScope(scope) || typeof key !== "string") return null;
+    return cacheHost.kv.getScopedWithStale(scope, key);
+  });
+  handle("cache:set-scoped", false, set);
+  handle("cache:delete-scoped", false, remove);
+  handle("cache:get-all-stats", null, cacheHost.getStats);
+  handle("cache:clear-selected", null, (request) => {
+    if (!isClearCacheRequest(request, cacheHost)) return null;
+    return cacheHost.clear(request);
+  });
+  handle("cache:clear-by-kind", null, (kind) => {
+    if (!isCacheKind(kind)) return null;
+    return cacheHost.clearByKind(kind);
+  });
+  handle("cache:pick-dir", null, async (): Promise<SwitchCacheRootResult | null> => {
+    if (!mainWindow) return null;
+    const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+      defaultPath: cacheHost.getRootDir(),
+      properties: ["openDirectory", "createDirectory"],
+    });
+    if (canceled || !filePaths[0]) {
+      return { ok: false, dir: cacheHost.getRootDir(), reason: "canceled" };
+    }
+    return switchRoot(filePaths[0]);
+  });
+  handle("cache:reset-dir", null, () => {
+    return switchRoot(options.defaultDir ?? join(app.getPath("userData"), "cache"));
+  });
 }
