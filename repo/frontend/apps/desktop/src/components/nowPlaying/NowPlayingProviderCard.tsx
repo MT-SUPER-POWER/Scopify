@@ -1,7 +1,9 @@
 import Image from "@/components/shared/AppImage";
 import { Check, NotebookPen } from "lucide-react";
+import { NowPlayingDynamicCover } from "@/components/nowPlaying/NowPlayingDynamicCover";
 import { NowPlayingProviderMv } from "@/components/nowPlaying/NowPlayingProviderMv";
 import { TrackMvBadge, TrackQualityBadge, TrackVipBadge } from "@/components/shared/TrackBadges";
+import { usePlaybackProjection } from "@/hooks/player/usePlaybackProjection";
 import { useTrackLabels } from "@/hooks/song/useTrackInsights";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
 import { resolveCoverUrl } from "@/lib/music/resolveCoverUrl";
@@ -10,14 +12,15 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { collectTracksToScratchpad, useScratchpadStore } from "@/store/module/scratchpad";
 import { useUiStore } from "@/store/module/ui";
-import type { PlayerTrack } from "@/types/player/model";
+import type { NowPlayingProviderCardProps } from "@/types/player/nowPlayingComponents";
 
 /**
  * The now-playing panel of a platform whose songs have no NetEase detail: the cover, the
  * name and artists, the VIP, quality and MV marks, and the tags the platform gives the song.
  */
-export function NowPlayingProviderCard({ track }: { track: PlayerTrack }) {
+export function NowPlayingProviderCard({ track }: NowPlayingProviderCardProps) {
   const { t } = useTranslation();
+  const { isPlaying } = usePlaybackProjection();
   const labels = useTrackLabels(track.ref);
   const artwork = resolveCoverUrl(track.album?.coverUrl ?? undefined);
   const artists = track.artists.map((artist) => artist.name).join(" / ");
@@ -39,6 +42,18 @@ export function NowPlayingProviderCard({ track }: { track: PlayerTrack }) {
             className="object-cover"
           />
         )}
+        <NowPlayingDynamicCover
+          key={trackKey}
+          track={{
+            provider: track.ref.provider,
+            id: track.ref.id,
+            title: track.title,
+            artists: track.artists.map((artist) => artist.name.trim()).filter(Boolean),
+            album: track.album?.title ?? null,
+            durationMs: Number.isFinite(track.durationMs) ? track.durationMs : null,
+          }}
+          isPlaying={isPlaying}
+        />
       </div>
       <div className="flex min-w-0 items-start justify-between gap-2">
         <div className="min-w-0 flex-1">

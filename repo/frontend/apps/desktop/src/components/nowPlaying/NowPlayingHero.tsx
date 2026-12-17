@@ -68,7 +68,18 @@ export function NowPlayingHero({ song }: NowPlayingSectionProps) {
                 className="object-cover"
               />
             )}
-            <NowPlayingDynamicCover key={song.id} songId={song.id} isPlaying={playback.isPlaying} />
+            <NowPlayingDynamicCover
+              key={`${song.id}`}
+              track={{
+                provider: "netease",
+                id: song.id,
+                title: song.name,
+                artists: (song.ar ?? []).map((artist) => artist.name.trim()).filter(Boolean),
+                album: song.al?.name ?? null,
+                durationMs: Number.isFinite(song.dt) ? song.dt : null,
+              }}
+              isPlaying={playback.isPlaying}
+            />
             <div
               aria-hidden
               className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-transparent to-surface-raised dark:to-surface-sunken"

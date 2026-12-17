@@ -1,45 +1,44 @@
-import { useEffect, useRef, useState } from "react";
-import { useSongDynamicCoverQuery } from "@/hooks/song/useSongDynamicCover";
-import { resolveDynamicCoverVideoUrl } from "@/lib/music/dynamicCover";
+import { useQuery } from "@tanstack/react-query";
+import { MotionCoverVideo } from "@/components/shared/MotionCoverVideo";
+import { runtime } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import type { NowPlayingDynamicCoverProps } from "@/types/player/nowPlayingComponents";
 
-/**
- * 网易云「动态封面」短视频（类似 Spotify Canvas），静音循环叠在静态封面上，
- * 随播放暂停；加载完成前透明，失败或没有动态封面时保持静态封面。
- */
-export function NowPlayingDynamicCover({ songId, isPlaying }: NowPlayingDynamicCoverProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isReady, setIsReady] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
-  const query = useSongDynamicCoverQuery(songId);
-  const videoUrl = resolveDynamicCoverVideoUrl(query.data?.data);
+function invalidateCover(url: string) {
+  void runtime.motionCover.invalidate(url).catch((error) => {
+    console.warn("清理损坏的动态封面失败", error);
+  });
+}
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (isPlaying) void video.play().catch(() => undefined);
-    else video.pause();
-  }, [isPlaying, videoUrl]);
-
-  if (!videoUrl || hasFailed) return null;
+/** 主进程按用户设置解析动封，解析或播放失败时保留底图。 */
+export function NowPlayingDynamicCover({
+  track,
+  isPlaying,
+  isVisible,
+  className,
+}: NowPlayingDynamicCoverProps) {
+  const query = {
+    ...track,
+    title: track.title.trim(),
+    artists: track.artists.map((artist) => artist.trim()).filter(Boolean),
+  };
+  const { data } = useQuery({
+    queryKey: ["motion-cover", query],
+    queryFn: () => runtime.motionCover.resolve(query),
+    enabled: query.title.length > 0 && query.artists.length > 0,
+    // 本地文件可离线解析，缓存有效期和失效由主进程管理。
+    networkMode: "always",
+    gcTime: 0,
+    retry: false,
+  });
 
   return (
-    <video
-      ref={videoRef}
-      src={videoUrl}
-      muted
-      loop
-      playsInline
-      autoPlay={isPlaying}
-      preload="auto"
-      aria-hidden
-      onCanPlay={() => setIsReady(true)}
-      onError={() => setHasFailed(true)}
-      className={cn(
-        "absolute inset-0 size-full object-cover transition-opacity duration-700 motion-reduce:hidden",
-        isReady ? "opacity-100" : "opacity-0",
-      )}
+    <MotionCoverVideo
+      src={data?.url}
+      isPlaying={isPlaying}
+      isVisible={isVisible}
+      className={cn("absolute inset-0 size-full object-cover", className)}
+      onInvalidated={invalidateCover}
     />
   );
 }

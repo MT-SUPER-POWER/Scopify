@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import type { MotionCoverTrackQuery } from "@shared/contract/motionCover";
 import type { useArtistFollow } from "@/hooks/artist/useArtistFollow";
-import type { SongDetail } from "@/types/song/api";
 import type { NowPlayingPanelTab } from "@/types/core/ui";
+import type { PlayerTrack } from "@/types/player/model";
+import type { SongDetail } from "@/types/song/api";
 
 /** 面板当前展示的视图：两个常规视图之外，队列打开时临时覆盖。 */
 export type NowPlayingPanelView = NowPlayingPanelTab | "queue";
@@ -17,9 +19,23 @@ export interface NowPlayingCardProps {
   className?: string;
 }
 
-export interface NowPlayingDynamicCoverProps {
-  songId: number;
+export interface MotionCoverVideoProps {
+  src: string | null | undefined;
   isPlaying: boolean;
+  isVisible?: boolean;
+  className?: string;
+  onInvalidated?: (url: string) => void;
+}
+
+export interface NowPlayingDynamicCoverProps extends Pick<
+  MotionCoverVideoProps,
+  "isPlaying" | "isVisible" | "className"
+> {
+  track: MotionCoverTrackQuery;
+}
+
+export interface NowPlayingProviderCardProps {
+  track: PlayerTrack;
 }
 
 export interface NowPlayingFollowButtonProps {
