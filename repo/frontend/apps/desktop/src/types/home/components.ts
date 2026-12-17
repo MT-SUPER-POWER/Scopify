@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from "react";
 import type { NeteaseBanner } from "@/types/home/bannerApi";
 import type { CarouselDirection, HomeContextValue } from "@/types/home/model";
 import type { TranslationKey } from "@/lib/i18n";
+import type { PlayerTrack } from "@/types/player/model";
 
 export interface HomeSectionPendingProps {
   /** 用 useQuery 的栏目传 fetchStatus 判断的结果；Suspense 的骨架屏不传，按在线状态判断。 */
@@ -39,6 +40,12 @@ export interface SectionPaginationProps {
   currentPage: number;
   onPageChange: (page: number) => void;
   pageCount: number;
+}
+
+export interface NewSongItemProps {
+  index: number;
+  song: PlayerTrack;
+  onPlay: (song: PlayerTrack, index: number) => void;
 }
 
 export interface GridCardProps {

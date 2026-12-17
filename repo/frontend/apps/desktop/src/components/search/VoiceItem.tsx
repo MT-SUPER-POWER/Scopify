@@ -112,7 +112,7 @@ export function VoiceItem({
       <div
         className={cn(
           "shrink-0 overflow-hidden rounded bg-surface-elevated",
-          isPreview ? "size-16" : "size-11",
+          isPreview ? "size-[var(--voice-preview-cover-size,4rem)]" : "size-11",
         )}
       >
         <Image

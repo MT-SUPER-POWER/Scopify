@@ -7,6 +7,10 @@ import { HomeDailyRecommendation } from "./HomeDailyRecommendation";
 import { useHome } from "../HomeProvider";
 import { CollapsibleSection } from "../CollapsibleSection";
 import { SectionPagination } from "../SectionPagination";
+import {
+  HOME_SHORTCUT_COLLAPSED_HEIGHT,
+  HOME_SHORTCUT_GRID_CLASS_NAME,
+} from "@/constants/homeLayout";
 import { useSuspenseFeaturedPlaylistsQuery } from "@/hooks/home/useHomeQueries";
 import { useActiveAccount } from "@/hooks/auth/useProviderAccounts";
 import { useProviderCapability } from "@/hooks/provider/useActiveProvider";
@@ -79,7 +83,7 @@ export function HomeGreeting() {
           ) : null
         }
         collapsedRows={2}
-        collapsedHeight="156px"
+        collapsedHeight={HOME_SHORTCUT_COLLAPSED_HEIGHT}
       >
         <div className="relative overflow-hidden">
           <AnimatePresence mode="wait" initial={false}>
@@ -89,7 +93,7 @@ export function HomeGreeting() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -direction * 16 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
-              className="grid w-full min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3"
+              className={HOME_SHORTCUT_GRID_CLASS_NAME}
             >
               {showDaily && (page === 0 || !isOpen) && (
                 <HomeDailyRecommendation dateInfo={dateInfo} />
@@ -104,18 +108,18 @@ export function HomeGreeting() {
                       `/playlist/?id=${encodeURIComponent(item.ref.id)}&isRecommend=true`,
                     )
                   }
-                  className="group relative flex h-18 cursor-pointer items-center overflow-hidden rounded-md bg-content/10 pr-4 transition-colors hover:bg-content/20"
+                  className="group relative flex cursor-pointer items-center overflow-hidden rounded-md bg-content/10 pr-4 transition-colors hover:bg-content/20"
                 >
                   {item.coverUrl ? (
                     <Image
-                      width={64}
-                      height={64}
+                      width={80}
+                      height={80}
                       src={item.coverUrl}
                       alt={t("playlist.form.coverAlt")}
-                      className="z-10 size-[4.5rem] object-cover shadow-calendar"
+                      className="z-10 aspect-square h-full w-auto shrink-0 object-cover shadow-calendar"
                     />
                   ) : (
-                    <div className="z-10 size-[4.5rem] shrink-0 bg-surface-sunken" />
+                    <div className="z-10 aspect-square h-full shrink-0 bg-surface-sunken" />
                   )}
                   <span className="ml-4 truncate text-sm font-medium text-content">
                     {item.title}
@@ -124,7 +128,7 @@ export function HomeGreeting() {
                     type="button"
                     onClick={(event) => actions.handlePlayPlaylist(item.ref.id, event)}
                     disabled={actions.loadingPlayId === `playlist-${item.ref.id}`}
-                    className="absolute right-4 z-20 flex size-10 translate-y-2 items-center justify-center rounded-full bg-brand text-brand-foreground opacity-0 shadow-brand transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 hover:bg-brand-hover"
+                    className="absolute right-4 z-20 flex size-11 translate-y-2 items-center justify-center rounded-full bg-brand text-brand-foreground opacity-0 shadow-brand transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 hover:bg-brand-hover"
                   >
                     {actions.loadingPlayId === `playlist-${item.ref.id}` ? (
                       <Loader2 className="size-4 animate-spin" />

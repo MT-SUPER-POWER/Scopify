@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CollapsibleSection } from "../CollapsibleSection";
 import { SectionPagination } from "../SectionPagination";
 import { GridCard } from "@/components/home/GridCard";
+import { HOME_CARD_GRID_CLASS_NAME } from "@/constants/homeLayout";
 import { useSuspenseFeaturedArtistsQuery } from "@/hooks/home/useHomeQueries";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
@@ -68,7 +69,7 @@ export function SuggestedArtists() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -direction * 16 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
-              className="grid w-full min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-x-2 gap-y-4"
+              className={HOME_CARD_GRID_CLASS_NAME}
             >
               {visibleArtists.map((artist) => (
                 <GridCard
@@ -76,7 +77,7 @@ export function SuggestedArtists() {
                   appearance="home"
                   id={artist.ref.id}
                   name={artist.name}
-                  coverUrl={getSizedImageUrl(artist.avatarUrl, 200)}
+                  coverUrl={getSizedImageUrl(artist.avatarUrl, 300)}
                   isArtist
                   onClick={() => smartRouter.push(`/artist?id=${artist.ref.id}`)}
                 />

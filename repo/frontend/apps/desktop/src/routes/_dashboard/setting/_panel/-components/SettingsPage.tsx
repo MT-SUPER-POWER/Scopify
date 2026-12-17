@@ -107,9 +107,10 @@ const SettingsPage = () => {
           <TabsContent value="notifications">
             <NotificationSettingsTab />
           </TabsContent>
+          <TabsContent value="experimental" />
         </div>
       </Tabs>
-      {activeTab !== "appearance" && activeTab !== "notifications" && (
+      {!["appearance", "notifications", "experimental"].includes(activeTab) && (
         <SaveChangesButton
           visible={settings.hasChanges}
           onSave={() => settings.setIsModalOpen(true)}

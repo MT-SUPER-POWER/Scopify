@@ -1,4 +1,9 @@
 import { Skeleton } from "@scopify/ui/shadcn/components/skeleton";
+import {
+  HOME_CARD_GRID_CLASS_NAME,
+  HOME_SHORTCUT_COLLAPSED_HEIGHT,
+  HOME_SHORTCUT_GRID_CLASS_NAME,
+} from "@/constants/homeLayout";
 import type { HomeCardSkeletonGridProps } from "@/types/home/components";
 import { cn } from "@/lib/utils";
 
@@ -6,7 +11,10 @@ export function HomeCardSkeletonGrid({ isArtist = false }: HomeCardSkeletonGridP
   return (
     <div
       aria-hidden
-      className="grid w-full min-w-0 auto-rows-0 grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] grid-rows-[auto] gap-x-2 overflow-hidden"
+      className={cn(
+        HOME_CARD_GRID_CLASS_NAME,
+        "auto-rows-0 grid-rows-[auto] gap-y-0 overflow-hidden",
+      )}
     >
       {Array.from({ length: 10 }, (_, index) => (
         <div key={index} className="min-w-0 p-2">
@@ -34,14 +42,15 @@ export function HomeShortcutSkeletonGrid() {
   return (
     <div
       aria-hidden
-      className="grid max-h-39 w-full min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 overflow-hidden"
+      className={cn(HOME_SHORTCUT_GRID_CLASS_NAME, "overflow-hidden")}
+      style={{ maxHeight: HOME_SHORTCUT_COLLAPSED_HEIGHT }}
     >
       {Array.from({ length: 10 }, (_, index) => (
         <div
           key={index}
-          className="flex h-18 items-center gap-4 overflow-hidden rounded-md bg-content/10 pr-4"
+          className="flex items-center gap-4 overflow-hidden rounded-md bg-content/10 pr-4"
         >
-          <Skeleton className="size-18 shrink-0 rounded-none bg-skeleton" />
+          <Skeleton className="aspect-square h-full shrink-0 rounded-none bg-skeleton" />
           <Skeleton className="h-3.5 w-32 min-w-0 bg-skeleton" />
         </div>
       ))}
@@ -55,7 +64,7 @@ export function HomeShortcutSkeletonGrid() {
 export function SongItemSkeleton() {
   return (
     <div className="flex items-center gap-3 rounded-lg p-2">
-      <Skeleton className="size-12 shrink-0 rounded-md bg-skeleton" />
+      <Skeleton className="size-13 shrink-0 rounded-md bg-skeleton" />
       <div className="flex flex-1 flex-col gap-1.5">
         <Skeleton className="h-4 w-40 bg-skeleton" />
         <Skeleton className="h-3 w-28 bg-skeleton-subtle" />
@@ -70,9 +79,9 @@ export function SongItemSkeleton() {
 // ==========================================
 export function ToplistCardSkeleton() {
   return (
-    <div className="flex h-95 flex-col justify-between rounded-2xl border border-content/10 bg-surface-elevated p-4 shadow-lg sm:h-100">
+    <div className="flex h-100 flex-col justify-between rounded-2xl border border-content/10 bg-surface-elevated p-4 shadow-lg sm:h-106">
       <div className="flex items-center gap-3">
-        <Skeleton className="size-12 shrink-0 rounded-lg bg-skeleton" />
+        <Skeleton className="size-13 shrink-0 rounded-lg bg-skeleton" />
         <div className="flex flex-1 flex-col gap-2">
           <Skeleton className="h-5 w-28 bg-skeleton" />
           <Skeleton className="h-3.5 w-20 bg-skeleton-subtle" />

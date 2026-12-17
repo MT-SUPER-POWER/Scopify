@@ -8,6 +8,7 @@ export const SETTINGS_TABS: readonly SettingsTabDefinition[] = [
   { id: "desktop", labelKey: "settings.tab.desktop" },
   { id: "shortcuts", labelKey: "settings.tab.shortcuts" },
   { id: "notifications", labelKey: "notifications.title" },
+  { id: "experimental", labelKey: "settings.tab.experimental" },
 ];
 
 export const SETTINGS_ACTION_BUTTON_CLASS_NAME =

@@ -11,10 +11,10 @@ export function HomeDailyRecommendation({ dateInfo }: HomeDailyRecommendationPro
     <div
       data-section-item
       onClick={() => smartRouter.push("/playlist/?isDailyRecommend=true")}
-      className="group relative flex h-18 cursor-pointer items-center overflow-hidden rounded-md bg-content/10 pr-4 transition-colors hover:bg-content/20"
+      className="group relative flex cursor-pointer items-center overflow-hidden rounded-md bg-content/10 pr-4 transition-colors hover:bg-content/20"
     >
-      <div className="z-10 flex size-[4.5rem] shrink-0 flex-col overflow-hidden rounded-l-md bg-calendar-surface shadow-calendar select-none">
-        <div className="flex h-5.5 items-center justify-center border-b border-calendar-divider bg-linear-to-b from-calendar-accent to-calendar-accent-hover">
+      <div className="z-10 flex aspect-square h-full shrink-0 flex-col overflow-hidden rounded-l-md bg-calendar-surface shadow-calendar select-none">
+        <div className="flex h-6 items-center justify-center border-b border-calendar-divider bg-linear-to-b from-calendar-accent to-calendar-accent-hover">
           <span className="text-[10px] font-medium tracking-[0.15em] text-calendar-surface">
             {dateInfo.dayOfWeek}
           </span>
@@ -35,7 +35,7 @@ export function HomeDailyRecommendation({ dateInfo }: HomeDailyRecommendationPro
           event.stopPropagation();
           smartRouter.push("/playlist/?isDailyRecommend=true");
         }}
-        className="absolute right-4 z-20 flex size-10 translate-y-2 items-center justify-center rounded-full bg-brand text-brand-foreground opacity-0 shadow-brand transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 hover:bg-brand-hover"
+        className="absolute right-4 z-20 flex size-11 translate-y-2 items-center justify-center rounded-full bg-brand text-brand-foreground opacity-0 shadow-brand transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 hover:bg-brand-hover"
       >
         <Play className="ml-1 size-5 fill-current" />
       </button>

@@ -91,7 +91,7 @@ export function RecommendedVoiceLists() {
         disableHeightCollapse
         showTrigger={pageCount > 1}
       >
-        <div className="relative overflow-hidden">
+        <div className="relative overflow-hidden [--voice-preview-cover-size:4.5rem]">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={isOpen ? page : "collapsed"}

@@ -113,7 +113,7 @@ export function FeaturedActivitiesCarousel() {
           </div>
         ) : (
           <div
-            className="group/activity-carousel relative -mx-2 cursor-grab touch-pan-y overflow-hidden p-2 select-none [--banner-width:85%] active:cursor-grabbing sm:[--banner-width:min(540px,75vw)] md:[--banner-width:min(540px,65vw)] lg:[--banner-width:540px]"
+            className="group/activity-carousel relative -mx-2 cursor-grab touch-pan-y overflow-hidden p-2 select-none [--banner-width:85%] active:cursor-grabbing sm:[--banner-width:min(576px,75vw)] md:[--banner-width:min(576px,65vw)] lg:[--banner-width:576px]"
             onClickCapture={suppressClickAfterSwipe}
             {...swipeHandlers}
           >
@@ -195,7 +195,7 @@ export function FeaturedActivitiesCarousel() {
             aria-hidden="true"
           />
           <div
-            className="sm:scale-1.04 aspect-[2.4/1] w-135 max-w-[85vw] shrink-0 scale-100 animate-pulse rounded-xl bg-skeleton opacity-100 shadow-xl"
+            className="sm:scale-1.04 aspect-[2.4/1] w-144 max-w-[85vw] shrink-0 scale-100 animate-pulse rounded-xl bg-skeleton opacity-100 shadow-xl"
             aria-hidden="true"
           />
           <div

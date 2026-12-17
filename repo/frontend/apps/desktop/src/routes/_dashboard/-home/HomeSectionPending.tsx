@@ -61,7 +61,7 @@ function HomeSectionSkeleton({ kind }: Pick<HomeSectionPendingProps, "kind">) {
       <div aria-hidden className="grid w-full grid-cols-1 gap-x-12 gap-y-5 lg:grid-cols-2">
         {Array.from({ length: 6 }, (_, index) => (
           <div key={index} className="flex min-w-0 items-center gap-3">
-            <Skeleton className="size-16 shrink-0 rounded bg-skeleton" />
+            <Skeleton className="size-18 shrink-0 rounded bg-skeleton" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Skeleton className="h-4 w-2/3 bg-skeleton" />
               <Skeleton className="h-3 w-1/2 bg-skeleton-subtle" />

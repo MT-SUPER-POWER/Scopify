@@ -5,6 +5,7 @@ import { CollapsibleSection } from "../CollapsibleSection";
 import { useHome } from "../HomeProvider";
 import { NewSongItem } from "@/components/home/NewSongItem";
 import { GridCard } from "@/components/home/GridCard";
+import { HOME_CARD_GRID_CLASS_NAME } from "@/constants/homeLayout";
 import { useHomeFeedQuery } from "@/hooks/home/useHomeQueries";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
@@ -81,7 +82,7 @@ function PlaylistShelf({ shelf }: { shelf: MusicFeedShelf }) {
   return (
     <section>
       <h2 className="mb-4 text-xl font-bold tracking-tight text-content sm:text-2xl">{title}</h2>
-      <div className="grid w-full min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-x-2 gap-y-4">
+      <div className={HOME_CARD_GRID_CLASS_NAME}>
         {playlists.map((playlist) => (
           <GridCard
             key={playlist.ref.id}

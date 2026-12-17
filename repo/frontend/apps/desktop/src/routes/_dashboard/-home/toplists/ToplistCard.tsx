@@ -108,7 +108,7 @@ export const ToplistCard = memo(function ToplistCard({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={cn(
-        "group relative h-95 w-full cursor-pointer overflow-hidden rounded-2xl select-none sm:h-100",
+        "group relative h-100 w-full cursor-pointer overflow-hidden rounded-2xl select-none sm:h-106",
         "border border-content/10 bg-surface-elevated shadow-lg transition-all duration-500",
         "hover:shadow-2xl hover:shadow-black/30",
       )}
@@ -144,13 +144,13 @@ export const ToplistCard = memo(function ToplistCard({
 
       {/* Top Left: Chart Badge Icon & Title */}
       <div className="absolute top-4 right-18 left-4 z-10 flex items-center gap-3">
-        <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-overlay-foreground/20 bg-overlay/40 shadow-md">
+        <div className="relative size-13 shrink-0 overflow-hidden rounded-lg border border-overlay-foreground/20 bg-overlay/40 shadow-md">
           {chartBadgeCover ? (
             <Image
               src={chartBadgeCover}
               alt={toplist.title}
-              width={48}
-              height={48}
+              width={52}
+              height={52}
               className="size-full object-cover"
             />
           ) : (

@@ -25,7 +25,7 @@ export function SectionPagination({
         aria-label={t("home.pagination.previous")}
         disabled={currentPage === 0}
         onClick={() => onPageChange(currentPage - 1)}
-        className="flex size-7 items-center justify-center rounded-full text-content-muted transition-colors hover:bg-content/10 hover:text-content disabled:cursor-not-allowed disabled:opacity-25"
+        className="flex size-8 items-center justify-center rounded-full text-content-muted transition-colors hover:bg-content/10 hover:text-content disabled:cursor-not-allowed disabled:opacity-25"
       >
         <ChevronLeft className="size-4" />
       </button>
@@ -38,7 +38,7 @@ export function SectionPagination({
             onClick={() => onPageChange(index)}
             aria-current={currentPage === index ? "page" : undefined}
             className={cn(
-              "flex size-6 items-center justify-center rounded-md text-xs font-semibold tabular-nums transition-colors",
+              "flex size-7 items-center justify-center rounded-md text-xs font-semibold tabular-nums transition-colors",
               currentPage === index
                 ? "bg-brand font-bold text-brand-foreground shadow-xs"
                 : "text-content-muted hover:bg-content/10 hover:text-content",
@@ -55,7 +55,7 @@ export function SectionPagination({
         aria-label={t("home.pagination.next")}
         disabled={currentPage >= pageCount - 1}
         onClick={() => onPageChange(currentPage + 1)}
-        className="flex size-7 items-center justify-center rounded-full text-content-muted transition-colors hover:bg-content/10 hover:text-content disabled:cursor-not-allowed disabled:opacity-25"
+        className="flex size-8 items-center justify-center rounded-full text-content-muted transition-colors hover:bg-content/10 hover:text-content disabled:cursor-not-allowed disabled:opacity-25"
       >
         <ChevronRight className="size-4" />
       </button>

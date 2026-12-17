@@ -10,13 +10,7 @@ import { toNeteaseSongDetail } from "@/lib/providers/netease/adapters/track";
 import { cn, formatDuration } from "@/lib/utils";
 import { musicResourceKey } from "@scopify/music-domain/identity";
 import { usePlayerStore } from "@/store/module/player";
-import type { PlayerTrack } from "@/types/player/model";
-
-interface NewSongItemProps {
-  index: number;
-  song: PlayerTrack;
-  onPlay: (song: PlayerTrack, index: number) => void;
-}
+import type { NewSongItemProps } from "@/types/home/components";
 
 export const NewSongItem = memo(function NewSongItem({ index, onPlay, song }: NewSongItemProps) {
   const currentTrack = usePlayerStore((s) => s.currentTrack);
@@ -49,13 +43,13 @@ export const NewSongItem = memo(function NewSongItem({ index, onPlay, song }: Ne
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {/* Cover with overlay play button */}
-        <div className="relative size-12 shrink-0 overflow-hidden rounded-md bg-surface-sunken shadow-xs">
+        <div className="relative size-13 shrink-0 overflow-hidden rounded-md bg-surface-sunken shadow-xs">
           {coverUrl ? (
             <Image
               src={coverUrl}
               alt={song.title}
-              width={48}
-              height={48}
+              width={52}
+              height={52}
               className="size-full object-cover"
             />
           ) : (

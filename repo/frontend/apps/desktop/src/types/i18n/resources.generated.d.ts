@@ -2935,6 +2935,7 @@ export default interface Resources {
     "section.updater": "客户端更新";
     "tab.appearance": "外观与样式";
     "tab.desktop": "桌面端";
+    "tab.experimental": "实验性";
     "tab.general": "常规";
     "tab.network": "网络";
     "tab.shortcuts": "快捷键";

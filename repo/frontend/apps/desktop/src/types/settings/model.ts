@@ -3,7 +3,14 @@ import type { WebConfig } from "@/types/settings/config";
 import type { TranslationKey } from "@/lib/i18n";
 
 export type SettingsTabId =
-  "general" | "appearance" | "network" | "storage" | "desktop" | "shortcuts" | "notifications";
+  | "general"
+  | "appearance"
+  | "network"
+  | "storage"
+  | "desktop"
+  | "shortcuts"
+  | "notifications"
+  | "experimental";
 
 export interface SettingsTabDefinition {
   id: SettingsTabId;

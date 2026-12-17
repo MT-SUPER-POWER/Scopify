@@ -5,6 +5,7 @@
   "tab.storage": "Storage",
   "tab.desktop": "Desktop",
   "tab.shortcuts": "Shortcuts",
+  "tab.experimental": "Experimental",
   "section.application": "Application & Display",
   "section.logging": "Logging & Diagnostics",
   "section.network": "Network",
