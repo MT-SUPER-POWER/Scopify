@@ -27,15 +27,11 @@ export function createLoginWindow(mainWin: BrowserWindow) {
     return;
   }
 
-  const windowSize = { width: 450, height: 600 };
-  if (process.platform === "win32") {
-    const { workAreaSize } = screen.getDisplayMatching(mainWin.getBounds());
-    windowSize.width = Math.min(500, workAreaSize.width);
-    windowSize.height = Math.min(700, workAreaSize.height);
-  }
+  const { workAreaSize } = screen.getDisplayMatching(mainWin.getBounds());
 
   loginWindow = new BrowserWindow({
-    ...windowSize,
+    width: Math.min(500, workAreaSize.width),
+    height: Math.min(700, workAreaSize.height),
     icon: __iconWindow,
     resizable: false,
     title: "Login - Scopify",

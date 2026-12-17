@@ -4,6 +4,7 @@ import { Button } from "@scopify/ui/shadcn/components/button";
 import { useTranslation } from "react-i18next";
 
 import type { QrCodePanelProps } from "@/types/auth/qqLogin";
+import { LOGIN_QR_CLASS_NAME } from "./loginStyles";
 
 /** The QR image with its expired / scanned overlays and status line, shared by both platforms. */
 export function QrCodePanel({
@@ -15,18 +16,18 @@ export function QrCodePanel({
 }: QrCodePanelProps) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-center">
-      <div className="relative rounded-2xl bg-qr-surface p-3 shadow-panel">
+    <div className="flex flex-col items-center text-center">
+      <div className={`${LOGIN_QR_CLASS_NAME} relative bg-qr-surface p-3 shadow-panel`}>
         {qrImg ? (
           <Image
             src={qrImg}
             alt={t("login.qr.alt")}
-            className="block size-48"
+            className="block size-full object-contain"
             width={192}
             height={192}
           />
         ) : (
-          <div className="flex size-48 animate-pulse items-center justify-center text-sm text-calendar-ink">
+          <div className="flex size-full animate-pulse items-center justify-center text-sm text-calendar-ink">
             {t("login.qr.generating")}
           </div>
         )}
@@ -46,7 +47,7 @@ export function QrCodePanel({
         )}
         {qrStatus === "scanned" && (
           <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-media-overlay backdrop-blur-[1px]">
-            <p className="text-sm font-bold text-overlay-foreground">
+            <p className="px-2 text-sm font-bold text-balance text-overlay-foreground [@media(max-height:540px)]:text-xs">
               {t("login.qr.confirmOnPhone")}
             </p>
           </div>
@@ -54,7 +55,7 @@ export function QrCodePanel({
       </div>
       <div className="mt-5 flex flex-col items-center gap-1.5">
         <p
-          className={`text-sm font-bold ${qrStatus === "success" ? "text-brand" : qrStatus === "expired" ? "text-danger" : "text-content"}`}
+          className={`text-sm font-bold max-[360px]:text-xs ${qrStatus === "success" ? "text-brand" : qrStatus === "expired" ? "text-danger" : "text-content"}`}
         >
           {qrStatusText}
         </p>

@@ -5,14 +5,16 @@ export function LoginBrand() {
   const { t } = useTranslation();
 
   return (
-    <div className="mb-6 flex flex-col items-center">
+    <div className="mb-6 flex shrink-0 flex-col items-center gap-3 [@media(max-height:600px)]:mb-2 [@media(max-height:600px)]:gap-1">
       <ScopifyBrand
         priority
-        className="mb-3 h-14 gap-3"
+        className="h-14 gap-3 [@media(max-height:600px)]:h-12"
         iconClassName="size-12"
         wordmarkClassName="text-2xl"
       />
-      <p className="text-xs font-medium text-content-subtle">{t("login.page.tagline")}</p>
+      <p className="text-xs font-medium text-content-subtle [@media(max-height:550px)]:hidden">
+        {t("login.page.tagline")}
+      </p>
     </div>
   );
 }

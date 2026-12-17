@@ -11,6 +11,7 @@ import { PasswordLoginForm } from "./PasswordLoginForm";
 import { LoginPlatformSwitch } from "./LoginPlatformSwitch";
 import {
   LOGIN_BODY_CLASS_NAME,
+  LOGIN_CARD_CLASS_NAME,
   LOGIN_TAB_TRIGGER_CLASS_NAME,
   LOGIN_TABS_LIST_CLASS_NAME,
 } from "./loginStyles";
@@ -41,15 +42,14 @@ export function LoginForm() {
     return <LoginSkeletonLoading />;
   }
 
-  const formContainerClassName =
-    "w-full max-w-sm rounded-3xl border border-content/10 bg-surface-elevated p-6 shadow-panel backdrop-blur-xl dark:border-content/5 dark:bg-surface-raised dark:shadow-floating";
-
   return (
     <>
       <LoginBrand />
 
       {/* 一张卡：顶部方式 tab → 内容 → 底部平台切换 */}
-      <div className={formContainerClassName}>
+      <div
+        className={`${LOGIN_CARD_CLASS_NAME} border-content/10 bg-surface-elevated shadow-panel backdrop-blur-xl dark:border-content/5 dark:bg-surface-raised dark:shadow-floating`}
+      >
         {platform === "qq" ? (
           <QqQrLogin onSuccess={finishLogin} />
         ) : (

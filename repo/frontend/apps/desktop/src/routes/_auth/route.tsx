@@ -2,7 +2,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 function AuthLayout() {
   return (
-    <div className="flex min-h-screen w-screen flex-col items-center justify-center overflow-hidden bg-surface p-4 text-content">
+    <div className="flex h-dvh w-full flex-col items-center justify-center-safe overflow-y-auto bg-surface p-4 text-content">
       <Outlet />
     </div>
   );

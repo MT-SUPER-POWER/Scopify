@@ -27,7 +27,7 @@ export function LoginPlatformSwitch({ value, disabled, onChange }: LoginPlatform
       <DropdownMenu>
         <DropdownMenuTrigger
           disabled={disabled}
-          className="-mr-1.5 flex items-center gap-2 rounded-full py-1 pr-2 pl-2.5 text-xs font-medium text-content transition-colors outline-none hover:bg-content/5 focus-visible:ring-2 focus-visible:ring-brand/50 disabled:pointer-events-none disabled:opacity-50"
+          className="flex items-center gap-2 rounded-full py-1 pr-2 pl-2.5 text-xs font-medium text-content transition-colors outline-none hover:bg-content/5 focus-visible:ring-2 focus-visible:ring-brand/50 disabled:pointer-events-none disabled:opacity-50 max-[360px]:gap-1 max-[360px]:px-1"
         >
           <ProviderLogo provider={current.provider} className="size-4" />
           {t(current.labelKey)}

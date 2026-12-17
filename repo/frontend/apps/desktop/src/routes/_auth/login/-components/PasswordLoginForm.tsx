@@ -39,7 +39,7 @@ export function PasswordLoginForm({ isLoading, onSubmit }: PasswordLoginFormProp
         <Label htmlFor="phone" className="text-xs text-content-muted">
           {t("login.form.phoneLabel")}
         </Label>
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-[360px]:gap-1">
           <CountryCodeSelect value={countryCode} onChange={setCountryCode} disabled={isLoading} />
           <Input
             id="phone"
@@ -49,7 +49,7 @@ export function PasswordLoginForm({ isLoading, onSubmit }: PasswordLoginFormProp
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder={t("login.form.phonePlaceholder")}
-            className="h-10 flex-1 border-content/10 bg-content/5 text-sm text-content"
+            className="h-10 flex-1 border-content/10 bg-content/5 text-sm text-content max-[360px]:px-2 max-[360px]:placeholder:text-xs"
           />
         </div>
       </div>
