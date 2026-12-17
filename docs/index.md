@@ -8,6 +8,7 @@ Scopify 是基于 **Electron 45 + electron-vite + React 19 + TanStack Router + R
 | --- | --- |
 | [使用指南](./guide.md) | 音源切换、音频体验、歌词与陪伴窗口、系统集成与 macOS 首次启动说明 |
 | [系统架构与构建](./architecture.md) | Monorepo 结构、Electron 进程模型、跨窗口同步、快捷键套链与 Turbo 流水线 |
+| [缓存与媒体存储架构](./cache.md) | 桌面端 SQLite + 文件分桶缓存架构、用户数据隔离、scopify-cache:// 协议与双源动态封面设计 |
 | [原生模块](./native.md) | `native/` 下 4 个 Rust NAPI-RS 模块的职责、构建命令与加载约定 |
 | [MCP 接口](./mcp.md) | 本地 Streamable HTTP MCP 服务端配置、工具清单、权限与调试方式 |
 | [后端服务与 OpenAPI](./api.md) | `ncm-api` / `qq-music-api` 本地启动与 Apifox OpenAPI 3.0.3 规范 |
