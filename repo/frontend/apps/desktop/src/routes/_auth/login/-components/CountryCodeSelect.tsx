@@ -47,7 +47,7 @@ export function CountryCodeSelect({ value, onChange, disabled = false }: Country
           type="button"
           disabled={disabled}
           className={cn(
-            "flex h-10 shrink-0 items-center justify-between gap-1.5 rounded-md border border-content/10 bg-content/5 px-2.5 text-xs font-medium text-content transition-colors outline-none hover:bg-content/10 focus-visible:ring-1 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50",
+            "flex min-h-10 shrink-0 items-center justify-between gap-1.5 rounded-md border border-content/10 bg-content/5 px-2.5 text-xs font-medium text-content transition-colors outline-none hover:bg-content/10 focus-visible:ring-1 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50",
           )}
           title={getCountryName(currentCountry)}
           aria-label={getCountryName(currentCountry)}

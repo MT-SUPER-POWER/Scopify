@@ -34,9 +34,12 @@ export function PasswordLoginForm({ isLoading, onSubmit }: PasswordLoginFormProp
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="phone" className="text-xs text-content-muted">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-1 flex-col justify-between gap-4 py-2 [@media(max-height:540px)]:py-0"
+    >
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="phone" className="text-sm leading-5 font-medium text-content-muted">
           {t("login.form.phoneLabel")}
         </Label>
         <div className="flex gap-2 max-[360px]:gap-1">
@@ -49,12 +52,12 @@ export function PasswordLoginForm({ isLoading, onSubmit }: PasswordLoginFormProp
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder={t("login.form.phonePlaceholder")}
-            className="h-10 flex-1 border-content/10 bg-content/5 text-sm text-content max-[360px]:px-2 max-[360px]:placeholder:text-xs"
+            className="h-12 flex-1 border-content/10 bg-content/5 text-sm text-content max-[360px]:px-2 max-[360px]:placeholder:text-xs"
           />
         </div>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="password" className="text-xs text-content-muted">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="password" className="text-sm leading-5 font-medium text-content-muted">
           {t("login.form.passwordLabel")}
         </Label>
         <div className="group relative">
@@ -66,7 +69,7 @@ export function PasswordLoginForm({ isLoading, onSubmit }: PasswordLoginFormProp
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={t("login.form.passwordPlaceholder")}
-            className="h-10 border-content/10 bg-content/5 pr-10 text-sm text-content"
+            className="h-12 border-content/10 bg-content/5 pr-10 text-sm text-content"
           />
           <button
             type="button"
@@ -82,7 +85,7 @@ export function PasswordLoginForm({ isLoading, onSubmit }: PasswordLoginFormProp
       <Button
         type="submit"
         disabled={isLoading}
-        className="hover:scale-1.02 mt-2 h-10 w-full rounded-full bg-brand font-bold text-brand-foreground transition-all hover:bg-brand-hover active:scale-95 disabled:opacity-50"
+        className="hover:scale-1.02 mt-2 h-12 w-full rounded-full bg-brand font-bold text-brand-foreground transition-all hover:bg-brand-hover active:scale-95 disabled:opacity-50"
       >
         {isLoading ? t("login.form.passwordSubmitting") : t("login.form.passwordSubmit")}
       </Button>
