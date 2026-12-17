@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { DesktopHostConfig, DiscordPresenceStatus } from "@shared/contract";
 import { toast } from "sonner";
 import { getCacheStats } from "@/lib/cache/cacheManagement";
@@ -23,7 +23,7 @@ import { useI18nStore } from "@/store/module/i18n";
 import type { BackendAddress, BackendPlatform, WebConfig } from "@/types/settings/config";
 import type { BackendPingResult } from "@/types/network/model";
 import type { SettingsConfig } from "@/types/settings/model";
-import type { CachePreferences } from "@/types/cache/model";
+import type { CachePreferences, CacheStats } from "@/types/cache/model";
 
 function checkRequiresRestart(current: DesktopHostConfig, original: DesktopHostConfig): boolean {
   return (
@@ -106,9 +106,8 @@ export function useSettingsState() {
   const [mcpStatusRefreshKey, setMcpStatusRefreshKey] = useState(0);
   const neteaseBackendStatus = useDesktopBackendStatus(runtime.backend);
   const qqBackendStatus = useDesktopBackendStatus(runtime.qqBackend);
-  const [cacheStats, setCacheStats] = useState<Awaited<ReturnType<typeof getCacheStats>> | null>(
-    null,
-  );
+  const [cacheStats, setCacheStats] = useState<CacheStats | null>(null);
+  const cacheStatsRequest = useRef(0);
   const _locale = useI18nStore((state) => state.locale);
   const setLocale = useI18nStore((state) => state.setLocale);
 
@@ -133,11 +132,26 @@ export function useSettingsState() {
     };
   }, []);
 
-  useEffect(() => {
-    getCacheStats()
-      .then(setCacheStats)
-      .catch(() => {});
+  const refreshCacheStats = useCallback(async () => {
+    const request = ++cacheStatsRequest.current;
+    try {
+      const stats = await getCacheStats();
+      if (request === cacheStatsRequest.current) setCacheStats(stats);
+    } catch (error) {
+      if (request !== cacheStatsRequest.current) return;
+      console.error("[Settings] failed to load cache statistics:", error);
+      toast.error(translate(useI18nStore.getState().locale, "settings.cache.statsFailed"));
+    }
   }, []);
+
+  const cancelCacheStats = useCallback(() => {
+    cacheStatsRequest.current++;
+  }, []);
+
+  useEffect(() => {
+    void refreshCacheStats();
+    return cancelCacheStats;
+  }, [refreshCacheStats, cancelCacheStats]);
 
   useEffect(() => {
     let isMounted = true;
@@ -337,7 +351,7 @@ export function useSettingsState() {
     key: K,
     value: DesktopHostConfig[S][K],
   ) => {
-    setConfig((current) =>
+    const update = (current: SettingsConfig | null) =>
       current?.desktop
         ? {
             ...current,
@@ -346,8 +360,15 @@ export function useSettingsState() {
               [section]: { ...current.desktop[section], [key]: value },
             },
           }
-        : current,
-    );
+        : current;
+
+    setConfig(update);
+    if (section === "cache" && key === "dir") {
+      // The host already switched roots. Discarding other edits must keep this directory.
+      setOriginalConfig(update);
+      setCacheStats(null);
+      void refreshCacheStats();
+    }
   };
 
   const handleCachePreferencesChange = (preferences: CachePreferences) => {
@@ -361,6 +382,7 @@ export function useSettingsState() {
                 ...current.desktop.cache,
                 page: preferences.page,
                 playback: preferences.playback,
+                motionCover: preferences.motionCover,
               },
             },
           }
@@ -460,8 +482,13 @@ export function useSettingsState() {
     handleConfirmSave,
     handleDiscardChanges,
     cacheStats,
+    refreshCacheStats,
     cachePreferences: config?.desktop
-      ? { page: config.desktop.cache.page, playback: config.desktop.cache.playback }
+      ? {
+          page: config.desktop.cache.page,
+          playback: config.desktop.cache.playback,
+          motionCover: config.desktop.cache.motionCover,
+        }
       : null,
     handleCachePreferencesChange,
     backendStatuses: { netease: neteaseBackendStatus, qq: qqBackendStatus },

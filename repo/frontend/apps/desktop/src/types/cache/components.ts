@@ -9,7 +9,7 @@ export interface CacheCheckboxProps {
 }
 
 export interface CacheCleanupConfirmDialogProps {
-  containsLyricData: boolean;
+  kindLabel?: string | null;
   isClearing: boolean;
   onClose: () => void;
   onConfirm: () => void;

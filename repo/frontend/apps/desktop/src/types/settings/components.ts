@@ -17,8 +17,7 @@ import type {
 } from "@/types/settings/model";
 import type { BackendPingResult } from "@/types/network/model";
 import type { BackendAddress, BackendPlatform } from "@/types/settings/config";
-import type { CacheStats } from "@/types/cache/model";
-import type { CachePreferences } from "@/types/cache/model";
+import type { CachePreferences, CacheStats } from "@/types/cache/model";
 
 export interface GeneralSettingsTabProps {
   config: SettingsConfig;
@@ -139,6 +138,12 @@ export interface StorageSettingsTabProps {
   onChange: DesktopSettingsChangeHandler;
   onCachePreferencesChange: (preferences: CachePreferences) => void;
   cacheStats: CacheStats | null;
+}
+
+export interface CacheSummaryRowProps {
+  label?: string;
+  maxSizeMB: number;
+  sizeBytes: number | undefined;
 }
 
 export interface CacheAdvancedScopeControlsProps<Preferences> {

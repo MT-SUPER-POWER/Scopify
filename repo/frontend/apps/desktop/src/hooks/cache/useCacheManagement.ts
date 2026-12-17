@@ -1,124 +1,108 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CACHE_STATS_QUERY_KEY, DEFAULT_CACHE_SELECTION_KEYS } from "@/constants/cache";
+import { clearCache, clearCacheByKind, getCacheStats } from "@/lib/cache/cacheManagement";
 import {
-  CACHE_SCOPE_CATEGORIES,
-  DEFAULT_CACHE_SELECTION_KEYS,
-  getCacheSelectionKey,
-} from "@/constants/cache";
-import { clearCache, getCacheStats } from "@/lib/cache/cacheManagement";
-import { getCacheSelectionSummary } from "@/lib/cache/cacheSelection";
-import type {
-  CacheCategory,
-  CacheClearResult,
-  CacheScope,
-  CacheSelectionKey,
-  CacheStats,
-} from "@/types/cache/model";
+  getCacheCleanupIds,
+  getCacheKindIds,
+  getCacheSelectionSummary,
+  hasCacheData,
+} from "@/lib/cache/cacheSelection";
+import { throwQueryErrorWithoutData } from "@/lib/query/errorPolicy";
+import type { CacheClearResult, CacheManagedCategoryId, CacheMediaKind } from "@/types/cache/model";
 
 export function useCacheManagement() {
-  const [stats, setStats] = useState<CacheStats | null>(null);
-  const [selectedCategories, setSelectedCategories] = useState<Set<CacheSelectionKey>>(
+  const queryClient = useQueryClient();
+  const {
+    data: stats = null,
+    error,
+    isFetching: isLoading,
+    refetch: refresh,
+  } = useQuery({
+    queryKey: CACHE_STATS_QUERY_KEY,
+    queryFn: getCacheStats,
+    networkMode: "always",
+    staleTime: 0,
+    gcTime: 0,
+    throwOnError: throwQueryErrorWithoutData,
+  });
+  const [selectedIds, setSelectedIds] = useState<Set<CacheManagedCategoryId>>(
     () => new Set(DEFAULT_CACHE_SELECTION_KEYS),
   );
-  const [isLoading, setIsLoading] = useState(true);
-  const [isClearing, setIsClearing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      setStats(await getCacheStats());
-    } catch (cause) {
-      console.error("[Cache] failed to load cache statistics:", cause);
-      setError(cause instanceof Error ? cause.message : "Unable to load cache statistics.");
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  const toggleCategory = useCallback(
-    (scope: CacheScope, category: CacheCategory, checked: boolean) => {
-      setSelectedCategories((current) => {
-        const next = new Set(current);
-        const key = getCacheSelectionKey(scope, category);
-        if (checked) next.add(key);
-        else next.delete(key);
-        return next;
-      });
-    },
-    [],
+  const selectedCategories = useMemo(
+    () =>
+      new Set(
+        stats?.entries
+          .filter((entry) => hasCacheData(entry) && selectedIds.has(entry.id))
+          .map((entry) => entry.id),
+      ),
+    [selectedIds, stats],
   );
 
-  const toggleScope = useCallback((scope: CacheScope, checked: boolean) => {
-    setSelectedCategories((current) => {
+  const toggleCategory = (id: CacheManagedCategoryId, checked: boolean) => {
+    setSelectedIds((current) => {
       const next = new Set(current);
-      for (const category of CACHE_SCOPE_CATEGORIES[scope]) {
-        const key = getCacheSelectionKey(scope, category);
-        if (checked) next.add(key);
-        else next.delete(key);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  };
+
+  const toggleKind = (kind: CacheMediaKind, checked: boolean) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      // Deselect dormant defaults too, so a later refresh cannot silently reselect them.
+      for (const id of getCacheKindIds(kind, checked ? stats?.entries : undefined)) {
+        if (checked) next.add(id);
+        else next.delete(id);
       }
       return next;
     });
-  }, []);
+  };
 
-  const selection = useMemo(
-    () => getCacheSelectionSummary(stats, selectedCategories),
-    [selectedCategories, stats],
-  );
+  const { isPending: isClearing, mutateAsync } = useMutation({
+    networkMode: "always",
+    mutationFn: (kind: CacheMediaKind | null) =>
+      kind ? clearCacheByKind(kind) : clearCache({ categories: [...selectedCategories] }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(CACHE_STATS_QUERY_KEY, updated);
+    },
+  });
 
-  const clear = useCallback(async (): Promise<CacheClearResult | null> => {
-    if (isClearing || selectedCategories.size === 0) return null;
+  const getCleanupIds = (kind: CacheMediaKind | null) =>
+    getCacheCleanupIds(kind ? new Set(getCacheKindIds(kind)) : selectedCategories);
 
-    const before = getCacheSelectionSummary(stats, selectedCategories);
-    const selectedByScope = (Object.keys(CACHE_SCOPE_CATEGORIES) as CacheScope[]).map((scope) => ({
-      scope,
-      categories: CACHE_SCOPE_CATEGORIES[scope].filter((category) =>
-        selectedCategories.has(getCacheSelectionKey(scope, category)),
-      ),
-    }));
-    const failedCategories: CacheSelectionKey[] = [];
+  const clearTarget = async (kind: CacheMediaKind | null): Promise<CacheClearResult | null> => {
+    if (!stats || isLoading || isClearing) return null;
+    const ids = getCleanupIds(kind);
+    const before = getCacheSelectionSummary(stats, ids);
+    if (!hasCacheData(before)) return null;
 
-    setIsClearing(true);
-    setError(null);
     try {
-      await Promise.all(
-        selectedByScope.map(async ({ scope, categories }) => {
-          if (categories.length === 0) return;
-          try {
-            await clearCache({ scope, categories: [...categories] });
-          } catch (cause) {
-            console.error(`[Cache] failed to clear ${scope} cache:`, cause);
-            failedCategories.push(
-              ...categories.map((category) => getCacheSelectionKey(scope, category)),
-            );
-          }
-        }),
-      );
-      await refresh();
-      if (failedCategories.length > 0) {
-        setSelectedCategories(new Set(failedCategories));
-        setError("Some selected cache data could not be cleared.");
-      }
-      return { ...before, failedCategories };
-    } finally {
-      setIsClearing(false);
+      await mutateAsync(kind);
+      return { ...before, failedCategories: [] };
+    } catch {
+      // A batch can fail after some entries have been removed. Refresh before offering a retry.
+      const updated = await refresh();
+      const remaining = updated.data?.entries
+        .filter((entry) => ids.has(entry.id) && hasCacheData(entry))
+        .map((entry) => entry.id);
+      return { ...before, failedCategories: remaining?.length ? remaining : [...ids] };
     }
-  }, [isClearing, refresh, selectedCategories, stats]);
+  };
 
   return {
-    clear,
+    clear: () => clearTarget(null),
+    clearKind: (kind: CacheMediaKind) => clearTarget(kind),
     error,
     isClearing,
     isLoading,
     refresh,
     selectedCategories,
-    selection,
+    selection: getCacheSelectionSummary(stats, getCleanupIds(null)),
+    kindSelection: (kind: CacheMediaKind) => getCacheSelectionSummary(stats, getCleanupIds(kind)),
     stats,
     toggleCategory,
-    toggleScope,
+    toggleKind,
   };
 }

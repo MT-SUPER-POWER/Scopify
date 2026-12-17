@@ -1,5 +1,11 @@
 import { runtime } from "@/lib/runtime";
-import type { CacheClearRequest, CachePreferences, CacheStats } from "@/types/cache/model";
+import type {
+  CacheClearRequest,
+  CacheMediaKind,
+  CachePreferences,
+  CacheStats,
+  SwitchCacheRootResult,
+} from "@/types/cache/model";
 
 /**
  * The UI only needs cache-management intents. Keeping this façade separate from
@@ -11,6 +17,18 @@ export function getCacheStats(): Promise<CacheStats> {
 
 export function clearCache(request: CacheClearRequest): Promise<CacheStats> {
   return runtime.cache.clearSelected(request);
+}
+
+export function clearCacheByKind(kind: CacheMediaKind): Promise<CacheStats> {
+  return runtime.cache.clearByKind(kind);
+}
+
+export function pickCacheDirectory(): Promise<SwitchCacheRootResult | null> {
+  return runtime.cache.pickDirectory();
+}
+
+export function resetCacheDirectory(): Promise<SwitchCacheRootResult> {
+  return runtime.cache.resetDirectory();
 }
 
 export function getCachePreferences(): Promise<CachePreferences> {

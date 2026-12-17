@@ -7,14 +7,14 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@scopify/ui/shadcn/components/alert-dialog";
 import { formatCacheSize } from "@/lib/cache/presentation";
 import { useTranslation } from "react-i18next";
 
 import type { CacheCleanupConfirmDialogProps } from "@/types/cache/components";
 
 export function CacheCleanupConfirmDialog({
-  containsLyricData,
+  kindLabel,
   isClearing,
   onClose,
   onConfirm,
@@ -24,10 +24,14 @@ export function CacheCleanupConfirmDialog({
   const { t } = useTranslation();
 
   return (
-    <AlertDialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
+    <AlertDialog open={open} onOpenChange={(nextOpen) => !nextOpen && !isClearing && onClose()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("settings.cache.cleanup.confirm.title")}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {kindLabel
+              ? t("settings.cache.cleanup.confirm.kindTitle", { kind: kindLabel })
+              : t("settings.cache.cleanup.confirm.title")}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {t("settings.cache.cleanup.confirm.description", {
               count: selection.entryCount,
@@ -35,16 +39,18 @@ export function CacheCleanupConfirmDialog({
             })}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {containsLyricData ? (
-          <p className="text-sm text-destructive">
-            {t("settings.cache.cleanup.confirm.lyricWarning")}
-          </p>
-        ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isClearing}>
             {t("settings.confirm.cancel")}
           </AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={isClearing} onClick={onConfirm}>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={isClearing}
+            onClick={(event) => {
+              event.preventDefault();
+              onConfirm();
+            }}
+          >
             {isClearing
               ? t("settings.cache.cleanup.confirm.clearing")
               : t("settings.cache.cleanup.confirm.action")}
