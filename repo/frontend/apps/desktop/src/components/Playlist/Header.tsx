@@ -4,9 +4,9 @@ import React, { useState } from "react";
 import { HeaderDescription } from "@/components/shared/HeaderDescription";
 import { ResponsiveHeaderTitle } from "@/components/shared/ResponsiveHeaderTitle";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
-import type { PlaylistInfo } from "@/types/playlist/model";
+import type { DailyCalendarCoverProps, PlaylistHeaderProps } from "@/types/playlist/components";
 
-const DailyCalendarCover = ({ dailyDate }: { dailyDate?: string }) => {
+const DailyCalendarCover = ({ dailyDate }: DailyCalendarCoverProps) => {
   const [fallbackDate] = useState(() => new Date());
   const requestedDate = dailyDate ? new Date(`${dailyDate}T00:00:00`) : fallbackDate;
   const displayDate = Number.isNaN(requestedDate.getTime()) ? fallbackDate : requestedDate;
@@ -30,11 +30,6 @@ const DailyCalendarCover = ({ dailyDate }: { dailyDate?: string }) => {
     </div>
   );
 };
-
-interface PlaylistHeaderProps {
-  info: PlaylistInfo;
-  isDaily: boolean;
-}
 
 const PlaylistHeader = ({ info, isDaily }: PlaylistHeaderProps) => {
   const smartRouter = useSmartRouter();
@@ -65,7 +60,7 @@ const PlaylistHeader = ({ info, isDaily }: PlaylistHeaderProps) => {
         )}
       </div>
 
-      <div className="[container-type:inline-size] flex min-w-0 flex-1 flex-col justify-end text-content md:min-h-52 lg:min-h-60">
+      <div className="[container-type:inline-size] flex w-full min-w-0 flex-col justify-end text-content md:min-h-52 md:flex-1 lg:min-h-60">
         {/* Top: Privacy & Style Pill Badges */}
         <div className="mb-3 flex flex-row flex-wrap items-center gap-2 md:mb-4">
           <span className="rounded-sm bg-content/10 px-3 py-1 text-sm tracking-wider uppercase">
@@ -82,8 +77,8 @@ const PlaylistHeader = ({ info, isDaily }: PlaylistHeaderProps) => {
         </div>
 
         {/* Title */}
-        <div className="mb-3 flex h-16 min-w-0 items-center overflow-hidden md:mb-4 lg:h-20">
-          <ResponsiveHeaderTitle title={info.title} />
+        <div className="mb-3 flex min-h-16 min-w-0 items-center md:mb-4 lg:min-h-20">
+          <ResponsiveHeaderTitle title={info.title} className="leading-tight" />
         </div>
 
         {/* Description */}

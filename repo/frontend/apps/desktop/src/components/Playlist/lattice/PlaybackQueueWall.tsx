@@ -62,7 +62,7 @@ export default function PlaybackQueueWall() {
       />
       <button
         type="button"
-        className="absolute top-3 left-3 z-40 grid size-9 place-items-center rounded-full border border-white/20 bg-black/65 text-white hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-primary"
+        className="absolute top-3 left-3 z-40 grid size-9 place-items-center rounded-full border border-border bg-popover/90 text-popover-foreground shadow-panel backdrop-blur-md hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary dark:bg-background/65 dark:hover:bg-background/85"
         onClick={closeWall}
         aria-label={t("ui.close")}
       >

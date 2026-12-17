@@ -1,5 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
+import { getFoliaStageTheme, getFoliaThemeColors } from "@scopify/ui/folia";
+import { useTheme } from "@/components/providers/theme-provider";
 import { useFoliaPlaybackBridge } from "@/hooks/player/useFoliaPlaybackBridge";
 import { useFoliaPresentationAppearance } from "@/hooks/player/useFoliaPresentationAppearance";
 import { useFontsEpoch } from "@/components/lyrics/folia/src/hooks/useFontsEpoch";
@@ -8,14 +10,21 @@ import type { LatticeLyricsProps } from "@/types/playlist/latticeComponents";
 import type { LatticeLyricInput } from "@/types/playlist/latticeLyrics";
 import { posterCopyClass, posterSubtitleClass, posterTitleClass } from "./latticePosterCopy";
 
+const POSTER_INK = { primaryColor: "#ffffff" };
+
 export default function LatticeLyrics({ track, compact = false }: LatticeLyricsProps) {
   const bridge = useFoliaPlaybackBridge();
   const { theme, subtitleTheme, settings } = useFoliaPresentationAppearance();
-  // A photographic poster always needs light ink; preserve the chosen fonts and accents.
-  const posterTheme = useMemo(() => ({ ...theme, primaryColor: "#ffffff" }), [theme]);
+  const { resolvedTheme } = useTheme();
+  // Radio uses a light scrim in light mode. Lattice posters always shade their artwork.
+  const colors =
+    compact && resolvedTheme === "light"
+      ? getFoliaThemeColors(getFoliaStageTheme(settings.themes, settings.themeId), "light")
+      : POSTER_INK;
+  const posterTheme = useMemo(() => ({ ...theme, ...colors }), [theme, colors]);
   const posterSubtitleTheme = useMemo(
-    () => ({ ...subtitleTheme, primaryColor: "#ffffff" }),
-    [subtitleTheme],
+    () => ({ ...subtitleTheme, ...colors }),
+    [subtitleTheme, colors],
   );
   const reducedMotion = useReducedMotion();
   const fontsEpoch = useFontsEpoch();
@@ -56,6 +65,9 @@ export default function LatticeLyrics({ track, compact = false }: LatticeLyricsP
   const artist = track.artists.map((item) => item.name).join(" / ");
   return (
     <>
+      {compact && ready && (
+        <span className="absolute inset-0 bg-linear-to-b from-card/85 via-card/55 to-transparent dark:from-background/65 dark:via-background/35" />
+      )}
       <span
         className={
           ready

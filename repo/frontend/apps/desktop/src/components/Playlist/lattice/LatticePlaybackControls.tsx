@@ -2,7 +2,6 @@ import { cn } from "@/lib/utils";
 import {
   ArrowUpRight,
   Heart,
-  HeartOff,
   Pause,
   Play,
   Repeat,
@@ -23,15 +22,13 @@ import { playbackTrackId } from "@/lib/player/trackIdentity";
 import { LatticeProgress } from "./LatticeProgress";
 
 const transportButton =
-  "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full opacity-72 transition-[opacity,background-color] duration-200 focus-visible:bg-white/10 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white enabled:hover:bg-white/10 enabled:hover:opacity-100 disabled:cursor-default disabled:opacity-25 aria-pressed:text-primary aria-pressed:opacity-100 [&_svg]:size-[25px]";
+  "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full opacity-72 transition-[opacity,background-color] duration-200 focus-visible:bg-current/10 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-current enabled:hover:bg-current/10 enabled:hover:opacity-100 disabled:cursor-default disabled:opacity-25 aria-pressed:text-primary aria-pressed:opacity-100 [&_svg]:size-[25px]";
 
 export function LatticePlaybackControls({
   track,
   current,
   revealed,
   onPlay,
-  onDislikeTrack,
-  className,
 }: LatticePlaybackControlsProps) {
   const { t } = useTranslation();
   const playback = usePlaybackProjection();
@@ -51,10 +48,7 @@ export function LatticePlaybackControls({
   };
   return (
     <div
-      className={cn(
-        "group/chrome absolute inset-x-10 bottom-8 z-2 cursor-auto text-white motion-reduce:**:transition-none",
-        className,
-      )}
+      className="group/chrome absolute inset-x-10 bottom-8 z-2 cursor-auto motion-reduce:**:transition-none"
       data-lattice-controls=""
       data-revealed={revealed}
     >
@@ -93,18 +87,6 @@ export function LatticePlaybackControls({
           >
             <Heart fill={current && playback.liked ? "currentColor" : "none"} />
           </button>
-          {onDislikeTrack && (
-            <button
-              type="button"
-              className={transportButton}
-              disabled={!canControl}
-              aria-label={t("contextMenu.recommendLess")}
-              title={t("contextMenu.recommendLess")}
-              onClick={onDislikeTrack}
-            >
-              <HeartOff />
-            </button>
-          )}
           {!personalFm && (
             <button
               type="button"

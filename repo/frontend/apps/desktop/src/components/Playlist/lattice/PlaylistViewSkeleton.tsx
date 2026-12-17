@@ -6,6 +6,7 @@ import { visibleHexCells } from "@/lib/playlist/grid/hex";
 import { holdFlipReveal, releaseFlipReveal } from "@/lib/playlist/flipReveal";
 import { getCameraBounds, getInitialCamera } from "@/lib/playlist/lattice/camera";
 import { getLatticeGeometry, LATTICE_METRICS, layoutLattice } from "@/lib/playlist/lattice/layout";
+import { cn } from "@/lib/utils";
 import { useLatticePreferences } from "@/store/module/lattice";
 import type { LatticeViewport, PlaylistViewMode } from "@/types/playlist/lattice";
 
@@ -26,7 +27,7 @@ export function LatticeTileFace() {
 /** The skeleton side of a Grid card; same box as the real card so the turn lands in place. */
 export function GridCardFace() {
   return (
-    <div className="flex size-full flex-col rounded-xl border border-border bg-card p-2.5 shadow-lg group-data-[lights-off=true]/grid:brightness-50">
+    <div className="flex size-full flex-col rounded-xl border border-border bg-card p-2.5 shadow-sm group-data-[lights-off=true]/grid:brightness-50 dark:shadow-black/30">
       <PulseSkeleton className="aspect-square w-full shrink-0 rounded-lg bg-skeleton" />
       <PulseSkeleton className="mt-3 h-3.5 w-3/4 bg-skeleton" />
       <PulseSkeleton className="mt-2 h-3 w-1/2 bg-skeleton" />
@@ -68,6 +69,16 @@ function WallSkeleton({ view }: { view: LatticeViewport }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** Fade the edges into the same surface while the cards load and after they flip. */
+export function GridVignette() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-1 bg-radial-[ellipse_70%_75%_at_center] from-transparent from-45% to-background/85 group-data-[lights-off=true]/grid:to-black/85 dark:to-card/85"
+    />
   );
 }
 
@@ -115,10 +126,7 @@ function CardsSkeleton({ view }: { view: LatticeViewport }) {
           ))}
         </div>
       </div>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-1 bg-[radial-gradient(ellipse_70%_75%_at_50%_50%,transparent_45%,color-mix(in_oklab,var(--card)_85%,transparent)_100%)]"
-      />
+      <GridVignette />
     </>
   );
 }
@@ -162,7 +170,11 @@ export function PlaylistViewSkeleton({
       aria-hidden
       data-playlist-view-skeleton={mode}
       data-lights-off={mode === "grid" && lightsOff}
-      className="group/grid absolute inset-0 isolate z-15 overflow-hidden bg-card"
+      className={cn(
+        "group/grid absolute inset-0 isolate z-15 overflow-hidden bg-card",
+        mode === "grid" &&
+          "bg-background data-[lights-off=true]:shadow-[inset_0_0_0_100vmax_rgb(0_0_0/92%)] dark:bg-card",
+      )}
     >
       {mode === "radio" ? (
         <div className="absolute inset-0 grid place-items-center">

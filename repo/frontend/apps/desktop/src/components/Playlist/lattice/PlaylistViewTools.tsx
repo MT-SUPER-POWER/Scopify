@@ -12,9 +12,9 @@ import type { PlaylistViewToolsProps } from "@/types/playlist/latticeComponents"
 import { PlaylistWallSearch } from "./PlaylistWallSearch";
 
 const ROW =
-  "flex h-[38px] w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[13px] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/70 disabled:opacity-35 disabled:hover:bg-transparent [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex h-[38px] w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[13px] transition-colors hover:bg-popover-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-popover-foreground/70 disabled:opacity-35 disabled:hover:bg-transparent [&_svg]:size-4 [&_svg]:shrink-0";
 const CELL =
-  "grid h-10 place-items-center rounded-xl transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white/70 [&_svg]:size-[18px]";
+  "grid h-10 place-items-center rounded-xl transition-colors hover:bg-popover-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-popover-foreground/70 [&_svg]:size-[18px]";
 
 /**
  * The floating tool ball at the bottom right of every immersive view, like Folia's wall tools: click
@@ -55,7 +55,7 @@ export function PlaylistViewTools({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4, delay: 0.5 }}
       data-playlist-view-tools=""
-      className="absolute right-6 bottom-6 z-30 flex flex-col items-end gap-2 text-white"
+      className="absolute right-6 bottom-6 z-30 flex flex-col items-end gap-2 text-popover-foreground"
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !open) return;
         event.preventDefault();
@@ -76,7 +76,7 @@ export function PlaylistViewTools({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="max-h-[calc(100cqh-104px)] w-[min(296px,calc(100cqw-48px))] origin-bottom-right overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#151515]/85 p-1.5 shadow-[0_24px_64px_#000a] backdrop-blur-xl"
+            className="max-h-[calc(100cqh-104px)] w-[min(296px,calc(100cqw-48px))] origin-bottom-right overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover/95 p-1.5 shadow-floating backdrop-blur-xl"
           >
             <div className="grid grid-cols-4 gap-1 p-0.5">
               <button
@@ -92,7 +92,7 @@ export function PlaylistViewTools({
                 <button
                   key={value}
                   type="button"
-                  className={cn(CELL, mode === value && "bg-white/16")}
+                  className={cn(CELL, mode === value && "bg-popover-foreground/16")}
                   onClick={() => onModeChange(value)}
                   aria-label={t(labelKey)}
                   aria-pressed={mode === value}
@@ -108,7 +108,7 @@ export function PlaylistViewTools({
                 <span className="flex items-center gap-0.5">
                   <button
                     type="button"
-                    className="grid size-8 place-items-center rounded-lg hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white/70 [&_svg]:size-4"
+                    className="grid size-8 place-items-center rounded-lg hover:bg-popover-foreground/10 focus-visible:outline-2 focus-visible:outline-popover-foreground/70 [&_svg]:size-4"
                     onClick={() => onZoom(1 / ZOOM_STEP)}
                     aria-label={t("playlist.view.zoomOut")}
                     title={`${t("playlist.view.zoomOut")} · -`}
@@ -117,7 +117,7 @@ export function PlaylistViewTools({
                   </button>
                   <button
                     type="button"
-                    className="grid size-8 place-items-center rounded-lg hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white/70 [&_svg]:size-4"
+                    className="grid size-8 place-items-center rounded-lg hover:bg-popover-foreground/10 focus-visible:outline-2 focus-visible:outline-popover-foreground/70 [&_svg]:size-4"
                     onClick={() => onZoom(ZOOM_STEP)}
                     aria-label={t("playlist.view.zoomIn")}
                     title={`${t("playlist.view.zoomIn")} · +`}
@@ -177,7 +177,7 @@ export function PlaylistViewTools({
                 />
               </label>
             )}
-            <p className="mt-1 border-t border-white/10 px-2.5 pt-2 pb-1.5 text-[11px] leading-relaxed text-white/55">
+            <p className="mt-1 border-t border-border px-2.5 pt-2 pb-1.5 text-[11px] leading-relaxed text-muted-foreground">
               {hint}
             </p>
           </motion.div>
@@ -190,7 +190,7 @@ export function PlaylistViewTools({
         aria-controls="playlist-view-tools-panel"
         aria-label={t("playlist.view.tools")}
         title={t("playlist.view.tools")}
-        className="grid size-11 place-items-center rounded-full border border-white/10 bg-[#151515]/80 shadow-[0_8px_24px_#0007] backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/80 active:scale-95 [&_svg]:size-5"
+        className="grid size-11 place-items-center rounded-full border border-border bg-popover/90 shadow-panel backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-95 [&_svg]:size-5"
       >
         {open ? <X /> : <Settings2 />}
       </button>

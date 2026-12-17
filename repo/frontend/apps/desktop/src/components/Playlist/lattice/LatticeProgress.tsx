@@ -54,10 +54,10 @@ export function LatticeProgress({ current, durationMs, trackId }: LatticeProgres
           disabled={!enabled}
           aria-label={t("desktopPlaybackController.playbackProgress")}
           aria-valuetext={`${time(position)} / ${time(duration)}`}
-          className="m-0 block h-5 w-full cursor-pointer touch-none appearance-none bg-transparent outline-offset-6 disabled:cursor-default disabled:opacity-40 [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-moz-range-track]:h-1 [&::-moz-range-track]:bg-(image:--track) [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:bg-(image:--track) [&::-webkit-slider-thumb]:-mt-1 [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
+          className="m-0 block h-5 w-full cursor-pointer touch-none appearance-none bg-transparent text-inherit outline-offset-6 focus-visible:outline-current disabled:cursor-default disabled:opacity-40 [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-current [&::-moz-range-track]:h-1 [&::-moz-range-track]:bg-(image:--track) [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:bg-(image:--track) [&::-webkit-slider-thumb]:-mt-1 [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-current"
           style={
             {
-              "--track": `linear-gradient(to right, #fff ${progress}%, #ffffff38 ${progress}%)`,
+              "--track": `linear-gradient(to right, currentColor ${progress}%, color-mix(in srgb, currentColor 22%, transparent) ${progress}%)`,
             } as CSSProperties
           }
           onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
@@ -85,7 +85,7 @@ export function LatticeProgress({ current, durationMs, trackId }: LatticeProgres
           <span
             aria-hidden
             data-chorus-marker=""
-            className="pointer-events-none absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/55"
+            className="pointer-events-none absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current/55"
             style={{ left: `${(chorusMarkerFraction * 100).toFixed(3)}%` }}
           />
         )}

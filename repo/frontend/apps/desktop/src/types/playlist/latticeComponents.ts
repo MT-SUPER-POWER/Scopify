@@ -72,6 +72,12 @@ export interface PlaylistViewToolsProps {
   isPersonalFm?: boolean;
 }
 
+export interface PlaylistWallSearchProps {
+  tracks: PlaylistLatticeProps["tracks"];
+  triggerClassName: string;
+  onLocate: (index: number) => void;
+}
+
 export type PlaylistViewPlaybackOptions = Pick<
   PlaylistLatticeProps,
   "tracks" | "sourceId" | "onTrackPlay" | "playbackQueue"
@@ -87,8 +93,6 @@ export interface LatticePlaybackControlsProps {
   current: boolean;
   revealed: boolean;
   onPlay: (track: PlayerTrack) => void;
-  className?: string;
-  onDislikeTrack?: () => void;
 }
 
 export type LatticePosterArtworkProps = Pick<

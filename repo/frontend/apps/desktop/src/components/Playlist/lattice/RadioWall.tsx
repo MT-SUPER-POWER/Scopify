@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
@@ -20,14 +20,13 @@ import { useLatticePreferences } from "@/store/module/lattice";
 import { usePlayerStore } from "@/store/module/player";
 import type { PlaylistLatticeProps } from "@/types/playlist/latticeComponents";
 
-import { LatticePlaybackControls } from "./LatticePlaybackControls";
 import { PlaylistViewTools } from "./PlaylistViewTools";
 import { RadioWallBackdrop } from "./RadioWallBackdrop";
 import { RadioWallCard } from "./RadioWallCard";
 
 const ENTRY_SETTLE_MS = 720;
 const BROWSE_BUTTON_CLASS =
-  "grid size-9 place-items-center rounded-full border border-white/15 bg-black/45 text-white shadow-sm hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-30 [&_svg]:size-5";
+  "grid size-9 place-items-center rounded-full border border-border bg-popover/90 text-popover-foreground shadow-panel backdrop-blur-md hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-30 dark:bg-background/45 dark:hover:bg-background/70 [&_svg]:size-5";
 
 export default function RadioWall({
   tracks,
@@ -259,30 +258,6 @@ export default function RadioWall({
         </div>
       </div>
 
-      {centeredTrack && !isHidden(selected) && (
-        <LatticePlaybackControls
-          track={centeredTrack}
-          current={selectedIndex === currentIndex}
-          revealed
-          onPlay={() => playAt(selectedIndex)}
-          onDislikeTrack={
-            onDislikeTrack && selectedIndex === currentIndex
-              ? () => onDislikeTrack(centeredTrack)
-              : undefined
-          }
-          className="inset-x-3 bottom-3 mx-auto w-[min(520px,calc(100%-6rem))] rounded-xl bg-black/65 px-2 py-1.5 @max-[540px]:inset-x-3 @max-[540px]:bottom-20 @max-[540px]:w-auto [&_button]:size-9 @max-[540px]:[&_button]:size-8 [&_button_svg]:size-5"
-        />
-      )}
-      {centeredTrack && isHidden(selected) && (
-        <button
-          type="button"
-          className={cn(BROWSE_BUTTON_CLASS, "absolute bottom-6 left-1/2 z-20 -translate-x-1/2")}
-          aria-label={t("ui.play")}
-          onClick={() => playAt(selectedIndex, true)}
-        >
-          <Play fill="currentColor" />
-        </button>
-      )}
       <PlaylistViewTools
         revealing={false}
         title={title}

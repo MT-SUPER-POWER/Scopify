@@ -97,6 +97,13 @@ export type PlaylistHeroProps = Pick<
   "isLoading" | "themeColor" | "playlistInfo" | "isDailyRecommend"
 >;
 
+export type DailyCalendarCoverProps = Pick<PlaylistInfo, "dailyDate">;
+
+export interface PlaylistHeaderProps {
+  info: PlaylistInfo;
+  isDaily: boolean;
+}
+
 export interface PlaylistHeaderSkeletonProps {
   showActions?: boolean;
 }

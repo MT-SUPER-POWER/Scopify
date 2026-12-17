@@ -8,13 +8,7 @@ import {
   tokenizeCommandSearchQuery,
 } from "@/lib/commandWorkspace/commandSearch";
 import { getLatticeTrackCopy } from "@/lib/playlist/lattice/trackCopy";
-import type { PlaylistLatticeProps } from "@/types/playlist/latticeComponents";
-
-interface PlaylistWallSearchProps {
-  tracks: PlaylistLatticeProps["tracks"];
-  triggerClassName: string;
-  onLocate: (index: number) => void;
-}
+import type { PlaylistWallSearchProps } from "@/types/playlist/latticeComponents";
 
 export function PlaylistWallSearch({
   tracks,
@@ -87,14 +81,14 @@ export function PlaylistWallSearch({
         close();
       }}
     >
-      <div className="flex items-center gap-2 rounded-lg bg-white/10 px-2">
+      <div className="flex items-center gap-2 rounded-lg bg-popover-foreground/10 px-2 focus-within:ring-2 focus-within:ring-ring">
         <Search className="size-4 shrink-0" aria-hidden />
         <input
           ref={focusInput}
           type="search"
           aria-label={label}
           placeholder={label}
-          className="h-9 min-w-0 flex-1 bg-transparent text-[13px] outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="h-9 min-w-0 flex-1 bg-transparent text-[13px] text-inherit outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -114,7 +108,7 @@ export function PlaylistWallSearch({
         />
         <button
           type="button"
-          className="grid size-7 shrink-0 place-items-center rounded-md hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+          className="grid size-7 shrink-0 place-items-center rounded-md hover:bg-popover-foreground/10 focus-visible:outline-2 focus-visible:outline-popover-foreground"
           aria-label={t("ui.close")}
           onClick={close}
         >
@@ -122,7 +116,7 @@ export function PlaylistWallSearch({
         </button>
       </div>
       {query.trim() && matches.length === 0 && (
-        <p role="status" className="my-2 text-xs text-white/65">
+        <p role="status" className="my-2 text-xs text-muted-foreground">
           {t("playlist.table.searchNoResults", { query })}
         </p>
       )}
@@ -144,7 +138,7 @@ export function PlaylistWallSearch({
                 >
                   <button
                     type="button"
-                    className="flex size-full items-center gap-3 rounded-lg px-2 text-left hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+                    className="flex size-full items-center gap-3 rounded-lg px-2 text-left hover:bg-popover-foreground/10 focus-visible:bg-popover-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-popover-foreground"
                     onClick={() => onLocate(position)}
                     onKeyDown={(event) => {
                       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
@@ -164,14 +158,14 @@ export function PlaylistWallSearch({
                     }}
                     data-match={row.index}
                   >
-                    <span className="shrink-0 text-xs text-white/55 tabular-nums">
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                       {position + 1}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span dir="auto" className="block truncate text-[13px]">
                         {title}
                       </span>
-                      <span dir="auto" className="block truncate text-[11px] text-white/65">
+                      <span dir="auto" className="block truncate text-[11px] text-muted-foreground">
                         {artist || album}
                       </span>
                     </span>

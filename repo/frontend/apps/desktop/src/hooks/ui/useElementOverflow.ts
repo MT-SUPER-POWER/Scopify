@@ -1,11 +1,11 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 export function useElementOverflow<T extends HTMLElement>(content: string) {
-  const elementRef = useRef<T>(null);
+  // A tooltip can replace its trigger when overflow changes. Observe the mounted node.
+  const [element, setElement] = useState<T | null>(null);
   const [isOverflowing, setIsOverflowing] = useState(false);
 
   useLayoutEffect(() => {
-    const element = elementRef.current;
     if (!element) return;
 
     const updateOverflow = () => {
@@ -20,7 +20,7 @@ export function useElementOverflow<T extends HTMLElement>(content: string) {
     observer.observe(element);
 
     return () => observer.disconnect();
-  }, [content]);
+  }, [content, element]);
 
-  return { elementRef, isOverflowing };
+  return { elementRef: setElement, isOverflowing };
 }
