@@ -1,16 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryFunctionContext } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { getNeteaseLyricSource } from "@/lib/lyrics/musicLyrics";
-import { searchSongs } from "@/lib/providers/netease/api/search";
-import {
-  clearLyricMatchOverride,
-  getLyricMatchOverride,
-  setCachedLyric,
-  setLyricMatchOverride,
-  setLyricSourceSelection,
-} from "@/lib/cache/playbackCache";
+import { setCachedLyric } from "@/lib/cache/playbackCache";
 import {
   buildLyricMatchAliasQuery,
   buildLyricMatchQuery,
@@ -18,8 +10,16 @@ import {
   sortLyricMatchCandidates,
   toLyricMatchCandidates,
 } from "@/lib/lyrics/match";
+import { getNeteaseLyricSource } from "@/lib/lyrics/musicLyrics";
 import { adaptNeteaseLyric } from "@/lib/lyrics/neteaseLyricAdapter";
+import { searchSongs } from "@/lib/providers/netease/api/search";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
+import {
+  clearLyricMatchOverride,
+  getLyricMatchOverride,
+  setLyricMatchOverride,
+  setLyricSourceSelection,
+} from "@/lib/storage/lyricOverrides";
 import { useTranslation } from "react-i18next";
 
 import { usePlayerStore } from "@/store/module/player";
@@ -31,7 +31,7 @@ const CANDIDATE_LIMIT = 15;
 function matchSearchOptions(keyword: string) {
   return {
     queryKey: musicQueryKeys.search.matchCandidates(keyword, CANDIDATE_LIMIT),
-    queryFn: async ({ signal }: { signal: AbortSignal }) =>
+    queryFn: async ({ signal }: QueryFunctionContext) =>
       toLyricMatchCandidates(
         (await searchSongs(keyword, CANDIDATE_LIMIT, 0, signal)).data?.data?.resources ?? [],
       ),

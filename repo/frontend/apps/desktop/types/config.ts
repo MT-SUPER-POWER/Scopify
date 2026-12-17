@@ -53,9 +53,13 @@ export const DEFAULT_DESKTOP_HOST_CONFIG = {
     playback: {
       enabled: true,
       maxSizeMB: 64,
-      maxEntries: 100,
+      maxEntries: 200,
       urlTtlMinutes: 30,
       lyricTtlMinutes: 1440,
+    },
+    motionCover: {
+      source: "amFirst",
+      maxSizeMB: 300,
     },
   },
   discord: {
@@ -154,6 +158,7 @@ function normalizeCacheConfig(value: unknown): Record<string, unknown> {
       urlTtlMinutes: playback.urlTtlMinutes,
       lyricTtlMinutes: playback.lyricTtlMinutes,
     },
+    motionCover: cache.motionCover,
   };
 }
 
@@ -263,6 +268,15 @@ export const desktopHostConfigSchema = z.preprocess(
               lyricTtlMinutes: positiveNumber(
                 DEFAULT_DESKTOP_HOST_CONFIG.cache.playback.lyricTtlMinutes,
               ),
+            }),
+          ),
+          motionCover: z.preprocess(
+            toRecord,
+            z.object({
+              source: z
+                .enum(["off", "ncm", "am", "amFirst"])
+                .catch(DEFAULT_DESKTOP_HOST_CONFIG.cache.motionCover.source),
+              maxSizeMB: positiveNumber(DEFAULT_DESKTOP_HOST_CONFIG.cache.motionCover.maxSizeMB),
             }),
           ),
         }),

@@ -2,21 +2,20 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
+import { setCachedLyric } from "@/lib/cache/playbackCache";
+import { buildLyricExport, downloadLyricExport } from "@/lib/lyrics/export";
 import { getNeteaseLyricSource } from "@/lib/lyrics/musicLyrics";
+import { adaptNeteaseLyric } from "@/lib/lyrics/neteaseLyricAdapter";
+import { musicQueryKeys } from "@/lib/query/queryKeys";
 import {
   clearImportedLyricOverride,
   clearLyricMatchOverride,
   clearLyricSourceSelection,
-  getImportedLyricOverride,
   getLyricMatchOverride,
-  getLyricSourceSelection,
-  setCachedLyric,
+  getLyricOverrides,
   setImportedLyricOverride,
   setLyricSourceSelection,
-} from "@/lib/cache/playbackCache";
-import { adaptNeteaseLyric } from "@/lib/lyrics/neteaseLyricAdapter";
-import { buildLyricExport, downloadLyricExport } from "@/lib/lyrics/export";
-import { musicQueryKeys } from "@/lib/query/queryKeys";
+} from "@/lib/storage/lyricOverrides";
 import { useTranslation } from "react-i18next";
 
 import { usePlayerStore } from "@/store/module/player";
@@ -31,16 +30,9 @@ import { useCurrentNeteaseSong } from "@/hooks/player/useCurrentNeteaseSong";
 
 /** 读本地保存的导入歌词与歌词来源；来源选了「导入」但文件已不在时按「在线」算。 */
 async function readLyricSource(songId: number) {
-  const [importedLyric, source] = await Promise.all([
-    getImportedLyricOverride(songId),
-    getLyricSourceSelection(songId),
-  ]);
-  return {
-    importedLyric,
-    source: (source === "imported" && importedLyric
-      ? "imported"
-      : "online") as LyricSourceSelection,
-  };
+  const { imported: importedLyric, source } = await getLyricOverrides(songId);
+  const selectedSource: LyricSourceSelection = importedLyric ? source : "online";
+  return { importedLyric, source: selectedSource };
 }
 
 /**
@@ -65,10 +57,8 @@ export function useOnlineLyricsTab() {
   const source = song ? (sourceQuery.data?.source ?? "online") : "online";
 
   const setSourceState = useCallback(
-    (
-      id: number,
-      next: { importedLyric: ImportedLyricOverride | null; source: LyricSourceSelection },
-    ) => queryClient.setQueryData(musicQueryKeys.lyrics.source(id), next),
+    (id: number, next: Awaited<ReturnType<typeof readLyricSource>>) =>
+      queryClient.setQueryData(musicQueryKeys.lyrics.source(id), next),
     [queryClient],
   );
 

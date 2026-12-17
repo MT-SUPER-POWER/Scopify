@@ -121,6 +121,7 @@ export const __rendererDir = join(__dirname, "../renderer");
 
 /** 渲染器使用的自定义协议 scheme，同步决定 electron-serve 注册的协议名及后端 CORS 白名单 */
 export const RENDERER_SCHEME = "scopify";
+export { CACHE_SCHEME } from "@main/service/cache/protocol";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ THUMBAR ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

@@ -1,15 +1,23 @@
 import type {
-  CacheCategory,
-  CacheScope,
+  CacheManagedCategoryId,
   ClearDesktopCacheRequest,
   DesktopCacheStats,
+  DesktopHostConfig,
 } from "@shared/contract";
 
-export type { CacheCategory, CacheScope } from "@shared/contract";
+export type {
+  CacheCategory,
+  CacheManagedCategoryId,
+  CacheMediaKind,
+  CacheRegistryEntryStat,
+  CacheScope,
+  MotionCoverSource,
+  SwitchCacheRootResult,
+} from "@shared/contract";
 
 export type CacheStats = DesktopCacheStats;
 export type CacheClearRequest = ClearDesktopCacheRequest;
-export type CacheSelectionKey = `${CacheScope}:${CacheCategory}`;
+export type CacheSelectionKey = CacheManagedCategoryId;
 
 export interface CacheScopePreferences {
   enabled: boolean;
@@ -30,6 +38,7 @@ export interface PlaybackCachePreferences extends CacheScopePreferences {
 export interface CachePreferences {
   page: PageCachePreferences;
   playback: PlaybackCachePreferences;
+  motionCover: DesktopHostConfig["cache"]["motionCover"];
 }
 
 export interface CacheSelectionSummary {
@@ -38,5 +47,5 @@ export interface CacheSelectionSummary {
 }
 
 export interface CacheClearResult extends CacheSelectionSummary {
-  failedCategories: CacheSelectionKey[];
+  failedCategories: CacheManagedCategoryId[];
 }

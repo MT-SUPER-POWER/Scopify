@@ -16,13 +16,20 @@ import type {
   DiscordPresenceSnapshot,
   DiscordPresenceStatus,
   CacheCategory,
+  CacheMediaKind,
   CacheScope,
+  CacheStaleLookupResult,
   ClearDesktopCacheRequest,
   DesktopCacheStats,
+  MotionCoverResolveResult,
+  MotionCoverTrackQuery,
   PageCacheStats,
   PlaybackTransportPayload,
   PlaybackTransportRole,
   RendererLogEvent,
+  SwitchCacheRootResult,
+  UserLyricOverrideRecord,
+  UserLyricSourceSelection,
 } from "@shared/contract";
 
 import type {
@@ -73,12 +80,19 @@ export interface RuntimeAudioFeature {
 
 export interface RuntimeCache {
   clear(): Promise<PageCacheStats>;
+  clearByKind(kind: CacheMediaKind): Promise<DesktopCacheStats>;
   clearSelected(request: ClearDesktopCacheRequest): Promise<DesktopCacheStats>;
   delete(key: string): Promise<void>;
   deleteScoped(scope: CacheScope, key: string): Promise<void>;
   get<T = unknown>(key: string): Promise<T | null>;
   getPreferences(): Promise<CachePreferences>;
   getScoped<T = unknown>(scope: CacheScope, key: string): Promise<T | null>;
+  getScopedWithStale<T = unknown>(
+    scope: CacheScope,
+    key: string,
+  ): Promise<CacheStaleLookupResult<T> | null>;
+  pickDirectory(): Promise<SwitchCacheRootResult | null>;
+  resetDirectory(): Promise<SwitchCacheRootResult>;
   savePreferences(preferences: CachePreferences): Promise<CachePreferences>;
   set<T = unknown>(key: string, value: T, ttlMs: number): Promise<void>;
   setScoped<T = unknown>(
@@ -90,6 +104,21 @@ export interface RuntimeCache {
   ): Promise<void>;
   stats(): Promise<PageCacheStats>;
   statsAll(): Promise<DesktopCacheStats>;
+}
+
+export interface RuntimeUserData {
+  getLyricOverride(songKey: string): Promise<UserLyricOverrideRecord | null>;
+  setLyricMatch(songKey: string, matchJson: string): Promise<boolean>;
+  clearLyricMatch(songKey: string): Promise<boolean>;
+  setImportedLyric(songKey: string, importedJson: string): Promise<boolean>;
+  clearImportedLyric(songKey: string): Promise<boolean>;
+  setLyricSource(songKey: string, sourceSelection: UserLyricSourceSelection): Promise<boolean>;
+  clearLyricSource(songKey: string): Promise<boolean>;
+}
+
+export interface RuntimeMotionCover {
+  resolve(query: MotionCoverTrackQuery): Promise<MotionCoverResolveResult>;
+  invalidate(url: string): Promise<void>;
 }
 
 export interface RuntimeConfiguration {
@@ -271,10 +300,12 @@ export interface WebRuntime {
   readonly logging: RuntimeLogging;
   readonly mcp: RuntimeMcp;
   readonly media: RuntimeMediaControls;
+  readonly motionCover: RuntimeMotionCover;
   readonly navigation: RuntimeNavigation;
   readonly playback: RuntimePlaybackTransport;
   readonly taskbarLyric: RuntimeTaskbarLyric;
   readonly updates: RuntimeUpdates;
+  readonly userData: RuntimeUserData;
   readonly videoExport: RuntimeVideoExport;
   readonly window: RuntimeWindowControls;
 }

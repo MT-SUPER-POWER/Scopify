@@ -17,11 +17,13 @@ const CAPABILITIES = [
   "logs",
   "media-controls",
   "mcp",
+  "motion-cover",
   "navigation",
   "notifications",
   "playback-transport",
   "renderer-logging",
   "updates",
+  "user-data",
   "video-export",
   "window-controls",
 ] satisfies DesktopBridgeCapability[];

@@ -1,16 +1,12 @@
-import { join } from "node:path";
-import { app, ipcMain, type BrowserWindow } from "electron";
+import { relative } from "node:path";
+import { ipcMain, type BrowserWindow } from "electron";
 import type { DesktopHostConfig } from "@shared/contract";
 import type { McpRuntime } from "@main/service/mcp";
 import { loadDesktopHostConfig, saveDesktopHostConfig } from "@main/store";
 import { cleanOldLogs, configureLogging } from "@main/constants";
 import type { DesktopBackendController } from "@/types/service/backend";
 import type { createDiscordPresenceController } from "@main/service/discordPresence";
-import {
-  assertSafeCacheRoot,
-  createPageCacheStore,
-  migrateCacheRoot,
-} from "@main/service/cache/pageCache";
+import { assertSafeCacheRoot, type CacheHost } from "@main/service/cache/host";
 import { configureUpdater } from "@main/service/updates";
 import { applyElectronProxy } from "@main/utils/proxy";
 import { ipcLog } from "@main/utils/logger";
@@ -27,6 +23,7 @@ export function registerConfigurationIpc(
   qqBackendController: DesktopBackendController,
   discordPresence: ReturnType<typeof createDiscordPresenceController>,
   mcpRuntime: McpRuntime,
+  cacheHost: CacheHost,
 ) {
   let hasAuthorizedDeveloperToolsOpen = false;
   mainWindow?.webContents.on("devtools-opened", () => {
@@ -39,18 +36,14 @@ export function registerConfigurationIpc(
   ipcMain.handle("config:update-host", async (event, newConfig: DesktopHostConfig) => {
     if (!isMainRenderer(event, mainWindow)) throw new Error("Unauthorized config update.");
     ipcLog.info("[IPC] config:update-host", newConfig);
-    const currentConfig = loadDesktopHostConfig();
-    // 先实例化旧缓存，让历史 music-pages 目录在迁移根目录之前完成升级。
-    createPageCacheStore({
-      config: currentConfig.cache,
-      defaultDir: join(app.getPath("userData"), "cache"),
-    });
-    const currentRoot = configuredCacheRoot(currentConfig);
+    const currentRoot = cacheHost.getRootDir();
     const nextRoot = configuredCacheRoot(newConfig);
     assertSafeCacheRoot(nextRoot);
-    if (currentRoot !== nextRoot) migrateCacheRoot({ from: currentRoot, to: nextRoot });
+    const rootChanged = relative(currentRoot, nextRoot) !== "";
+    if (rootChanged) await cacheHost.switchRoot(nextRoot, newConfig.cache);
 
     const savedConfig = saveDesktopHostConfig(newConfig);
+    if (!rootChanged) cacheHost.updateConfig(savedConfig.cache);
     configureLogging(savedConfig.logging);
     cleanOldLogs();
     if (!savedConfig.app.devTools && mainWindow?.webContents.isDevToolsOpened()) {

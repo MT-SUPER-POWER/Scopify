@@ -37,12 +37,17 @@ import type { PlaybackTransportPayload, PlaybackTransportRole } from "./playback
 import type { McpClientConfiguration, McpConnectionTestResult, McpStatus } from "./mcp";
 import type {
   CacheCategory,
+  CacheMediaKind,
   CacheScope,
+  CacheStaleLookupResult,
   ClearDesktopCacheRequest,
   DesktopCacheStats,
+  SwitchCacheRootResult,
 } from "./cache";
+import type { MotionCoverResolveResult, MotionCoverTrackQuery } from "./motionCover";
+import type { UserLyricOverrideRecord, UserLyricSourceSelection } from "./userData";
 
-export const DESKTOP_BRIDGE_PROTOCOL_VERSION = 28;
+export const DESKTOP_BRIDGE_PROTOCOL_VERSION = 29;
 
 export interface DesktopVideoExportSource {
   id: string;
@@ -71,12 +76,14 @@ export type DesktopBridgeCapability =
   | "logs"
   | "media-controls"
   | "mcp"
+  | "motion-cover"
   | "navigation"
   | "notifications"
   | "playback-transport"
   | "renderer-logging"
   | "taskbar-lyric"
   | "updates"
+  | "user-data"
   | "video-export"
   | "window-controls";
 
@@ -109,6 +116,7 @@ export interface DesktopBridge<TLyrics = unknown> {
   getQqBackendStatus(): Promise<DesktopBackendStatus>;
   checkForUpdates(): Promise<AppUpdateState>;
   clearCache(request: ClearDesktopCacheRequest): Promise<DesktopCacheStats>;
+  clearCacheByKind(kind: CacheMediaKind): Promise<DesktopCacheStats>;
   clearPageCache(): Promise<PageCacheStats>;
   closeDesktopLyric(): Promise<boolean>;
   openDesktopLyric(): Promise<boolean>;
@@ -157,7 +165,22 @@ export interface DesktopBridge<TLyrics = unknown> {
   getPageCache<T = unknown>(key: string): Promise<T | null>;
   getPageCacheStats(): Promise<PageCacheStats>;
   getCache<T = unknown>(scope: CacheScope, key: string): Promise<T | null>;
+  getCacheWithStale<T = unknown>(
+    scope: CacheScope,
+    key: string,
+  ): Promise<CacheStaleLookupResult<T> | null>;
   getCacheStats(): Promise<DesktopCacheStats>;
+  pickCacheDirectory(): Promise<SwitchCacheRootResult | null>;
+  resetCacheDirectory(): Promise<SwitchCacheRootResult>;
+  getLyricOverride(songKey: string): Promise<UserLyricOverrideRecord | null>;
+  setLyricMatch(songKey: string, matchJson: string): Promise<boolean>;
+  clearLyricMatch(songKey: string): Promise<boolean>;
+  setImportedLyric(songKey: string, importedJson: string): Promise<boolean>;
+  clearImportedLyric(songKey: string): Promise<boolean>;
+  setLyricSource(songKey: string, sourceSelection: UserLyricSourceSelection): Promise<boolean>;
+  clearLyricSource(songKey: string): Promise<boolean>;
+  resolveMotionCover(query: MotionCoverTrackQuery): Promise<MotionCoverResolveResult>;
+  invalidateMotionCover(url: string): Promise<void>;
   getMusicCookie?(): string | null;
   getUpdateStatus(): Promise<AppUpdateState>;
   getVideoExportCaptureSource(): Promise<DesktopVideoExportSource | null>;

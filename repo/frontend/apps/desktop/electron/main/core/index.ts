@@ -1,5 +1,6 @@
-import { app, dialog, Menu, type BrowserWindow } from "electron";
-import { __iconDock, desktopConfig, validateDesktopResources } from "@main/constants";
+import { join } from "node:path";
+import { app, dialog, Menu, protocol, type BrowserWindow } from "electron";
+import { __iconDock, CACHE_SCHEME, desktopConfig, validateDesktopResources } from "@main/constants";
 import {
   backendLog,
   coreLog,
@@ -11,10 +12,18 @@ import {
 } from "@main/utils/logger";
 import { createDesktopBackendController } from "@main/service/backend";
 import { createQqMusicBackendController } from "@main/service/backend/qqMusic";
+import { createCacheHost, type CacheHost } from "@main/service/cache/host";
+import {
+  createCacheProtocolHandler,
+  registerCacheProtocolScheme,
+} from "@main/service/cache/protocol";
 import { createDiscordPresenceController } from "@main/service/discordPresence";
+import { createMotionCoverService, type MotionCoverService } from "@main/service/motionCover";
 import { createDesktopRendererHost } from "@main/service/renderer";
 import { registerExternalLinkHandling } from "@main/service/externalLinks";
 import { registerImageSampling } from "@main/service/imageSampling";
+import { createUserDataStore, type UserDataStore } from "@main/service/userData";
+import { migrateLegacyPlaybackLyricOverrides } from "@main/service/userData/legacyMigration";
 import { loadDesktopHostConfig } from "@main/store";
 import { restoreMusicSessionCookies } from "@main/utils/musicCookieStore";
 import { applyElectronProxy } from "@main/utils/proxy";
@@ -38,6 +47,11 @@ let quitting = false;
 let initialized = false;
 let stopProcessMemoryMonitor: (() => void) | null = null;
 let notifications: ReturnType<typeof createDesktopNotifications> | null = null;
+let services: ReturnType<typeof createWindowServiceHost> | null = null;
+let userDataStore: UserDataStore | null = null;
+let cacheHost: CacheHost | null = null;
+let motionCoverService: MotionCoverService | null = null;
+let lyricMigration: Promise<unknown> | null = null;
 
 const renderer = createDesktopRendererHost();
 const backend = createDesktopBackendController({ log: backendLog }, desktopConfig.backend.netease);
@@ -60,13 +74,27 @@ const discord = createDiscordPresenceController({
     }
   },
 });
-const services = createWindowServiceHost({
-  backendController: backend,
-  discordPresence: discord,
-  getMainWindow: () => mainWindow,
-  qqBackendController: qqBackend,
-  rendererBaseUrl: renderer.baseUrl,
-});
+
+async function disposeDataServices() {
+  try {
+    await motionCoverService?.dispose();
+  } catch (error) {
+    coreLog.warn("[motion-cover] shutdown failed", error);
+  }
+  try {
+    await cacheHost?.dispose();
+  } catch (error) {
+    coreLog.warn("[cache] shutdown failed", error);
+  }
+  // Migration runs independently of the window but may still need its final SQLite transaction.
+  await lyricMigration;
+  try {
+    userDataStore?.close();
+  } catch (error) {
+    coreLog.warn("[user-data] shutdown failed", error);
+  }
+}
+
 const shutdown = createApplicationShutdown({
   dispose: async () => {
     sessionLog.info("[session] shutdown");
@@ -75,7 +103,8 @@ const shutdown = createApplicationShutdown({
     notifications?.dispose();
     disposeAppCloseWindow();
     await Promise.allSettled([
-      services.dispose(),
+      services?.dispose(),
+      disposeDataServices(),
       discord.destroy(),
       backend.dispose(),
       qqBackend.dispose(),
@@ -96,7 +125,7 @@ const shutdown = createApplicationShutdown({
 
 /** Create the UI without making managed Backend availability part of the critical startup path. */
 async function createApplicationWindow() {
-  if (mainWindow || creatingWindow) return;
+  if (!services || mainWindow || creatingWindow || quitting) return;
   creatingWindow = true;
 
   void backend
@@ -127,6 +156,7 @@ async function createApplicationWindow() {
 }
 
 async function releaseMainWindow(window: BrowserWindow) {
+  if (!services) return;
   await services.waitUntilReady().catch((error) => {
     wallpaperLog.error("[desktop-playback-wallpaper] initialization failed", error);
   });
@@ -138,7 +168,7 @@ async function releaseMainWindow(window: BrowserWindow) {
 }
 
 async function activateMainWindow() {
-  if (quitting) return;
+  if (quitting || !services) return;
   if (!mainWindow) {
     await createApplicationWindow();
     return;
@@ -150,6 +180,39 @@ async function activateMainWindow() {
 }
 
 async function prepareApplication() {
+  if (quitting) return;
+  const userDataDir = app.getPath("userData");
+  const dataDir = join(userDataDir, "data");
+  userDataStore = createUserDataStore({ dataDir });
+  cacheHost = createCacheHost({
+    defaultDir: join(userDataDir, "cache"),
+    config: loadDesktopHostConfig().cache,
+    log: (message, error) => coreLog.warn(message, error),
+  });
+  motionCoverService = createMotionCoverService({
+    cacheHost,
+    getBackendOrigin: () => backend.getStatus().origin,
+    getSource: () => loadDesktopHostConfig().cache.motionCover.source,
+    log: (message, error) => coreLog.warn(message, error),
+  });
+  services = createWindowServiceHost({
+    backendController: backend,
+    cacheHost,
+    discordPresence: discord,
+    getMainWindow: () => mainWindow,
+    motionCoverService,
+    qqBackendController: qqBackend,
+    rendererBaseUrl: renderer.baseUrl,
+    userDataStore,
+  });
+  protocol.handle(CACHE_SCHEME, createCacheProtocolHandler(cacheHost.getRootDir));
+  lyricMigration = migrateLegacyPlaybackLyricOverrides({
+    legacyCacheRoot: cacheHost.getRootDir(),
+    store: userDataStore,
+    markerPath: join(dataDir, ".migrated-v2"),
+    log: coreLog,
+  }).catch((error) => coreLog.warn("[user-data] legacy lyric migration failed", error));
+
   const notificationOptions = {
     getMainWindow: () => mainWindow,
     getBackendOrigin: () => backend.getStatus().origin,
@@ -170,6 +233,7 @@ async function prepareApplication() {
   await createApplicationWindow().catch((error) => {
     windowLog.error("[window] failed to create the main window", error);
   });
+  if (!quitting) cacheHost.startBackgroundMaintenance();
 
   if (process.platform === "darwin") {
     try {
@@ -206,7 +270,7 @@ function registerLifecycle() {
   });
   app.on("activate", () => {
     // 壁纸模式下主窗口就是壁纸本体，点 Dock 不能顺手拆掉壁纸；退出壁纸走菜单栏或 Dock 右键菜单。
-    if (services.isWallpaperActive()) return;
+    if (services?.isWallpaperActive()) return;
     void activateMainWindow().catch((error) =>
       windowLog.error("[window] activation failed", error),
     );
@@ -249,6 +313,7 @@ export function initializeApplication() {
     return;
   }
 
+  registerCacheProtocolScheme();
   registerExternalLinkHandling(renderer.baseUrl);
   registerLifecycle();
   registerFatalErrorHandlers();

@@ -89,13 +89,7 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
     });
     initThumbarButtons(window, () => !wallpaperDriver?.isWallpaperActive());
 
-    registerIpcHandlers(
-      window,
-      options.discordPresence,
-      options.backendController,
-      options.qqBackendController,
-      mcpRuntime,
-    );
+    registerIpcHandlers(window, options, mcpRuntime);
     initializeDesktopIconVisibilityService(window, {
       getControllerWindow: controllerWindow.getWindow,
     });

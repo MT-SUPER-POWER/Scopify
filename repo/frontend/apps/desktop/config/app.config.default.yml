@@ -36,9 +36,12 @@ cache:
   playback:
     enabled: true
     maxSizeMB: 64
-    maxEntries: 100
+    maxEntries: 200
     urlTtlMinutes: 30
     lyricTtlMinutes: 1440
+  motionCover:
+    source: amFirst
+    maxSizeMB: 300
 discord:
   enabled: true
   applicationId: "1536959813114658836"

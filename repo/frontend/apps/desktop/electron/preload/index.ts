@@ -250,11 +250,27 @@ const electronAPI: DesktopBridge = {
   clearPageCache: () => ipcRenderer.invoke("cache:clear"),
   getPageCacheStats: () => ipcRenderer.invoke("cache:get-stats"),
   getCache: (scope, key) => ipcRenderer.invoke("cache:get-scoped", scope, key),
+  getCacheWithStale: (scope, key) => ipcRenderer.invoke("cache:get-scoped-with-stale", scope, key),
   setCache: (scope, key, value, ttlMs, category) =>
     ipcRenderer.invoke("cache:set-scoped", scope, key, value, ttlMs, category),
   deleteCache: (scope, key) => ipcRenderer.invoke("cache:delete-scoped", scope, key),
   getCacheStats: () => ipcRenderer.invoke("cache:get-all-stats"),
   clearCache: (request) => ipcRenderer.invoke("cache:clear-selected", request),
+  clearCacheByKind: (kind) => ipcRenderer.invoke("cache:clear-by-kind", kind),
+  pickCacheDirectory: () => ipcRenderer.invoke("cache:pick-dir"),
+  resetCacheDirectory: () => ipcRenderer.invoke("cache:reset-dir"),
+  getLyricOverride: (songKey) => ipcRenderer.invoke("user-data:get-lyric-override", songKey),
+  setLyricMatch: (songKey, matchJson) =>
+    ipcRenderer.invoke("user-data:set-lyric-match", songKey, matchJson),
+  clearLyricMatch: (songKey) => ipcRenderer.invoke("user-data:clear-lyric-match", songKey),
+  setImportedLyric: (songKey, importedJson) =>
+    ipcRenderer.invoke("user-data:set-imported-lyric", songKey, importedJson),
+  clearImportedLyric: (songKey) => ipcRenderer.invoke("user-data:clear-imported-lyric", songKey),
+  setLyricSource: (songKey, sourceSelection) =>
+    ipcRenderer.invoke("user-data:set-lyric-source", songKey, sourceSelection),
+  clearLyricSource: (songKey) => ipcRenderer.invoke("user-data:clear-lyric-source", songKey),
+  resolveMotionCover: (query) => ipcRenderer.invoke("motion-cover:resolve", query),
+  invalidateMotionCover: (url) => ipcRenderer.invoke("motion-cover:invalidate", url),
   getUpdateStatus: () => ipcRenderer.invoke("updater:get-status"),
   checkForUpdates: () => ipcRenderer.invoke("updater:check"),
   downloadUpdate: () => ipcRenderer.invoke("updater:download"),

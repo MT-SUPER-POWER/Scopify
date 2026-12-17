@@ -64,6 +64,7 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
       },
       stats: () => bridge.getPageCacheStats(),
       getScoped: (scope, key) => bridge.getCache(scope, key),
+      getScopedWithStale: (scope, key) => bridge.getCacheWithStale(scope, key),
       setScoped: async (scope, key, value, ttlMs, category) => {
         await bridge.setCache(scope, key, value, ttlMs, category);
       },
@@ -72,6 +73,17 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
       },
       statsAll: () => bridge.getCacheStats(),
       clearSelected: (request) => bridge.clearCache(request),
+      clearByKind: (kind) => bridge.clearCacheByKind(kind),
+      pickDirectory: async () => {
+        const result = await bridge.pickCacheDirectory();
+        if (result?.ok) cachedHostConfig = null;
+        return result;
+      },
+      resetDirectory: async () => {
+        const result = await bridge.resetCacheDirectory();
+        if (result?.ok) cachedHostConfig = null;
+        return result;
+      },
       getPreferences: async () => {
         if (!cachedHostConfig) {
           cachedHostConfig = await bridge.getHostConfig();
@@ -82,11 +94,29 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
         const config = cachedHostConfig ?? (await bridge.getHostConfig());
         const saved = await bridge.updateHostConfig({
           ...config,
-          cache: { ...config.cache, page: preferences.page, playback: preferences.playback },
+          cache: {
+            ...config.cache,
+            page: preferences.page,
+            playback: preferences.playback,
+            motionCover: preferences.motionCover ?? config.cache.motionCover,
+          },
         });
         cachedHostConfig = saved;
         return saved.cache;
       },
+    },
+    userData: {
+      getLyricOverride: (songKey) => bridge.getLyricOverride(songKey),
+      setLyricMatch: (songKey, matchJson) => bridge.setLyricMatch(songKey, matchJson),
+      clearLyricMatch: (songKey) => bridge.clearLyricMatch(songKey),
+      setImportedLyric: (songKey, importedJson) => bridge.setImportedLyric(songKey, importedJson),
+      clearImportedLyric: (songKey) => bridge.clearImportedLyric(songKey),
+      setLyricSource: (songKey, sourceSelection) => bridge.setLyricSource(songKey, sourceSelection),
+      clearLyricSource: (songKey) => bridge.clearLyricSource(songKey),
+    },
+    motionCover: {
+      resolve: (query) => bridge.resolveMotionCover(query),
+      invalidate: (url) => bridge.invalidateMotionCover(url),
     },
     config: {
       loadHostConfig: async () => {

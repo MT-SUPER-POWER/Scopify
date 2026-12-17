@@ -12,11 +12,7 @@ export async function clearPageCache() {
   return runtime.cache.clear();
 }
 
-/**
- * `<namespace>:<platform>:<parts...>`, e.g. `playlist:qq:123`. The namespace stays first, so the
- * category, TTL and per-category clearing (all read from the first segment) work as before, and
- * the same native ID on two platforms never shares an entry.
- */
+/** 首段用于分类清理，第二段隔离不同平台的同名 ID，例如 `playlist:qq:123`。 */
 export function createPageCacheKey(
   namespace: PageCacheNamespace,
   provider: MusicProvider,
@@ -59,13 +55,8 @@ export function searchTtlMs(minutes = DEFAULT_SEARCH_TTL_MINUTES) {
 }
 
 export async function setPageCache<T = unknown>(key: string, value: T, ttlMs: number) {
-  const category = pageCacheCategory(key);
-  const preferences = await runtime.cache.getPreferences();
-  const configuredTtlMs =
-    (category === "search" ? preferences.page.searchTtlMinutes : preferences.page.ttlMinutes) *
-    MINUTE;
-  const effectiveTtlMs = category === "daily" ? Math.min(ttlMs, configuredTtlMs) : configuredTtlMs;
-  await runtime.cache.setScoped("page", key, value, effectiveTtlMs, category);
+  // 主进程按分类应用有效期，daily 还受调用方传入的跨日时间限制。
+  await runtime.cache.setScoped("page", key, value, ttlMs, pageCacheCategory(key));
 }
 
 function pageCacheCategory(key: string): PageCacheNamespace | "other" {

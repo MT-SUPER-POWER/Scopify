@@ -1,4 +1,5 @@
 import type { DesktopMcpConfig } from "./mcp";
+import type { MotionCoverSource } from "./motionCover";
 
 export type DesktopCloseAction = 0 | 1 | 2;
 export type DesktopLogLevel = "debug" | "error" | "info" | "warn";
@@ -39,6 +40,10 @@ export interface DesktopHostConfig {
       maxEntries: number;
       maxSizeMB: number;
       urlTtlMinutes: number;
+    };
+    motionCover: {
+      maxSizeMB: number;
+      source: MotionCoverSource;
     };
   };
   discord: {

@@ -3,15 +3,11 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { isPersonalFmPlaybackSource } from "@/constants/personalFm";
 import { PLAYER_PERSISTENCE_STORAGE_KEY } from "@/constants/playbackPersistence";
-import { getTrackLyric } from "@/lib/lyrics/cloudLyric";
-import {
-  getCachedLyric,
-  getImportedLyricOverride,
-  getLyricMatchOverride,
-  getLyricSourceSelection,
-  setCachedLyric,
-} from "@/lib/cache/playbackCache";
+import { getCachedLyricWithStale, setCachedLyric } from "@/lib/cache/playbackCache";
 import { translate } from "@/lib/i18n";
+import { getTrackLyric } from "@/lib/lyrics/cloudLyric";
+import { hasUsableNeteaseLyric } from "@/lib/lyrics/match";
+import { getVoiceNeteaseLyric } from "@/lib/lyrics/voiceLyric";
 import { getPlaybackFailureAction } from "@/lib/player/playbackFailure";
 import { isPlaybackLoadCurrent } from "@/lib/player/playbackLoad";
 import { createPlaybackQueue, type PlaybackQueueSnapshot } from "@/lib/player/playbackQueue";
@@ -22,8 +18,8 @@ import {
 import { isSamePlayerTrack, playerTrackKey } from "@/lib/player/trackIdentity";
 import { getMusicProvider } from "@/lib/providers";
 import { getNeteaseTrackId, toNeteaseSongDetail } from "@/lib/providers/netease/adapters/track";
-import { getVoiceNeteaseLyric } from "@/lib/lyrics/voiceLyric";
 import { enrichSongStatsById } from "@/lib/song/enrichSongStats";
+import { getLyricOverrides } from "@/lib/storage/lyricOverrides";
 import { useI18nStore } from "@/store/module/i18n";
 import { useTimeStore } from "@/store/module/time";
 import type { LyricSource } from "@/types/lyrics/model";
@@ -99,14 +95,9 @@ function selectPlayerQueueState(snapshot: PlaybackQueueSnapshot<PlayerTrack>) {
 }
 
 async function getStoredLyricSource(songId: number): Promise<LyricSource | null> {
-  const [source, importedLyric, matchedLyric] = await Promise.all([
-    getLyricSourceSelection(songId),
-    getImportedLyricOverride(songId),
-    getLyricMatchOverride(songId),
-  ]);
-
-  if (source === "imported" && importedLyric) return importedLyric.lyric;
-  return matchedLyric?.lyric ?? null;
+  const { source, imported, match } = await getLyricOverrides(songId);
+  if (source === "imported" && imported) return imported.lyric;
+  return match?.lyric ?? null;
 }
 
 async function getVoiceLyricForPlayback(voiceId: number): Promise<LyricSource | null> {
@@ -134,14 +125,27 @@ async function loadTrackLyric(
     if (voiceId !== undefined) {
       return { lyric: await getVoiceLyricForPlayback(voiceId), shouldCache: false };
     }
-    const [storedLyric, cachedLyric] = await Promise.all([
-      getStoredLyricSource(neteaseId),
-      useCache ? getCachedLyric(neteaseId) : null,
-    ]);
-    if (storedLyric || cachedLyric) {
-      return { lyric: storedLyric ?? cachedLyric, shouldCache: false };
+    const storedLyric = await getStoredLyricSource(neteaseId);
+    if (storedLyric) return { lyric: storedLyric, shouldCache: false };
+
+    const cached = useCache ? await getCachedLyricWithStale(neteaseId) : null;
+    if (cached?.fresh) return { lyric: cached.value, shouldCache: false };
+
+    let lyric: LyricSource | null;
+    try {
+      lyric = await getTrackLyric(track);
+    } catch (error) {
+      if (!cached?.value) throw error;
+      console.warn("在线歌词刷新失败，使用过期缓存", neteaseId, error);
+      return { lyric: cached.value, shouldCache: false };
     }
-    return { lyric: await getTrackLyric(track), shouldCache: useCache };
+    // 纯音乐标记本身就是有效结果，即使没有歌词正文。
+    const isEmpty = !lyric || (!lyric.pureMusic && !hasUsableNeteaseLyric(lyric));
+    if (isEmpty && cached?.value) {
+      console.warn("在线歌词为空，使用过期缓存", neteaseId);
+      return { lyric: cached.value, shouldCache: false };
+    }
+    return { lyric, shouldCache: useCache && !isEmpty };
   }
 
   if (!getMusicProvider(track.ref.provider).capabilities.has("track.lyrics")) {
@@ -490,7 +494,7 @@ export const usePlayerStore = create<PlayerStore>()(
         const requestLoadRevision = get().playbackLoadRevision;
         const loadIdentity = { revision: requestLoadRevision, trackKey: playerTrackKey(song) };
         const isCurrentPlaybackLoad = () => isPlaybackLoadCurrent(get(), loadIdentity);
-        // Lyrics and stats still come from NetEase; tracks from other platforms skip them.
+        // 只有网易云曲目需要补齐统计数据和写入在线歌词缓存。
         const neteaseSong = toNeteaseSongDetail(song);
         const neteaseId = getNeteaseTrackId(song);
 

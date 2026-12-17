@@ -1,7 +1,8 @@
-import type { BrowserWindow } from "electron";
+import { join } from "node:path";
+import { app, type BrowserWindow } from "electron";
 import type { McpRuntime } from "@main/service/mcp";
-import type { DesktopBackendController } from "@/types/service/backend";
-import type { createDiscordPresenceController } from "@main/service/discordPresence";
+import { loadDesktopHostConfig, saveDesktopHostConfig } from "@main/store";
+import type { WindowServiceHostOptions } from "@/types/electronServiceHost";
 import { registerApplicationIpc } from "./application";
 import { registerAuthenticationIpc } from "./authentication";
 import { registerBackendIpc } from "./backend";
@@ -13,7 +14,9 @@ import { registerDiscordIpc } from "./discord";
 import { registerLoggingIpc } from "./logging";
 import { registerMediaIpc } from "./media";
 import { registerMcpIpc } from "./mcp";
+import { registerMotionCoverIpc } from "./motionCover";
 import { registerUpdaterIpc } from "./updater";
+import { registerUserDataIpc } from "./userData";
 import { registerVideoExportIpc } from "./videoExport";
 import { registerWindowIpc } from "./window";
 
@@ -25,11 +28,19 @@ import { registerWindowIpc } from "./window";
  */
 export function registerIpcHandlers(
   mainWindow: BrowserWindow | null,
-  discordPresence: ReturnType<typeof createDiscordPresenceController>,
-  backendController: DesktopBackendController,
-  qqBackendController: DesktopBackendController,
+  options: WindowServiceHostOptions,
   mcpRuntime: McpRuntime,
 ) {
+  const {
+    backendController,
+    cacheHost,
+    discordPresence,
+    motionCoverService,
+    qqBackendController,
+    userDataStore,
+  } = options;
+  const defaultCacheDir = join(app.getPath("userData"), "cache");
+
   registerBridgeIpc();
   registerBackendIpc(mainWindow, backendController, qqBackendController);
   registerLoggingIpc(mainWindow);
@@ -45,9 +56,21 @@ export function registerIpcHandlers(
     qqBackendController,
     discordPresence,
     mcpRuntime,
+    cacheHost,
   );
   registerMcpIpc(mainWindow, mcpRuntime);
-  registerCacheIpc(mainWindow);
+  registerCacheIpc(mainWindow, cacheHost, {
+    defaultDir: defaultCacheDir,
+    onRootSwitched: (dir) => {
+      const config = loadDesktopHostConfig();
+      saveDesktopHostConfig({
+        ...config,
+        cache: { ...config.cache, dir: dir === defaultCacheDir ? "" : dir },
+      });
+    },
+  });
+  registerUserDataIpc(mainWindow, userDataStore);
+  registerMotionCoverIpc(mainWindow, motionCoverService);
   registerWindowIpc(mainWindow);
   registerAuthenticationIpc();
 }
