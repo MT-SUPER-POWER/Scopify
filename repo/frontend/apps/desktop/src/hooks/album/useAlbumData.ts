@@ -11,6 +11,7 @@ import { useRequireLoginAction } from "@/hooks/auth/useRequireLoginAction";
 import { useLibraryAccount } from "@/hooks/library/useLibraryAccount";
 import { useLibraryAlbumsQuery } from "@/hooks/library/useLibraryAlbums";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
+import { formatDate } from "@/lib/utils";
 import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
@@ -38,7 +39,7 @@ export function useAlbumData() {
     refetch,
   } = useAlbumQuery(albumId);
 
-  const [themeColor, setThemeColor] = useState("from-[#88b325]");
+  const [themeColor, setThemeColor] = useState<string | null>(null);
   const isPlaying = usePlayerStore((s) => s.isPlaying && s.playlistId === albumId);
   const isShuffle = usePlayerStore((s) => s.isShuffle);
   const albumCollectionQuery = useLibraryAlbumsQuery();
@@ -65,10 +66,11 @@ export function useAlbumData() {
       company: album.company ?? "",
       cover: album.coverUrl ?? "",
       description: album.description,
+      publishedAt: album.publishedAt,
       releaseYear:
         album.publishedAt === null
           ? t("album.meta.unknownYear")
-          : new Date(album.publishedAt).toISOString().slice(0, 10),
+          : formatDate(album.publishedAt).replaceAll("/", "-"),
       subType: album.subType ?? "",
       title: album.title || t("album.meta.unknownAlbum"),
       totalSongs: album.trackCount,
@@ -78,24 +80,28 @@ export function useAlbumData() {
 
   const tracks = albumContent?.tracks ?? NO_TRACKS;
 
+  const cover = ALBUM_INFO?.cover;
   useEffect(() => {
-    if (!ALBUM_INFO?.cover) return;
+    const cached = cover ? colorCache.get(cover) : null;
+    setThemeColor(cached ?? null);
+    if (!cover || cached) return;
 
-    const cached = colorCache.get(ALBUM_INFO.cover);
-    if (cached) {
-      setThemeColor(cached);
-      return;
-    }
-
+    let active = true;
     void import("@/lib/web/imageColor")
-      .then(({ getMainColorFromImage }) => getMainColorFromImage(ALBUM_INFO.cover))
+      .then(({ getMainColorFromImage }) => getMainColorFromImage(cover))
       .then((color) => {
         if (!color) return;
-        setColorCache(ALBUM_INFO.cover, color);
-        setThemeColor(color);
+        setColorCache(cover, color);
+        if (active) setThemeColor(color);
       })
-      .catch(() => setThemeColor("#88b325"));
-  }, [ALBUM_INFO?.cover]);
+      .catch(() => {
+        if (active) setThemeColor(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [cover]);
 
   const togglePlay = useCallback(() => {
     if (!tracks.length) return;

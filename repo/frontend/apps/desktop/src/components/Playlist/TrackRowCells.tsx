@@ -19,8 +19,8 @@ export const TrackRowCells = memo(function TrackRowCells({
   isLiked,
   isScrolling,
   hideAlbumColumn,
-  hideDateColumn,
   hideLikeColumn,
+  publishTime,
   onPlay,
   setIsPlaying,
 }: TrackRowCellsProps) {
@@ -30,7 +30,7 @@ export const TrackRowCells = memo(function TrackRowCells({
   const canLike = useProviderCapability("track.like");
   const album = track.album;
   const albumTitle = album?.title ?? "";
-  const publishTime = track.netease?.publishTime ?? 0;
+  const releaseDate = publishTime === undefined ? null : formatDate(publishTime);
   const handleLike = useCallback(
     (nextLiked: boolean) => {
       if (canLike) songLikeMutation.mutate({ like: nextLiked, track: track.ref });
@@ -78,9 +78,9 @@ export const TrackRowCells = memo(function TrackRowCells({
         </TableCell>
       )}
 
-      {!hideDateColumn && (
+      {releaseDate !== null && (
         <TableCell className="truncate">
-          <span title={formatDate(publishTime)}>{formatDate(publishTime)}</span>
+          <span title={releaseDate}>{releaseDate}</span>
         </TableCell>
       )}
 

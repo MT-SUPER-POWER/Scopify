@@ -1,5 +1,8 @@
 {
   "background": "App background",
+  "mediaHeader.title": "Playlist and album headers",
+  "mediaHeader.classic": "Side by side",
+  "mediaHeader.immersive": "Full-width cover",
   "preset.silver": "Silver",
   "preset.mist": "Morning mist",
   "preset.sage": "Sage",

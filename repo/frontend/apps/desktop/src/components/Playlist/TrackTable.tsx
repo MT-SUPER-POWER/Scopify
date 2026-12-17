@@ -11,7 +11,7 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ChevronDown, ChevronUp, Clock, ListMusic, RefreshCw, Search } from "lucide-react";
 import { usePathname, useSearchParams } from "@/lib/router/navigation";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { PlaylistTrackDeleteRequest, TracklistTableProps } from "@/types/playlist/components";
@@ -20,6 +20,7 @@ import {
   useNavigationScrollRestorationAdapter,
   usePrimaryScrollSurface,
 } from "@/components/shared/NavigationScrollProvider";
+import { DASHBOARD_MAIN_STICKY_TOP } from "@/constants/layout";
 import { PLAYLIST_VIRTUALIZATION_THRESHOLD } from "@/constants/playlistTable";
 import { PlaylistTableSongRow } from "@/components/Playlist/PlaylistTableSongRow";
 import { QuietState } from "@/components/shared/QuietState";
@@ -72,6 +73,7 @@ function getRequiredTracklistColumn(table: TanstackTable<PlayerTrack>, columnId:
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ UI ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export default function TracklistTable({
+  albumPublishedAt,
   canRemoveFromPlaylist = false,
   dateColumnLabel,
   disableVirtualization = false,
@@ -91,22 +93,28 @@ export default function TracklistTable({
   searchQuery,
   selection: selectionProp,
   stickyHeaderClassName,
-  stickyHeaderTop,
+  stickyHeaderTop = DASHBOARD_MAIN_STICKY_TOP,
   tracks = NO_TRACKS,
 }: TracklistTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
-  const showAlbumColumn = useMediaQuery("(min-width: 640px)") && !hideAlbumColumn;
+  const showAlbum = useMediaQuery("(min-width: 640px)") && !hideAlbumColumn;
   const showExtendedColumns = useMediaQuery("(min-width: 1024px)");
-  // Release dates and the like button are NetEase song fields.
-  const hasReleaseDates = tracks.some((track) => track.netease?.publishTime !== undefined);
+  const hasReleaseDates =
+    albumPublishedAt !== undefined ||
+    tracks.some((track) => track.netease?.publishTime !== undefined);
+  const getPublishTime = useCallback(
+    (track: PlayerTrack) => track.netease?.publishTime || albumPublishedAt || 0,
+    [albumPublishedAt],
+  );
   const canLike = useProviderCapability("track.like");
-  const showDateColumn = showExtendedColumns && !hideDateColumn && hasReleaseDates;
-  const showLikeColumn = showExtendedColumns && !hideLikeColumn && canLike;
   const columnLayout = useTracklistColumnLayout({
-    showAlbumColumn,
-    showDateColumn,
-    showLikeColumn,
+    showAlbumColumn: showAlbum,
+    showDateColumn: showExtendedColumns && !hideDateColumn && hasReleaseDates,
+    showLikeColumn: showExtendedColumns && !hideLikeColumn && canLike,
   });
+  const showAlbumColumn = columnLayout.visibleColumns.includes("album");
+  const showDateColumn = columnLayout.visibleColumns.includes("date");
+  const showLikeColumn = columnLayout.visibleColumns.includes("like");
 
   const { t } = useTranslation();
   const { mutateAsync: removePlaylistTrack } = usePlaylistTrackRemoval();
@@ -139,7 +147,7 @@ export default function TracklistTable({
   }, [currentPageId, storePlaylistId]);
   const [pendingDelete, setPendingDelete] = useState<PlaylistTrackDeleteRequest | null>(null);
 
-  const { isLiked } = useTrackLikes();
+  const { isLiked, likedIds } = useTrackLikes();
 
   const setIsPlaying = usePlayerStore((s) => s.setIsPlaying);
   const playFromSong = usePlayerStore((s) => s.playFromSong);
@@ -156,6 +164,13 @@ export default function TracklistTable({
   );
   const hasSearchQuery = Boolean(normalizePlaylistSearchQuery(searchQuery));
 
+  // 表格按 data 引用缓存每行的排序值。仅在按喜欢排序时，让收藏变化刷新这份缓存。
+  const likeSortIds = sorting.some(({ id }) => id === "like") ? likedIds : null;
+  const tableTracks = useMemo(
+    () => (likeSortIds ? [...filteredTracks] : filteredTracks),
+    [filteredTracks, likeSortIds],
+  );
+
   const columns = useMemo<ColumnDef<PlayerTrack>[]>(
     () => [
       {
@@ -164,7 +179,7 @@ export default function TracklistTable({
       },
       { accessorFn: (track) => track.title, id: "title" },
       { accessorFn: (track) => track.album?.title ?? "", id: "album" },
-      { accessorFn: (track) => track.netease?.publishTime ?? 0, id: "date" },
+      { accessorFn: getPublishTime, id: "date" },
       {
         accessorFn: (track) => Number(isLiked(track.ref)),
         id: "like",
@@ -174,11 +189,11 @@ export default function TracklistTable({
         enableSorting: false,
       },
     ],
-    [isLiked],
+    [getPublishTime, isLiked],
   );
   const table = useReactTable({
     columns,
-    data: filteredTracks,
+    data: tableTracks,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     onSortingChange: setSorting,
@@ -208,9 +223,7 @@ export default function TracklistTable({
   const visibleColumnCount = columnLayout.visibleColumns.length;
 
   const primaryScrollSurface = usePrimaryScrollSurface();
-  const stickyHeaderSentinelRef = useRef<HTMLDivElement>(null);
   const tableBodyRef = useRef<HTMLTableSectionElement>(null);
-  const [isTableHeaderSticky, setIsTableHeaderSticky] = useState(false);
   const [tracklistScrollMargin, setTracklistScrollMargin] = useState(0);
   const virtualRowElementsRef = useRef(new Map<number, HTMLTableRowElement>());
   const registerVirtualRow = useCallback((index: number, element: HTMLTableRowElement | null) => {
@@ -221,24 +234,6 @@ export default function TracklistTable({
     (index: number) => sortedTracks[index]?.ref.id ?? index,
     [sortedTracks],
   );
-
-  useEffect(() => {
-    const sentinel = stickyHeaderSentinelRef.current;
-    if (!primaryScrollSurface || !sentinel || stickyHeaderTop === undefined) {
-      setIsTableHeaderSticky(false);
-      return;
-    }
-
-    const syncStickyState = () => {
-      const stickyTop = primaryScrollSurface.getBoundingClientRect().top + stickyHeaderTop;
-      setIsTableHeaderSticky(sentinel.getBoundingClientRect().top <= stickyTop);
-    };
-
-    syncStickyState();
-    primaryScrollSurface.addEventListener("scroll", syncStickyState, { passive: true });
-
-    return () => primaryScrollSurface.removeEventListener("scroll", syncStickyState);
-  }, [primaryScrollSurface, stickyHeaderTop]);
 
   useLayoutEffect(() => {
     const tableBody = tableBodyRef.current;
@@ -451,7 +446,6 @@ export default function TracklistTable({
       />
 
       <div className="w-full px-6 md:px-8 lg:px-10 xl:px-12">
-        <div ref={stickyHeaderSentinelRef} aria-hidden className="-mb-px h-px" />
         <div ref={columnLayout.containerRef} className="-mx-4">
           <Table
             containerClassName="overflow-visible"
@@ -464,22 +458,20 @@ export default function TracklistTable({
               ))}
             </colgroup>
             <TableHeader
-              style={stickyHeaderTop === undefined ? undefined : { top: stickyHeaderTop }}
+              style={{ top: stickyHeaderTop }}
               className={cn(
-                "sticky top-0 z-10",
+                "[container-type:scroll-state] sticky z-10 not-supports-[container-type:scroll-state]:bg-surface-raised",
                 "**:data-[slot=table-head]:h-9",
-                isTableHeaderSticky
-                  ? "bg-surface-raised/95 shadow-panel backdrop-blur-sm"
-                  : "bg-transparent shadow-none",
                 stickyHeaderClassName,
               )}
             >
-              <TableRow className="border-none hover:bg-transparent">
+              {/* 让背景跟随实际吸顶位置，侧栏缩放或恢复滚动位置时也能同步。 */}
+              <TableRow className="border-none hover:bg-transparent [@container_scroll-state(stuck:top)]:shadow-panel [@container_scroll-state(stuck:top)]:*:bg-surface-raised">
                 <TableHead className="pl-4 text-left text-content-muted">
                   <span className="flex size-4 items-center justify-center">#</span>
                 </TableHead>
                 <TableHead
-                  className="group/head relative cursor-pointer text-content-muted transition-colors select-none hover:text-content"
+                  className="group/head relative cursor-pointer text-content-muted transition-[color] select-none hover:text-content"
                   onClick={titleColumn.getToggleSortingHandler()}
                 >
                   <div className="flex items-center gap-1">
@@ -499,7 +491,7 @@ export default function TracklistTable({
                 </TableHead>
                 {showAlbumColumn && (
                   <TableHead
-                    className="group/head relative cursor-pointer text-content-muted transition-colors select-none hover:text-content"
+                    className="group/head relative cursor-pointer text-content-muted transition-[color] select-none hover:text-content"
                     onClick={albumColumn.getToggleSortingHandler()}
                   >
                     <div className="flex items-center gap-1">
@@ -520,7 +512,7 @@ export default function TracklistTable({
                 )}
                 {showDateColumn && (
                   <TableHead
-                    className="group/head relative cursor-pointer px-3 text-xs font-normal text-content-muted transition-colors select-none hover:text-content"
+                    className="group/head relative cursor-pointer px-3 text-xs font-normal text-content-muted transition-[color] select-none hover:text-content"
                     onClick={dateColumn.getToggleSortingHandler()}
                   >
                     <div className="flex items-center gap-1">
@@ -541,7 +533,7 @@ export default function TracklistTable({
                 )}
                 {showLikeColumn && (
                   <TableHead
-                    className="group/head relative cursor-pointer text-content-muted transition-colors select-none hover:text-content"
+                    className="group/head relative cursor-pointer text-content-muted transition-[color] select-none hover:text-content"
                     onClick={likeColumn.getToggleSortingHandler()}
                   >
                     <div className="flex items-center justify-center gap-1">
@@ -633,7 +625,7 @@ export default function TracklistTable({
                         onRequestDelete={handleRequestDelete}
                         setIsPlaying={setIsPlaying}
                         hideAlbumColumn={!showAlbumColumn}
-                        hideDateColumn={!showDateColumn}
+                        publishTime={showDateColumn ? getPublishTime(track) : undefined}
                         hideLikeColumn={!showLikeColumn}
                         isDailyRecommend={Boolean(onDislikeDailyRecommend)}
                         readonly={

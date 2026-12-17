@@ -88,7 +88,7 @@ export function usePlaylist(playlistIdOverride?: null | string) {
             : t("playlist.meta.unknownPrivacy"),
       tags: [...detail.tags],
       title: detail.title || t("playlist.meta.unknown"),
-      cover: detail.coverUrl ?? "https://picsum.photos/400/400?random=123",
+      cover: detail.coverUrl ?? null,
       createTime: detail.createdAt
         ? new Date(detail.createdAt).toLocaleDateString()
         : t("playlist.meta.unknownDate"),

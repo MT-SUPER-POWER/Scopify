@@ -1,23 +1,33 @@
 import { Skeleton } from "@scopify/ui/shadcn/components/skeleton";
+import {
+  MEDIA_HEADER_BANNER_DETAILS,
+  MEDIA_HEADER_COVER,
+  MEDIA_HEADER_DETAILS,
+  MEDIA_HEADER_FRAME,
+} from "@/constants/mediaHeader";
+import { cn } from "@/lib/utils";
+import { useAppearanceStore } from "@/store/module/appearance";
 import type { PlaylistHeaderSkeletonProps } from "@/types/playlist/components";
 
 export default function PlaylistHeaderSkeleton({
+  isDaily = false,
   showActions = true,
 }: PlaylistHeaderSkeletonProps) {
+  const layout = useAppearanceStore((state) => state.mediaHeaderLayout);
+  const immersive = layout === "immersive" && !isDaily;
+
   return (
     <div className="flex w-full flex-col">
       {/* 1. 头部信息区域 */}
-      <div className="relative z-10 flex flex-col items-start gap-7 px-6 pt-10 pb-7 md:flex-row md:items-stretch md:gap-8 md:px-8 md:pt-12 md:pb-8 lg:px-10 lg:pt-16 xl:px-12">
-        {/* 左侧：封面图 */}
-        <Skeleton className="size-48 shrink-0 rounded-md bg-skeleton shadow-panel md:size-52 lg:size-60" />
+      <div className={MEDIA_HEADER_FRAME}>
+        {!immersive && <Skeleton className={cn(MEDIA_HEADER_COVER, "bg-skeleton shadow-panel")} />}
 
-        {/* 右侧：文本信息 */}
-        <div className="flex min-w-0 flex-1 flex-col justify-end gap-3 pb-2 md:min-h-52 lg:min-h-60">
+        <div className={cn(MEDIA_HEADER_DETAILS, immersive && MEDIA_HEADER_BANNER_DETAILS)}>
           <Skeleton className="h-6 w-24 rounded-sm bg-skeleton" />
-          <Skeleton className="mb-2 h-14 w-3/5 rounded-md bg-skeleton lg:h-16" />
+          <Skeleton className="h-14 w-3/5 rounded-md bg-skeleton lg:h-20" />
 
           <div className="flex items-center gap-3">
-            <Skeleton className="size-7 shrink-0 rounded-full bg-skeleton" />
+            <Skeleton className="size-6 shrink-0 rounded-full bg-skeleton" />
             <Skeleton className="h-4 w-28 rounded-sm bg-skeleton" />
             <Skeleton className="size-1.5 rounded-full bg-skeleton" />
             <Skeleton className="h-4 w-40 rounded-sm bg-skeleton" />

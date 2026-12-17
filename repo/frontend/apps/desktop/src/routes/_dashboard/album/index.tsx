@@ -65,12 +65,8 @@ function AlbumPage() {
   return (
     <PlaylistLatticeView key={albumId} sourceId={albumId} tracks={tracks} title={ALBUM_INFO.title}>
       {(openLattice) => (
-        <div className="flex min-h-screen w-full flex-col">
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-100 opacity-60 transition-colors duration-700 md:h-125"
-            style={{ background: `linear-gradient(to bottom, ${themeColor} 0%, transparent 100%)` }}
-          />
-          <AlbumHeader info={ALBUM_INFO} />
+        <div className="flex min-h-screen w-full flex-col bg-surface-raised">
+          <AlbumHeader info={ALBUM_INFO} themeColor={themeColor} />
           {isRefetchError && (
             <div className="relative z-10 px-6">
               <NetworkRetryState
@@ -83,7 +79,7 @@ function AlbumPage() {
               />
             </div>
           )}
-          <div className="hero-content-transition relative z-10 flex flex-1 flex-col">
+          <div className="@container/album relative z-10 flex flex-1 flex-col">
             <AlbumActions
               albumId={albumId}
               albumTitle={ALBUM_INFO.title}
@@ -95,11 +91,10 @@ function AlbumPage() {
               onOpenLattice={canOpenLattice ? openLattice : undefined}
               onToggleSubscribe={() => void handleToggleAlbumSubscribe()}
             />
-            <div className="min-w-0 flex-1 px-6 pb-10">
+            <div className="min-w-0 flex-1 pb-10">
               <TracklistTable
+                albumPublishedAt={ALBUM_INFO.publishedAt}
                 disableVirtualization
-                hideDateColumn
-                hideLikeColumn
                 readonly
                 tracks={tracks}
               />

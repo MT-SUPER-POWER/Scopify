@@ -125,12 +125,11 @@ function toWidthWeights(widths: TracklistColumnWidths, columns: TracklistResizab
   return result;
 }
 
-export function getTracklistVisibleColumns({
-  showAlbumColumn,
-  showDateColumn,
-  showLikeColumn,
-}: TracklistColumnVisibility): TracklistColumnId[] {
-  return [
+export function getTracklistVisibleColumns(
+  { showAlbumColumn, showDateColumn, showLikeColumn }: TracklistColumnVisibility,
+  availableWidth = 0,
+): TracklistColumnId[] {
+  let columns: TracklistColumnId[] = [
     "index",
     "title",
     ...(showAlbumColumn ? (["album"] as const) : []),
@@ -138,6 +137,15 @@ export function getTracklistVisibleColumns({
     ...(showLikeColumn ? (["like"] as const) : []),
     "duration",
   ];
+
+  // 侧栏展开时可用宽度会小于窗口宽度。保留序号、标题和时长，优先收起辅助信息。
+  if (availableWidth > 0) {
+    for (const column of ["date", "album", "like"] as const) {
+      if (getTracklistMinimumTableWidth(columns) <= availableWidth) break;
+      columns = columns.filter((id) => id !== column);
+    }
+  }
+  return columns;
 }
 
 export function getTracklistColumnMinimumWidth(column: TracklistColumnId) {

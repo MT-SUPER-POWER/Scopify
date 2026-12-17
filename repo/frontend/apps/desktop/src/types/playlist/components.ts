@@ -102,15 +102,19 @@ export type DailyCalendarCoverProps = Pick<PlaylistInfo, "dailyDate">;
 export interface PlaylistHeaderProps {
   info: PlaylistInfo;
   isDaily: boolean;
+  themeColor: string | null;
 }
 
 export interface PlaylistHeaderSkeletonProps {
+  isDaily?: boolean;
   showActions?: boolean;
 }
 
 export type DailyRecommendationMode = "current" | "history";
 
 export interface TracklistTableProps {
+  /** 专辑页在单曲未提供发布时间时回退到发行日，传 null 时保留列并显示缺省值。 */
+  albumPublishedAt?: number | null;
   onDislikeDailyRecommend?: (trackId: number) => Promise<void>;
   /**
    * Whether this playlist context grants the current user permission to remove tracks.
@@ -160,7 +164,6 @@ export interface TrackSelection {
 export interface TrackRowProps extends Omit<HTMLAttributes<HTMLTableRowElement>, "onPlay"> {
   durationColumnWidth?: number;
   hideAlbumColumn?: boolean;
-  hideDateColumn?: boolean;
   hideLikeColumn?: boolean;
   index: number;
   isActive: boolean;
@@ -173,6 +176,8 @@ export interface TrackRowProps extends Omit<HTMLAttributes<HTMLTableRowElement>,
   onRowClick?: (event: React.MouseEvent) => void;
   onRequestDelete: (playlistId: number | string | undefined, track: PlayerTrack) => void;
   playlistID: null | string;
+  /** undefined 表示日期列已收起，0 表示缺少日期。 */
+  publishTime?: number;
   setIsPlaying: (v: boolean) => void;
   track: PlayerTrack;
 }
@@ -216,8 +221,8 @@ export type TrackRowCellsProps = Pick<
   | "isLiked"
   | "isScrolling"
   | "hideAlbumColumn"
-  | "hideDateColumn"
   | "hideLikeColumn"
+  | "publishTime"
   | "onPlay"
   | "setIsPlaying"
 >;

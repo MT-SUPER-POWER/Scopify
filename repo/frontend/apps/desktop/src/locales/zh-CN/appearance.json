@@ -1,5 +1,8 @@
 {
   "background": "应用背景",
+  "mediaHeader.title": "歌单与专辑头图",
+  "mediaHeader.classic": "经典分栏",
+  "mediaHeader.immersive": "一体式大图",
   "preset.silver": "雾银",
   "preset.mist": "晨雾",
   "preset.sage": "浅苔",

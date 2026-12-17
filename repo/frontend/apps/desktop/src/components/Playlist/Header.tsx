@@ -1,8 +1,7 @@
 import Image from "@/components/shared/AppImage";
 import React, { useState } from "react";
 
-import { HeaderDescription } from "@/components/shared/HeaderDescription";
-import { ResponsiveHeaderTitle } from "@/components/shared/ResponsiveHeaderTitle";
+import { MediaHeader } from "@/components/shared/MediaHeader";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import type { DailyCalendarCoverProps, PlaylistHeaderProps } from "@/types/playlist/components";
 
@@ -31,7 +30,7 @@ const DailyCalendarCover = ({ dailyDate }: DailyCalendarCoverProps) => {
   );
 };
 
-const PlaylistHeader = ({ info, isDaily }: PlaylistHeaderProps) => {
+const PlaylistHeader = ({ info, isDaily, themeColor }: PlaylistHeaderProps) => {
   const smartRouter = useSmartRouter();
 
   const handleCreatorClick = () => {
@@ -45,89 +44,51 @@ const PlaylistHeader = ({ info, isDaily }: PlaylistHeaderProps) => {
   };
 
   return (
-    <div className="relative z-10 flex flex-col items-start gap-7 px-6 pt-10 pb-7 md:flex-row md:items-stretch md:gap-8 md:px-8 md:pt-12 md:pb-8 lg:px-10 lg:pt-16 xl:px-12">
-      <div className="hover:scale-1.02 size-48 shrink-0 overflow-hidden rounded-md bg-surface-elevated shadow-floating transition-transform duration-300 md:size-52 lg:size-60">
-        {isDaily || !info.cover ? (
+    <MediaHeader
+      title={info.title}
+      label={info.privacy || "歌单"}
+      tags={info.tags}
+      cover={info.cover}
+      themeColor={themeColor}
+      customCover={
+        isDaily || (info.isSpecial && !info.cover) ? (
           <DailyCalendarCover dailyDate={info.dailyDate} />
-        ) : (
-          <Image
-            width={400}
-            height={400}
-            src={info.cover}
-            alt={info.title || "cover"}
-            className="size-full object-cover"
-          />
-        )}
-      </div>
-
-      <div className="[container-type:inline-size] flex w-full min-w-0 flex-col justify-end text-content md:min-h-52 md:flex-1 lg:min-h-60">
-        {/* Top: Privacy & Style Pill Badges */}
-        <div className="mb-3 flex flex-row flex-wrap items-center gap-2 md:mb-4">
-          <span className="rounded-sm bg-content/10 px-3 py-1 text-sm tracking-wider uppercase">
-            {info.privacy || "歌单"}
-          </span>
-          {info.tags?.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-content/10 px-3 py-1 text-[12px] font-medium transition-colors hover:bg-content/20"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-
-        {/* Title */}
-        <div className="mb-3 flex min-h-16 min-w-0 items-center md:mb-4 lg:min-h-20">
-          <ResponsiveHeaderTitle title={info.title} className="leading-tight" />
-        </div>
-
-        {/* Description */}
-        <HeaderDescription
-          cover={info.cover}
-          description={info.description}
-          title={info.title}
-          triggerClassName="mb-4 md:mb-5"
-        />
-
-        {/* Bottom: Creator & Metadata line */}
-        <div className="flex flex-wrap items-center gap-2.5 text-xs text-content/80 lg:text-sm">
-          {!info.isSpecial && (
-            <>
-              <div className="group mr-1 flex cursor-pointer items-center gap-2 text-content">
-                {info.creatorAvatar ? (
-                  <Image
-                    src={info.creatorAvatar}
-                    alt={info.creator || "creator"}
-                    width={28}
-                    height={28}
-                    className="size-7 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="flex size-7 items-center justify-center rounded-full bg-content/20 text-xs font-bold">
-                    M
-                  </div>
-                )}
-                <span className="text-[15px] font-bold group-hover:underline">
-                  <button type="button" onClick={handleCreatorClick}>
-                    {info.creator}
-                  </button>
-                </span>
-              </div>
-              <span className="hidden opacity-60 sm:inline">•</span>
-              <span className="hidden sm:inline">
-                {info.createTimeLabel ?? `${info.createTime} 创建`}
+        ) : undefined
+      }
+      description={info.description}
+    >
+      {!info.isSpecial && (
+        <>
+          <button
+            type="button"
+            onClick={handleCreatorClick}
+            className="flex min-w-0 cursor-pointer items-center gap-1.5 font-bold text-content hover:underline"
+          >
+            {info.creatorAvatar ? (
+              <Image
+                src={info.creatorAvatar}
+                alt=""
+                width={24}
+                height={24}
+                className="size-6 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-content/20 text-xs">
+                {info.creator?.charAt(0) || "M"}
               </span>
-              <span className="opacity-60">•</span>
-              <span>{info.likesLabel ?? `${info.likes.toLocaleString()} 次收藏`}</span>
-              <span className="opacity-60">•</span>
-            </>
-          )}
-          <span className="font-medium text-content">
-            {info.totalSongsLabel ?? `共 ${info.totalSongs} 首歌`}
+            )}
+            <span className="truncate">{info.creator}</span>
+          </button>
+          <span className="hidden sm:inline">
+            {info.createTimeLabel ?? `${info.createTime} 创建`}
           </span>
-        </div>
-      </div>
-    </div>
+          {info.likesLabel !== "" && (
+            <span>{info.likesLabel ?? `${info.likes.toLocaleString()} 次收藏`}</span>
+          )}
+        </>
+      )}
+      <span>{info.totalSongsLabel ?? `共 ${info.totalSongs} 首歌`}</span>
+    </MediaHeader>
   );
 };
 

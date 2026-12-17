@@ -8,7 +8,6 @@ import PlaylistLoading from "@/components/Playlist/PlaylistLoading";
 import { PlaylistPageSkeleton } from "@/components/Playlist/PlaylistPageSkeleton";
 import { PlaylistTrackList } from "@/components/Playlist/PlaylistTrackList";
 import { useRouteRestorationPlaceholder } from "@/components/shared/NavigationScrollProvider";
-import { DASHBOARD_MAIN_STICKY_TOP } from "@/constants/layout";
 import { usePlaylistContentPresentation } from "@/hooks/playlist/usePlaylistContentPresentation";
 import { useTranslation } from "react-i18next";
 
@@ -109,7 +108,7 @@ export function PlaylistContent({
             playlistInfo={dynamicPlaylistInfo}
             isDailyRecommend={isDailyRecommend}
           />
-          <div className="hero-content-transition relative z-10 flex flex-1 flex-col">
+          <div className="relative z-10 flex flex-1 flex-col">
             {!isLoading && (
               <div data-track-drag-chrome>
                 <PlaylistActions
@@ -162,7 +161,6 @@ export function PlaylistContent({
                   onTracksChange={setTracks}
                   playSourceId={playSourceId}
                   readonly={readonly}
-                  stickyHeaderTop={DASHBOARD_MAIN_STICKY_TOP}
                   tracks={tracks}
                 />
               )}

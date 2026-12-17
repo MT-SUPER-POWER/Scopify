@@ -10,6 +10,7 @@ export interface AlbumInfo {
   company: string;
   cover: string;
   description: string;
+  publishedAt: number | null;
   releaseYear: string;
   subType: string;
   title: string;

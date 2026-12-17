@@ -9,20 +9,16 @@ export function PlaylistHero({
   isDailyRecommend,
 }: PlaylistHeroProps) {
   return (
-    <>
-      {!isLoading && themeColor ? (
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-100 opacity-60 md:h-125"
-          style={{ background: `linear-gradient(to bottom, ${themeColor} 0%, transparent 100%)` }}
+    <div data-track-drag-chrome>
+      {playlistInfo ? (
+        <PlaylistHeader
+          info={playlistInfo}
+          isDaily={isDailyRecommend}
+          themeColor={isLoading ? null : themeColor}
         />
-      ) : null}
-      <div data-track-drag-chrome>
-        {playlistInfo ? (
-          <PlaylistHeader info={playlistInfo} isDaily={isDailyRecommend} />
-        ) : (
-          <PlaylistHeaderSkeleton showActions={isLoading} />
-        )}
-      </div>
-    </>
+      ) : (
+        <PlaylistHeaderSkeleton isDaily={isDailyRecommend} showActions={isLoading} />
+      )}
+    </div>
   );
 }

@@ -31,7 +31,7 @@ export function AlbumActions({
 
   return (
     <TooltipProvider>
-      <div className="flex items-center gap-6 p-6">
+      <div className="flex flex-wrap items-center gap-2 p-6 md:px-8 lg:px-10 xl:px-12 @lg/album:gap-4 @xl/album:gap-6">
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -112,9 +112,11 @@ export function AlbumActions({
             {t("album.action.more")}
           </TooltipContent>
         </Tooltip>
-        <div className="ml-auto">
-          {onOpenLattice && <PlaylistViewButton onOpen={onOpenLattice} />}
-        </div>
+        {onOpenLattice && (
+          <div className="-mr-2 ml-auto flex">
+            <PlaylistViewButton onOpen={onOpenLattice} />
+          </div>
+        )}
       </div>
     </TooltipProvider>
   );

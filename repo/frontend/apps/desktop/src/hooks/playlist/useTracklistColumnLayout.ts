@@ -31,15 +31,19 @@ export function useTracklistColumnLayout(visibility: TracklistColumnVisibility) 
   const dragRef = useRef<TracklistColumnResizeDragState | null>(null);
   const cleanupListenersRef = useRef<(() => void) | null>(null);
   const bodyStyleRef = useRef({ cursor: "", userSelect: "" });
+  const [containerWidth, setContainerWidth] = useState(0);
   const visibleColumns = useMemo(
-    () => getTracklistVisibleColumns({ showAlbumColumn, showDateColumn, showLikeColumn }),
-    [showAlbumColumn, showDateColumn, showLikeColumn],
+    () =>
+      getTracklistVisibleColumns(
+        { showAlbumColumn, showDateColumn, showLikeColumn },
+        containerWidth,
+      ),
+    [showAlbumColumn, showDateColumn, showLikeColumn, containerWidth],
   );
   const resizePairs = useMemo(() => getTracklistResizePairs(visibleColumns), [visibleColumns]);
   const layoutKey = visibleColumns.join("|");
   const appliedLayoutKeyRef = useRef(layoutKey);
   const hasMeasuredRef = useRef(false);
-  const [containerWidth, setContainerWidth] = useState(0);
   const [activeDivider, setActiveDivider] = useState<TracklistResizableColumnId | null>(null);
   const [widths, setWidths] = useState(() => getDefaultTracklistColumnWidths(0, visibleColumns));
 

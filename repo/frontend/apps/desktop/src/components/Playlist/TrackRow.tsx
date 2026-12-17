@@ -9,7 +9,6 @@ export const TrackRow = memo(
     {
       className,
       hideAlbumColumn,
-      hideDateColumn,
       hideLikeColumn,
       index,
       isActive,
@@ -20,6 +19,7 @@ export const TrackRow = memo(
       onLikeToggle: _onLikeToggle,
       onRequestDelete: _onRequestDelete,
       playlistID: _playlistID,
+      publishTime,
       onPlay,
       onRowClick,
       setIsPlaying,
@@ -51,7 +51,7 @@ export const TrackRow = memo(
           isPlaying={isPlaying}
           isScrolling={isScrolling}
           hideAlbumColumn={hideAlbumColumn}
-          hideDateColumn={hideDateColumn}
+          publishTime={publishTime}
           hideLikeColumn={hideLikeColumn}
           onPlay={onPlay}
           setIsPlaying={setIsPlaying}

@@ -63,6 +63,9 @@ export default interface Resources {
     "lyrics.note": "样式同步至桌面小歌词，预览使用模拟时间。";
     "lyrics.preview": "歌词预览";
     "lyrics.size": "字号";
+    "mediaHeader.classic": "经典分栏";
+    "mediaHeader.immersive": "一体式大图";
+    "mediaHeader.title": "歌单与专辑头图";
     "preset.custom": "自定义";
     "preset.lavender": "淡紫";
     "preset.mist": "晨雾";

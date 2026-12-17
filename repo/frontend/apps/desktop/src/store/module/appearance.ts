@@ -20,6 +20,8 @@ export const useAppearanceStore = create<AppearanceStore>()(
   persist(
     (set, get) => ({
       background: DEFAULT_BACKGROUND,
+      mediaHeaderLayout: "classic",
+      setMediaHeaderLayout: (mediaHeaderLayout) => set({ mediaHeaderLayout }),
       lyricsPreview: DEFAULT_LYRICS_PREVIEW,
       themes: [],
       dailyThemeIds: BACKGROUND_PRESETS.map(({ id }) => id),
@@ -77,8 +79,16 @@ export const useAppearanceStore = create<AppearanceStore>()(
       name: "scopify-appearance",
       version: 7,
       storage: createJSONStorage(() => localStorage),
-      partialize: ({ background, lyricsPreview, themes, dailyThemeIds, schedule }) => ({
+      partialize: ({
         background,
+        mediaHeaderLayout,
+        lyricsPreview,
+        themes,
+        dailyThemeIds,
+        schedule,
+      }) => ({
+        background,
+        mediaHeaderLayout,
         lyricsPreview,
         themes,
         dailyThemeIds,
@@ -104,6 +114,7 @@ export const useAppearanceStore = create<AppearanceStore>()(
           height: background.height,
         };
         return {
+          mediaHeaderLayout: previous.mediaHeaderLayout ?? "classic",
           background:
             background.preset === "custom"
               ? { ...background, preset: theme.id }

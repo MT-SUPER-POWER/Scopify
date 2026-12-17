@@ -1,5 +1,8 @@
 {
   "background": "應用背景",
+  "mediaHeader.title": "歌單與專輯頂圖",
+  "mediaHeader.classic": "經典分欄",
+  "mediaHeader.immersive": "一體式大圖",
   "preset.silver": "霧銀",
   "preset.mist": "晨霧",
   "preset.sage": "淺苔",

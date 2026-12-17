@@ -115,8 +115,12 @@ export interface LyricsPreviewSettings {
   fillSoftness: number;
 }
 
+export type MediaHeaderLayout = "classic" | "immersive";
+
 export interface AppearanceStore {
   background: BackgroundSettings;
+  mediaHeaderLayout: MediaHeaderLayout;
+  setMediaHeaderLayout: (layout: MediaHeaderLayout) => void;
   themes: SavedBackgroundTheme[];
   dailyThemeIds: BackgroundPresetId[];
   schedule: ThemeTimeSlot[];
