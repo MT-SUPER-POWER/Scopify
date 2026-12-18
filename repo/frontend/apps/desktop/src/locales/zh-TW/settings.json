@@ -6,6 +6,8 @@
   "tab.desktop": "桌面版",
   "tab.shortcuts": "快速鍵",
   "tab.experimental": "實驗性",
+  "experimental.cinema.label": "影廳",
+  "experimental.cinema.sublabel": "在歌詞舞台的「控制」面板中顯示影廳開關。關閉此實驗會退出影廳，保留座位和畫質設定。",
   "section.application": "應用與顯示",
   "section.logging": "日誌與診斷",
   "section.network": "網路",

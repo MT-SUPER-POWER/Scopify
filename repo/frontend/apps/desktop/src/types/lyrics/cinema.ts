@@ -5,6 +5,7 @@ import type { FoliaPlaybackBridge } from "@/types/lyrics/folia/stage";
 export type CinemaQuality = "low" | "medium" | "high";
 
 export interface CinemaScenePreferences {
+  experimentEnabled: boolean;
   enabled: boolean;
   seatId: string | null;
   houseLights: boolean;

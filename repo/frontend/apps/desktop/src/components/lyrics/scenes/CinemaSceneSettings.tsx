@@ -104,8 +104,17 @@ function CinemaSeatMap() {
 export function CinemaSceneSettings() {
   const { t } = useTranslation();
   const id = useId();
-  const { enabled, houseLights, curtainsOnPause, quality, recenter, updatePreferences } =
-    useCinemaSceneStore();
+  const {
+    experimentEnabled,
+    enabled,
+    houseLights,
+    curtainsOnPause,
+    quality,
+    recenter,
+    updatePreferences,
+  } = useCinemaSceneStore();
+
+  if (!experimentEnabled) return null;
 
   return (
     <section aria-label={t("folia.scene.title")} className="mt-2">

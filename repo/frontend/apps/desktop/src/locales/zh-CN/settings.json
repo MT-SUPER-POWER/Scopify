@@ -6,6 +6,8 @@
   "tab.desktop": "桌面端",
   "tab.shortcuts": "快捷键",
   "tab.experimental": "实验性",
+  "experimental.cinema.label": "影厅",
+  "experimental.cinema.sublabel": "在歌词舞台的「控制」面板中显示影厅开关。关闭此实验会退出影厅，保留座位和画质设置。",
   "section.application": "应用与显示",
   "section.logging": "日志与诊断",
   "section.network": "网络",

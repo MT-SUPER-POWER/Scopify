@@ -20,6 +20,7 @@ import {
 import { StorageSettingsTab } from "@/components/settings/StorageSettingsTab";
 import { AppearanceSettingsTab } from "@/components/settings/AppearanceSettingsTab";
 import { NotificationSettingsTab } from "@/components/settings/NotificationSettingsTab";
+import { ExperimentalSettingsTab } from "./ExperimentalSettingsTab";
 
 const SettingsPage = () => {
   const { t } = useTranslation();
@@ -107,7 +108,9 @@ const SettingsPage = () => {
           <TabsContent value="notifications">
             <NotificationSettingsTab />
           </TabsContent>
-          <TabsContent value="experimental" />
+          <TabsContent value="experimental">
+            <ExperimentalSettingsTab />
+          </TabsContent>
         </div>
       </Tabs>
       {!["appearance", "notifications", "experimental"].includes(activeTab) && (

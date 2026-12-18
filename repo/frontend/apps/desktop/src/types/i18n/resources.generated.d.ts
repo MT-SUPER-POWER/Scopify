@@ -2806,6 +2806,8 @@ export default interface Resources {
     "discord.test.sublabel": "测试已保存的 Discord 设置是否能连接本机 Discord 桌面端。";
     "discord.test.testing": "检测中...";
     "discord.test.unknownError": "未知错误";
+    "experimental.cinema.label": "影厅";
+    "experimental.cinema.sublabel": "在歌词舞台的「控制」面板中显示影厅开关。关闭此实验会退出影厅，保留座位和画质设置。";
     "frontendHost.label": "监听地址";
     "frontendHost.sublabel": "Vite 监听的 IP 或主机名。保存后重新运行 pnpm run dev 生效。";
     "frontendPort.label": "开发端口";

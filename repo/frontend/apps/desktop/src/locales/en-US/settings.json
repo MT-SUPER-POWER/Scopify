@@ -6,6 +6,8 @@
   "tab.desktop": "Desktop",
   "tab.shortcuts": "Shortcuts",
   "tab.experimental": "Experimental",
+  "experimental.cinema.label": "Cinema",
+  "experimental.cinema.sublabel": "Show the Cinema switch in the lyrics stage’s Controls panel. Turning off this experiment exits Cinema and keeps your seat and quality settings.",
   "section.application": "Application & Display",
   "section.logging": "Logging & Diagnostics",
   "section.network": "Network",
