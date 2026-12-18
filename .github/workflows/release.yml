@@ -168,6 +168,7 @@ jobs:
           else
             required=(latest-mac.yml "$prefix".darwin.{x64,arm64,universal}.{dmg,zip}{,.blockmap})
             app=mac-universal/Scopify.app/Contents
+            codesign --verify --deep --verbose=2 mac-universal/Scopify.app
             lipo "$app/MacOS/Scopify" -verify_arch x86_64
             lipo "$app/MacOS/Scopify" -verify_arch arm64
             for module in media-ctrl wallpaper-helper; do
