@@ -8,7 +8,7 @@ import { resolveThemeFontStack, resolveThemeFontWeight } from "../../../utils/fo
 import { getLineRenderEndTime } from "../../../utils/lyrics/renderHints";
 import type { VisualizerSharedProps } from "../definition";
 import { useVisualizerPixiHost } from "../../../../../../../hooks/lyrics/useVisualizerPixiHost";
-import { useVisualizerRuntime } from "../runtime";
+import { getVisualizerFallbackText, useVisualizerRuntime } from "../runtime";
 import { useLyricRenderQuality } from "../renderQuality/useLyricRenderQuality";
 import { useVisualizerSongCommit } from "../../../../../../../hooks/lyrics/useVisualizerSongCommit";
 import VisualizerShell from "../VisualizerShell";
@@ -229,9 +229,7 @@ const VisualizerSonnet: React.FC<VisualizerSharedProps> = (props) => {
               fontSize: `clamp(2rem, ${5.4 * lyricsFontScale}vw, 5.6rem)`,
             }}
           >
-            {showText && !isInstrumental
-              ? activeLine?.fullText || t("folia.ui.waitingForMusic")
-              : null}
+            {showText && !isInstrumental ? getVisualizerFallbackText(props, t) : null}
           </div>
         )}
       </div>

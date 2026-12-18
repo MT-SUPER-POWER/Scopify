@@ -16,7 +16,7 @@ import { getLineRenderEndTime } from "../../../utils/lyrics/renderHints";
 import { resolveThemeFontStack } from "../../../utils/fontStacks";
 import { SentenceLayout } from "../../../utils/lyrics/sentenceLayout";
 import { type VisualizerSharedProps } from "../definition";
-import { useVisualizerRuntime } from "../runtime";
+import { isWaitingForMusic, useVisualizerRuntime } from "../runtime";
 import VisualizerShell from "../VisualizerShell";
 import VisualizerSubtitleOverlay from "../VisualizerSubtitleOverlay";
 
@@ -747,7 +747,7 @@ const VisualizerTilt: React.FC<VisualizerTiltProps & { staticMode?: boolean }> =
                 />
               ))}
             </motion.div>
-          ) : showText && !activeLine ? (
+          ) : showText && isWaitingForMusic(props) ? (
             <motion.div
               key="tilt-empty"
               initial={{ opacity: 0 }}

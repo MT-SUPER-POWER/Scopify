@@ -5,7 +5,7 @@ import type { Line } from "../../../types";
 import { resolveThemeFontStack, resolveThemeFontWeight } from "../../../utils/fontStacks";
 import { getLineRenderEndTime } from "../../../utils/lyrics/renderHints";
 import type { VisualizerSharedProps } from "../definition";
-import { useVisualizerRuntime } from "../runtime";
+import { getVisualizerFallbackText, useVisualizerRuntime } from "../runtime";
 import { useVisualizerSongCommit } from "@/hooks/lyrics/useVisualizerSongCommit";
 import { useFirstFrameDrawn } from "../styleTransition/firstFrame";
 import { resolveSubtitleFontSizes } from "../subtitleFontSizes";
@@ -207,9 +207,7 @@ const VisualizerNebbia: React.FC<Props> = (props) => {
               fontSize: `clamp(2rem, ${5.4 * lyricsFontScale}vw, 5.6rem)`,
             }}
           >
-            {showText && !committed.isInstrumental
-              ? activeLine?.fullText || t("folia.ui.waitingForMusic")
-              : null}
+            {showText && !committed.isInstrumental ? getVisualizerFallbackText(props, t) : null}
           </div>
         )}
       </div>

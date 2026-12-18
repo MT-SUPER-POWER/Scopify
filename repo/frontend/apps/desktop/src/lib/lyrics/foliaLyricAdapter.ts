@@ -2,6 +2,8 @@ import type {
   Line as FoliaLine,
   LyricData as FoliaLyricData,
 } from "@/components/lyrics/folia/src/types";
+import { buildLineRenderHints } from "@/components/lyrics/folia/src/utils/lyrics/renderHints";
+import { segmentTextWords } from "@/components/lyrics/folia/src/utils/lyrics/wordSegmentation";
 import type { LyricChorusRange, LyricData } from "@/types/lyrics/model";
 import type { LyricSegmentationSettings } from "@/types/lyrics/segmentation";
 
@@ -20,7 +22,29 @@ const INTERLUDE_GAP_SECONDS = 3;
 const INTERLUDE_EDGE_PADDING_SECONDS = 0.05;
 const LEADING_INTERLUDE_EDGE_PADDING_SECONDS = 0.5;
 const CREDIT_MAX_DURATION_SECONDS = 3;
+const UNKNOWN_TRACK_DURATION_SECONDS = 480;
 const CHORUS_EFFECTS = ["bars", "circles", "beams"] as const;
+
+/** Display only. A title should appear all at once, even on a long instrumental track. */
+export function buildFoliaTitleLines(title: string, durationSeconds?: number): FoliaLine[] {
+  const endTime =
+    durationSeconds && durationSeconds > 0 && Number.isFinite(durationSeconds)
+      ? durationSeconds
+      : UNKNOWN_TRACK_DURATION_SECONDS;
+  return [
+    {
+      fullText: title,
+      startTime: 0,
+      endTime,
+      renderHints: { ...buildLineRenderHints(0, endTime), wordRevealMode: "instant" },
+      words: segmentTextWords(title).map(({ segment }) => ({
+        text: segment,
+        startTime: 0,
+        endTime,
+      })),
+    },
+  ];
+}
 
 export function adaptLyricDataToFolia(
   lyrics: LyricData,

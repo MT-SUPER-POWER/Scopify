@@ -1,6 +1,8 @@
 import { MotionValue } from "framer-motion";
 import { useMemo } from "react";
 import { Line } from "../../types";
+import type { VisualizerSharedProps } from "./definition";
+import type { TranslateFn } from "@/types/i18n/model";
 
 // Shared runtime helpers for all visualizers.
 // This file is intentionally tiny: it only answers "what line should I care about right now?"
@@ -29,6 +31,20 @@ interface UseVisualizerRuntimeOptions {
   lines: Line[];
   getLineEndTime?: (line: Line) => number;
 }
+
+// Loading, intros and gaps between lines are all normal while a track is selected.
+export const isWaitingForMusic = ({
+  songTitle,
+  lines,
+}: Pick<VisualizerSharedProps, "songTitle" | "lines">) => !songTitle && lines.length === 0;
+
+export const getVisualizerFallbackText = (
+  props: Pick<VisualizerSharedProps, "songTitle" | "lines" | "currentLineIndex">,
+  t: TranslateFn,
+) => {
+  if (isWaitingForMusic(props)) return t("folia.ui.waitingForMusic");
+  return props.lines[props.currentLineIndex]?.fullText;
+};
 
 // This only matters when there is no active line.
 // It is mainly here so subtitle overlays can keep showing the last translation during small gaps.

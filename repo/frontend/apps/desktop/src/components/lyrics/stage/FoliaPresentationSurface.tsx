@@ -4,8 +4,11 @@ import { buildAppStyle } from "@/components/lyrics/folia/src/components/app/pres
 import VisualizerBackgroundRenderer from "@/components/lyrics/folia/src/components/visualizer/backgrounds/VisualizerBackgroundRenderer";
 import VisualizerRenderer from "@/components/lyrics/folia/src/components/visualizer/VisualizerRenderer";
 import VisualizerShell from "@/components/lyrics/folia/src/components/visualizer/VisualizerShell";
-import { useSongChorus } from "@/hooks/lyrics/useSongChorus";
 import { VISUALIZER_REGISTRY } from "@/components/lyrics/folia/src/components/visualizer/registry";
+import { useSongChorus } from "@/hooks/lyrics/useSongChorus";
+import { useDebouncedValue } from "@/hooks/ui/useDebouncedValue";
+import { DEFAULT_INSTRUMENTAL_COMMIT_SECONDS } from "@/lib/lyrics/folia/songHandover";
+import { buildFoliaTitleLines } from "@/lib/lyrics/foliaLyricAdapter";
 import {
   pickRandomVisualizerMode,
   resolveRandomVisualizerPool,
@@ -85,14 +88,27 @@ export function FoliaPresentationSurface({
   // These backgrounds' canvases and scenes belong to the stage so track changes reach the running animation.
   const lyricBackground = hostBackground ? { ...background, renderedByHost: true } : background;
 
-  if (!layers.background && !layers.lyrics) return null;
-
   const songDurationSeconds =
     bridge.durationSeconds > 0
       ? bridge.durationSeconds
       : track?.durationMs
         ? track.durationMs / 1_000
         : undefined;
+  // A track switch clears lyrics before the new ones arrive. Give them time to load,
+  // but show a confirmed instrumental title immediately.
+  const settledTrackId = useDebouncedValue(track?.id, DEFAULT_INSTRUMENTAL_COMMIT_SECONDS * 1_000);
+  const waitingForLyrics = !bridge.lyrics && track?.id !== settledTrackId;
+  const title =
+    layers.lyrics && !waitingForLyrics && bridge.lines.length === 0
+      ? track?.title.trim()
+      : undefined;
+  const titleLines = useMemo(
+    () => (title ? buildFoliaTitleLines(title, songDurationSeconds) : null),
+    [title, songDurationSeconds],
+  );
+
+  if (!layers.background && !layers.lyrics) return null;
+
   const sharedProps = {
     alwaysShowBackButton: false,
     background: lyricBackground,
@@ -147,9 +163,9 @@ export function FoliaPresentationSurface({
           mode={settings.mode}
           harmonySubtitleBackground={settings.harmonySubtitleBackground}
           showHarmonySubtitle={settings.showHarmonySubtitle}
-          currentTime={bridge.lyricCurrentTime}
-          currentLineIndex={bridge.currentLineIndex}
-          lines={bridge.lines}
+          currentTime={titleLines ? bridge.currentTime : bridge.lyricCurrentTime}
+          currentLineIndex={titleLines ? 0 : bridge.currentLineIndex}
+          lines={titleLines ?? bridge.lines}
           theme={theme}
           subtitleTheme={subtitleTheme}
           isDaylight={isDaylight}
@@ -181,7 +197,7 @@ export function FoliaPresentationSurface({
           paused={!bridge.isPlaying}
           onBack={onBack}
           monetPortraitImage={assets.monetPortraitImage}
-          onLyricLineSeek={onLyricLineSeek}
+          onLyricLineSeek={titleLines ? undefined : onLyricLineSeek}
           visualizerTunings={settings.tunings}
           onCladdaghTuningChange={(patch) => settings.patchTuning("claddagh", patch)}
           onHuayuTuningChange={(patch) => settings.patchTuning("huayu", patch)}

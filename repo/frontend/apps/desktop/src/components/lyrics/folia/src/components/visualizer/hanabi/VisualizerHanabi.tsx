@@ -9,7 +9,7 @@ import { getLineRenderEndTime } from "../../../utils/lyrics/renderHints";
 import { resolveLyricAntialias } from "../../../utils/lyricRenderQuality";
 import type { VisualizerSharedProps } from "../definition";
 import { useVisualizerPixiHost } from "@/hooks/lyrics/useVisualizerPixiHost";
-import { useVisualizerRuntime } from "../runtime";
+import { getVisualizerFallbackText, useVisualizerRuntime } from "../runtime";
 import { useLyricRenderQuality } from "../renderQuality/useLyricRenderQuality";
 import { useVisualizerSongCommit } from "@/hooks/lyrics/useVisualizerSongCommit";
 import { resolveSubtitleFontSizes } from "../subtitleFontSizes";
@@ -207,9 +207,7 @@ const VisualizerHanabi: React.FC<VisualizerSharedProps> = (props) => {
               fontSize: `clamp(2rem, ${5.4 * lyricsFontScale}vw, 5.6rem)`,
             }}
           >
-            {showText && !committedSong.isInstrumental
-              ? activeLine?.fullText || t("folia.ui.waitingForMusic")
-              : null}
+            {showText && !committedSong.isInstrumental ? getVisualizerFallbackText(props, t) : null}
           </div>
         )}
       </div>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, MotionValue, Variants, useMotionValueEvent } from "framer-motion";
+import { motion, AnimatePresence, MotionValue, Variants } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -11,7 +11,7 @@ import {
 } from "../../../types";
 import { getLineRenderEndTime, getLineRenderHints } from "../../../utils/lyrics/renderHints";
 import { resolveLyricTextDirection } from "../../../utils/lyrics/textDirection";
-import { useVisualizerRuntime } from "../runtime";
+import { isWaitingForMusic, useVisualizerRuntime } from "../runtime";
 import { type VisualizerSharedProps } from "../definition";
 import VisualizerShell from "../VisualizerShell";
 import VisualizerSubtitleOverlay from "../VisualizerSubtitleOverlay";
@@ -21,6 +21,7 @@ import {
 } from "../../../utils/lyrics/cjkSemanticLayout";
 import { buildWordGraphemeTimings } from "../../../utils/lyrics/graphemeTiming";
 import { resolveThemeFontStack } from "../../../utils/fontStacks";
+import { useGlowWordStatus } from "@/hooks/lyrics/useGlowWordStatus";
 import { resolveWordColor } from "../wordColoring";
 import {
   GLOW_WORD_ACTIVE_SCALE,
@@ -203,27 +204,16 @@ const Word: React.FC<{
   isChorus,
   fontSize,
 }) => {
-  const [status, setStatus] = useState<"waiting" | "active" | "passed">("waiting");
   const rippleScale = useMemo(() => 1.5 + Math.random() * 2, []);
   const duration = getClassicWordDisplayDuration(word, renderProfile);
   const activeEndTime = getClassicWordActiveEndTime(word, renderProfile);
   const graphemeTimings = useMemo(() => buildWordGraphemeTimings(word), [word]);
 
-  useMotionValueEvent(currentTime, "change", (latest: number) => {
-    let newStatus: "waiting" | "active" | "passed" = "waiting";
-
-    if (latest >= word.startTime - renderProfile.wordLookahead && latest <= activeEndTime) {
-      newStatus = "active";
-    } else if (latest > activeEndTime) {
-      newStatus = "passed";
-    } else {
-      newStatus = "waiting";
-    }
-
-    if (newStatus !== status) {
-      setStatus(newStatus);
-    }
-  });
+  const status = useGlowWordStatus(
+    currentTime,
+    word.startTime - renderProfile.wordLookahead,
+    activeEndTime,
+  );
 
   return (
     <motion.div
@@ -832,7 +822,7 @@ const Visualizer: React.FC<VisualizerProps> = (props) => {
             </motion.div>
           )}
 
-          {showText && !activeLine && (
+          {showText && isWaitingForMusic(props) && (
             <motion.div
               key="empty"
               initial={{ opacity: 0 }}

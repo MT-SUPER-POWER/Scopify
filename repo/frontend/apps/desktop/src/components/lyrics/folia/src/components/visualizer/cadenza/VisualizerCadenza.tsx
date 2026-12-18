@@ -29,7 +29,7 @@ import {
 import { resolveThemeFontStack } from "../../../utils/fontStacks";
 import { resolveLyricPixelRatio } from "../../../utils/lyricRenderQuality";
 import { colorWithAlpha, mixColors } from "../colorMix";
-import { prepareActiveAndUpcoming, useVisualizerRuntime } from "../runtime";
+import { isWaitingForMusic, prepareActiveAndUpcoming, useVisualizerRuntime } from "../runtime";
 import { type VisualizerSharedProps } from "../definition";
 import VisualizerShell from "../VisualizerShell";
 import { useLyricRenderQuality } from "../renderQuality/useLyricRenderQuality";
@@ -1915,7 +1915,7 @@ const VisualizerCadenza: React.FC<VisualizerProps> = (props) => {
 
       <div className="pointer-events-none relative z-10 flex h-[70vh] w-full items-center justify-center p-8">
         <AnimatePresence mode="wait">
-          {showText && !activeLine && (
+          {showText && isWaitingForMusic(props) && (
             <motion.div
               key="empty"
               initial={{ opacity: 0 }}

@@ -366,8 +366,9 @@ export function createPoemScene(options: PoemSceneOptions = {}): PoemSceneHandle
       );
       context.font = `400 ${Math.max(12, Math.min(17, width * 0.022)) * cfg.fontScale}px ${cfg.fontFamilyStack}`;
       context.fillStyle = cfg.subtitleColor;
+      const waiting = !song?.title && !starts.length;
       context.fillText(
-        song?.artist || options.waitingText || "Waiting for music...",
+        song?.artist || (waiting ? options.waitingText || "Waiting for music..." : ""),
         width / 2,
         height * 0.46 + 46,
         width * 0.8,

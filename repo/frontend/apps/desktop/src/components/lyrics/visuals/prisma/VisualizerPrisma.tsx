@@ -5,7 +5,10 @@ import { useVisualizerSongCommit } from "@/hooks/lyrics/useVisualizerSongCommit"
 import { PrismaRuntime } from "@/lib/lyrics/prisma/runtime";
 import { DEFAULT_PRISMA_TUNING, type PrismaTuning } from "@/types/lyrics/prisma/model";
 import type { VisualizerSharedProps } from "../../folia/src/components/visualizer/definition";
-import { useVisualizerRuntime } from "../../folia/src/components/visualizer/runtime";
+import {
+  getVisualizerFallbackText,
+  useVisualizerRuntime,
+} from "../../folia/src/components/visualizer/runtime";
 import { useFirstFrameDrawn } from "../../folia/src/components/visualizer/styleTransition/firstFrame";
 import { resolveSubtitleFontSizes } from "../../folia/src/components/visualizer/subtitleFontSizes";
 import VisualizerShell from "../../folia/src/components/visualizer/VisualizerShell";
@@ -176,9 +179,7 @@ const VisualizerPrisma: React.FC<Props> = (props) => {
               fontSize: `clamp(2rem, ${5.4 * lyricsFontScale}vw, 5.6rem)`,
             }}
           >
-            {showText && !committed.isInstrumental
-              ? activeLine?.fullText || t("folia.ui.waitingForMusic")
-              : null}
+            {showText && !committed.isInstrumental ? getVisualizerFallbackText(props, t) : null}
           </div>
         )}
       </div>

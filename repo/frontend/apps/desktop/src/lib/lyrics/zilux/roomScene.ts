@@ -456,7 +456,7 @@ export function createRoomScene(options: RoomSceneOptions = {}): RoomSceneHandle
       window.clearTimeout(emptyTimer);
       emptyTimer = null;
     }
-    if (hasLyrics || !cfg.showText) {
+    if (hasLyrics || song?.title || !cfg.showText) {
       setEmptyShown(false);
       return;
     }

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { DEFAULT_DIORAMA_TUNING, type Line } from "../../../types";
 import { resolveLyricAntialias, resolveLyricPixelRatio } from "../../../utils/lyricRenderQuality";
 import { useLyricRenderQuality } from "../renderQuality/useLyricRenderQuality";
-import { useVisualizerRuntime } from "../runtime";
+import { isWaitingForMusic, useVisualizerRuntime } from "../runtime";
 import { type VisualizerSharedProps } from "../definition";
 import VisualizerShell from "../VisualizerShell";
 import VisualizerSubtitleOverlay from "../VisualizerSubtitleOverlay";
@@ -388,7 +388,7 @@ const VisualizerDiorama: React.FC<VisualizerDioramaProps> = (props) => {
 
   // Only show the "waiting for music" placeholder before the very first line of the active segment -
   // never during a mid-song gap (where the 3D scene holds on the last line, so "waiting" would be wrong).
-  const showWaiting = showText && !activeLine && !hasEverActiveRef.current;
+  const showWaiting = showText && isWaitingForMusic(props) && !hasEverActiveRef.current;
 
   const emptyFontSize = `clamp(${(1.5 * lyricsFontScale).toFixed(3)}rem, ${(3.5 * lyricsFontScale).toFixed(3)}vw, ${(2.25 * lyricsFontScale).toFixed(3)}rem)`;
   const translationFontSize = `clamp(${(1.125 * lyricsFontScale).toFixed(3)}rem, ${(2.6 * lyricsFontScale).toFixed(3)}vw, ${(1.25 * lyricsFontScale).toFixed(3)}rem)`;

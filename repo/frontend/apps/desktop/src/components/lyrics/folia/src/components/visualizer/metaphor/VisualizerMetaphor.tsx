@@ -12,7 +12,7 @@ import {
   useGlobalLyricRenderQuality,
   useLyricRenderQualityPin,
 } from "../renderQuality/lyricRenderQualityPin";
-import { useVisualizerRuntime } from "../runtime";
+import { getVisualizerFallbackText, useVisualizerRuntime } from "../runtime";
 import { useFirstFrameDrawn } from "../styleTransition/firstFrame";
 import { resolveSubtitleFontSizes } from "../subtitleFontSizes";
 import VisualizerShell from "../VisualizerShell";
@@ -196,9 +196,7 @@ const VisualizerMetaphor: React.FC<VisualizerMetaphorProps> = (props) => {
               fontSize: `clamp(2rem, ${5.4 * lyricsFontScale}vw, 5.6rem)`,
             }}
           >
-            {showText && !committedSong.isInstrumental
-              ? activeLine?.fullText || t("folia.ui.waitingForMusic")
-              : null}
+            {showText && !committedSong.isInstrumental ? getVisualizerFallbackText(props, t) : null}
           </div>
         )}
       </div>
