@@ -1,6 +1,6 @@
 export type Stem = "drums" | "bass" | "other" | "vocals";
 export type StemMixerPreset = "reset" | "karaoke" | "vocals";
-export type StemMixerBlock = "noGpu" | "tooSlow";
+export type StemMixerBlock = "noGpu" | "tooSlow" | "automix" | "modelMissing";
 export type StemMixerPhase =
   | "off"
   | "waiting"
