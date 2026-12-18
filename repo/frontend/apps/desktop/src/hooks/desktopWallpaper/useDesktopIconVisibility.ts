@@ -47,6 +47,7 @@ export function useDesktopIconVisibility(): DesktopIconVisibilityControllerState
   }, []);
 
   useEffect(() => {
+    if (!runtime.capabilities.has("desktop-icons")) return;
     void refresh();
 
     const onFocus = () => void refresh();

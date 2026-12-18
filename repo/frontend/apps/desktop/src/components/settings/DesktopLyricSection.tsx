@@ -101,16 +101,18 @@ export function DesktopLyricSection() {
           />
         }
       />
-      <SettingRow
-        label={t("settings.desktopLyrics.hideDesktopIcons.label")}
-        sublabel={t("settings.desktopLyrics.hideDesktopIcons.sublabel")}
-        control={
-          <Toggle
-            enabled={isDesktopIconsHidden}
-            onChange={() => void handleToggleHideDesktopIcons()}
-          />
-        }
-      />
+      {desktopIcons.state?.supported && desktopIcons.state.visible !== null && (
+        <SettingRow
+          label={t("settings.desktopLyrics.hideDesktopIcons.label")}
+          sublabel={t("settings.desktopLyrics.hideDesktopIcons.sublabel")}
+          control={
+            <Toggle
+              enabled={isDesktopIconsHidden}
+              onChange={() => void handleToggleHideDesktopIcons()}
+            />
+          }
+        />
+      )}
       <SettingRow
         label={t("settings.desktopLyrics.preventSleepOnPlayback.label")}
         sublabel={t("settings.desktopLyrics.preventSleepOnPlayback.sublabel")}

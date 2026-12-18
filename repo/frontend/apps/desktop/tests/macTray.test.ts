@@ -9,6 +9,7 @@ class FakeTray extends EventEmitter {
   image: unknown;
   tooltip = "";
   title = "";
+  popUpContextMenu = vi.fn();
   ignoreDoubleClick = false;
   destroyed = false;
   constructor(image: unknown) {
@@ -78,10 +79,6 @@ vi.doMock("../electron/main/window/desktopLyric", () => ({
   setDesktopLyricLocked() {},
   toggleDesktopLyricWindow() {},
 }));
-vi.doMock("../electron/main/window/dynamicIsland", () => ({
-  getDynamicIslandWindow: () => null,
-  toggleDynamicIslandWindow() {},
-}));
 vi.doMock("../electron/main/service/desktop/wallpaper", () => ({
   isDesktopPlaybackControllerOpen: () => false,
   toggleDesktopPlaybackController() {},
@@ -149,6 +146,10 @@ test("menu bar controls have separate native targets, actions, state and cleanup
   // Native status items appear in reverse creation order, with the title on the left.
   expect(trays).toHaveLength(6);
   const [logo, like, nextButton, play, previousButton, title] = trays;
+  logo.emit("click");
+  const menu = logo.popUpContextMenu.mock.calls[0][0];
+  expect(menu).toContainEqual(expect.objectContaining({ label: "Desktop Lyrics" }));
+  expect(menu).not.toContainEqual(expect.objectContaining({ label: "Dynamic Island" }));
   expect(trays.slice(1, 5).map((tray) => tray.tooltip)).toEqual([
     "Like",
     "Next",

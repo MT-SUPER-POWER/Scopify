@@ -110,7 +110,7 @@
   "windowClose.exit": "退出应用",
   "windowClose.ask": "每次询问",
   "progressRefreshRate.label": "播放进度刷新率",
-  "progressRefreshRate.sublabel": "进度条与灵动岛、任务栏歌词的刷新频率。跟随屏幕刷新率最流畅，但在高刷新率屏幕上 CPU 占用更高。",
+  "progressRefreshRate.sublabel": "播放进度条和歌词窗口的刷新频率。跟随屏幕刷新率最流畅，但在高刷新率屏幕上 CPU 占用更高。",
   "progressRefreshRate.display": "跟随屏幕刷新率",
   "progressRefreshRate.60": "60 帧",
   "progressRefreshRate.recommended": "推荐",

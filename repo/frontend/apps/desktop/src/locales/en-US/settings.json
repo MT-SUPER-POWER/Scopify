@@ -110,7 +110,7 @@
   "windowClose.exit": "Exit Application",
   "windowClose.ask": "Ask Every Time",
   "progressRefreshRate.label": "Playback Progress Refresh Rate",
-  "progressRefreshRate.sublabel": "How often the progress bar, Dynamic Island and taskbar lyrics update. Matching the display is smoothest but uses more CPU on high-refresh screens.",
+  "progressRefreshRate.sublabel": "How often the playback progress bar and lyrics windows update. Matching the display is smoothest but uses more CPU on high-refresh screens.",
   "progressRefreshRate.display": "Match Display",
   "progressRefreshRate.60": "60 FPS",
   "progressRefreshRate.recommended": "Recommended",

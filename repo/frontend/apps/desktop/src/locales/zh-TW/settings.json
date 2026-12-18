@@ -110,7 +110,7 @@
   "windowClose.exit": "退出應用",
   "windowClose.ask": "每次詢問",
   "progressRefreshRate.label": "播放進度更新率",
-  "progressRefreshRate.sublabel": "進度條與靈動島、工作列歌詞的更新頻率。跟隨螢幕更新率最流暢，但在高更新率螢幕上 CPU 占用更高。",
+  "progressRefreshRate.sublabel": "播放進度條和歌詞視窗的更新頻率。跟隨螢幕更新率最流暢，但在高更新率螢幕上 CPU 占用更高。",
   "progressRefreshRate.display": "跟隨螢幕更新率",
   "progressRefreshRate.60": "60 幀",
   "progressRefreshRate.recommended": "推薦",

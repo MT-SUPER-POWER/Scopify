@@ -2907,7 +2907,7 @@ export default interface Resources {
     "progressRefreshRate.label": "播放进度刷新率";
     "progressRefreshRate.powerSaving": "省电";
     "progressRefreshRate.recommended": "推荐";
-    "progressRefreshRate.sublabel": "进度条与灵动岛、任务栏歌词的刷新频率。跟随屏幕刷新率最流畅，但在高刷新率屏幕上 CPU 占用更高。";
+    "progressRefreshRate.sublabel": "播放进度条和歌词窗口的刷新频率。跟随屏幕刷新率最流畅，但在高刷新率屏幕上 CPU 占用更高。";
     "progressRefreshRate.unavailableHz": "暂未读取";
     "proxyMode.custom": "自定义代理";
     "proxyMode.direct": "不使用代理";

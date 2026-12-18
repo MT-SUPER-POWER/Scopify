@@ -3,6 +3,7 @@ import { CommandWorkspaceFolia } from "@/components/commandWorkspace/CommandWork
 import { CommandWorkspaceSubtitles } from "@/components/commandWorkspace/CommandWorkspaceSubtitles";
 import { CommandWorkspaceAddToPlaylist } from "@/components/commandWorkspace/CommandWorkspaceAddToPlaylist";
 import { CommandWorkspaceDynamicIsland } from "@/components/commandWorkspace/CommandWorkspaceDynamicIsland";
+import { runtime } from "@/lib/runtime";
 import { ChevronLeft } from "lucide-react";
 import { useCallback, useState } from "react";
 import { CommandWorkspaceHelp } from "@/components/commandWorkspace/CommandWorkspaceHelp";
@@ -118,7 +119,9 @@ export function CommandWorkspaceCommand({
       ) : null}
       {page === "queue" ? <CommandWorkspaceQueue onClose={onClose} /> : null}
       {page === "now-playing" ? <CommandWorkspaceNowPlaying onClose={onClose} /> : null}
-      {page === "dynamic-island" ? <CommandWorkspaceDynamicIsland /> : null}
+      {page === "dynamic-island" && runtime.capabilities.has("dynamic-island") && (
+        <CommandWorkspaceDynamicIsland />
+      )}
       {page === "settings" ? (
         <CommandWorkspaceSettings
           onClose={onClose}

@@ -57,7 +57,9 @@ export function useCommandWorkspaceRoot({
         type: "folia" as const,
         foliaEntry: entry,
       })),
-      ...COMMAND_WORKSPACE_ROOT_PAGES.map((command) => ({
+      ...COMMAND_WORKSPACE_ROOT_PAGES.filter(
+        ({ page }) => page !== "dynamic-island" || runtime.capabilities.has("dynamic-island"),
+      ).map((command) => ({
         ...command,
         type: "workspace" as const,
         keywords: COMMAND_WORKSPACE_ROOT_PAGE_KEYWORDS[command.page],

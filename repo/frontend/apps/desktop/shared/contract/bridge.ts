@@ -87,6 +87,39 @@ export type DesktopBridgeCapability =
   | "video-export"
   | "window-controls";
 
+const COMMON_CAPABILITIES = [
+  "app-lifecycle",
+  "backend",
+  "audio-feature-transport",
+  "cache",
+  "config",
+  "developer-tools",
+  "desktop-lyrics",
+  "desktop-playback-wallpaper",
+  "discord-presence",
+  "login",
+  "logs",
+  "media-controls",
+  "mcp",
+  "motion-cover",
+  "navigation",
+  "notifications",
+  "playback-transport",
+  "renderer-logging",
+  "updates",
+  "user-data",
+  "video-export",
+  "window-controls",
+] satisfies DesktopBridgeCapability[];
+
+/** Main 握手与 Preload 首屏共用同一份平台能力，避免先显示再隐藏不支持的入口。 */
+export function getDesktopBridgeCapabilities(platform: string): DesktopBridgeCapability[] {
+  const capabilities: DesktopBridgeCapability[] = [...COMMON_CAPABILITIES];
+  if (platform === "win32") capabilities.push("desktop-icons", "taskbar-lyric");
+  if (platform !== "darwin") capabilities.push("dynamic-island");
+  return capabilities;
+}
+
 export interface DesktopBridgeInfo {
   capabilities: DesktopBridgeCapability[];
   desktopVersion: string;
@@ -103,6 +136,7 @@ export interface PageCacheStats {
 export type Unsubscribe = () => void;
 
 export interface DesktopBridge<TLyrics = unknown> {
+  readonly capabilities?: readonly DesktopBridgeCapability[];
   configureNotifications(session: NotificationSession): Promise<NotificationSnapshot>;
   getNotifications(): Promise<NotificationSnapshot>;
   refreshNotifications(): Promise<NotificationSnapshot>;

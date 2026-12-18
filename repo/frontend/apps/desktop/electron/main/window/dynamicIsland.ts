@@ -1,5 +1,6 @@
 import { BrowserWindow, ipcMain, screen, type IpcMainInvokeEvent } from "electron";
 
+import { getDesktopBridgeCapabilities } from "@shared/contract/bridge";
 import type {
   DynamicIslandCommand,
   DynamicIslandMode,
@@ -69,6 +70,18 @@ export function initializeDynamicIslandCompanion(
   nextMainWindow: BrowserWindow,
   options: DynamicIslandCompanionOptions,
 ) {
+  if (!getDesktopBridgeCapabilities(process.platform).includes("dynamic-island")) {
+    // 兼容旧渲染层的调用，不创建窗口，也不读写灵动岛偏好。
+    if (ipcRegistered) return;
+    ipcRegistered = true;
+    ipcMain.handle("dynamic-island:open", () => false);
+    ipcMain.handle("dynamic-island:close", () => false);
+    ipcMain.handle("dynamic-island:toggle", () => false);
+    ipcMain.handle("dynamic-island:get-preferences", () => null);
+    ipcMain.handle("dynamic-island:update-preferences", () => null);
+    ipcMain.handle("dynamic-island:get-mode", () => "snapped");
+    return;
+  }
   mainWindow = nextMainWindow;
   islandUrl = new URL(DYNAMIC_ISLAND_ROUTE, options.rendererBaseUrl).toString();
   registerIpcHandlers();
@@ -381,7 +394,7 @@ function closeDynamicIslandWindow() {
   return true;
 }
 
-export function toggleDynamicIslandWindow() {
+function toggleDynamicIslandWindow() {
   if (isWindowAlive(islandWindow)) {
     closeDynamicIslandWindow();
     return false;

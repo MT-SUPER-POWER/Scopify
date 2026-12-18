@@ -8,10 +8,12 @@ import type { RuntimeUnsubscribe } from "@/lib/runtime/types";
 export function useCompanionPreferences<T>(
   get: () => Promise<T | null>,
   subscribe: (callback: (preferences: T) => void) => RuntimeUnsubscribe,
+  supported = true,
 ) {
   const [preferences, setPreferences] = useState<T | null>(null);
 
   useEffect(() => {
+    if (!supported) return;
     let active = true;
     const refresh = () => {
       void get().then((next) => {
@@ -26,7 +28,7 @@ export function useCompanionPreferences<T>(
       unsubscribe();
       window.removeEventListener("focus", refresh);
     };
-  }, [get, subscribe]);
+  }, [get, subscribe, supported]);
 
   return [preferences, setPreferences] as const;
 }

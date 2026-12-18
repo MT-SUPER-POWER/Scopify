@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
+import { getDesktopBridgeCapabilities } from "@shared/contract/bridge";
 import { isAudioFeatureDemand } from "@shared/contract/audioFeature";
 import type { ElectronRendererMessagePort } from "@/types/preload";
 import type {
@@ -62,6 +63,7 @@ function closeAudioFeatureTransportPort() {
 }
 
 const electronAPI: DesktopBridge = {
+  capabilities: getDesktopBridgeCapabilities(process.platform),
   configureNotifications: (session) => ipcRenderer.invoke("notifications:configure", session),
   getNotifications: () => ipcRenderer.invoke("notifications:get"),
   refreshNotifications: () => ipcRenderer.invoke("notifications:refresh"),

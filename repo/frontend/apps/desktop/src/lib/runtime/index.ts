@@ -27,7 +27,7 @@ function createHeadlessRuntimeStub(): WebRuntime {
     },
   );
   return new Proxy(
-    { kind: "desktop" },
+    { kind: "desktop", capabilities: new Set() },
     {
       get(target, prop) {
         if (prop in target) return target[prop as keyof typeof target];

@@ -2,6 +2,7 @@ import type {
   AudioFeatureConnectionArgs,
   AudioFeatureFrameV1,
   DesktopBackendStatus,
+  DesktopBridgeCapability,
   DesktopIconVisibilityState,
   McpClientConfiguration,
   McpConnectionTestResult,
@@ -282,6 +283,7 @@ export interface RuntimeVideoExport {
  * Callers depend on these intent-level modules, never on the preload bridge.
  */
 export interface WebRuntime {
+  readonly capabilities: ReadonlySet<DesktopBridgeCapability>;
   readonly notifications: import("@shared/contract").NotificationClient;
   readonly app: RuntimeAppLifecycle;
   readonly audioFeature: RuntimeAudioFeature;

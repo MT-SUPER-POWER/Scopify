@@ -187,8 +187,8 @@ export function DesktopSettingsTab({
         />
       </SettingSection>
       <DesktopLyricSection />
-      <DynamicIslandSection />
-      <TaskbarLyricSection />
+      {runtime.capabilities.has("dynamic-island") && <DynamicIslandSection />}
+      {runtime.capabilities.has("taskbar-lyric") && <TaskbarLyricSection />}
       <McpSettingsSection
         config={config.mcp}
         onChange={onChange}

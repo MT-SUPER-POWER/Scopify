@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   DESKTOP_PLAYBACK_CONTROLLER_SHORTCUT_COMMAND_IDS,
   getCommandDefinition,
@@ -7,6 +7,12 @@ import {
 import { isShortcutCommandAvailable } from "@/lib/shortcuts/availability";
 import { findShortcutConflict, getEffectiveShortcutBinding } from "@/lib/shortcuts/bindings";
 import type { ShortcutActionContext } from "@/types/shortcuts/model";
+
+// Exercise the complete command catalog, including Windows-only actions.
+vi.mock("@/lib/runtime", async () => {
+  const { getDesktopBridgeCapabilities } = await import("@shared/contract/bridge");
+  return { runtime: { capabilities: new Set(getDesktopBridgeCapabilities("win32")) } };
+});
 
 function actionRecorder() {
   const calls: [string, unknown[]][] = [];

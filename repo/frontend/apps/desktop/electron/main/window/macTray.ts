@@ -26,7 +26,6 @@ import {
   setDesktopLyricLocked,
   toggleDesktopLyricWindow,
 } from "@main/window/desktopLyric";
-import { getDynamicIslandWindow, toggleDynamicIslandWindow } from "@main/window/dynamicIsland";
 import {
   isDesktopPlaybackControllerOpen,
   toggleDesktopPlaybackController,
@@ -62,7 +61,6 @@ const COPY = {
     unlike: "取消喜欢",
     desktopLyrics: "桌面歌词",
     lockDesktopLyrics: "锁定桌面歌词",
-    dynamicIsland: "灵动岛",
     desktopWallpaper: "桌面动态壁纸",
     desktopController: "桌面音乐控制器",
     menuBarDisplay: "菜单栏显示",
@@ -83,7 +81,6 @@ const COPY = {
     unlike: "取消喜歡",
     desktopLyrics: "桌面歌詞",
     lockDesktopLyrics: "鎖定桌面歌詞",
-    dynamicIsland: "靈動島",
     desktopWallpaper: "桌面動態桌布",
     desktopController: "桌面音樂控制器",
     menuBarDisplay: "選單列顯示",
@@ -104,7 +101,6 @@ const COPY = {
     unlike: "Unlike",
     desktopLyrics: "Desktop Lyrics",
     lockDesktopLyrics: "Lock Desktop Lyrics",
-    dynamicIsland: "Dynamic Island",
     desktopWallpaper: "Desktop Wallpaper",
     desktopController: "Desktop Controller",
     menuBarDisplay: "Menu Bar Display",
@@ -421,12 +417,6 @@ function buildStatusMenu(options: MacTrayOptions, rerender: () => void) {
       checked: lyric.locked,
       visible: lyric.enabled,
       click: () => run("lock desktop lyrics", () => setDesktopLyricLocked(!lyric.locked)),
-    },
-    {
-      label: copy.dynamicIsland,
-      type: "checkbox",
-      checked: getDynamicIslandWindow() !== null,
-      click: () => run("toggle dynamic island", toggleDynamicIslandWindow),
     },
     buildWallpaperItem(options, copy),
     {

@@ -18,10 +18,12 @@ export function TrayLyricSurfaces() {
   const [island] = useCompanionPreferences(
     runtime.dynamicIsland.getPreferences,
     runtime.dynamicIsland.onPreferencesChanged,
+    runtime.capabilities.has("dynamic-island"),
   );
   const [taskbar] = useCompanionPreferences(
     runtime.taskbarLyric.getPreferences,
     runtime.taskbarLyric.onPreferencesChanged,
+    runtime.capabilities.has("taskbar-lyric"),
   );
 
   return (
@@ -44,12 +46,14 @@ export function TrayLyricSurfaces() {
           }
         />
       )}
-      <TraySwitchRow
-        icon={PanelTop}
-        label={t("dynamicIsland.title")}
-        checked={Boolean(island?.enabled)}
-        onToggle={() => void runtime.dynamicIsland.toggle()}
-      />
+      {island && (
+        <TraySwitchRow
+          icon={PanelTop}
+          label={t("dynamicIsland.title")}
+          checked={Boolean(island.enabled)}
+          onToggle={() => void runtime.dynamicIsland.toggle()}
+        />
+      )}
       {taskbar?.supported && (
         <TraySwitchRow
           icon={PanelBottom}

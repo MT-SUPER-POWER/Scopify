@@ -96,17 +96,19 @@ export function DesktopPlaybackWallpaperControls({
             }
           />
         </div>
-        <ControlRow
-          checked={desktopIconVisibility?.visible ?? false}
-          disabled={
-            isDesktopIconPending ||
-            !desktopIconVisibility?.supported ||
-            desktopIconVisibility.visible === null
-          }
-          icon={<LayoutGrid className="size-4" />}
-          label={t("desktopPlaybackController.showDesktopIcons")}
-          onCheckedChange={(visible) => void onDesktopIconVisibilityChange(visible)}
-        />
+        {desktopIconVisibility && (
+          <ControlRow
+            checked={desktopIconVisibility.visible ?? false}
+            disabled={
+              isDesktopIconPending ||
+              !desktopIconVisibility.supported ||
+              desktopIconVisibility.visible === null
+            }
+            icon={<LayoutGrid className="size-4" />}
+            label={t("desktopPlaybackController.showDesktopIcons")}
+            onCheckedChange={(visible) => void onDesktopIconVisibilityChange(visible)}
+          />
+        )}
         {desktopIconVisibility && !desktopIconVisibility.supported ? (
           <p className="px-8 pb-2 text-[11px] leading-4 text-content-muted">
             {t("desktopPlaybackController.desktopIconsUnavailable")}

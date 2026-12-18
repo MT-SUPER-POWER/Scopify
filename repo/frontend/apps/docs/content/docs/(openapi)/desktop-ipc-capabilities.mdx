@@ -8,7 +8,7 @@ Desktop Host 通过 `bridge:get-info` 返回 `DesktopBridgeInfo`。Renderer 可�
 当前协议常量为：
 
 ```ts
-DESKTOP_BRIDGE_PROTOCOL_VERSION = 28
+DESKTOP_BRIDGE_PROTOCOL_VERSION = 29
 ```
 
 ## 当前能力
@@ -21,11 +21,11 @@ DESKTOP_BRIDGE_PROTOCOL_VERSION = 28
 | `cache` | 页面与播放缓存 |
 | `config` | Desktop Host 配置 |
 | `developer-tools` | 开发者工具开关 |
-| `desktop-icons` | 桌面图标可见性 |
+| `desktop-icons` | 桌面图标可见性（仅 Windows，依赖 Explorer） |
 | `desktop-lyrics` | 桌面歌词窗口与命令 |
 | `desktop-playback-wallpaper` | 播放背景与控制器 |
 | `discord-presence` | Discord Presence |
-| `dynamic-island` | 灵动岛窗口、偏好与吸附形态 |
+| `dynamic-island` | 灵动岛窗口、偏好与吸附形态（macOS 不提供） |
 | `login` | 登录窗口与 Cookie |
 | `logs` / `renderer-logging` | 日志目录与 Renderer 日志 |
 | `media-controls` | 系统媒体控制 |
@@ -40,17 +40,13 @@ DESKTOP_BRIDGE_PROTOCOL_VERSION = 28
 
 ## 能力检查
 
-能力检查应集中在 Runtime composition root 或对应 adapter，不要让每个业务组件直接读取 `window.electronAPI`：
+Preload 和主进程握手通过同一个 `getDesktopBridgeCapabilities` 函数生成平台能力列表。渲染层通过 `runtime.capabilities` 同步判断入口是否可用，避免启动时短暂显示不支持的设置。
 
-```ts
-const bridgeInfo = await window.electronAPI?.getBridgeInfo();
-
-if (!bridgeInfo?.capabilities.includes("desktop-lyrics")) {
-  // 隐藏入口，或展示“当前宿主不支持”的状态
-}
+```tsx
+{runtime.capabilities.has("dynamic-island") && <DynamicIslandSection />}
 ```
 
-业务层应通过 `@/lib/runtime`（`runtime.desktopLyrics` 等意图模块）调用能力，由 `createElectronRuntime` 隔离 `window.electronAPI` 与 IPC 细节，避免将 bridge 调用扩散到业务组件。
+平台支持某项能力时，仍需检查原生模块的实际状态。例如 Windows 桌面图标开关只在查询成功且可见性已知时显示。
 
 ## 版本策略
 

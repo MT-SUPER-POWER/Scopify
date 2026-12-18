@@ -65,6 +65,7 @@ const search = {
 };
 const lattice = { active: false, controller: null as { open(): void; close(): void } | null };
 const desktop = {
+  capabilities: new Set(["dynamic-island"]),
   dynamicIsland: { toggle: vi.fn(() => {}) },
   window: { reload: vi.fn(() => {}) },
 };

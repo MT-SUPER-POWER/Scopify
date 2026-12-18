@@ -37,6 +37,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { runtime } from "@/lib/runtime";
 import type { TranslationKey } from "@/lib/i18n";
 import type {
   ShortcutCommandContract,
@@ -477,7 +478,12 @@ export const SHORTCUT_COMMAND_DEFINITIONS = [
 ] as const satisfies readonly ShortcutCommandContract[];
 
 /** Widen optional contract fields for consumers while preserving inferred IDs. */
-export const SHORTCUT_COMMANDS: readonly ShortcutCommandDefinition[] = SHORTCUT_COMMAND_DEFINITIONS;
+export const SHORTCUT_COMMANDS: readonly ShortcutCommandDefinition[] =
+  SHORTCUT_COMMAND_DEFINITIONS.filter(({ id }) => {
+    if (id === "toggle-dynamic-island") return runtime.capabilities.has("dynamic-island");
+    if (id === "toggle-taskbar-lyric") return runtime.capabilities.has("taskbar-lyric");
+    return true;
+  });
 
 const commandsById = new Map<string, ShortcutCommandDefinition>(
   SHORTCUT_COMMANDS.map((command) => [command.id, command]),

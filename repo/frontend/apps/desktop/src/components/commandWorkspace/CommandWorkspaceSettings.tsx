@@ -1,5 +1,6 @@
 import { searchCommands } from "@/lib/commandWorkspace/commandSearch";
 import { Check, MonitorCog, RectangleEllipsis, Search, Settings2, Sparkles } from "lucide-react";
+import { runtime } from "@/lib/runtime";
 import { useRouter } from "@/lib/router/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCommandWorkspaceQuickSettings } from "@/hooks/commandWorkspace/useCommandWorkspaceQuickSettings";
@@ -71,7 +72,9 @@ export function CommandWorkspaceSettings({
         icon: MonitorCog,
         id: "desktop-playback",
         label: "桌面播放",
-        summary: "壁纸、图标与桌面播放偏好",
+        summary: runtime.capabilities.has("desktop-icons")
+          ? "壁纸、图标与桌面播放偏好"
+          : "壁纸与桌面播放偏好",
       },
     ];
 
@@ -83,7 +86,9 @@ export function CommandWorkspaceSettings({
           onClose();
         },
       })),
-      ...list,
+      ...list.filter(
+        ({ id }) => id !== "dynamic-island" || runtime.capabilities.has("dynamic-island"),
+      ),
     ];
   }, [navigate, onClose, onOpenFolia, onOpenDynamicIsland, quickSettings]);
 

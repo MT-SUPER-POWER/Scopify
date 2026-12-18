@@ -10,6 +10,7 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
   let cachedHostConfig: DesktopHostConfig | null = null;
 
   return {
+    capabilities: new Set(bridge.capabilities),
     notifications: {
       configure: (session) => bridge.configureNotifications(session),
       getSnapshot: () => bridge.getNotifications(),
