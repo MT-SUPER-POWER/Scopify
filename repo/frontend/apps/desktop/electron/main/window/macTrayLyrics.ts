@@ -16,7 +16,7 @@ export function getMacTrayLyricFrame(distance: number, elapsedMs: number) {
   return { offset: (phase - HOLD_MS) * PIXELS_PER_MS, nextUpdateMs: FRAME_MS };
 }
 
-/** 短句在透明视口内居中，长句只移动取样位置，输出尺寸始终不变。 */
+/** 短句靠右侧的图标或控制按钮对齐，长句只移动取样位置，输出尺寸始终不变。 */
 export function cropMacTrayLyric(
   bitmap: MacTrayLyricBitmap,
   offset: number,
@@ -24,7 +24,7 @@ export function cropMacTrayLyric(
 ) {
   const copyWidth = Math.min(bitmap.width, viewportWidth);
   const left = Math.max(0, Math.min(bitmap.width - copyWidth, Math.round(offset)));
-  const paddingLeft = Math.floor((viewportWidth - copyWidth) / 2);
+  const paddingLeft = viewportWidth - copyWidth;
   const stride = viewportWidth * 4;
   const pixels = Buffer.alloc(stride * bitmap.height);
   for (let row = 0; row < bitmap.height; row += 1) {

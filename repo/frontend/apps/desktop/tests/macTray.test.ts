@@ -91,7 +91,10 @@ vi.doMock("../electron/main/service/renderer/menuBarText", () => ({
   renderMenuBarText: async (text: string) => {
     const width = Array.from(text).length * 20;
     const pixels = Buffer.alloc(width * 4);
-    for (let column = 0; column < width; column += 1) pixels[column * 4] = column % 256;
+    for (let column = 0; column < width; column += 1) {
+      pixels[column * 4] = column % 256;
+      pixels[column * 4 + 3] = 255;
+    }
     return { width, height: 1, pixels };
   },
   disposeMenuBarTextRenderer() {},
@@ -161,6 +164,8 @@ test("menu bar controls have separate native targets, actions, state and cleanup
   nextButton.emit("click");
   like.emit("click");
   await Promise.resolve();
+  // The fallback title and short lyrics both reach the right edge without transparent padding.
+  expect((title.image as { pixels: Buffer }).pixels.at(-1)).toBe(255);
   expect(previous).toHaveBeenCalledTimes(1);
   expect(toggle).toHaveBeenCalledTimes(1);
   expect(next).toHaveBeenCalledTimes(2);
@@ -223,7 +228,7 @@ test("menu bar controls have separate native targets, actions, state and cleanup
   await Promise.resolve();
   expect(title.image).toMatchObject({ options: { width: 600, scaleFactor: 2 } });
   const shortFrame = title.image;
-  expect((shortFrame as { pixels: Buffer }).pixels[271 * 4]).toBe(1);
+  expect((shortFrame as { pixels: Buffer }).pixels.at(-1)).toBe(255);
   snapshot = { ...snapshot, positionMs: 0 };
   refresh();
   expect(title.image).toBe(shortFrame);
