@@ -10,8 +10,31 @@ const builderRequire = createRequire(createRequire(import.meta.url).resolve("ele
 const appBuilderRequire = createRequire(builderRequire.resolve("app-builder-lib"));
 const { makeUniversalApp } = appBuilderRequire("@electron/universal");
 const staging = await mkdtemp(join(tmpdir(), "scopify-universal-"));
+const architectureJobs = new Map<Arch, Promise<void>>();
 
 class ReleaseMacPackager extends MacPackager {
+  override async pack(...args: Parameters<MacPackager["pack"]>) {
+    const [, arch] = args;
+    if (arch === Arch.universal) {
+      // electron-builder can dispatch Universal before the other pack() calls finish.
+      const arm64 = architectureJobs.get(Arch.arm64);
+      const x64 = architectureJobs.get(Arch.x64);
+      if (!arm64 || !x64) throw new Error("Universal must follow arm64 and x64 in mac.target");
+      await Promise.all([arm64, x64]);
+      if (this.info.cancellationToken.cancelled) return;
+      return super.pack(...args);
+    }
+
+    // Isolate MacPackager's per-architecture state, but keep the same artifact
+    // task manager and publisher so all targets contribute to one latest-mac.yml.
+    const timer = `[mac] Assemble and sign ${Arch[arch]}`;
+    console.time(timer);
+    const job = new MacPackager(this.info).pack(...args);
+    architectureJobs.set(arch, job);
+    await job;
+    console.timeEnd(timer);
+  }
+
   private stagedApp(arch: Arch) {
     return join(staging, Arch[arch], `${this.appInfo.productFilename}.app`);
   }
@@ -65,7 +88,13 @@ class ReleaseMacPackager extends MacPackager {
 try {
   await build({
     targets: new Map([[Platform.MAC, new Map()]]),
-    config: "electron-builder.config.ts",
+    config: {
+      extends: "electron-builder.config.ts",
+      concurrency: { jobs: 2 },
+      // prepare:app has no npm dependencies. Both workers read the same
+      // prepared app and copy verified NAPI binaries from native/ in afterPack.
+      npmRebuild: false,
+    },
     publish: "never",
     platformPackagerFactory(info) {
       const packager = new ReleaseMacPackager(info);
@@ -74,5 +103,7 @@ try {
     },
   });
 } finally {
+  // A failing worker must not delete the other worker's in-progress snapshot.
+  await Promise.allSettled(architectureJobs.values());
   await rm(staging, { recursive: true, force: true });
 }

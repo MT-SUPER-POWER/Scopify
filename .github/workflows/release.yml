@@ -167,8 +167,12 @@ jobs:
             required=(latest.yml "$prefix".win32{,-x64,-arm64}.exe{,.blockmap} "$prefix".win32-{x64,arm64,universal}.zip)
           else
             required=(latest-mac.yml "$prefix".darwin.{x64,arm64,universal}.{dmg,zip}{,.blockmap})
+            for dir in mac mac-arm64 mac-universal; do
+              codesign --verify --deep --verbose=2 "$dir/Scopify.app"
+            done
+            lipo mac/Scopify.app/Contents/MacOS/Scopify -verify_arch x86_64
+            lipo mac-arm64/Scopify.app/Contents/MacOS/Scopify -verify_arch arm64
             app=mac-universal/Scopify.app/Contents
-            codesign --verify --deep --verbose=2 mac-universal/Scopify.app
             lipo "$app/MacOS/Scopify" -verify_arch x86_64
             lipo "$app/MacOS/Scopify" -verify_arch arm64
             for module in media-ctrl wallpaper-helper; do
@@ -181,6 +185,12 @@ jobs:
             if [[ ! -s "$file" ]]; then
               echo "::error::Missing or empty release artifact: $file"
               exit 1
+            fi
+            if [[ "$file" == *.darwin.*.dmg || "$file" == *.darwin.*.zip ]]; then
+              if ! grep -Fq -- "url: $file" latest-mac.yml; then
+                echo "::error::Missing update entry for $file"
+                exit 1
+              fi
             fi
           done
 
