@@ -2,6 +2,96 @@
 
 > 根据 commit 自动生成，请勿手动编辑；推送版本 tag 后由 CI 更新。v2.0.3 及更早版本见[历史更新记录](archive/CHANGELOG-legacy.md)。
 
+## v5.0.0 — 2026-12-18
+
+### 新增
+
+- 新增「文闪」歌词舞台 ([b806a4a3](https://github.com/MT-SUPER-POWER/Scopify/commit/b806a4a3bc7ca8f1598604b049c1f038d3d7ea5d))
+- 新增话语歌词模式并替换原群唱模式 ([3f3a8328](https://github.com/MT-SUPER-POWER/Scopify/commit/3f3a832821f3ee787382a44aeb1e2fe6c38b5b57))
+- 为听歌足迹报告补全多语言支持 ([c5af345c](https://github.com/MT-SUPER-POWER/Scopify/commit/c5af345cdb6b1787fd265b459f9322bf3d29e605))
+- 新增长镜流诗歌词舞台效果 ([496b6a8a](https://github.com/MT-SUPER-POWER/Scopify/commit/496b6a8a97af93fa0a253a5ffc621546912203ce))
+- 新增黑胶唱片歌词舞台效果 ([203ef366](https://github.com/MT-SUPER-POWER/Scopify/commit/203ef366bf33a90cefe7f05c99b2863e7548e887))
+- 新增房间歌词舞台效果 ([d013d972](https://github.com/MT-SUPER-POWER/Scopify/commit/d013d97280b0dd6173e1134f3e7de690cb16031f))
+
+### 修复
+
+- 修复 Zilux2 舞台字幕切换、暂停重绘过渡与唱片时长问题 ([6acd52e0](https://github.com/MT-SUPER-POWER/Scopify/commit/6acd52e0180606d0b651827c8f409e72c68e79fc))
+- 修复房间与唱片快捷开关组件属性类型 ([02c96491](https://github.com/MT-SUPER-POWER/Scopify/commit/02c96491fca3885c293a840d4f8191a321eed84a))
+
+## v5.0.0-beta.7 — 2026-12-17
+
+### 新增
+
+- 歌单与专辑标题单行显示，支持在命令面板切换头图布局 ([8a55e859](https://github.com/MT-SUPER-POWER/Scopify/commit/8a55e859ec6ab15ac8702eeb46c429861c546b9b))
+- 放大首页卡片、移除首页背景渐变并新增实验性设置页 ([6cd2c5c6](https://github.com/MT-SUPER-POWER/Scopify/commit/6cd2c5c63df1020da878738dd4f9861ec91a4064))
+- 歌单和专辑支持切换经典分栏与一体式头图，补齐专辑曲目列 ([a1e09699](https://github.com/MT-SUPER-POWER/Scopify/commit/a1e09699ca5baf30402cd0762ef4ba0d74eab115))
+
+### 修复
+
+- 缩减密码登录表单上下留白，对齐区号和手机号输入框 ([d8bc7ecf](https://github.com/MT-SUPER-POWER/Scopify/commit/d8bc7ecfad6dcf3c8a34573ac5475abd0083a1c9))
+- 放大登录窗口，修复切换登录方式时的布局挤压 ([ffdd80d0](https://github.com/MT-SUPER-POWER/Scopify/commit/ffdd80d020966f036b2b603404e8757c1231a645))
+
+## v5.0.0-beta.6 — 2026-12-17
+
+### 新增
+
+- 升级缓存分桶管理、安全切换目录与动态封面设置 ([cd8df287](https://github.com/MT-SUPER-POWER/Scopify/commit/cd8df2870d29788423ce1cc4d5254087e2c24ed5))
+- 支持全平台 Apple Music 与网易云双源动态封面播放 ([2c3fbc0e](https://github.com/MT-SUPER-POWER/Scopify/commit/2c3fbc0e09fc3ee5000c88d7f1a13b298c66c736))
+
+### 修复
+
+- 修复卡片墙和电台墙的亮色配色、重复播放栏及歌单标题裁切 ([c75c2e88](https://github.com/MT-SUPER-POWER/Scopify/commit/c75c2e8808fe9d7229e907b33ebae0b51b4e1dea))
+- 修复 Windows 启动时主窗口一直隐藏在后台的问题 ([f585d1ba](https://github.com/MT-SUPER-POWER/Scopify/commit/f585d1ba4db26735877e6e3ca0ff899fae08fc9f))
+
+## v5.0.0-beta.5 — 2026-12-16
+
+### 修复
+
+- 修复封面取色和内置音乐服务相关依赖的安全漏洞 ([4d99536b](https://github.com/MT-SUPER-POWER/Scopify/commit/4d99536b9d2f38950690c855021b3e920fde239a))
+
+## v5.0.0-beta.4 — 2026-12-16
+
+### 修复
+
+- 修复 Windows 客户端更新时找不到安装包的问题 ([b2e6b30e](https://github.com/MT-SUPER-POWER/Scopify/commit/b2e6b30e73d15c4cbbf7aa326f872391cf7f3f19))
+- 让开发服务器使用设置中保存的主机和端口 ([5ce36ca4](https://github.com/MT-SUPER-POWER/Scopify/commit/5ce36ca43a60575ed1f7d1d0e09a077c068a41c1))
+- 修复个人菜单的通知入口误跳到客户端更新 ([644e1797](https://github.com/MT-SUPER-POWER/Scopify/commit/644e1797e2f6d7e36df73e82794450cb27f39a4b))
+- 复制可在浏览器打开的歌手和 MV 链接 ([7b4a6319](https://github.com/MT-SUPER-POWER/Scopify/commit/7b4a63190a2e2913311b41aa57850975bf342acd))
+- 修复多级页面重新加载后白屏 ([342ad78a](https://github.com/MT-SUPER-POWER/Scopify/commit/342ad78a32c62d7751c0c180813919c83842fb5f))
+- 校验打包后端依赖解析不得逃逸出本地 node_modules ([3c768421](https://github.com/MT-SUPER-POWER/Scopify/commit/3c7684215298cc77e4e5cc04b6679ffd6b5efcdf))
+- 打包并加载内置音乐后端及其运行时依赖 ([4d3d79ca](https://github.com/MT-SUPER-POWER/Scopify/commit/4d3d79ca2b4599694fa443123d4083c606404a40))
+- 再次双击打开时将播放器恢复到前台 ([ae7c13dc](https://github.com/MT-SUPER-POWER/Scopify/commit/ae7c13dcb14ccb4d44af4258ece24cc71c2b9933))
+
+### 优化
+
+- 共享播放时钟并减少歌词行之间的重复计算 ([2a2fff7e](https://github.com/MT-SUPER-POWER/Scopify/commit/2a2fff7edf892ff4ffd0daf9f0e6024944f80db7))
+- 无壁纸频谱订阅时停止额外采样和传输 ([acd8df31](https://github.com/MT-SUPER-POWER/Scopify/commit/acd8df315ebe944628901da2c70b894555c86d4c))
+- 降低关闭均衡器和音效时的播放开销 ([48bea776](https://github.com/MT-SUPER-POWER/Scopify/commit/48bea77685ea9f0d4af76d55f97c407f273100e6))
+- 减少滚动浏览卡片时叠加的悬停动画 ([c149acd7](https://github.com/MT-SUPER-POWER/Scopify/commit/c149acd7e5cc8d897150170cddf5e2506b1d5143))
+- 播放时只更新当前节目的收听进度 ([d13a33fd](https://github.com/MT-SUPER-POWER/Scopify/commit/d13a33fdf0579f4baa5a2d2a0eb78bc085852137))
+- 降低首页和歌单等待加载时的动画开销 ([6f67c501](https://github.com/MT-SUPER-POWER/Scopify/commit/6f67c501d39ee14d65d179c03cd5fee40e533cfc))
+- 降低持续播放时进度条的绘制和布局开销 ([d4583d99](https://github.com/MT-SUPER-POWER/Scopify/commit/d4583d99adad00e39a4b42ec32d673f04a16c318))
+- 减少播放指示动画在高刷新率屏幕上的开销 ([05d7813d](https://github.com/MT-SUPER-POWER/Scopify/commit/05d7813d3cabe9407ec35078da241a8f285fc10d))
+- 降低歌单滚动和鼠标划过时的绘制开销 ([97858ed3](https://github.com/MT-SUPER-POWER/Scopify/commit/97858ed3981d8caba178b352034a42c6e76ad339))
+
+## v5.0.0-beta.1 — 2026-12-13
+
+### 新增
+
+- 新增「文闪」歌词舞台，支持动态分镜和双行字幕 ([fb84ba54](https://github.com/MT-SUPER-POWER/Scopify/commit/fb84ba540b268ef28f70bea1e44705fbf8602e20))
+- 用「话语」替换「群唱」，保留当前模式和随机池选择 ([ad5f809d](https://github.com/MT-SUPER-POWER/Scopify/commit/ad5f809d8d667d21d33236fbeb71161948ce8f6f))
+- 新增「长镜流诗」歌词舞台，镜头沿诗行连续移动 ([241d0b32](https://github.com/MT-SUPER-POWER/Scopify/commit/241d0b32595fba876145d5745f049d15617c76b9))
+- 新增「房间」歌词舞台，歌词随镜头在空间中展开 ([f34521f1](https://github.com/MT-SUPER-POWER/Scopify/commit/f34521f1b3e82b64fd1a8ed4798e2d380e20584f))
+- 听歌足迹和分享小票支持简中、繁中和英文 ([d6cf67d2](https://github.com/MT-SUPER-POWER/Scopify/commit/d6cf67d211a1e381995791ec47e8ef698de4085d))
+- 启动时在主窗口播放点阵动画，从中心溶解过渡到首页 ([a7154f40](https://github.com/MT-SUPER-POWER/Scopify/commit/a7154f408fb558350ac0b98d755fc49f5df75307))
+- 灵动岛超长歌词支持内部动态走马灯滚动 ([933f29e9](https://github.com/MT-SUPER-POWER/Scopify/commit/933f29e98a86737692810895ea59695acbdd0fac))
+
+### 修复
+
+- 切换账号时避免恢复过期的登录状态 ([762791ff](https://github.com/MT-SUPER-POWER/Scopify/commit/762791ff52971ce91a9f66cee38b931e21fdd915))
+- 从隐藏终端启动时主动显示主窗口，避免错过启动动画 ([3c75e087](https://github.com/MT-SUPER-POWER/Scopify/commit/3c75e0876a1c878d49debc99eab48d74d34d3be8))
+- 改进听歌小票关闭和桌面端关闭按钮冲突的问题 ([5cb94e2a](https://github.com/MT-SUPER-POWER/Scopify/commit/5cb94e2aac64197e7fd34c23c42656c7c8e1bb3e))
+
 ## v4.10.0 — 2026-11-25
 
 ### 新增
