@@ -58,14 +58,50 @@ class DefaultHtmlAudioEngineAdapter implements HtmlAudioEngineAdapter {
   private readonly mediaListeners = new Set<(event: HtmlAudioMediaEvent) => void>();
   private revision = 0;
   private sourceLoading = false;
-  private readonly subscriptions: Array<readonly [keyof HTMLMediaElementEventMap, EventListener]>;
+  private subscriptions: Array<readonly [keyof HTMLMediaElementEventMap, EventListener]>;
+  /** A source an idle deck already buffered; clearing must not throw those bytes away. */
+  private warmSource: string | null = null;
 
-  constructor(private readonly audio: HTMLAudioElement) {
-    this.subscriptions = MEDIA_EVENTS.map(([domEvent, mediaEvent]) => {
-      const listener: EventListener = () => this.handleMediaEvent(mediaEvent);
+  constructor(private audio: HTMLAudioElement) {
+    this.subscriptions = this.subscribeElement(audio);
+  }
+
+  private subscribeElement(audio: HTMLAudioElement) {
+    return MEDIA_EVENTS.map(([domEvent, mediaEvent]) => {
+      const listener: EventListener = () => {
+        if (audio === this.audio) this.handleMediaEvent(mediaEvent);
+      };
       audio.addEventListener(domEvent, listener);
       return [domEvent, listener] as const;
     });
+  }
+
+  private unsubscribeElement() {
+    for (const [event, listener] of this.subscriptions) {
+      this.audio.removeEventListener(event, listener);
+    }
+    this.subscriptions = [];
+  }
+
+  getActiveAudio(): HTMLAudioElement {
+    return this.audio;
+  }
+
+  /**
+   * Follows a deck swap: the logical player is now this element. Listeners move with it, so
+   * Authority, MediaSession and scrobbling keep seeing one continuous player. The revision and
+   * loading state stay: the next setRemoteSource decides what the new element is loading.
+   */
+  setActiveAudio(audio: HTMLAudioElement): void {
+    if (this.disposed || audio === this.audio) return;
+    this.unsubscribeElement();
+    this.audio = audio;
+    this.subscriptions = this.subscribeElement(audio);
+    this.sourceLoading = audio.readyState < 3 && this.hasSource();
+  }
+
+  holdWarmSource(sourceUrl: string | null): void {
+    this.warmSource = sourceUrl;
   }
 
   clearSource(revision = this.revision + 1): void {
@@ -73,6 +109,7 @@ class DefaultHtmlAudioEngineAdapter implements HtmlAudioEngineAdapter {
     this.revision = revision;
     this.lastLoadedRevision = null;
     this.sourceLoading = false;
+    if (this.warmSource && this.isCurrentSource(this.warmSource)) return;
     this.audio.removeAttribute("src");
     this.audio.load();
   }
@@ -80,9 +117,7 @@ class DefaultHtmlAudioEngineAdapter implements HtmlAudioEngineAdapter {
   async dispose(): Promise<void> {
     if (this.disposed) return;
     this.disposed = true;
-    for (const [event, listener] of this.subscriptions) {
-      this.audio.removeEventListener(event, listener);
-    }
+    this.unsubscribeElement();
     this.listeners.clear();
     this.mediaListeners.clear();
   }
@@ -186,6 +221,13 @@ class DefaultHtmlAudioEngineAdapter implements HtmlAudioEngineAdapter {
     if (this.revision === revision && this.isCurrentSource(sourceUrl)) return;
     this.revision = revision;
     this.lastLoadedRevision = null;
+    if (this.isCurrentSource(sourceUrl) && this.audio.readyState >= 1) {
+      // The deck already holds exactly this source (it was warmed): keep its buffered bytes.
+      const ready = this.audio.readyState >= 2;
+      this.sourceLoading = !ready;
+      if (ready) queueMicrotask(() => this.handleMediaEvent("can-play"));
+      return;
+    }
     this.sourceLoading = true;
     this.audio.src = sourceUrl;
     this.audio.load();

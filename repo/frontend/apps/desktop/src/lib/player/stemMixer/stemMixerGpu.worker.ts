@@ -1,8 +1,8 @@
+import { AUTOMIX_HTDEMUCS_MODEL_URL, AUTOMIX_MODEL_MAX_BYTES, AUTOMIX_MODEL_TIMEOUT_MS } from "@/constants/automix";
 import type { StemWorkerReply, StemWorkerRequest } from "@/types/audio/stemMixer";
 
 import { createFrameClock, sliceMsForFrame } from "./folia/gpuSlices";
 import { HtdemucsWgsl, type HtdemucsWgslManifest } from "./folia/htdemucsWgsl/runtime";
-import { STEM_MODEL_BYTES, STEM_MODEL_FILE } from "./model";
 
 const frames = createFrameClock(
   typeof self.requestAnimationFrame === "function"
@@ -18,14 +18,14 @@ const reply = (data: StemWorkerReply, transfer: Transferable[] = []) =>
   self.postMessage(data, { transfer });
 
 async function loadStemModel() {
-  const response = await fetch(new URL(STEM_MODEL_FILE, self.location.href), {
-    signal: AbortSignal.timeout(180_000),
+  const response = await fetch(AUTOMIX_HTDEMUCS_MODEL_URL, {
+    signal: AbortSignal.timeout(AUTOMIX_MODEL_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`Stem model HTTP ${response.status}`);
   const packed = await response.arrayBuffer();
-  if (packed.byteLength !== STEM_MODEL_BYTES) throw new Error("Unexpected stem model size");
+  if (packed.byteLength > AUTOMIX_MODEL_MAX_BYTES) throw new Error("Unexpected stem model size");
 
-  // Folia's packed export holds the tensor bytes and JSON in the same authenticated build asset.
+  // The packed export holds the tensor bytes and JSON; the models host already verified size and hash.
   const decoder = new TextDecoder();
   const trailer = packed.byteLength - 16;
   const magic = decoder.decode(new Uint8Array(packed, trailer, 8));

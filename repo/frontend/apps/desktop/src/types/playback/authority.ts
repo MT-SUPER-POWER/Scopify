@@ -66,6 +66,8 @@ export interface PlaybackAuthorityProviderProps {
   audioRef: RefObject<HTMLAudioElement | null>;
   /** Phase-one Web adapter; future Native implementations supply the same port seam. */
   audioEngine: HtmlAudioEngineAdapter | null;
+  /** Automix keeps the incoming deck loaded but silent until the blend is due. */
+  autoplayHold?: boolean;
   children: ReactNode;
   isMediaSourceLoadingRef: RefObject<boolean>;
   mediaSourceLoadRevisionRef: RefObject<number>;

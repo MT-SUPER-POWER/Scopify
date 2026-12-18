@@ -20,7 +20,12 @@ export interface HtmlAudioMediaEvent {
 /** Web compatibility port while Zustand still owns the playback session. */
 export interface HtmlAudioEngineAdapter extends AudioEngineAdapter {
   clearSource(revision?: number): void;
+  getActiveAudio(): HTMLAudioElement;
   getMediaSample(): PlaybackMediaSample;
+  /** Retargets the logical player at another element (Automix deck swap). */
+  setActiveAudio(audio: HTMLAudioElement): void;
+  /** Source an idle deck has buffered; clearSource keeps it instead of reloading. */
+  holdWarmSource(sourceUrl: string | null): void;
   getSourceHost(): string | null;
   hasSource(): boolean;
   isCurrentSource(sourceUrl: string): boolean;

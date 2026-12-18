@@ -27,7 +27,7 @@ interface StemMixerStore {
   commitGains: () => void;
   applyPreset: (preset: StemMixerPreset) => void;
   setPhase: (phase: StemMixerPhase) => void;
-  setBlock: (block: StemMixerBlock) => void;
+  setBlock: (block: StemMixerBlock | null) => void;
 }
 
 const preferences = createStore<Pick<StemMixerStore, "experimentEnabled" | "enabled" | "gains">>()(

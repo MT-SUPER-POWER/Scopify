@@ -4,8 +4,9 @@ import { createHtmlAudioEngineAdapter } from "@/lib/player/adapters/htmlAudioEng
 import type { HtmlAudioEngineAdapter } from "@/types/playback/adapters";
 
 /**
- * Creates the renderer's sole physical audio adapter after React mounts the
- * audio element. All ordinary source and media-event behaviour is routed
+ * Creates the renderer's sole logical audio adapter after React mounts the audio
+ * elements. It starts on whichever deck `audioRef` names and follows later swaps
+ * through `setActiveAudio` (Automix), so consumers never see a second adapter. All ordinary source and media-event behaviour is routed
  * through this adapter; feature-specific consumers may still receive the ref.
  */
 export function useHtmlAudioEngineAdapter(

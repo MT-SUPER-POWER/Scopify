@@ -40,6 +40,7 @@ const DEFAULT_AUTHORITY_CONNECTION_ID = "main-renderer-playback-authority";
 export function PlaybackAuthorityProvider({
   audioRef,
   audioEngine,
+  autoplayHold = false,
   children,
   isMediaSourceLoadingRef,
   mediaSourceLoadRevisionRef,
@@ -314,6 +315,8 @@ export function PlaybackAuthorityProvider({
     const applyPlaybackIntent = () => {
       if (disposed || (!audio.currentSrc && !audio.src)) return;
       const shouldPlay = usePlayerStore.getState().isPlaying;
+      // Automix loads the incoming deck early but starts it only when the blend is due.
+      if (autoplayHold && shouldPlay && audio.paused) return;
       if (shouldPlay === !audio.paused) return;
 
       const type = shouldPlay ? "play" : "pause";
@@ -339,7 +342,7 @@ export function PlaybackAuthorityProvider({
       disposed = true;
       unsubscribe();
     };
-  }, [audioEngine, audioRef, authority, currentSongUrl, isPlayingIntent, sessionKey]);
+  }, [audioEngine, audioRef, authority, autoplayHold, currentSongUrl, isPlayingIntent, sessionKey]);
 
   const correctedSourceLoadRevisionRef = useRef<number | null>(null);
   useEffect(() => {

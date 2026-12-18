@@ -309,6 +309,24 @@ export function createPlaybackQueue<T>(
       return playQueueIndex(snapshot, nextIndex);
     },
 
+    /**
+     * The track a natural end would play next, or null when there is none or it cannot be known
+     * ahead of time: repeat-one, the end of the queue with repeat off, or a shuffled wrap-around
+     * whose first track is drawn only when the wrap happens. Never mutates anything.
+     */
+    peekNextTrack(
+      snapshot: PlaybackQueueSnapshot<T>,
+      context: PlaybackQueueRuntimeContext<T>,
+    ): T | null {
+      if (snapshot.repeatMode === "one") return null;
+      const wraps =
+        snapshot.historyIndex >= snapshot.historyStack.length - 1 &&
+        snapshot.queueIndex + 1 >= snapshot.queue.length;
+      if (wraps && (snapshot.repeatMode !== "all" || snapshot.isShuffle)) return null;
+      const { effect } = this.playNext(snapshot, context, "ended");
+      return effect.type === "play" ? effect.track : null;
+    },
+
     playPrev(snapshot: PlaybackQueueSnapshot<T>): PlaybackQueueTransition<T> {
       if (snapshot.historyIndex > 0) {
         const previousIndex = snapshot.historyStack[snapshot.historyIndex - 1];

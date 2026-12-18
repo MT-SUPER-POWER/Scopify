@@ -1,6 +1,8 @@
 import { useEffect, type RefObject } from "react";
 
 import { hasStemMixerPlatform } from "@/lib/player/stemMixer/availability";
+import { isAiModelReady, useAiModelsStore } from "@/store/module/aiModels";
+import { useAutomixStore } from "@/store/module/automix";
 import { useStemMixerStore } from "@/store/module/stemMixer";
 import type { StemMixerAudioGraph } from "@/types/audio/stemMixer";
 
@@ -9,8 +11,19 @@ export function useStemMixer(
   contextRef: RefObject<AudioContext | null>,
   graphRef: RefObject<StemMixerAudioGraph | null>,
 ) {
-  const enabled = useStemMixerStore((state) => state.enabled);
+  const switchedOn = useStemMixerStore((state) => state.experimentEnabled && state.enabled);
   const block = useStemMixerStore((state) => state.block);
+  const automixRunning = useAutomixStore((state) => state.experimentEnabled && state.enabled);
+  const modelReady = useAiModelsStore((state) => isAiModelReady(state.snapshot, "htdemucs"));
+  // Runs only with its experiment on, its model on disk, and Automix not using the decks.
+  const enabled = switchedOn && !automixRunning && modelReady;
+
+  useEffect(() => {
+    const { block: current, setBlock } = useStemMixerStore.getState();
+    const gate = !switchedOn ? null : automixRunning ? "automix" : modelReady ? null : "modelMissing";
+    if (gate) setBlock(gate);
+    else if (current === "automix" || current === "modelMissing") setBlock(null);
+  }, [automixRunning, modelReady, switchedOn]);
 
   useEffect(() => {
     const { setPhase } = useStemMixerStore.getState();
@@ -18,7 +31,7 @@ export function useStemMixer(
       setPhase("off");
       return;
     }
-    if (block || !hasStemMixerPlatform()) return;
+    if ((block && block !== "automix" && block !== "modelMissing") || !hasStemMixerPlatform()) return;
     setPhase("waiting");
     const lifetime = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;

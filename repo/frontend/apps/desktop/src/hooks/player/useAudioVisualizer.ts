@@ -1,8 +1,10 @@
-import { type MutableRefObject, useEffect, useRef } from "react";
+import { type MutableRefObject, useEffect, useMemo, useRef } from "react";
 
 import { useStemMixer } from "@/hooks/player/useStemMixer";
 import { connectAudioEqualizerGraph } from "@/lib/player/audioEqualizerGraph";
 import { DEFAULT_AUDIO_EFFECT_SETTINGS } from "@/constants/audioEqualizer";
+import { connectAutomixDeck, type AutomixDeckChain } from "@/lib/player/automix/crossfadeGraph";
+import type { AutomixDeckId } from "@/lib/player/automix/automixSession";
 import { connectAudioPostEffectsGraph } from "@/lib/player/audioPostEffectsGraph";
 import {
   createAnalyserAudioFeatureSource,
@@ -33,25 +35,55 @@ function resolveReplayGainRatio(gain: MusicReplayGain | null, mode: ReplayGainMo
   return peak && peak > 0 ? Math.min(ratio, 1 / peak) : ratio;
 }
 
+export interface AudioDeckRefs {
+  A: MutableRefObject<HTMLAudioElement | null>;
+  B: MutableRefObject<HTMLAudioElement | null>;
+  /** Names the deck the logical player currently follows. */
+  active: MutableRefObject<HTMLAudioElement | null>;
+}
+
+export interface AudioVisualizerRuntime {
+  chainsRef: MutableRefObject<Partial<Record<AutomixDeckId, AutomixDeckChain>>>;
+  contextRef: MutableRefObject<AudioContext | null>;
+  /** The shared mix point both decks feed, ahead of EQ, post effects and the analyser. */
+  mixNodeRef: MutableRefObject<GainNode | null>;
+}
+
+const DECK_IDS: readonly AutomixDeckId[] = ["A", "B"];
+
 /**
- * Folia media analyser bridge. It retains Scopify's audio element and
- * broadcasts the upstream frequency bands for the playback stage.
+ * Folia media analyser bridge. Both decks share one graph: deck chain -> mixNode -> EQ ->
+ * post effects -> analyser -> destination. With a single deck playing this is the old graph plus
+ * transparent unity-gain nodes. Each element gets exactly one MediaElementAudioSourceNode (made by
+ * connectAutomixDeck, cached in chainsRef).
  */
-export function useAudioVisualizer(audioRef: MutableRefObject<HTMLAudioElement | null>) {
+export function useAudioVisualizer(decks: AudioDeckRefs): AudioVisualizerRuntime {
   const equalizerGraphRef = useRef<AudioEqualizerGraph | null>(null);
   const postEffectsRef = useRef<AudioPostEffectsGraph | null>(null);
-  const replayGainNodeRef = useRef<GainNode | null>(null);
-  const mediaSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const contextRef = useRef<AudioContext | null>(null);
-  const stemMixerGraphRef = useRef<StemMixerAudioGraph | null>(null);
-  useStemMixer(audioRef, contextRef, stemMixerGraphRef);
+  const mixNodeRef = useRef<GainNode | null>(null);
+  const chainsRef = useRef<Partial<Record<AutomixDeckId, AutomixDeckChain>>>({});
+  const activeDeckOf = (): AutomixDeckId => (decks.active.current === decks.B.current ? "B" : "A");
+  // The stem mixer follows whichever deck is the logical player when it connects.
+  const stemMixerGraphRef = useMemo<MutableRefObject<StemMixerAudioGraph | null>>(
+    () => ({
+      get current() {
+        const chain = chainsRef.current[activeDeckOf()];
+        return chain ? { source: chain.source, replayGain: chain.replayGain } : null;
+      },
+      set current(_value) {},
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  useStemMixer(decks.active, contextRef, stemMixerGraphRef);
   const equalizerSettings = useAudioEqualizerStore((state) => state.settings);
   const replayGainMode = usePlayerStore((state) => state.replayGainMode);
   const currentReplayGain = usePlayerStore((state) => state.currentReplayGain);
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || typeof window === "undefined") return;
+    const elements = DECK_IDS.map((id) => [id, decks[id].current] as const);
+    if (elements.some(([, element]) => !element) || typeof window === "undefined") return;
 
     let animationFrame = 0;
     let disposeGraph: (() => void) | undefined;
@@ -69,13 +101,8 @@ export function useAudioVisualizer(audioRef: MutableRefObject<HTMLAudioElement |
         if (!AudioContextClass) throw new Error("Web Audio API is unavailable");
         const context = contextRef.current ?? new AudioContextClass();
         contextRef.current = context;
-        const source = mediaSourceRef.current ?? context.createMediaElementSource(audio);
-        mediaSourceRef.current = source;
-        const replayGainNode = context.createGain();
-        replayGainNode.gain.value = resolveReplayGainRatio(
-          usePlayerStore.getState().currentReplayGain,
-          usePlayerStore.getState().replayGainMode,
-        );
+        // Kept across a teardown: the deck chains stay wired to it, only what follows is rebuilt.
+        const mixNode = mixNodeRef.current ?? context.createGain();
         const analyser = context.createAnalyser();
         analyser.fftSize = 2048;
         analyser.smoothingTimeConstant = 0.6;
@@ -85,26 +112,34 @@ export function useAudioVisualizer(audioRef: MutableRefObject<HTMLAudioElement |
           analyser,
           settings.enabled ? settings.effects : DEFAULT_AUDIO_EFFECT_SETTINGS,
         );
-        const eq = connectAudioEqualizerGraph(context, replayGainNode, post.input, settings);
-        source.connect(replayGainNode);
+        const eq = connectAudioEqualizerGraph(context, mixNode, post.input, settings);
         analyser.connect(context.destination);
-        replayGainNodeRef.current = replayGainNode;
+        const ratio = resolveReplayGainRatio(
+          usePlayerStore.getState().currentReplayGain,
+          usePlayerStore.getState().replayGainMode,
+        );
+        const active = activeDeckOf();
+        for (const [id, element] of elements) {
+          // createMediaElementSource may only run once per element: the chain is the cache.
+          const chain =
+            chainsRef.current[id] ?? connectAutomixDeck(context, element!, mixNode);
+          chain.replayGain.gain.value = id === active ? ratio : 1;
+          chainsRef.current[id] = chain;
+        }
+        mixNodeRef.current = mixNode;
         equalizerGraphRef.current = eq;
         postEffectsRef.current = post;
-        stemMixerGraphRef.current = { source, replayGain: replayGainNode };
         disposeGraph = () => {
-          source.disconnect();
+          mixNode.disconnect();
           eq.dispose();
           post.dispose();
           analyser.disconnect();
-          stemMixerGraphRef.current = null;
           equalizerGraphRef.current = null;
           postEffectsRef.current = null;
-          replayGainNodeRef.current = null;
         };
         audioFeatureSource = createAnalyserAudioFeatureSource({
           analyser,
-          isPaused: () => audio.paused,
+          isPaused: () => elements.every(([, element]) => element!.paused),
         });
         unregisterAudioFeatureSource = registerAudioFeatureSource(audioFeatureSource);
       } catch (error) {
@@ -156,16 +191,16 @@ export function useAudioVisualizer(audioRef: MutableRefObject<HTMLAudioElement |
       else stopLocalSampling();
     });
 
-    audio.addEventListener("play", onPlay);
-    if (!audio.paused) onPlay();
+    for (const [, element] of elements) element!.addEventListener("play", onPlay);
+    if (elements.some(([, element]) => !element!.paused)) onPlay();
     return () => {
-      audio.removeEventListener("play", onPlay);
+      for (const [, element] of elements) element!.removeEventListener("play", onPlay);
       unsubscribeDemand();
       stopLocalSampling();
       unregisterAudioFeatureSource?.();
       disposeGraph?.();
     };
-  }, [audioRef]);
+  }, [decks]);
 
   useEffect(() => {
     equalizerGraphRef.current?.apply(equalizerSettings);
@@ -176,10 +211,13 @@ export function useAudioVisualizer(audioRef: MutableRefObject<HTMLAudioElement |
 
   useEffect(() => {
     const context = contextRef.current;
-    const gainNode = replayGainNodeRef.current;
+    const gainNode = chainsRef.current[activeDeckOf()]?.replayGain;
     if (!context || !gainNode) return;
     const ratio = resolveReplayGainRatio(currentReplayGain, replayGainMode);
     gainNode.gain.cancelScheduledValues(context.currentTime);
     gainNode.gain.setTargetAtTime(ratio, context.currentTime, 0.02);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentReplayGain, replayGainMode]);
+
+  return { chainsRef, contextRef, mixNodeRef };
 }

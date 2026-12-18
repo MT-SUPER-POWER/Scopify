@@ -668,3 +668,33 @@ export const usePlayerStore = create<PlayerStore>()(
     },
   ),
 );
+
+/** The track a natural end would play next; null for repeat-one, the end of the queue or an unpredictable shuffle wrap. */
+export function peekNextPlayerTrack(state: PlayerStore = usePlayerStore.getState()): PlayerTrack | null {
+  return playbackQueue.peekNextTrack(createPlayerQueueSnapshot(state), {
+    currentTrack: state.currentTrack,
+  });
+}
+
+/**
+ * Resolves the next track's playable URL the same way playTrack will, so a deck can buffer it
+ * ahead of time and the later load finds the identical string. Null when there is no next track
+ * or its source cannot be resolved.
+ */
+export async function resolveNextTrackSource(
+  signal?: AbortSignal,
+): Promise<{ track: PlayerTrack; url: string } | null> {
+  const state = usePlayerStore.getState();
+  const track = peekNextPlayerTrack(state);
+  if (!track) return null;
+  try {
+    const resolution = await getMusicProvider(track.ref.provider).resolvePlayableSource(track.ref, {
+      ...toPlaybackRequest(state.musicQuality, state.immerseType),
+      ...(signal ? { signal } : {}),
+    });
+    if (signal?.aborted || resolution.status !== "resolved") return null;
+    return { track, url: resolution.source.url };
+  } catch {
+    return null;
+  }
+}
