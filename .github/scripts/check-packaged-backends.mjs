@@ -1,12 +1,18 @@
-import { realpathSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
+import { tmpdir } from "node:os";
 import { resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Load each packaged backend without starting a server or using workspace
 // dependencies that would be unavailable after installation.
-process.env.NODE_ENV = "test";
 const backend = realpathSync(resolve(process.argv[2], "backend"));
+// Match startEmbeddedBackend's first-run setup without touching a user's token.
+const temp = mkdtempSync(resolve(tmpdir(), "scopify-backends-"));
+process.on("exit", () => rmSync(temp, { recursive: true, force: true }));
+Object.assign(process.env, { NODE_ENV: "test", TMPDIR: temp, TEMP: temp, TMP: temp });
+writeFileSync(resolve(temp, "anonymous_token"), "");
+
 for (const [name, entry, method] of [
   ["ncm-api", "server.js", "serveNcmApi"],
   ["qq-music-api", "dist/src/app.js", "default"],
