@@ -151,6 +151,30 @@ jobs:
           fi
           pnpm --filter @scopify/desktop run ${{ matrix.package-script }}
 
+      - name: Verify Windows application and native module architectures
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: repo/frontend/apps/desktop/build/release
+        run: |
+          function Test-AppArchitecture($dir, $arch, $machine) {
+            $files = @("$dir/Scopify.exe")
+            foreach ($module in 'audio-engine', 'media-ctrl', 'taskbar-lyric', 'wallpaper-helper') {
+              $files += "$dir/resources/native/$module/scopify-$module.win32-$arch-msvc.node"
+            }
+            foreach ($file in $files) {
+              $reader = [System.Reflection.PortableExecutable.PEReader]::new([IO.File]::OpenRead((Resolve-Path $file).Path))
+              try {
+                $actual = $reader.PEHeaders.CoffHeader.Machine.ToString()
+                if ($actual -ne $machine) { throw "$file expected $machine, got $actual" }
+                Write-Host "$file verified as $actual"
+              } finally {
+                $reader.Dispose()
+              }
+            }
+          }
+          Test-AppArchitecture win-unpacked x64 Amd64
+          Test-AppArchitecture win-arm64-unpacked arm64 Arm64
+
       - name: Create Windows ZIPs from packaged apps
         if: runner.os == 'Windows'
         shell: bash
@@ -164,8 +188,10 @@ jobs:
           set -euo pipefail
           prefix="Scopify.Setup.$RELEASE_TAG"
           if [[ "$RUNNER_OS" == Windows ]]; then
+            manifest=latest.yml
             required=(latest.yml "$prefix".win32{,-x64,-arm64}.exe{,.blockmap} "$prefix".win32-{x64,arm64,universal}.zip)
           else
+            manifest=latest-mac.yml
             required=(latest-mac.yml "$prefix".darwin.{x64,arm64,universal}.{dmg,zip}{,.blockmap})
             for dir in mac mac-arm64 mac-universal; do
               codesign --verify --deep --verbose=2 "$dir/Scopify.app"
@@ -186,8 +212,8 @@ jobs:
               echo "::error::Missing or empty release artifact: $file"
               exit 1
             fi
-            if [[ "$file" == *.darwin.*.dmg || "$file" == *.darwin.*.zip ]]; then
-              if ! grep -Fq -- "url: $file" latest-mac.yml; then
+            if [[ "$file" == *.exe || "$file" == *.darwin.*.dmg || "$file" == *.darwin.*.zip ]]; then
+              if ! grep -Fq -- "url: $file" "$manifest"; then
                 echo "::error::Missing update entry for $file"
                 exit 1
               fi
