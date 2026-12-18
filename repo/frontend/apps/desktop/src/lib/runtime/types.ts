@@ -1,4 +1,8 @@
 import type {
+  AiModelDeleteResult,
+  AiModelDownloadResult,
+  AiModelId,
+  AiModelsSnapshot,
   AudioFeatureConnectionArgs,
   AudioFeatureFrameV1,
   DesktopBackendStatus,
@@ -105,6 +109,17 @@ export interface RuntimeCache {
   ): Promise<void>;
   stats(): Promise<PageCacheStats>;
   statsAll(): Promise<DesktopCacheStats>;
+}
+
+export interface RuntimeAiModels {
+  getSnapshot(): Promise<AiModelsSnapshot>;
+  download(id: AiModelId): Promise<AiModelDownloadResult>;
+  cancel(id: AiModelId): Promise<void>;
+  remove(id: AiModelId): Promise<AiModelDeleteResult>;
+  removeAll(): Promise<AiModelDeleteResult>;
+  rescan(): Promise<AiModelsSnapshot>;
+  openDirectory(): Promise<boolean>;
+  onChanged(callback: (snapshot: AiModelsSnapshot) => void): () => void;
 }
 
 export interface RuntimeUserData {
@@ -287,6 +302,7 @@ export interface WebRuntime {
   readonly notifications: import("@shared/contract").NotificationClient;
   readonly app: RuntimeAppLifecycle;
   readonly audioFeature: RuntimeAudioFeature;
+  readonly aiModels: RuntimeAiModels;
   readonly auth: RuntimeAuthentication;
   readonly backend: RuntimeBackend;
   /** QQ Music API hosted by Desktop. */

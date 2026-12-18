@@ -45,6 +45,12 @@ import type {
   SwitchCacheRootResult,
 } from "./cache";
 import type { MotionCoverResolveResult, MotionCoverTrackQuery } from "./motionCover";
+import type {
+  AiModelDeleteResult,
+  AiModelDownloadResult,
+  AiModelId,
+  AiModelsSnapshot,
+} from "./aiModels";
 import type { UserLyricOverrideRecord, UserLyricSourceSelection } from "./userData";
 
 export const DESKTOP_BRIDGE_PROTOCOL_VERSION = 29;
@@ -146,6 +152,14 @@ export interface DesktopBridge<TLyrics = unknown> {
   ): Promise<NotificationSnapshot>;
   testDesktopNotification(): Promise<boolean>;
   onNotificationsChanged(callback: (snapshot: NotificationSnapshot) => void): Unsubscribe;
+  getAiModelsSnapshot(): Promise<AiModelsSnapshot>;
+  downloadAiModel(id: AiModelId): Promise<AiModelDownloadResult>;
+  cancelAiModelDownload(id: AiModelId): Promise<void>;
+  deleteAiModel(id: AiModelId): Promise<AiModelDeleteResult>;
+  deleteAllAiModels(): Promise<AiModelDeleteResult>;
+  rescanAiModels(): Promise<AiModelsSnapshot>;
+  openAiModelsDirectory(): Promise<boolean>;
+  onAiModelsChanged(callback: (snapshot: AiModelsSnapshot) => void): Unsubscribe;
   getBackendStatus(): Promise<DesktopBackendStatus>;
   getQqBackendStatus(): Promise<DesktopBackendStatus>;
   checkForUpdates(): Promise<AppUpdateState>;

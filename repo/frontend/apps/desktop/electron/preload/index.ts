@@ -79,6 +79,14 @@ const electronAPI: DesktopBridge = {
     ipcRenderer.on("notifications:changed", listener);
     return () => ipcRenderer.removeListener("notifications:changed", listener);
   },
+  getAiModelsSnapshot: () => ipcRenderer.invoke("ai-models:get-snapshot"),
+  downloadAiModel: (id) => ipcRenderer.invoke("ai-models:download", id),
+  cancelAiModelDownload: (id) => ipcRenderer.invoke("ai-models:cancel", id),
+  deleteAiModel: (id) => ipcRenderer.invoke("ai-models:delete", id),
+  deleteAllAiModels: () => ipcRenderer.invoke("ai-models:delete-all"),
+  rescanAiModels: () => ipcRenderer.invoke("ai-models:rescan"),
+  openAiModelsDirectory: () => ipcRenderer.invoke("ai-models:open-directory"),
+  onAiModelsChanged: (callback) => subscribeChannel("ai-models:changed", callback),
   getBackendStatus: () => ipcRenderer.invoke("backend:get-status"),
   getQqBackendStatus: () => ipcRenderer.invoke("qq-backend:get-status"),
   connectAudioFeatureTransport: (...args: AudioFeatureConnectionArgs) => {

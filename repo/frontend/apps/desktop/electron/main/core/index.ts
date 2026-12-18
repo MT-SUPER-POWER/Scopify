@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { app, dialog, Menu, protocol, type BrowserWindow } from "electron";
+import { app, dialog, Menu, protocol, shell, type BrowserWindow } from "electron";
 import { __iconDock, CACHE_SCHEME, desktopConfig, validateDesktopResources } from "@main/constants";
 import {
   backendLog,
@@ -12,6 +12,12 @@ import {
 } from "@main/utils/logger";
 import { createDesktopBackendController } from "@main/service/backend";
 import { createQqMusicBackendController } from "@main/service/backend/qqMusic";
+import { createAiModelsService, type AiModelsService } from "@main/service/aiModels";
+import {
+  createAiModelsProtocolHandler,
+  registerAiModelsProtocolScheme,
+} from "@main/service/aiModels/protocol";
+import { AI_MODELS_SCHEME } from "@main/service/aiModels/manifest";
 import { createCacheHost, type CacheHost } from "@main/service/cache/host";
 import {
   createCacheProtocolHandler,
@@ -50,6 +56,7 @@ let notifications: ReturnType<typeof createDesktopNotifications> | null = null;
 let services: ReturnType<typeof createWindowServiceHost> | null = null;
 let userDataStore: UserDataStore | null = null;
 let cacheHost: CacheHost | null = null;
+let aiModels: AiModelsService | null = null;
 let motionCoverService: MotionCoverService | null = null;
 let lyricMigration: Promise<unknown> | null = null;
 
@@ -80,6 +87,11 @@ async function disposeDataServices() {
     await motionCoverService?.dispose();
   } catch (error) {
     coreLog.warn("[motion-cover] shutdown failed", error);
+  }
+  try {
+    await aiModels?.dispose();
+  } catch (error) {
+    coreLog.warn("[ai-models] shutdown failed", error);
   }
   try {
     await cacheHost?.dispose();
@@ -189,6 +201,14 @@ async function prepareApplication() {
     config: loadDesktopHostConfig().cache,
     log: (message, error) => coreLog.warn(message, error),
   });
+  const aiModelsDir = join(userDataDir, "models");
+  aiModels = createAiModelsService({
+    getDirectory: () => aiModelsDir,
+    openPath: (path) => shell.openPath(path),
+    log: (message, error) => coreLog.warn(message, error),
+  });
+  protocol.handle(AI_MODELS_SCHEME, createAiModelsProtocolHandler(() => aiModelsDir));
+  void aiModels.scan().catch((error) => coreLog.warn("[ai-models] initial scan failed", error));
   motionCoverService = createMotionCoverService({
     cacheHost,
     getBackendOrigin: () => backend.getStatus().origin,
@@ -196,6 +216,7 @@ async function prepareApplication() {
     log: (message, error) => coreLog.warn(message, error),
   });
   services = createWindowServiceHost({
+    aiModels,
     backendController: backend,
     cacheHost,
     discordPresence: discord,
@@ -314,6 +335,7 @@ export function initializeApplication() {
   }
 
   registerCacheProtocolScheme();
+  registerAiModelsProtocolScheme();
   registerExternalLinkHandling(renderer.baseUrl);
   registerLifecycle();
   registerFatalErrorHandlers();

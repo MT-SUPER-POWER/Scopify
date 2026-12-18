@@ -11,6 +11,16 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
 
   return {
     capabilities: new Set(bridge.capabilities),
+    aiModels: {
+      getSnapshot: () => bridge.getAiModelsSnapshot(),
+      download: (id) => bridge.downloadAiModel(id),
+      cancel: (id) => bridge.cancelAiModelDownload(id),
+      remove: (id) => bridge.deleteAiModel(id),
+      removeAll: () => bridge.deleteAllAiModels(),
+      rescan: () => bridge.rescanAiModels(),
+      openDirectory: () => bridge.openAiModelsDirectory(),
+      onChanged: (callback) => bridge.onAiModelsChanged(callback),
+    },
     notifications: {
       configure: (session) => bridge.configureNotifications(session),
       getSnapshot: () => bridge.getNotifications(),

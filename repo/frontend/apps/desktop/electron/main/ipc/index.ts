@@ -3,6 +3,7 @@ import { app, type BrowserWindow } from "electron";
 import type { McpRuntime } from "@main/service/mcp";
 import { loadDesktopHostConfig, saveDesktopHostConfig } from "@main/store";
 import type { WindowServiceHostOptions } from "@/types/electronServiceHost";
+import { registerAiModelsIpc } from "./aiModels";
 import { registerApplicationIpc } from "./application";
 import { registerAuthenticationIpc } from "./authentication";
 import { registerBackendIpc } from "./backend";
@@ -32,6 +33,7 @@ export function registerIpcHandlers(
   mcpRuntime: McpRuntime,
 ) {
   const {
+    aiModels,
     backendController,
     cacheHost,
     discordPresence,
@@ -42,6 +44,7 @@ export function registerIpcHandlers(
   const defaultCacheDir = join(app.getPath("userData"), "cache");
 
   registerBridgeIpc();
+  registerAiModelsIpc(mainWindow, aiModels);
   registerBackendIpc(mainWindow, backendController, qqBackendController);
   registerLoggingIpc(mainWindow);
   registerApplicationIpc(mainWindow);
