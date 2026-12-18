@@ -52,7 +52,7 @@ pnpm run changelog:preview
 
 ## 触发发布与失败恢复
 
-只验证打包时，在 **Publish Desktop** 中选择 `beta` 分支，填写未使用的 Beta 版本号并勾选 **Build and upload Actions artifacts only**。工作流仅在生成更新日志的临时环境创建本地 Tag，安装包保存在 Actions 的 Artifacts 中，不会推送 Tag、创建 Release 或回写分支。
+只验证打包时，在 **Publish Desktop** 中选择 `beta` 分支，勾选 **Build and upload Actions artifacts only**，填写未使用的 `vX.Y.Z-beta.N` 或 `vX.Y.Z`。工作流仅在生成更新日志的临时环境创建本地 Tag，安装包保存在 Actions 的 Artifacts 中，不会推送 Tag、创建 Release 或回写分支。正式发布仍须使用 `master`。
 
 1. **手动触发**：在 GitHub Actions 打开 **Publish Desktop** → **Run workflow**，按通道选择分支并填入完整 Tag；workflow 会校验分支、格式与已有 Release 后打 Tag 并运行构建。
 2. **推送 Tag**：
