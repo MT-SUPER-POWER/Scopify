@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
+import { lstat, mkdir, readdir, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type {
   AiModelDeleteResult,
@@ -138,7 +138,7 @@ export function createAiModelsService(options: AiModelsServiceOptions): AiModels
     const path = filePathOf(id);
     let size: number;
     try {
-      const info = await stat(path);
+      const info = await lstat(path);
       if (!info.isFile()) throw new Error("not a file");
       size = info.size;
     } catch (error) {
