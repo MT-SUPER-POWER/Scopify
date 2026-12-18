@@ -2,6 +2,16 @@
 
 > 根据 commit 自动生成，请勿手动编辑；推送版本 tag 后由 CI 更新。v2.0.3 及更早版本见[历史更新记录](archive/CHANGELOG-legacy.md)。
 
+## v5.0.1 — 2026-12-18
+
+### 新增
+
+- Windows 和 macOS 提供双架构通用包与 ZIP 下载 ([7800b92a](https://github.com/MT-SUPER-POWER/Scopify/commit/7800b92aa659dc15e7f9419cdff230e3e66a8db0))
+
+### 修复
+
+- 修复 macOS 菜单栏歌词换句时左右晃动的问题 ([3f20a7ed](https://github.com/MT-SUPER-POWER/Scopify/commit/3f20a7ed006a1e0c23b55b7d9bfc5ae46aa5f056))
+
 ## v5.0.0 — 2026-12-18
 
 ### 新增
