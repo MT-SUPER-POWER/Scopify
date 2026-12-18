@@ -13,6 +13,7 @@ import { usePersonalFmDislike } from "@/hooks/personalFm/usePersonalFmDislike";
 import { isPersonalFmPlaybackSource } from "@/constants/personalFm";
 import { useLyricStageStore } from "@/store/module/lyrics";
 import { useCurrentNeteaseSong } from "@/hooks/player/useCurrentNeteaseSong";
+import { useAutomixStore } from "@/store/module/automix";
 import { usePlayerStore } from "@/store/module/player";
 import type { LyricVisualizerMode } from "@/types/lyrics/model";
 
@@ -21,6 +22,8 @@ export function useFoliaPanelControls() {
   const commands = usePlaybackCommands();
   const animationIntensity = useLyricStageStore((state) => state.animationIntensity);
   const currentSong = useCurrentNeteaseSong();
+  const automixExperiment = useAutomixStore((state) => state.experimentEnabled);
+  const automixEnabled = useAutomixStore((state) => state.enabled);
   const isShuffle = usePlayerStore((state) => state.isShuffle);
   const repeatMode = usePlayerStore((state) => state.repeatMode);
   const isPersonalFm = usePlayerStore((state) => isPersonalFmPlaybackSource(state.playlistId));
@@ -61,6 +64,12 @@ export function useFoliaPanelControls() {
 
   return {
     animationIntensity,
+    automixEnabled,
+    automixExperiment,
+    toggleAutomix: () => {
+      const automix = useAutomixStore.getState();
+      automix.setEnabled(!automix.enabled);
+    },
     cycleAnimationIntensity: () => {
       const lyricStage = useLyricStageStore.getState();
       const intensityLevels = ["calm", "normal", "chaotic"] as const;

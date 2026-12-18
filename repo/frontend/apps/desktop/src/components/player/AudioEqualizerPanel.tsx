@@ -9,6 +9,7 @@ import { AUDIO_EQUALIZER_PRESETS } from "@/constants/audioEqualizer";
 import { useAudioEqualizerDraft } from "@/hooks/player/useAudioEqualizerDraft";
 import { cn } from "@/lib/utils";
 import { useAudioEqualizerStore } from "@/store/module/audioEqualizer";
+import { useStemMixerStore } from "@/store/module/stemMixer";
 import type { AudioEqualizerPresetId } from "@/types/audio/equalizer";
 
 const PRESETS = Object.keys(AUDIO_EQUALIZER_PRESETS) as AudioEqualizerPresetId[];
@@ -22,6 +23,7 @@ export function AudioEqualizerPanel() {
   const deletePreset = useAudioEqualizerStore((state) => state.deleteCustomPreset);
   const duplicatePreset = useAudioEqualizerStore((state) => state.duplicateCustomPreset);
   const renamePreset = useAudioEqualizerStore((state) => state.renameCustomPreset);
+  const stemMixerExperiment = useStemMixerStore((state) => state.experimentEnabled);
 
   const activePreset = draft.customPresets.find((preset) => preset.id === draft.preset);
   const presets = [
@@ -118,7 +120,7 @@ export function AudioEqualizerPanel() {
           onCommit={commit}
         />
       </div>
-      <StemMixerSection />
+      {stemMixerExperiment ? <StemMixerSection /> : null}
     </div>
   );
 }

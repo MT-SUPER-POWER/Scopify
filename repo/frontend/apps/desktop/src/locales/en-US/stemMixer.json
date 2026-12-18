@@ -18,5 +18,7 @@
   "status.tooLong": "Tracks longer than 20 minutes are skipped",
   "block.noGpu": "Stem mixing requires WebGPU and AudioWorklet.",
   "block.tooSlow": "GPU separation is too slow on this device. Stem mixing is disabled for this session.",
-  "toggle": "Stem Mixer"
+  "toggle": "Stem Mixer",
+  "block.automix": "Automix is running, so the Stem Mixer is paused.",
+  "block.modelMissing": "The stem model is missing. Download it in Settings → Experimental."
 }

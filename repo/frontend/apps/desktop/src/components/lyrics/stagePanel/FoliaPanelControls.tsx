@@ -1,4 +1,5 @@
 import {
+  AudioWaveform,
   Loader2,
   Repeat,
   Repeat1,
@@ -26,8 +27,8 @@ import { useTranslation } from "react-i18next";
 import type { FoliaPanelControlsProps } from "@/types/lyrics/components";
 
 // The controls tab (Folia panelTab/ControlsTab.tsx): three groups — sound (volume and three
-// tiles), appearance (lyric style and background) and theme. Folia's middle tile is automix, which
-// Scopify's player does not have; it holds shuffle here (or the personal FM's dislike).
+// tiles), appearance (lyric style and background) and theme. The middle tile holds shuffle
+// (or the personal FM's dislike); with the Automix experiment on an Automix toggle joins it.
 
 export function FoliaPanelControls({
   assets,
@@ -76,7 +77,11 @@ export function FoliaPanelControls({
         </span>
       </div>
 
-      <div className="mt-2 grid grid-cols-3 gap-2">
+      <div
+        className={
+          model.automixExperiment ? "mt-2 grid grid-cols-4 gap-2" : "mt-2 grid grid-cols-3 gap-2"
+        }
+      >
         <FoliaQuickTile
           kind="toggle"
           icon={<LoopIcon size={18} />}
@@ -109,6 +114,15 @@ export function FoliaPanelControls({
             onClick={model.toggleShuffle}
           />
         )}
+        {model.automixExperiment ? (
+          <FoliaQuickTile
+            kind="toggle"
+            icon={<AudioWaveform size={18} />}
+            label={t("folia.panel.automix")}
+            lit={model.automixEnabled}
+            onClick={model.toggleAutomix}
+          />
+        ) : null}
         <FoliaQuickTile
           kind="open"
           icon={<SlidersHorizontal size={18} />}
