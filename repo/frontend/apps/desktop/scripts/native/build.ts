@@ -42,7 +42,8 @@ for (const mod of modules) {
     continue;
   }
 
-  console.log(`[build:native] Compiling ${mod.name}...`);
+  const action = forwardArgs.includes("--verify-only") ? "Verifying" : "Compiling";
+  console.log(`[build:native] ${action} ${mod.name}...`);
   const result = spawnSync("bun", [mod.script, ...forwardArgs], {
     cwd: desktopRoot,
     stdio: "inherit",
@@ -59,4 +60,4 @@ for (const mod of modules) {
   }
 }
 
-console.log("[build:native] All native modules compiled successfully.");
+console.log("[build:native] All native modules passed verification.");

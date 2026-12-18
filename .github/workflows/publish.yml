@@ -10,6 +10,10 @@ on:
         description: "Release tag: vX.Y.Z on master, vX.Y.Z-beta.N on beta"
         required: true
         type: string
+      package_only:
+        description: "Build and upload Actions artifacts only (no remote tag, Release or writeback)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,7 +35,7 @@ jobs:
 
     steps:
       - name: Checkout publishing revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           submodules: false
           fetch-depth: 0
@@ -93,7 +97,7 @@ jobs:
           echo "prerelease=${prerelease}" >> "${GITHUB_OUTPUT}"
 
       - name: Create immutable tag for a manual release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.package_only
         shell: bash
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
@@ -116,10 +120,11 @@ jobs:
             echo "- Tag: ${RELEASE_TAG}"
             echo "- Source revision: ${RELEASE_REVISION}"
             echo "- Prerelease: ${RELEASE_PRERELEASE}"
+            echo "- Package only: ${{ inputs.package_only == true }}"
           } >> "${GITHUB_STEP_SUMMARY}"
 
   release:
-    name: Build and publish locked release
+    name: ${{ inputs.package_only && 'Package preview' || 'Build and publish locked release' }}
     needs: prepare
     permissions:
       attestations: write
@@ -130,3 +135,4 @@ jobs:
       tag: ${{ needs.prepare.outputs.tag }}
       revision: ${{ needs.prepare.outputs.revision }}
       prerelease: ${{ needs.prepare.outputs.prerelease == 'true' }}
+      package_only: ${{ inputs.package_only == true }}
