@@ -127,6 +127,7 @@ jobs:
     name: ${{ inputs.package_only && 'Package preview' || 'Build and publish locked release' }}
     needs: prepare
     permissions:
+      actions: read
       attestations: write
       contents: write
       id-token: write

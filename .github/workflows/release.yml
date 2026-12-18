@@ -32,7 +32,7 @@ env:
 
 jobs:
   release-notes:
-    name: Generate release notes and CHANGELOG
+    name: Build shared frontend and release notes
     runs-on: ubuntu-latest
 
     steps:
@@ -78,9 +78,40 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Build shared Electron frontend
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+          SCOPIFY_RELEASE_NOTES_STRICT: "1"
+        run: |
+          set -euo pipefail
+          # build:host embeds the version and CHANGELOG applied above. Only the
+          # JS bundles and renderer assets travel between platforms.
+          pnpm --filter @scopify/desktop run build:host
+          cd repo/frontend/apps/desktop
+          test -s out/main/index.js
+          test -s out/preload/index.cjs
+          test -s out/renderer/index.html
+          tar -C out -cf - . | gzip -1 > frontend.tar.gz
+          sha256sum frontend.tar.gz | tee frontend.sha256
+
+      - name: Upload shared frontend
+        uses: actions/upload-artifact@v6
+        with:
+          # Keep the intermediate archive out of the desktop-* release glob.
+          name: frontend-${{ inputs.tag }}-${{ inputs.revision }}
+          path: |
+            repo/frontend/apps/desktop/frontend.tar.gz
+            repo/frontend/apps/desktop/frontend.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+
   package:
     name: Package Desktop (${{ matrix.platform }})
-    needs: release-notes
+    # Set up platform-specific dependencies while Linux builds the frontend.
+    permissions:
+      actions: read
+      contents: read
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -124,21 +155,38 @@ jobs:
         shell: bash
         run: bun .github/scripts/apply-release.ts "${RELEASE_TAG}"
 
-      - name: Download generated CHANGELOG
+      - name: Restore or build platform native modules
+        uses: ./.github/actions/build-desktop-modules
+
+      - name: Prepare Electron and compile the QQ backend
+        shell: bash
+        run: pnpm exec turbo run @scopify/desktop#electron:ensure @yakult-green-tea/qq-music-api#build:js --log-order=stream
+
+      - name: Wait for this run's shared frontend
+        shell: bash
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/wait-for-frontend.sh
+
+      - name: Download shared frontend
         uses: actions/download-artifact@v7
         with:
-          name: changelog-${{ inputs.revision }}
-          path: docs
+          name: frontend-${{ inputs.tag }}-${{ inputs.revision }}
+          path: shared-frontend
 
-      - name: Build and validate Electron runtime and native modules
-        uses: ./.github/actions/build-desktop-modules
-        with:
-          include-runtime: "true"
-        env:
-          # The React Compiler renderer graph exceeds the default macOS runner heap.
-          NODE_OPTIONS: --max-old-space-size=6144
-          GITHUB_SHA: ${{ inputs.revision }}
-          SCOPIFY_RELEASE_NOTES_STRICT: "1"
+      - name: Verify and unpack shared frontend
+        run: >-
+          bun .github/scripts/unpack-renderer-artifact.ts
+          shared-frontend/frontend.tar.gz shared-frontend/frontend.sha256 repo/frontend/apps/desktop/out
+
+      - name: Prepare and validate platform runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Call leaf scripts to avoid Turbo rebuilding build:host on each OS.
+          pnpm --filter @scopify/desktop run prepare:app
+          pnpm --filter @scopify/desktop run check:runtime-bundle:prebuilt
 
       # Run the leaf script directly. The Turbo package target would rebuild every native module.
       - name: Generate installers and update metadata
