@@ -1,6 +1,6 @@
 {
   "name": "scopify-workspace",
-  "version": "4.10.0",
+  "version": "5.0.1",
   "private": true,
   "packageManager": "pnpm@12.8.1",
   "devEngines": {
