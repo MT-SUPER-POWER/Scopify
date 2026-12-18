@@ -1,20 +1,32 @@
 ---
-title: About
-description: Scopify 接口与外部服务参考的统一入口。
+title: 接口概览
+description: 查阅网易云音乐和 QQ 音乐的 Apifox 文档，并在本地验证后端服务。
 ---
 
-OpenAPI 文档域用于组织 Scopify 自身维护的契约，以及项目接入的外部服务 API。具体的网易云接口说明由 Apifox 统一维护。
+## 后端 API
 
-## Scopify 契约
-
-这里会逐步记录前端配置、Desktop IPC、共享类型和未来由 Scopify 直接提供的服务接口。
-
-## 已接入服务
+两套 Apifox 文档分别收录 Scopify 使用的音乐平台接口。请按平台查阅请求参数、登录方式和响应结构。两个平台的登录凭据不能混用。
 
 <Cards>
-  <Card title="Netease API" href="https://vdoonnridu.apifox.cn/">
-    打开 Apifox 中维护的网易云音乐接口文档、参数说明与请求示例。
+  <Card title="网易云音乐 API" href="https://scopify-netease.apifox.cn/">
+    查看手机号与扫码登录、歌曲播放、歌单管理和歌词等接口。
+  </Card>
+  <Card title="QQ 音乐 API" href="https://scopify-qq.apifox.cn/">
+    查看扫码渠道、会话管理、歌曲搜索、歌单和评论等接口。
   </Card>
 </Cards>
 
-后续接入的其他服务会与 Netease API 文档平级放在 OpenAPI 文档域中。
+## 本地联调
+
+在仓库根目录运行 `pnpm run dev:backend:all` 启动两个后端。使用默认端口时，可在另一个终端发送以下请求，无需登录。
+
+```bash
+curl http://127.0.0.1:3838/inner/version
+curl http://127.0.0.1:3200/login/channels
+```
+
+网易云音乐返回的 `data.version` 是后端版本号。QQ 音乐返回的 `data.channels` 列出当前服务支持的扫码渠道。
+
+## Desktop IPC
+
+桌面端主进程与渲染进程之间的调用见 [Desktop IPC 概览](/docs/desktop-ipc-about)。

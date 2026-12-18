@@ -2,13 +2,13 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Scopify 网易云音乐 API",
-    "version": "4.10.0",
-    "description": "Scopify 实际调用的网易云音乐本地后端接口规范（基于 `repo/backend/ncm-api`）。\n\n### 认证约定\n- 登录成功后会话凭据保存在 `localStorage[\"music_cookie\"]`。\n- 除非请求显式标记 `noLogin: true`（如 `/yidun/*`），`neteaseClient` 会自动通过查询参数 `cookie=<credential>` 附带会话凭据，同时在启用 `withCredentials: true` 时发送浏览器 Cookie。\n\n### 客户端默认查询参数\n- 除非请求设置 `includeDefaultParams: false`，`neteaseClient` 拦截器会自动附加以下查询参数：\n  - `timestamp`：当前毫秒时间戳（防缓存）\n  - `os=pc`（Desktop 端）或 `platform=web`（浏览器端）\n  - `randomCNIP`：`\"true\"` 或 `\"false\"`，控制是否随机使用中国大陆出口 IP\n\n### 业务状态码约定\n- 响应体中的 `code: 200` 表示成功；`code: 250` 会被客户端拦截器识别为风控/业务失败；401 或 `requiresMusicSession` 接口鉴权失败会触发会话过期通知。"
+    "version": "5.0.1",
+    "description": "Scopify 桌面客户端使用的网易云音乐接口，后端位于 `repo/backend/ncm-api`。\n\n### 本地联调\n\n在仓库根目录运行 `pnpm run dev:backend:ncm`，将 Apifox 前置 URL 设为 `http://127.0.0.1:3838`。无需登录即可发送 `GET /inner/version`，响应中的 `data.version` 是后端版本号。\n\n### 会话与默认参数\n\n- 客户端从 `localStorage[\"music_cookie\"]` 读取会话，作为查询参数 `cookie` 发送。联调需要登录的接口时，请在本地填写自己的凭据，避免保存到共享示例。\n- 客户端默认附加毫秒时间戳 `timestamp`、`os=pc` 和用户设置中的 `randomCNIP`。\n- 易盾登录与发码请求使用 `noLogin: true`、`includeDefaultParams: false` 和 `withCredentials: false`，跳过会话注入、默认参数和跨域 Cookie。这些是客户端配置，直接调试时无需传入。\n\n### 响应判断\n\n多数接口以 `code: 200` 表示成功。客户端将 `code: 250` 视为业务失败。扫码登录请按 `/login/qr/check` 的状态码判断进度，易盾验证还需处理 `8810`、`8821` 和 `8830`。"
   },
   "servers": [
     {
       "url": "http://127.0.0.1:3838",
-      "description": "本地默认网易云音乐后端服务（DEFAULT_WEB_CONFIG.backend.netease / scripts/dev-backend-ncm.ts）"
+      "description": "网易云音乐本地开发服务"
     }
   ],
   "tags": [
@@ -9050,16 +9050,6 @@
         "schema": {
           "type": "string",
           "enum": ["pc"]
-        }
-      },
-      "DefaultPlatformParam": {
-        "name": "platform",
-        "in": "query",
-        "required": false,
-        "description": "浏览器端由拦截器自动附加 `platform=web`。",
-        "schema": {
-          "type": "string",
-          "enum": ["web"]
         }
       },
       "DefaultRandomCnIpParam": {

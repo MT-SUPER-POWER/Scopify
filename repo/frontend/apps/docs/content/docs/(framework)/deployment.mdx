@@ -84,4 +84,4 @@ docker build -t scopify-backend .
 docker run -d --name scopify-backend -p 3838:3838 -e HOST=0.0.0.0 -e PORT=3838 scopify-backend
 ```
 
-完成部署后，可以在 [OpenAPI](/docs/api-reference) 中查看接口，并使用文档请求面板验证服务响应。
+完成部署后，在运行容器的机器上执行 `curl http://127.0.0.1:3838/inner/version`，确认响应中包含 `data.version`。其他接口见 [网易云音乐 Apifox 文档](https://scopify-netease.apifox.cn/)。

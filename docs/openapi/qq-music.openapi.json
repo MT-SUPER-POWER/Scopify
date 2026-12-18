@@ -2,13 +2,13 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Scopify QQ 音乐 API",
-    "version": "4.10.0",
-    "description": "Scopify 实际调用的 QQ 音乐本地后端接口规范（基于 `@yakult-green-tea/qq-music-api`）。\n\n### 认证约定\n- 登录成功后，`/login/qr/check` 返回 `qqmusic_session=<token>` 会话凭据，客户端单独保存在 `scopify:qq-session`，与网易云会话互不干扰。\n- 同源请求通过 `x-qq-session` 请求头传递会话令牌；跨源请求（如 Desktop 托管后端或独立开发端口）通过查询参数 `?cookie=qqmusic_session=<token>` 传递，且不携带浏览器 Cookie（`withCredentials: false`）。\n- 公开只读接口（如热门评论、歌单分类、扫码登录流程等）不发送会话凭据。\n\n### 响应约定\n- 新版路由通过 HTTP 状态码表示错误（如 401 表示会话失效、422 表示资源不存在或无结果），成功时返回 `code: 200`。\n- 历史透传路由（如 `/getAlbumInfo`、`/getSongListDetail/{disstid}`、`/getLyric`、`/getSingerAlbum`、`/getSingerHotsong`）返回 HTTP 200 并将上游响应包装在 `response` 字段下，由 `response.code === 0` 判断成功。"
+    "version": "5.0.1",
+    "description": "Scopify 桌面客户端使用的 QQ 音乐接口，后端位于 `repo/backend/qq-music-api`。\n\n### 本地联调\n\n在仓库根目录运行 `pnpm run dev:backend:qq`，将 Apifox 前置 URL 设为 `http://127.0.0.1:3200`。无需登录即可发送 `GET /login/channels`，查看当前服务支持的扫码渠道、会话模式和功能开关。\n\n### 扫码与会话\n\n- 依次调用 `/login/qr/key`、`/login/qr/create` 和 `/login/qr/check`。确认登录后，检查接口返回 `code: 803` 和 `cookie: qqmusic_session=<token>`。客户端只将令牌保存在 `scopify:qq-session`，与网易云会话分开。\n- 同源请求用 `x-qq-session` 请求头传递令牌。跨源请求用查询参数 `cookie=qqmusic_session=<token>`，并关闭跨域 Cookie。请勿将真实令牌写入共享示例。\n- 客户端设置 `noSession: true` 时跳过会话注入，例如扫码登录和热门评论请求。\n\n### 响应判断\n\n多数接口成功时返回 `code: 200`，需要登录的接口可能返回 HTTP 401。检查 `/login/status` 时还要确认 `data.profile` 存在。对于 `/getAlbumInfo`、`/getSongListDetail/{disstid}`、`/getLyric` 等透传接口，请检查响应体中的 `response.code` 是否为 `0`。"
   },
   "servers": [
     {
       "url": "http://127.0.0.1:3200",
-      "description": "本地默认 QQ 音乐后端服务（DEFAULT_WEB_CONFIG.backend.qq / scripts/dev-backend-qq.ts）"
+      "description": "QQ 音乐本地开发服务"
     }
   ],
   "tags": [
@@ -2338,7 +2338,8 @@
               },
               "sessionMode": {
                 "type": "string",
-                "description": "会话存储模式（如 memory / sealed）"
+                "enum": ["stored", "sealed"],
+                "description": "会话模式。Node.js 服务使用 stored，Serverless 服务使用 sealed。"
               },
               "configured": {
                 "type": "boolean",

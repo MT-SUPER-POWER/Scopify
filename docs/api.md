@@ -29,9 +29,11 @@ pnpm run dev:full          # 同时启动桌面客户端 + 双平台后端
 
 生产打包（`prepare:app`）时，会将后端运行时入口整合进桌面端应用目录，供桌面端的本地后端托管服务按需拉起。
 
-## OpenAPI 规范
+## Apifox 文档与 OpenAPI 规范
 
-`docs/openapi/` 下维护了两套后端接口的 **OpenAPI 3.0.3** 描述文件，便于直接导入 **Apifox** 等 API 管理工具进行联调、Mock 或文档同步：
+在线文档收录 Scopify 桌面客户端使用的接口。启动对应后端后，可以先在本地发送无需登录的请求，确认服务已就绪。
 
-- [netease.openapi.json](./openapi/netease.openapi.json) — 网易云音乐接口规范
-- [qq-music.openapi.json](./openapi/qq-music.openapi.json) — QQ 音乐接口规范
+| Apifox 在线文档 | 本地健康检查 | OpenAPI 3.0.3 |
+| --- | --- | --- |
+| [网易云音乐 API](https://scopify-netease.apifox.cn/) | `GET http://127.0.0.1:3838/inner/version` | [netease.openapi.json](./openapi/netease.openapi.json) |
+| [QQ 音乐 API](https://scopify-qq.apifox.cn/) | `GET http://127.0.0.1:3200/login/channels` | [qq-music.openapi.json](./openapi/qq-music.openapi.json) |

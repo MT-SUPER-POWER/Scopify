@@ -184,7 +184,7 @@ pnpm test
 2. 在 `lib/providers/netease/api/<领域>.ts` 添加纯请求函数。
 3. 在 `hooks/<domain>/` 添加 Query 或 Mutation，并设计 Query Key。
 4. 在业务组件中消费 Hook，不要把请求生命周期写进组件。
-5. 在 [Apifox](https://vdoonnridu.apifox.cn/) 补充方法、路径、参数、响应和认证说明。
+5. 同步更新 `docs/openapi/netease.openapi.json` 和 [网易云音乐 Apifox 文档](https://scopify-netease.apifox.cn/)，补充方法、路径、参数、响应和认证说明。
 6. 对删除、点赞、关注、签到等副作用接口增加风险提示。
 7. 用提交标题概括用户可感知的变化，发版时由 git-cliff 自动生成更新日志。
 

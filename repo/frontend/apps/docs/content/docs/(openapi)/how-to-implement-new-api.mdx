@@ -116,7 +116,12 @@ const { data: signHistory, isLoading } = useQuery<VipSignHistoryResponse>({
 
 ## 8. 同步接口文档
 
-对照仓库根目录的 `docs/openapi/netease.openapi.json` 或 `docs/openapi/qq-music.openapi.json` 核对接口。更新对应规范和 [Apifox](https://vdoonnridu.apifox.cn/) 说明时，补齐参数、认证要求、成功和失败示例，标明删除、关注、点赞和签到等操作的副作用。
+根据接口所属平台，同步更新仓库中的 OpenAPI 规范和对应的 Apifox 文档。
+
+- [网易云音乐 API](https://scopify-netease.apifox.cn/) 对应 `docs/openapi/netease.openapi.json`。
+- [QQ 音乐 API](https://scopify-qq.apifox.cn/) 对应 `docs/openapi/qq-music.openapi.json`。
+
+补齐参数、认证要求、成功和失败示例，标明删除、关注、点赞和签到等操作的副作用。
 
 ## 9. 验证与提交
 
