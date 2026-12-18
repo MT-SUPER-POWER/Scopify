@@ -189,9 +189,11 @@ jobs:
           prefix="Scopify.Setup.$RELEASE_TAG"
           if [[ "$RUNNER_OS" == Windows ]]; then
             manifest=latest.yml
+            resources=(win-unpacked/resources win-arm64-unpacked/resources)
             required=(latest.yml "$prefix".win32{,-x64,-arm64}.exe{,.blockmap} "$prefix".win32-{x64,arm64,universal}.zip)
           else
             manifest=latest-mac.yml
+            resources=(mac{,-arm64,-universal}/Scopify.app/Contents/Resources)
             required=(latest-mac.yml "$prefix".darwin.{x64,arm64,universal}.{dmg,zip}{,.blockmap})
             for dir in mac mac-arm64 mac-universal; do
               codesign --verify --deep --verbose=2 "$dir/Scopify.app"
@@ -207,6 +209,9 @@ jobs:
               lipo "$binary-arm64.node" -verify_arch arm64
             done
           fi
+          for dir in "${resources[@]}"; do
+            node "$GITHUB_WORKSPACE/.github/scripts/check-packaged-backends.mjs" "$dir"
+          done
           for file in "${required[@]}"; do
             if [[ ! -s "$file" ]]; then
               echo "::error::Missing or empty release artifact: $file"

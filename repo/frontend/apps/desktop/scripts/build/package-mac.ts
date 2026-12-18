@@ -91,9 +91,8 @@ try {
     config: {
       extends: "electron-builder.config.ts",
       concurrency: { jobs: 2 },
-      // prepare:app has no npm dependencies. Both workers read the same
-      // prepared app and copy verified NAPI binaries from native/ in afterPack.
-      npmRebuild: false,
+      // prepare:app owns all dependencies. Skip workspace collection as well as rebuild.
+      beforeBuild: async () => false,
     },
     publish: "never",
     platformPackagerFactory(info) {

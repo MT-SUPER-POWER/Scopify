@@ -79,6 +79,7 @@ Windows 通用安装包沿用 `.win32.exe` 文件名，通用 ZIP 中包含两�
 - 发布时按平台、宿主架构、源码和工具链精确匹配缓存。命中后检查双架构文件并在宿主架构验证模块接口，未命中或验证失败时与 Electron 构建并行编译原生模块。每个平台始终使用当前版本和更新日志重新生成并校验运行时。
 - macOS 在同一台机器上并行组装 arm64 和 x64 应用，分别保留签名前的副本。两份单架构应用都组装并签名成功后，Universal 使用副本合并，再添加后端、两套原生模块并签名。搜索打包日志中的 `[mac] Assemble and sign` 和 `[mac] Merge staged applications` 可查看各阶段耗时。三个架构共用一份 `latest-mac.yml`。
 - Windows 在一次 electron-builder 调用中并行组装 x64 和 arm64，分别输出到 `win-unpacked` 和 `win-arm64-unpacked`。NSIS 等两个目录就绪后，以 7-Zip 级别 3 归档，生成三种安装包、差分更新文件和同一份 `latest.yml`。校验主程序与原生模块的架构后，并行压缩两个单架构 ZIP，再生成通用 ZIP。
+- 同一台 runner 上的各架构共用一次准备好的后端生产依赖，跳过 electron-builder 对桌面工作区的重复依赖收集。Windows CI 对只读依赖文件使用硬链接，macOS 优先使用写时复制，不支持时回退到普通复制。安装包仍自带完整后端，流程逐个从产物目录加载两个后端，阻止依赖解析到工作区。搜索 `[backend] Stage` 查看每个架构的耗时。
 - 在 **Generate installers and update metadata** 查看打包耗时。正式发布流程在两个平台的产物校验通过后生成 `SHA256SUMS.txt` 与构建证明。
 
 ## 应用内更新通道

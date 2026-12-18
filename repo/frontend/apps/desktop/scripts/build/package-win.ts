@@ -7,9 +7,9 @@ await build({
   config: {
     extends: "electron-builder.config.ts",
     concurrency: { jobs: 2 },
-    // prepare:app strips npm dependencies. Both workers share this read-only
-    // input and copy their own prebuilt NAPI binaries via win.extraResources.
-    npmRebuild: false,
+    // prepare:app owns all dependencies. npmRebuild:false alone still lets
+    // electron-builder fall back to collecting the desktop workspace twice.
+    beforeBuild: async () => false,
   },
   publish: "never",
 });
