@@ -15,6 +15,10 @@ on:
         description: Publish without updating the stable release channel
         required: true
         type: boolean
+      package_only:
+        description: Stop after uploading verified platform artifacts
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,30 +37,18 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           submodules: false
           ref: ${{ inputs.revision }}
           fetch-depth: 0
 
-      - name: Checkout backend API submodules only
-        run: git submodule update --init --depth 1 repo/backend/ncm-api repo/backend/qq-music-api
+      - name: Setup release workspace
+        uses: ./.github/actions/setup-release
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Bun for release scripts
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.11
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Create local preview tag for git-cliff
+        if: inputs.package_only
+        run: git show-ref --verify --quiet "refs/tags/${RELEASE_TAG}" || git tag "${RELEASE_TAG}" HEAD
 
       - name: Apply tag version and generate CHANGELOG
         run: bun .github/scripts/apply-release.ts "${RELEASE_TAG}" --changelog
@@ -72,14 +64,14 @@ jobs:
           bun .github/scripts/format-release-notes.ts "${RELEASE_TAG}" release_notes.md
 
       - name: Upload release notes
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: release-notes-${{ inputs.revision }}
           path: release_notes.md
           if-no-files-found: error
 
       - name: Upload generated CHANGELOG
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: changelog-${{ inputs.revision }}
           path: docs/CHANGELOG.md
@@ -96,60 +88,33 @@ jobs:
         include:
           - platform: windows
             os: windows-latest
+            # Use faster 7z compression for NSIS while retaining differential block maps.
+            compression-level: "3"
             package-script: package:win:prebuilt
             artifact-path: |
               repo/frontend/apps/desktop/build/release/*.exe
+              repo/frontend/apps/desktop/build/release/*.zip
               repo/frontend/apps/desktop/build/release/*.blockmap
               repo/frontend/apps/desktop/build/release/latest*.yml
-            required-artifacts: |
-              repo/frontend/apps/desktop/build/release/*.win32.exe
-              repo/frontend/apps/desktop/build/release/*.win32-x64.exe
-              repo/frontend/apps/desktop/build/release/*.win32-arm64.exe
-              repo/frontend/apps/desktop/build/release/*.blockmap
-              repo/frontend/apps/desktop/build/release/latest.yml
           - platform: macos
-            os: macos-latest
+            # Re-run failed jobs can use a different host pool during Apple Silicon shortages.
+            os: ${{ github.run_attempt == 1 && 'macos-latest' || 'macos-26-intel' }}
             package-script: package:mac:prebuilt
             artifact-path: |
               repo/frontend/apps/desktop/build/release/*.dmg
               repo/frontend/apps/desktop/build/release/*.zip
               repo/frontend/apps/desktop/build/release/*.blockmap
               repo/frontend/apps/desktop/build/release/latest*.yml
-            required-artifacts: |
-              repo/frontend/apps/desktop/build/release/*.dmg
-              repo/frontend/apps/desktop/build/release/*.zip
-              repo/frontend/apps/desktop/build/release/*.blockmap
-              repo/frontend/apps/desktop/build/release/latest-mac.yml
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           submodules: false
           ref: ${{ inputs.revision }}
 
-      - name: Checkout backend API submodules only
-        run: git submodule update --init --depth 1 repo/backend/ncm-api repo/backend/qq-music-api
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Bun for release scripts
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.11
-
-      - name: Enable Developer Mode (symlinks on Windows)
-        if: matrix.platform == 'windows'
-        run: reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /t REG_DWORD /f /v "AllowDevelopmentWithoutDevLicense" /d "1"
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Setup release workspace
+        uses: ./.github/actions/setup-release
 
       - name: Install local backend dependencies
         working-directory: repo/backend/ncm-api
@@ -160,47 +125,85 @@ jobs:
         run: bun .github/scripts/apply-release.ts "${RELEASE_TAG}"
 
       - name: Download generated CHANGELOG
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v7
         with:
           name: changelog-${{ inputs.revision }}
           path: docs
 
-      - name: Install macOS Rust targets
-        if: runner.os == 'macOS'
-        shell: bash
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-
-      - name: Install Windows Rust targets
-        if: runner.os == 'Windows'
-        shell: bash
-        run: rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
-
-      - name: Build host, renderer, and native modules, then validate and package Desktop
+      - name: Build and validate Electron runtime and native modules
+        uses: ./.github/actions/build-desktop-modules
+        with:
+          include-runtime: "true"
         env:
           # The React Compiler renderer graph exceeds the default macOS runner heap.
           NODE_OPTIONS: --max-old-space-size=6144
           GITHUB_SHA: ${{ inputs.revision }}
           SCOPIFY_RELEASE_NOTES_STRICT: "1"
-        run: pnpm exec turbo run ${{ matrix.package-script }} --filter=@scopify/desktop
+
+      # Run the leaf script directly. The Turbo package target would rebuild every native module.
+      - name: Generate installers and update metadata
+        shell: bash
+        env:
+          ARCHIVE_LEVEL: ${{ matrix.compression-level }}
+        run: |
+          if [[ -n "$ARCHIVE_LEVEL" ]]; then
+            export ELECTRON_BUILDER_COMPRESSION_LEVEL="$ARCHIVE_LEVEL"
+          fi
+          pnpm --filter @scopify/desktop run ${{ matrix.package-script }}
+
+      - name: Create Windows ZIPs from packaged apps
+        if: runner.os == 'Windows'
+        shell: bash
+        working-directory: repo/frontend/apps/desktop/build/release
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/windows-zip.sh"
 
       - name: Verify platform release outputs
         shell: bash
-        env:
-          REQUIRED_ARTIFACTS: ${{ matrix.required-artifacts }}
+        working-directory: repo/frontend/apps/desktop/build/release
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          while IFS= read -r pattern; do
-            [[ -z "${pattern}" ]] && continue
-            matches=( ${pattern} )
-            if (( ${#matches[@]} == 0 )); then
-              echo "Missing required release artifact: ${pattern}" >&2
+          prefix="Scopify.Setup.$RELEASE_TAG"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            required=(latest.yml "$prefix".win32{,-x64,-arm64}.exe{,.blockmap} "$prefix".win32-{x64,arm64,universal}.zip)
+          else
+            required=(latest-mac.yml "$prefix".darwin.{x64,arm64,universal}.{dmg,zip}{,.blockmap})
+            app=mac-universal/Scopify.app/Contents
+            lipo "$app/MacOS/Scopify" -verify_arch x86_64
+            lipo "$app/MacOS/Scopify" -verify_arch arm64
+            for module in media-ctrl wallpaper-helper; do
+              binary="$app/Resources/native/$module/scopify-$module.darwin"
+              lipo "$binary-x64.node" -verify_arch x86_64
+              lipo "$binary-arm64.node" -verify_arch arm64
+            done
+          fi
+          for file in "${required[@]}"; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error::Missing or empty release artifact: $file"
               exit 1
             fi
-          done <<< "${REQUIRED_ARTIFACTS}"
+          done
+
+      - name: Test preview archives and report file sizes
+        if: inputs.package_only
+        shell: bash
+        working-directory: repo/frontend/apps/desktop/build/release
+        run: |
+          set -euo pipefail
+          for file in *.zip; do
+            if [[ "$RUNNER_OS" == Windows ]]; then
+              7z t "$file"
+            else
+              unzip -tq "$file"
+            fi
+          done
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            for file in *.dmg; do hdiutil verify "$file"; done
+          fi
+          ls -ln Scopify.Setup.* latest*.yml
+          cat latest*.yml
 
       - name: Upload platform release files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: desktop-${{ matrix.platform }}-${{ inputs.revision }}
           compression-level: 0
@@ -210,6 +213,7 @@ jobs:
 
   release:
     name: Publish GitHub Release
+    if: ${{ !inputs.package_only }}
     needs: [release-notes, package]
     runs-on: ubuntu-latest
     permissions:
@@ -219,12 +223,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: ${{ inputs.revision }}
 
       - name: Download platform release files
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v7
         with:
           pattern: desktop-*-${{ inputs.revision }}
           path: release
@@ -241,7 +245,7 @@ jobs:
           subject-path: release/*
 
       - name: Download user-facing release notes
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v7
         with:
           name: release-notes-${{ inputs.revision }}
           path: .
@@ -273,7 +277,7 @@ jobs:
 
   writeback:
     name: Write CHANGELOG and versions back to master
-    if: ${{ !inputs.prerelease }}
+    if: ${{ !inputs.package_only && !inputs.prerelease }}
     needs: release
     runs-on: ubuntu-latest
     permissions:
@@ -284,14 +288,11 @@ jobs:
 
     steps:
       - name: Checkout master
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: master
           fetch-depth: 0
           submodules: false
-
-      - name: Checkout backend API submodules only
-        run: git submodule update --init --depth 1 repo/backend/ncm-api repo/backend/qq-music-api
 
       - name: Skip tags that are not on master
         id: on-master
@@ -303,25 +304,9 @@ jobs:
             echo "::notice::${RELEASE_TAG} is not on master; skipping write-back."
           fi
 
-      - name: Setup Node.js
+      - name: Setup release workspace
         if: steps.on-master.outputs.apply == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-
-      - name: Setup pnpm
-        if: steps.on-master.outputs.apply == 'true'
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Bun for release scripts
-        if: steps.on-master.outputs.apply == 'true'
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.11
-
-      - name: Install dependencies
-        if: steps.on-master.outputs.apply == 'true'
-        run: pnpm install --frozen-lockfile
+        uses: ./.github/actions/setup-release
 
       - name: Commit CHANGELOG and versions
         if: steps.on-master.outputs.apply == 'true'

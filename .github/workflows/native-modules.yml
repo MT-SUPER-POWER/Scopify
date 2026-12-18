@@ -1,0 +1,36 @@
+name: Prepare Desktop native modules
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/native-modules.yml"
+      - ".github/actions/build-desktop-modules/**"
+      - ".github/actions/setup-release/**"
+      - "pnpm-lock.yaml"
+      - ".node-version"
+      - "repo/frontend/apps/desktop/native/**"
+      - "repo/frontend/apps/desktop/scripts/native/**"
+      - "repo/frontend/apps/desktop/lib/napiBuild.ts"
+      - "repo/frontend/apps/desktop/lib/wallpaperNativeAbi.ts"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    # Release tags can restore the default branch's cache, but not another tag's.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-release
+      - uses: ./.github/actions/build-desktop-modules

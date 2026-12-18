@@ -91,7 +91,7 @@ Desktop 的构建任务图集中定义在 `repo/frontend/apps/desktop/turbo.json
 | `build:host` | 生成 i18n 类型、准备 Stem Mixer 资源并用 `electron-vite build` 输出 Main / Preload / Renderer |
 | `prepare:app` | 组装待打包应用目录 `build/desktop/app/`（含后端入口、资源与原生 `.node`） |
 | `check:runtime-bundle` | 校验 `build/desktop/app/` 运行时产物完整性 |
-| `package:win` / `package:mac` | 在本地构建本平台原生模块并执行 `electron-builder` 打包；CI 使用 `:prebuilt` 变体一次性编排全架构原生构建 |
+| `package:win` / `package:mac` | 本地构建本平台原生模块并执行 `electron-builder`。发布时由 [工作流](publishing.md) 准备双架构原生模块并校验运行时，再直接运行桌面端 `:prebuilt` 脚本生成安装包 |
 
 ### Turbo 缓存与类型检查
 

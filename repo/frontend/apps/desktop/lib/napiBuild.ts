@@ -35,6 +35,9 @@ function sleep(ms: number) {
  * 每次尝试的输出先缓存：成功或遇到非瞬时错误时才原样打印，避免已被重试消化的 EPERM 堆栈混进构建日志。
  */
 export function runNapiBuild({ crateRoot, cwd, args }: NapiBuildOptions): number {
+  // 恢复发布缓存后仍由各模块脚本检查双架构文件和宿主架构的 NAPI 导出。
+  if (process.argv.includes("--verify-only")) return 0;
+
   cleanStaleTransactions(crateRoot);
 
   for (let attempt = 1; ; attempt += 1) {

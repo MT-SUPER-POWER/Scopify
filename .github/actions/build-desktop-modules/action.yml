@@ -1,0 +1,74 @@
+name: Build Desktop native modules
+description: Reuse verified dual-architecture NAPI binaries and optionally build the release runtime in parallel
+inputs:
+  include-runtime:
+    description: Build and validate the versioned Electron runtime alongside any missing modules
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Identify native sources and toolchain
+      shell: bash
+      id: native
+      run: |
+        set -euo pipefail
+        # Hash committed paths and contents, never generated binaries or the release version.
+        fingerprint=$(
+          {
+            git ls-tree HEAD -- .github/actions/build-desktop-modules .github/actions/setup-release \
+              pnpm-lock.yaml repo/frontend/apps/desktop/native repo/frontend/apps/desktop/scripts/native \
+              repo/frontend/apps/desktop/lib/napiBuild.ts repo/frontend/apps/desktop/lib/wallpaperNativeAbi.ts
+            rustc -Vv
+            node --version
+            bun --version
+            pnpm --version
+          } | git hash-object --stdin
+        )
+        echo "key=desktop-napi-${RUNNER_OS}-${RUNNER_ARCH}-${fingerprint}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore native binaries and generated declarations
+      id: cache
+      uses: actions/cache@v5
+      with:
+        key: ${{ steps.native.outputs.key }}
+        path: |
+          repo/frontend/apps/desktop/native/*/*.node
+          repo/frontend/apps/desktop/native/*/index.d.ts
+
+    - name: Verify restored native modules
+      if: steps.cache.outputs.cache-hit == 'true'
+      id: verify
+      shell: bash
+      working-directory: repo/frontend/apps/desktop
+      run: |
+        if test -s native/media-ctrl/index.d.ts && bun scripts/native/build.ts --all-arch --verify-only; then
+          echo "valid=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::Native cache failed verification. Rebuilding both architectures."
+        fi
+
+    - name: Build missing modules and requested runtime
+      shell: bash
+      env:
+        VERIFIED: ${{ steps.verify.outputs.valid }}
+        INCLUDE_RUNTIME: ${{ inputs.include-runtime }}
+      run: |
+        set -euo pipefail
+        tasks=()
+        if [[ "$VERIFIED" != true ]]; then
+          tasks+=(wallpaper:build:all media:build:all)
+          case "$RUNNER_OS" in
+            Windows)
+              rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+              tasks+=(audio:build:all taskbar:build:all)
+              ;;
+            macOS) rustup target add aarch64-apple-darwin x86_64-apple-darwin ;;
+            *) exit 1 ;;
+          esac
+        fi
+        if [[ "$INCLUDE_RUNTIME" == true ]]; then
+          tasks+=(check:runtime-bundle:prebuilt)
+        fi
+        if (( ${#tasks[@]} )); then
+          pnpm exec turbo run "${tasks[@]}" --filter=@scopify/desktop --log-order=stream
+        fi

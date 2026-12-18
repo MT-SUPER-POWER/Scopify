@@ -70,16 +70,18 @@ Release job 使用 `git-cliff --latest` 生成提交变更，并通过 `.github/
 
 | 平台 | Runner | 主要产物 |
 | --- | --- | --- |
-| Windows | `windows-latest` | `.exe`、`.blockmap`、`latest.yml` |
-| macOS | `macos-latest` | `.dmg`、`.zip`、`.blockmap`、`latest-mac.yml` |
+| Windows | `windows-latest` | `.exe`、`.zip`、`.blockmap`、`latest.yml` |
+| macOS | 首次使用 `macos-latest`，重跑使用 `macos-26-intel` | `.dmg`、`.zip`、`.blockmap`、`latest-mac.yml` |
+
+两个平台均提供 x64、arm64 和 Universal。Windows 的 ZIP 复用已打包的应用，通用 ZIP 解压后运行 `Scopify.cmd` 自动选择架构。macOS 的通用版同时支持 Apple Silicon 和 Intel。
 
 每个平台都会：
 
 1. 初始化 `repo/backend/ncm-api` 与 `repo/backend/qq-music-api` 后端 submodule；
 2. 使用 `.node-version` 指定的 Node.js、pnpm 与 Bun 1.3.11 安装根依赖及 `repo/backend/ncm-api` 依赖；
 3. 运行 `.github/scripts/apply-release.ts` 同步 tag 版本，并下载 `release-notes` 阶段生成的 `docs/CHANGELOG.md`；
-4. 安装对应平台的全架构 Rust targets（Windows `x86_64` / `aarch64`，macOS `aarch64` / `x86_64`）；
-5. 通过 `pnpm exec turbo run package:win:prebuilt --filter=@scopify/desktop` 或 `package:mac:prebuilt` 执行完整桌面构建链（`build:host`、`prepare:app`、`check:runtime-bundle:prebuilt`、全架构原生模块构建与 `electron-builder` `--publish never` 打包）；
+4. 恢复并校验原生模块缓存。缺失或校验失败时安装 Rust targets，与 Electron 运行时并行构建双架构原生模块；
+5. 通过 Turbo 的 `check:runtime-bundle:prebuilt` 生成并校验运行时，再直接调用 Desktop 的 `package:win:prebuilt` 或 `package:mac:prebuilt` 生成安装包；
 6. 检查所有平台必需文件存在，再上传平台 artifact。
 
 Windows runner 会开启 Developer Mode，以支持 Electron 构建过程中需要的 symlink。

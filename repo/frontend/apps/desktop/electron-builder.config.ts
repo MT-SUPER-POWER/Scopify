@@ -1,8 +1,10 @@
-import { resolve } from "node:path";
-import type { Configuration } from "electron-builder";
+import { copyFile, cp, mkdir } from "node:fs/promises";
+import { basename, resolve } from "node:path";
+import { Arch, type Configuration } from "electron-builder";
 import { PACKAGED_APP_DIRECTORY, RELEASE_DIRECTORY } from "./lib/runtimePaths";
 
 const root = __dirname;
+const backend = { from: `${PACKAGED_APP_DIRECTORY}/backend`, to: "backend" };
 
 const config = {
   appId: "com.momo.scopify",
@@ -23,19 +25,16 @@ const config = {
       // 只分发默认配置；开发机本地的 app.config.yml 不能打进安装包。
       filter: ["app.config.default.yml"],
     },
-    {
-      // extraResources.from 基于 projectDir（desktop 根目录）解析，而非 directories.app。
-      from: `${PACKAGED_APP_DIRECTORY}/backend`,
-      to: "backend",
-    },
   ],
   files: ["out/**/*", "package.json", "public/**/*", "!**/node_modules", "!**/*.map"],
   asarUnpack: ["public/**/*"],
+  linux: { extraResources: [backend] },
   win: {
     // NSIS drops "-${arch}" for the universal installer. A leftover ".." breaks GitHub update URLs.
     artifactName: "${productName}.Setup.v${version}.${platform}-${arch}.${ext}",
     executableName: "Scopify",
     extraResources: [
+      backend,
       {
         from: "native/audio-engine",
         to: "native/audio-engine",
@@ -66,27 +65,41 @@ const config = {
     icon: resolve(root, "public/icons/icon.ico"),
     requestedExecutionLevel: "asInvoker",
   },
+  async afterPack({ arch, appOutDir, electronPlatformName, packager }) {
+    if (electronPlatformName !== "darwin") return;
+    // electron-builder 还会对 Universal 的两个临时 .app 调用此钩子。等合并后再复制，
+    // 避免逐个比较后端依赖文件，以及 @electron/universal 拒绝不同名的 .node。
+    if (/^mac-universal-(x64|arm64)-temp$/.test(basename(appOutDir))) return;
+    const resources = packager.getResourcesDir(appOutDir);
+    await cp(resolve(packager.projectDir, backend.from), resolve(resources, backend.to), {
+      recursive: true,
+      verbatimSymlinks: true,
+    });
+    const architectures = arch === Arch.universal ? ["arm64", "x64"] : [Arch[arch]];
+    for (const module of ["media-ctrl", "wallpaper-helper"]) {
+      const source = resolve(packager.projectDir, "native", module);
+      const destination = resolve(resources, "native", module);
+      await mkdir(destination, { recursive: true });
+      for (const target of architectures) {
+        const binary = `scopify-${module}.darwin-${target}.node`;
+        await copyFile(resolve(source, binary), resolve(destination, binary));
+      }
+      if (module === "media-ctrl") {
+        await copyFile(resolve(source, "index.d.ts"), resolve(destination, "index.d.ts"));
+      }
+    }
+  },
   mac: {
-    extraResources: [
-      {
-        from: "native/media-ctrl",
-        to: "native/media-ctrl",
-        filter: ["scopify-media-ctrl.darwin-${arch}.node", "index.d.ts"],
-      },
-      {
-        from: "native/wallpaper-helper",
-        to: "native/wallpaper-helper",
-        filter: ["scopify-wallpaper-helper.darwin-${arch}.node"],
-      },
-    ],
+    // 两个架构共用同一份 JS 与静态资源，原生模块放在 ASAR 外。
+    mergeASARs: false,
     target: [
       {
         target: "dmg",
-        arch: ["arm64", "x64"],
+        arch: ["arm64", "x64", "universal"],
       },
       {
         target: "zip",
-        arch: ["arm64", "x64"],
+        arch: ["arm64", "x64", "universal"],
       },
     ],
     icon: resolve(root, "public/icons/icon.icns"),

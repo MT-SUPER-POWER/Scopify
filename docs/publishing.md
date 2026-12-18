@@ -52,6 +52,8 @@ pnpm run changelog:preview
 
 ## 触发发布与失败恢复
 
+只验证打包时，在 **Publish Desktop** 中选择 `beta` 分支，填写未使用的 Beta 版本号并勾选 **Build and upload Actions artifacts only**。工作流仅在生成更新日志的临时环境创建本地 Tag，安装包保存在 Actions 的 Artifacts 中，不会推送 Tag、创建 Release 或回写分支。
+
 1. **手动触发**：在 GitHub Actions 打开 **Publish Desktop** → **Run workflow**，按通道选择分支并填入完整 Tag；workflow 会校验分支、格式与已有 Release 后打 Tag 并运行构建。
 2. **推送 Tag**：
 
@@ -60,8 +62,22 @@ pnpm run changelog:preview
    git push origin v4.10.0
    ```
 
-- 发布流水线为当前提交构建并校验一次 Renderer 与全架构原生模块（Windows x64/arm64、macOS arm64/x64），生成 `SHA256SUMS.txt` 与构建证明（Attestation）。
-- 若某个平台的构建任务偶发失败但 Tag 已锁定，直接在原 Actions run 中选择 **Re-run all jobs**；如需改代码，请推进新的版本号，不覆写已有 Tag。
+- 若某个平台偶发失败且 Tag 已锁定，在原 Actions run 中选择 **Re-run failed jobs**，保留已成功平台的产物。macOS 首次使用 Apple Silicon，重跑改用 Intel，两者都生成 arm64 和 x64 安装包。修改代码后需发布新版本，不覆写已有 Tag。
+
+## 打包耗时与缓存
+
+每次发布提供 12 个下载文件，另附差分更新文件、更新清单和校验值。
+
+| 平台 | x64 | arm64 | Universal |
+| --- | --- | --- | --- |
+| Windows | EXE、ZIP | EXE、ZIP | EXE、ZIP |
+| macOS | DMG、ZIP | DMG、ZIP | DMG、ZIP |
+
+Windows 通用安装包沿用 `.win32.exe` 文件名，通用 ZIP 中包含两套应用，完整解压后运行 `Scopify.cmd` 自动选择架构。macOS 通用版是一个双架构应用，签名前放入两套原生模块，运行时按进程架构加载。
+
+- 默认分支 `master` 的原生源码、构建脚本或锁文件等输入发生变化时，**Prepare Desktop native modules** 在 Windows 和 macOS 上预先构建双架构模块。也可在 `master` 手动运行该工作流补充缓存。不同 Tag 之间无法直接共享缓存，发布无需等待预构建完成。
+- 发布时按平台、宿主架构、源码和工具链精确匹配缓存。命中后检查双架构文件并在宿主架构验证模块接口，未命中或验证失败时与 Electron 构建并行编译原生模块。每个平台始终使用当前版本和更新日志重新生成并校验运行时。
+- 在 **Generate installers and update metadata** 查看打包耗时。Windows 的 NSIS 归档使用 7-Zip 级别 3，保留通用包、单架构包和差分更新文件。两个平台的产物校验通过后生成 `SHA256SUMS.txt` 与构建证明。
 
 ## 应用内更新通道
 
