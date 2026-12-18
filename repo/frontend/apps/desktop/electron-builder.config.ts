@@ -1,6 +1,7 @@
-import { copyFile, cp, mkdir } from "node:fs/promises";
+import { copyFile, mkdir } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 import { Arch, type Configuration } from "electron-builder";
+import { stageBackend } from "./lib/stageBackend";
 import { PACKAGED_APP_DIRECTORY, RELEASE_DIRECTORY } from "./lib/runtimePaths";
 
 const root = __dirname;
@@ -34,7 +35,6 @@ const config = {
     artifactName: "${productName}.Setup.v${version}.${platform}-${arch}.${ext}",
     executableName: "Scopify",
     extraResources: [
-      backend,
       {
         from: "native/audio-engine",
         to: "native/audio-engine",
@@ -66,15 +66,17 @@ const config = {
     requestedExecutionLevel: "asInvoker",
   },
   async afterPack({ arch, appOutDir, electronPlatformName, packager }) {
-    if (electronPlatformName !== "darwin") return;
+    if (electronPlatformName !== "darwin" && electronPlatformName !== "win32") return;
     // electron-builder 还会对 Universal 的两个临时 .app 调用此钩子。等合并后再复制，
     // 避免逐个比较后端依赖文件，以及 @electron/universal 拒绝不同名的 .node。
     if (/^mac-universal-(x64|arm64)-temp$/.test(basename(appOutDir))) return;
     const resources = packager.getResourcesDir(appOutDir);
-    await cp(resolve(packager.projectDir, backend.from), resolve(resources, backend.to), {
-      recursive: true,
-      verbatimSymlinks: true,
-    });
+    await stageBackend(
+      resolve(packager.projectDir, backend.from),
+      resolve(resources, backend.to),
+      Arch[arch],
+    );
+    if (electronPlatformName !== "darwin") return;
     const architectures = arch === Arch.universal ? ["arm64", "x64"] : [Arch[arch]];
     for (const module of ["media-ctrl", "wallpaper-helper"]) {
       const source = resolve(packager.projectDir, "native", module);

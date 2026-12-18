@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire, isBuiltin } from "node:module";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -99,9 +99,17 @@ const violations = runtimeBundles.flatMap((bundlePath) => {
     .map((prefix) => `${bundlePath} externalizes ${prefix}*`);
 });
 
+// The prebuilt packagers omit workspace node_modules. The main process must
+// bundle its imports, except for Electron and the embedded Node runtime.
+const imports = new Bun.Transpiler({ loader: "js" }).scanImports(readFileSync(mainBundle, "utf8"));
+for (const { path } of imports) {
+  if (path === "electron" || path.startsWith("node:") || isBuiltin(path) || path.startsWith(".")) continue;
+  violations.push(`${mainBundle} has an unbundled runtime dependency: ${path}`);
+}
+
 if (violations.length > 0) {
   console.error(
-    "Electron runtime bundle contains workspace imports that are unavailable at runtime:",
+    "Electron runtime bundle contains imports that are unavailable at runtime:",
   );
   for (const violation of violations) console.error(`- ${violation}`);
   process.exit(1);

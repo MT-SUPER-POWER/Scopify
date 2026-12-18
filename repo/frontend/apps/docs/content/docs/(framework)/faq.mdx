@@ -7,26 +7,74 @@ description: 关于客户端安装、账号、音质、歌词、桌面功能和 
 
 ## 客户端安装与运行
 
-### Q：macOS 打开提示“已损坏，无法打开”或“对系统有害”怎么办？
+### Q：如何在 macOS 上安装并首次打开 Scopify？
 
-A：这是由于 macOS Gatekeeper 安全机制对未经 Apple 官方付费公证（Notarization）的网络下载应用执行了隔离拦截，**并非安装包真正损坏或包含恶意代码**。请按以下步骤操作：
+从 [Scopify 官方发布页](https://github.com/MT-SUPER-POWER/Scopify/releases) 下载 `.dmg`。在苹果菜单 →「关于本机」查看芯片，Apple 芯片选 `arm64`，Intel 处理器选 `x64`。如果发布页提供 `universal`，两种 Mac 都可以使用。
 
-1. **必须先将应用拖入「应用程序」目录**：打开下载的 `.dmg` 磁盘镜像后，先将 `Scopify.app` 拖入系统的 `/Applications`（应用程序）文件夹中，**切勿直接在只读 DMG 镜像中双击运行**。
-2. **终端移除隔离属性（最彻底，推荐）**：打开系统自带的「终端」（Terminal），粘贴并运行以下命令：
-   ```bash
-   sudo xattr -rd com.apple.quarantine /Applications/Scopify.app
-   ```
-   输入 Mac 开机密码后回车（输入时终端不会显示字符，直接敲回车）即可完成。
-3. **或在系统设置中放行**：若不想使用终端命令，可前往 Mac **「系统设置」→「隐私与安全性」**，向下滑动到「安全性」区域，会看到 _“Scopify 已被阻止使用...”_ 提示，点击右侧的 **“仍要打开”** 并输入密码确认即可。
+#### 1. 将 Scopify 拖到「应用程序」
 
-### Q：macOS 芯片架构该怎么选择？
+双击打开 `.dmg`，将左侧的 Scopify.app 拖到右侧的 Applications 文件夹。复制完成后推出磁盘映像。如果下载的是 `.zip`，先解压，再将应用拖到「应用程序」。
 
-A：
+<Image
+  src="/macos-install/install.png"
+  alt="安装镜像中的 Scopify.app、向右箭头和 Applications 文件夹"
+  width={540}
+  height={380}
+/>
 
-- **Apple Silicon**：请下载文件名包含 `arm64` 的安装包（例如 `Scopify.Setup.v*.darwin.arm64.dmg`）。
-- **Intel 芯片 Mac**：请下载文件名包含 `x64` 的安装包（例如 `Scopify.Setup.v*.darwin.x64.dmg`）。
+#### 2. 从「应用程序」首次打开
 
-下错芯片架构会导致应用无法正常启动或运行效率降低，在某些 macOS 版本上也可能被系统误报为损坏。可以在 Mac 屏幕左上角苹果菜单点击「关于本机」确认芯片类型。
+在访达的「应用程序」中双击 Scopify。**如果能正常启动，安装就完成了。** 如果弹窗提示 Apple 无法验证 Scopify 是否包含恶意软件，点下方的 **完成（Done）**，保留应用。
+
+<Image
+  src="/macos-install/blocked.png"
+  alt="首次启动时，Apple 无法验证 Scopify，底部的 Done 用于关闭提示"
+  width={410}
+  height={434}
+/>
+
+**如果提示「已损坏」「将损坏你的电脑」或检测到恶意软件，请停止安装，不要放行或执行终端命令。** 请从官方发布页重新下载。如果仍有警告，请[反馈问题](https://github.com/MT-SUPER-POWER/Scopify/issues)。
+
+#### 3. 在系统设置中找到 Scopify
+
+仅在确认来源可信且文件未经篡改时继续。打开 **系统设置 → 隐私与安全性（Privacy & Security）**，向下滚动到 **安全性（Security）**。找到写有 **Scopify.app** 的一行，点右侧的 **仍要打开（Open Anyway）**。上方的「允许从以下来源下载的应用程序」保持原样即可。
+
+<Image
+  src="/macos-install/security.png"
+  alt="Scopify.app 的拦截提示在来源下拉框下方，右侧是 Open Anyway"
+  width={492}
+  height={186}
+/>
+
+**只看到来源下拉框？** [Apple 说明](https://support.apple.com/zh-sg/guide/mac-help/mh40617/mac)指出，该按钮在尝试打开应用后的一小时内可用。请从「应用程序」重新双击 Scopify，关闭提示后再回到此页。
+
+#### 4. 再次确认打开
+
+确认弹窗中的名称是 Scopify.app，点中间的 **仍要打开（Open Anyway）**。部分系统版本显示「打开」。按提示验证身份，之后即可从「应用程序」正常启动。
+
+<Image
+  src="/macos-install/confirm.png"
+  alt="再次确认打开 Scopify.app 时，选择中间的 Open Anyway"
+  width={410}
+  height={500}
+/>
+
+<details>
+<summary>备选方法：用终端移除 Scopify 的下载隔离标记</summary>
+
+仅在系统提示「无法验证」且你已核实安装包来源和完整性时使用。此命令会跳过该副本的下载隔离检查，不能修复损坏的应用。已通过系统设置打开的用户无需执行。
+
+确认应用位于 `/Applications/Scopify.app`，在「终端」中运行以下命令。
+
+```bash
+sudo xattr -rd com.apple.quarantine /Applications/Scopify.app
+```
+
+按提示输入 Mac 登录密码（输入时不显示字符），按回车，然后从「应用程序」重新打开 Scopify。
+
+</details>
+
+有关不同安全提醒的含义，请参阅 [Apple 的 Mac 应用安全指南](https://support.apple.com/zh-cn/102445)。
 
 ## 账号与音乐库
 

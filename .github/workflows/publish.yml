@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag: vX.Y.Z on master, vX.Y.Z-beta.N on beta"
+        description: "Release tag: vX.Y.Z on master, vX.Y.Z-beta.N on beta (package-only on beta accepts both)"
         required: true
         type: string
       package_only:
@@ -46,6 +46,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_TAG: ${{ inputs.tag || github.ref_name }}
+          PACKAGE_ONLY: ${{ inputs.package_only == true }}
         run: |
           set -euo pipefail
           tag="${REQUESTED_TAG}"
@@ -54,6 +55,10 @@ jobs:
           if [[ "${tag}" =~ ^v${version}$ ]]; then
             branch=master
             prerelease=false
+            # Preview the exact installer version from beta without allowing a stable publication.
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$PACKAGE_ONLY" == true && "$GITHUB_REF" == refs/heads/beta ]]; then
+              branch=beta
+            fi
           elif [[ "${tag}" =~ ^v${version}-beta[.]${number}$ ]]; then
             branch=beta
             prerelease=true
@@ -127,6 +132,7 @@ jobs:
     name: ${{ inputs.package_only && 'Package preview' || 'Build and publish locked release' }}
     needs: prepare
     permissions:
+      actions: read
       attestations: write
       contents: write
       id-token: write

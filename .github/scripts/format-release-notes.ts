@@ -18,15 +18,32 @@ export function generateDownloadHeader(tag: string, repo = "MT-SUPER-POWER/Scopi
 
 Windows ZIP 请完整解压后运行 \`Scopify.exe\`。通用 ZIP 请运行根目录的 \`Scopify.cmd\`，它会自动选择适合本机的版本。
 
-> [!TIP]
-> **macOS 首次安装提示“对系统有害”或“已损坏”的处理方法：**
-> 1. 打开下载的 DMG 镜像，**务必先将 \`Scopify.app\` 拖入右侧的「应用程序」（Applications）目录**（切勿直接在只读 DMG 中双击运行）；
-> 2. 打开 Mac 自带的「终端」（Terminal），粘贴并运行以下命令解除隔离：
->    \`\`\`bash
->    sudo xattr -rd com.apple.quarantine /Applications/Scopify.app
->    \`\`\`
->    输入开机密码回车（输入时不显示字符）即可正常启动。
-> *(备选：也可在「系统设置」→「隐私与安全性」→「安全性」中点击“仍要打开”)*
+### macOS 首次打开
+
+1. 打开 DMG 或解压 ZIP，将 \`Scopify.app\` 拖到「应用程序」（Applications），从那里双击打开。如果能正常启动，就不需要后续步骤。
+2. 如果 Apple 提示无法验证 Scopify，点「完成」（Done）。确认下载来源可信、安装包未被篡改后，前往 **系统设置 → 隐私与安全性 → 安全性**。
+3. 在 **Scopify.app** 这一行点 **仍要打开（Open Anyway）**，在弹窗中再次确认，按提示验证身份。无需修改上方的「允许从以下来源下载的应用程序」。
+
+![Scopify.app 右侧的「仍要打开」按钮](https://raw.githubusercontent.com/${repo}/${tag}/repo/frontend/apps/docs/public/macos-install/security.png)
+
+按钮在尝试打开应用后的一小时内可用。[查看安装图解](https://github.com/${repo}/blob/${tag}/docs/guide.md#macos-安装与首次打开)
+
+**如果提示「已损坏」「将损坏你的电脑」或检测到恶意软件，请停止安装，不要放行或执行下方命令。** 请从官方发布页重新下载。如果仍有警告，请[反馈问题](https://github.com/${repo}/issues)。
+
+<details>
+<summary>备选方法：用终端移除 Scopify 的下载隔离标记</summary>
+
+仅在系统提示「无法验证」且你已核实安装包来源和完整性时使用。此命令会跳过该副本的下载隔离检查，不能修复损坏的应用。已通过系统设置打开的用户无需执行。
+
+确认应用位于 \`/Applications/Scopify.app\`，在「终端」中运行以下命令。
+
+\`\`\`bash
+sudo xattr -rd com.apple.quarantine /Applications/Scopify.app
+\`\`\`
+
+按提示输入 Mac 登录密码（输入时不显示字符），按回车，然后从「应用程序」重新打开 Scopify。
+
+</details>
 
 ---
 

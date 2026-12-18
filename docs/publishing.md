@@ -52,7 +52,7 @@ pnpm run changelog:preview
 
 ## 触发发布与失败恢复
 
-只验证打包时，在 **Publish Desktop** 中选择 `beta` 分支，填写未使用的 Beta 版本号并勾选 **Build and upload Actions artifacts only**。工作流仅在生成更新日志的临时环境创建本地 Tag，安装包保存在 Actions 的 Artifacts 中，不会推送 Tag、创建 Release 或回写分支。
+只验证打包时，在 **Publish Desktop** 中选择 `beta` 分支，勾选 **Build and upload Actions artifacts only**，填写未使用的 `vX.Y.Z-beta.N` 或 `vX.Y.Z`。工作流仅在生成更新日志的临时环境创建本地 Tag，安装包保存在 Actions 的 Artifacts 中，不会推送 Tag、创建 Release 或回写分支。正式发布仍须使用 `master`。
 
 1. **手动触发**：在 GitHub Actions 打开 **Publish Desktop** → **Run workflow**，按通道选择分支并填入完整 Tag；workflow 会校验分支、格式与已有 Release 后打 Tag 并运行构建。
 2. **推送 Tag**：
@@ -76,8 +76,12 @@ pnpm run changelog:preview
 Windows 通用安装包沿用 `.win32.exe` 文件名，通用 ZIP 中包含两套应用，完整解压后运行 `Scopify.cmd` 自动选择架构。macOS 通用版是一个双架构应用，签名前放入两套原生模块，运行时按进程架构加载。
 
 - 默认分支 `master` 的原生源码、构建脚本或锁文件等输入发生变化时，**Prepare Desktop native modules** 在 Windows 和 macOS 上预先构建双架构模块。也可在 `master` 手动运行该工作流补充缓存。不同 Tag 之间无法直接共享缓存，发布无需等待预构建完成。
-- 发布时按平台、宿主架构、源码和工具链精确匹配缓存。命中后检查双架构文件并在宿主架构验证模块接口，未命中或验证失败时与 Electron 构建并行编译原生模块。每个平台始终使用当前版本和更新日志重新生成并校验运行时。
-- 在 **Generate installers and update metadata** 查看打包耗时。Windows 的 NSIS 归档使用 7-Zip 级别 3，保留通用包、单架构包和差分更新文件。两个平台的产物校验通过后生成 `SHA256SUMS.txt` 与构建证明。
+- Linux 在写入版本号和更新日志后，只运行一次 `build:host`，将主进程、Preload 和渲染层的 `out/` 打包为共享产物。Windows 和 macOS 同时准备 Electron、后端和原生模块，然后下载本次运行中匹配版本与提交的前端归档，校验 SHA-256 并分别组装、验证运行时。共享归档不会上传到 Release。
+- 发布时按平台、宿主架构、源码和工具链精确匹配原生模块缓存。命中后检查双架构文件并在宿主架构验证模块接口，未命中或验证失败时与前端构建并行编译原生模块。
+- macOS 在同一台机器上并行组装 arm64 和 x64 应用，分别保留签名前的副本。两份单架构应用都组装并签名成功后，Universal 使用副本合并，再添加后端、两套原生模块并签名。搜索打包日志中的 `[mac] Assemble and sign` 和 `[mac] Merge staged applications` 可查看各阶段耗时。三个架构共用一份 `latest-mac.yml`。
+- Windows 在一次 electron-builder 调用中并行组装 x64 和 arm64，分别输出到 `win-unpacked` 和 `win-arm64-unpacked`。NSIS 等两个目录就绪后，以 7-Zip 级别 3 归档，生成三种安装包、差分更新文件和同一份 `latest.yml`。校验主程序与原生模块的架构后，并行压缩两个单架构 ZIP，再生成通用 ZIP。
+- 同一台 runner 上的各架构共用一次准备好的后端生产依赖，跳过 electron-builder 对桌面工作区的重复依赖收集。Windows CI 对只读依赖文件使用硬链接，macOS 优先使用写时复制，不支持时回退到普通复制。安装包仍自带完整后端，流程逐个从产物目录加载两个后端，阻止依赖解析到工作区。搜索 `[backend] Stage` 查看每个架构的耗时。
+- 在 **Generate installers and update metadata** 查看打包耗时。正式发布流程在两个平台的产物校验通过后生成 `SHA256SUMS.txt` 与构建证明。
 
 ## 应用内更新通道
 

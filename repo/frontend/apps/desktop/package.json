@@ -1,6 +1,6 @@
 {
   "name": "@scopify/desktop",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "private": true,
   "description": "Scopify Electron desktop application",
   "author": {
@@ -47,9 +47,9 @@
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
     "package:win": "electron-builder --config electron-builder.config.ts --win --x64 --publish never",
-    "package:win:prebuilt": "electron-builder --config electron-builder.config.ts --win --publish never",
+    "package:win:prebuilt": "node scripts/build/package-win.ts",
     "package:mac": "electron-builder --config electron-builder.config.ts --mac dmg zip --publish never",
-    "package:mac:prebuilt": "electron-builder --config electron-builder.config.ts --mac --publish never"
+    "package:mac:prebuilt": "node scripts/build/package-mac.ts"
   },
   "dependencies": {
     "@chenglou/pretext": "^0.0.8",
