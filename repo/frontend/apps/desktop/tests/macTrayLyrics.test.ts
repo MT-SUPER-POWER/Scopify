@@ -26,14 +26,24 @@ test("bitmap cropping preserves a fixed viewport and clamps both edges", () => {
   const bitmap = {
     width: 4,
     height: 2,
-    viewportWidth: 2,
     pixels: Buffer.from(Array.from({ length: 32 }, (_, i) => i)),
   };
-  expect(cropMacTrayLyric(bitmap, -10)).toEqual(
+  expect(cropMacTrayLyric(bitmap, -10, 2)).toEqual(
     Buffer.from([0, 1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23]),
   );
-  expect(cropMacTrayLyric(bitmap, 100)).toEqual(
+  expect(cropMacTrayLyric(bitmap, 100, 2)).toEqual(
     Buffer.from([8, 9, 10, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30, 31]),
   );
-  expect(cropMacTrayLyric(bitmap, 0.6)).toEqual(cropMacTrayLyric(bitmap, 1));
+  expect(cropMacTrayLyric(bitmap, 0.6, 2)).toEqual(cropMacTrayLyric(bitmap, 1, 2));
+});
+
+test("short lines stay centered with transparent padding on every row", () => {
+  const bitmap = {
+    width: 1,
+    height: 2,
+    pixels: Buffer.from([1, 2, 3, 4, 5, 6, 7, 8]),
+  };
+  expect(cropMacTrayLyric(bitmap, 10, 3)).toEqual(
+    Buffer.from([0, 0, 0, 0, 1, 2, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 5, 6, 7, 8, 0, 0, 0, 0]),
+  );
 });

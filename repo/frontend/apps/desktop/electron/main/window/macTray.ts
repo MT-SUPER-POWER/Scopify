@@ -43,6 +43,8 @@ const MENU_BAR_ICON_SIZE = 18;
 const MAX_MENU_TEXT_LENGTH = 48;
 /** 歌词切行定时器的最短间隔，避免密集短句时空转。 */
 const MIN_LYRIC_TICK_MS = 16;
+/** 固定为 300pt 的 @2x 位图，避免 macOS 随每句歌词的长度重排菜单栏。 */
+const LYRIC_VIEWPORT_WIDTH = 600;
 /** 菜单头部封面 32pt，按 @2x 取 64px。 */
 const COVER_SIZE = 32;
 const PREFERENCES_FILE = "mac-menu-bar.json";
@@ -553,32 +555,36 @@ function updateLyricTitle(options: MacTrayOptions) {
       lastOffset: null,
     };
     lyricScroll = scroll;
-    // 初次排版期间显示静态文本；异步结果只允许写入仍然有效的歌词项。
-    title.setImage(nativeImage.createEmpty());
-    title.setTitle(truncate(fullText, 30));
+    // 排版期间保留上一帧，避免临时原生标题让菜单栏先扩张再收缩。
     void renderMenuBarText(fullText)
       .then((bitmap) => {
         if (lyricScroll !== scroll || title.isDestroyed()) return;
         scroll.bitmap = bitmap;
         updateLyricTitle(options);
       })
-      .catch((error) => trayLog.warn("[mac-tray] failed to render lyric text", error));
+      .catch((error) => {
+        if (lyricScroll !== scroll || title.isDestroyed()) return;
+        trayLog.warn("[mac-tray] failed to render lyric text", error);
+        title.setImage(nativeImage.createEmpty());
+        title.setTitle(truncate(fullText, 30));
+      });
   }
   lyricScroll.lastPositionMs = positionMs;
   const bitmap = lyricScroll.bitmap;
   const frame = getMacTrayLyricFrame(
-    bitmap ? bitmap.width - bitmap.viewportWidth : 0,
+    bitmap ? bitmap.width - LYRIC_VIEWPORT_WIDTH : 0,
     positionMs - lyricScroll.startPositionMs,
   );
   const offset = Math.round(frame.offset);
   if (bitmap && offset !== lyricScroll.lastOffset) {
-    const image = nativeImage.createFromBitmap(cropMacTrayLyric(bitmap, offset), {
-      width: bitmap.viewportWidth,
+    const pixels = cropMacTrayLyric(bitmap, offset, LYRIC_VIEWPORT_WIDTH);
+    const image = nativeImage.createFromBitmap(pixels, {
+      width: LYRIC_VIEWPORT_WIDTH,
       height: bitmap.height,
       scaleFactor: 2,
     });
     image.setTemplateImage(true);
-    title.setTitle("");
+    if (lyricScroll.lastOffset === null && title.getTitle()) title.setTitle("");
     title.setImage(image);
     lyricScroll.lastOffset = offset;
   }

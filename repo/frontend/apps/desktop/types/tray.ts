@@ -67,5 +67,4 @@ export interface MacTrayLyricBitmap {
   pixels: Buffer;
   width: number;
   height: number;
-  viewportWidth: number;
 }

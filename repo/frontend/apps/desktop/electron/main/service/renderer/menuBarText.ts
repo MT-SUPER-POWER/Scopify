@@ -39,7 +39,7 @@ export async function renderMenuBarText(text: string): Promise<MacTrayLyricBitma
   const image = nativeImage.createFromDataURL(dataUrl);
   if (image.isEmpty()) throw new Error("Menu bar text rasterization failed");
   const { width, height } = image.getSize();
-  return { pixels: image.toBitmap(), width, height, viewportWidth: Math.min(width, 600) };
+  return { pixels: image.toBitmap(), width, height };
 }
 
 export function disposeMenuBarTextRenderer() {

@@ -28,6 +28,9 @@ class FakeTray extends EventEmitter {
   setTitle(text: string) {
     this.title = text;
   }
+  getTitle() {
+    return this.title;
+  }
   isDestroyed() {
     return this.destroyed;
   }
@@ -89,7 +92,7 @@ vi.doMock("../electron/main/service/renderer/menuBarText", () => ({
     const width = Array.from(text).length * 20;
     const pixels = Buffer.alloc(width * 4);
     for (let column = 0; column < width; column += 1) pixels[column * 4] = column % 256;
-    return { width, height: 1, viewportWidth: Math.min(width, 600), pixels };
+    return { width, height: 1, pixels };
   },
   disposeMenuBarTextRenderer() {},
 }));
@@ -212,13 +215,22 @@ test("menu bar controls have separate native targets, actions, state and cleanup
   snapshot = { ...snapshot, positionMs: 1430 };
   refresh();
   expect((title.image as { pixels: Buffer }).pixels[0]).toBe(11);
+  const lastLongFrame = title.image;
   snapshot = { ...snapshot, positionMs: 3000 };
   refresh();
+  expect(title.image).toBe(lastLongFrame);
+  expect(title.title).toBe("");
   await Promise.resolve();
-  expect(title.image).toMatchObject({ options: { width: 60 } });
+  expect(title.image).toMatchObject({ options: { width: 600, scaleFactor: 2 } });
+  const shortFrame = title.image;
+  expect((shortFrame as { pixels: Buffer }).pixels[271 * 4]).toBe(1);
   snapshot = { ...snapshot, positionMs: 0 };
   refresh();
+  expect(title.image).toBe(shortFrame);
+  expect(title.title).toBe("");
   await Promise.resolve();
+  expect(title.image).not.toBe(shortFrame);
+  expect(title.image).toMatchObject({ options: { width: 600, scaleFactor: 2 } });
   expect((title.image as { pixels: Buffer }).pixels[0]).toBe(0);
 
   snapshot = { ...snapshot, track: null };
