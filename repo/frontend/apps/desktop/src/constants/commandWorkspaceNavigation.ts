@@ -168,7 +168,8 @@ export const COMMAND_WORKSPACE_NAVIGATION_TARGETS = [
     labelKey: "settings.tab.experimental",
     path: "设置",
     summary: "实验性功能设置",
-    keywords: "设置 設定 实验性 實驗性 影厅 影廳 experimental labs cinema",
+    keywords:
+      "设置 設定 实验性 實驗性 影厅 影廳 Automix 智能过渡 智能過渡 混音 分轨 分軌 调音台 調音台 AI 模型 stem experimental labs cinema",
   },
   {
     id: "go:/setting/cache",

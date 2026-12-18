@@ -1140,5 +1140,6 @@
   "options.nebbiaLayout_header": "刊头",
   "options.nebbiaLayout_badge": "徽章",
   "options.nebbiaLayout_columns": "竖排几列",
-  "options.nebbiaLayout_orbit": "环绕"
+  "options.nebbiaLayout_orbit": "环绕",
+  "panel.automix": "智能过渡"
 }

@@ -4,6 +4,9 @@ import { useTranslation } from "react-i18next";
 import { SettingRow, SettingSection } from "@/components/settings/SettingsUI";
 import { useCinemaSceneStore } from "@/store/module/cinemaScene";
 
+import { AiModelsManagerSection } from "./AiModelsManagerSection";
+import { AudioExperimentsSection } from "./AudioExperimentsSection";
+
 export function ExperimentalSettingsTab() {
   const { t } = useTranslation();
   const experimentEnabled = useCinemaSceneStore((state) => state.experimentEnabled);
@@ -26,6 +29,8 @@ export function ExperimentalSettingsTab() {
           }
         />
       </SettingSection>
+      <AudioExperimentsSection />
+      <AiModelsManagerSection />
     </div>
   );
 }

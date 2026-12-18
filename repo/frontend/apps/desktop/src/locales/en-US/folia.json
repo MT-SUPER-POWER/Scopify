@@ -1140,5 +1140,6 @@
   "options.nebbiaLayout_header": "Masthead",
   "options.nebbiaLayout_badge": "Badge",
   "options.nebbiaLayout_columns": "Vertical columns",
-  "options.nebbiaLayout_orbit": "Orbit"
+  "options.nebbiaLayout_orbit": "Orbit",
+  "panel.automix": "Automix"
 }

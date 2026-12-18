@@ -18,5 +18,7 @@
   "status.tooLong": "這首歌超過 20 分鐘，不分離",
   "block.noGpu": "這台裝置需要支援 WebGPU 和 AudioWorklet。",
   "block.tooSlow": "這台裝置的 GPU 分離過慢，本次執行已停用。",
-  "toggle": "分軌調音台"
+  "toggle": "分軌調音台",
+  "block.automix": "智慧過渡正在執行，分軌調音台已暫停。",
+  "block.modelMissing": "缺少分軌模型，請到 設定 → 實驗性 下載。"
 }
