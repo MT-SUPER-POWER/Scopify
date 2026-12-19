@@ -102,7 +102,7 @@ export function CommandWorkspaceSearch(props: CommandWorkspaceSearchProps) {
           />
         )}
       </ScrollArea>
-      <footer className="flex items-center gap-2 border-t border-acrylic-border bg-acrylic-muted px-5 py-3 text-xs text-acrylic-muted-foreground">
+      <footer className="flex items-center gap-2 border-t border-acrylic-border px-5 py-3 text-xs text-acrylic-muted-foreground">
         <CornerDownLeft className="size-3.5 text-acrylic-muted-foreground" />
         {opensSearchPage ? "Enter 查看搜索结果" : "Enter 播放歌曲 / 查看详情"}
         {!opensSearchPage ? <span className="ml-auto">+ 加入队列</span> : null}

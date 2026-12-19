@@ -36,7 +36,7 @@ export function CommandWorkspaceDirectSearch(props: CommandWorkspaceDirectSearch
         selectedIndex={model.selectedIndex}
         suggestions={model.suggestions}
       />
-      <footer className="flex items-center gap-2 border-t border-acrylic-border bg-acrylic-muted px-5 py-3 text-xs text-acrylic-muted-foreground">
+      <footer className="flex items-center gap-2 border-t border-acrylic-border px-5 py-3 text-xs text-acrylic-muted-foreground">
         <kbd className="rounded border border-acrylic-border bg-content/8 px-1.5 py-0.5 text-content">
           @
         </kbd>

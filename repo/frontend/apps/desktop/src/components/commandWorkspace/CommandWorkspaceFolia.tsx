@@ -146,7 +146,7 @@ export function CommandWorkspaceFolia({
           ) : null}
         </div>
       </ScrollArea>
-      <footer className="border-t border-acrylic-border bg-acrylic-muted px-5 py-3 text-xs text-acrylic-muted-foreground">
+      <footer className="border-t border-acrylic-border px-5 py-3 text-xs text-acrylic-muted-foreground">
         ↑↓ 选择 · Enter 执行 · Esc 返回上一级
       </footer>
     </div>

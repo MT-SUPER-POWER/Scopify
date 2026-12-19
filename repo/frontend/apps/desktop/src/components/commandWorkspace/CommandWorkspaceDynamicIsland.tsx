@@ -112,7 +112,7 @@ export function CommandWorkspaceDynamicIsland() {
           ) : null}
         </div>
       </ScrollArea>
-      <footer className="border-t border-acrylic-border bg-acrylic-muted px-5 py-3 text-xs text-acrylic-muted-foreground">
+      <footer className="border-t border-acrylic-border px-5 py-3 text-xs text-acrylic-muted-foreground">
         Tab 切换选项 · 空格切换开关 · Esc 返回
       </footer>
     </>
