@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { DEFAULT_PLAYBACK_PROGRESS_REFRESH_RATE } from "@/constants/performance";
 import { useCommandWorkspaceQuickSettings } from "@/hooks/commandWorkspace/useCommandWorkspaceQuickSettings";
 import { searchCommands } from "@/lib/commandWorkspace/commandSearch";
 import { i18n } from "@/lib/i18n";
@@ -21,7 +22,7 @@ function readCommands() {
 afterEach(() => {
   useAppearanceStore.getState().setMediaHeaderLayout("classic");
   useI18nStore.getState().setLocale("zh-CN");
-  usePerformanceStore.getState().setProgressRefreshRate("display");
+  usePerformanceStore.getState().setProgressRefreshRate(DEFAULT_PLAYBACK_PROGRESS_REFRESH_RATE);
 });
 
 test("header commands match cover aliases and update the shared playlist and album layout", () => {
