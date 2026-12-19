@@ -3,6 +3,7 @@ import { SubtitleCapsule } from "@/components/lyrics/surfaces/subtitle/SubtitleC
 import { useCompanionCursorInside } from "@/hooks/desktopCompanion/useCompanionCursorInside";
 import { useCompanionWindowDrag } from "@/hooks/desktopCompanion/useCompanionWindowDrag";
 import { useDesktopLyricInteractiveRegion } from "@/hooks/lyrics/useDesktopLyricInteractiveRegion";
+import { useDesktopLyricSurfaceMorph } from "@/hooks/lyrics/useDesktopLyricSurfaceMorph";
 import { useDesktopSubtitle } from "@/hooks/lyrics/useDesktopSubtitle";
 import { useInWindowShortcuts } from "@/hooks/shortcuts/useInWindowShortcuts";
 import { useShortcutCommands } from "@/hooks/shortcuts/useShortcutCommands";
@@ -22,6 +23,8 @@ export function DesktopLyricView() {
   const view = useDesktopSubtitle();
   const locked = useDesktopSubtitleControl((state) => Boolean(state.preferences?.locked));
   const hovered = useCompanionCursorInside(runtime.desktopLyrics.onCursorInsideChanged);
+  const expanded = hovered && !locked;
+  const morph = useDesktopLyricSurfaceMorph(expanded, view.settings);
   useDesktopLyricInteractiveRegion();
   const onPointerDown = useCompanionWindowDrag({
     disabled: locked,
@@ -52,39 +55,48 @@ export function DesktopLyricView() {
 
   return (
     <div
+      ref={morph.rootRef}
       data-desktop-lyrics-root
       onPointerDown={onPointerDown}
       className={cn(
-        "group/lyric flex h-screen w-full flex-col overflow-hidden rounded-xl bg-transparent transition-colors duration-200 select-none",
-        hovered && !locked && "bg-black/50",
+        "group/lyric relative flex h-screen w-full flex-col overflow-hidden bg-transparent select-none",
         !locked && "cursor-move",
       )}
     >
+      <div
+        ref={morph.shellRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute z-0 box-border border"
+        style={{ opacity: 0, visibility: "hidden" }}
+      />
       <DesktopLyricHeader hovered={hovered} locked={locked} />
       <div
         className={cn(
-          "flex min-h-0 flex-1 items-start px-4 py-2",
+          "relative z-10 flex min-h-0 flex-1 items-start px-4 py-2",
           STAGE_JUSTIFY[view.settings.textAlign],
         )}
       >
-        <SubtitleCapsule
-          settings={{
-            ...view.settings,
-            entrance: view.activeLine && !view.isInterlude ? view.settings.entrance : "none",
-            fillEnabled: view.settings.fillEnabled && Boolean(view.activeLine),
-          }}
-          payload={{
-            source,
-            target: view.activeLine?.translation ?? "",
-            isChinese: view.isChinese,
-          }}
-          replayId={view.index}
-          playback={view.playback}
-          loop={false}
-          fillLine={view.activeLine ?? undefined}
-          singleLine
-          lineDurationMs={view.lineDurationMs}
-        />
+        <div ref={morph.capsuleRef} className="flex w-fit max-w-full min-w-0 shrink">
+          <SubtitleCapsule
+            settings={{
+              ...view.settings,
+              entrance: view.activeLine && !view.isInterlude ? view.settings.entrance : "none",
+              fillEnabled: view.settings.fillEnabled && Boolean(view.activeLine),
+            }}
+            payload={{
+              source,
+              target: view.activeLine?.translation ?? "",
+              isChinese: view.isChinese,
+            }}
+            replayId={view.index}
+            playback={view.playback}
+            loop={false}
+            fillLine={view.activeLine ?? undefined}
+            singleLine
+            lineDurationMs={view.lineDurationMs}
+            frameless={morph.shellVisible}
+          />
+        </div>
       </div>
     </div>
   );

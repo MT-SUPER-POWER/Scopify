@@ -49,7 +49,7 @@ export function DesktopLyricHeader({ hovered, locked }: DesktopLyricHeaderProps)
 
   return (
     <header
-      className="relative grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 px-3 text-white"
+      className="relative z-10 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 px-3 text-white"
       style={{ height: DESKTOP_LYRIC_HEADER_HEIGHT }}
     >
       <div className={cn(section, "gap-2 leading-tight [text-shadow:0_0_4px_rgb(0_0_0/80%)]")}>
@@ -141,7 +141,7 @@ export function DesktopLyricHeader({ hovered, locked }: DesktopLyricHeaderProps)
             locked && "drop-shadow-[0_1px_2px_rgb(0_0_0/60%)] hover:bg-black/40",
           )}
         >
-          {locked ? <LockOpen className="size-5" /> : <Lock className="size-5" />}
+          {locked ? <Lock className="size-5" /> : <LockOpen className="size-5" />}
         </button>
         <div className={section}>
           <button

@@ -24,6 +24,8 @@ export interface SubtitleCapsuleProps {
   singleLine?: boolean;
   /** 单行滚动所依据的本句时长（毫秒）。 */
   lineDurationMs?: number;
+  /** 隐藏胶囊自身的背景、模糊与边框，只保留尺寸与内边距，由外层承载统一底板。 */
+  frameless?: boolean;
 }
 export type SubtitlePreviewScene = "short" | "long" | "bilingual" | "chinese";
 

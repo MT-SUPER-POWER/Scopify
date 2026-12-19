@@ -30,6 +30,7 @@ function SubtitleCapsuleLine({
   fillLine,
   singleLine = false,
   lineDurationMs = 0,
+  frameless,
 }: SubtitleCapsuleProps) {
   const fillRef = useSubtitleFill(
     playback,
@@ -90,13 +91,18 @@ function SubtitleCapsuleLine({
   return (
     <div
       ref={entrance.ref}
-      className="box-border w-fit min-w-0 shrink border border-white/10 transition-[background-color,border-radius] duration-200 ease-out motion-reduce:transition-none"
+      className={cn(
+        "box-border w-fit min-w-0 shrink border",
+        frameless ? "border-transparent" : "border-white/10",
+        frameless === undefined &&
+          "transition-[background-color,border-radius] duration-200 ease-out motion-reduce:transition-none",
+      )}
       style={{
         maxWidth: singleLine ? "100%" : settings.maxWidth,
         padding: `${settings.paddingY}px ${settings.paddingX}px`,
         borderRadius: settings.radius,
-        backgroundColor: `${settings.backgroundColor}${alpha}`,
-        backdropFilter: `blur(${settings.blur}px)`,
+        backgroundColor: frameless ? "transparent" : `${settings.backgroundColor}${alpha}`,
+        backdropFilter: frameless ? "none" : `blur(${settings.blur}px)`,
         fontFamily: LYRICS_PREVIEW_FONTS[settings.font],
         textAlign: settings.textAlign,
       }}
