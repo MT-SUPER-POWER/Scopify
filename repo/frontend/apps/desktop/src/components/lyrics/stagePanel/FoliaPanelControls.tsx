@@ -33,6 +33,7 @@ import type { FoliaPanelControlsProps } from "@/types/lyrics/components";
 export function FoliaPanelControls({
   assets,
   onClosePanel,
+  onOpenAutomix,
   onOpenEqualizer,
   onOpenSettings,
   onOpenThemeLibrary,
@@ -116,11 +117,11 @@ export function FoliaPanelControls({
         )}
         {model.automixExperiment ? (
           <FoliaQuickTile
-            kind="toggle"
+            kind="open"
             icon={<AudioWaveform size={18} />}
             label={t("folia.panel.automix")}
             lit={model.automixEnabled}
-            onClick={model.toggleAutomix}
+            onClick={onOpenAutomix}
           />
         ) : null}
         <FoliaQuickTile

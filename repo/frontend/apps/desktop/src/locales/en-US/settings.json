@@ -362,8 +362,6 @@
   "experimental.automix.animation.sublabel": "Shows a progress ring in the middle of the screen during smart-mix transitions. Press any key or click to dismiss.",
   "experimental.models.title": "Local AI models",
   "experimental.models.directory": "Storage location",
-  "experimental.models.copyPath": "Copy path",
-  "experimental.models.copied": "Copied",
   "experimental.models.openDirectory": "Open folder",
   "experimental.models.rescan": "Re-verify",
   "experimental.models.name.htdemucs": "Demucs stem model",
@@ -399,6 +397,7 @@
   "experimental.automix.statusEnabled": "Active · {{mode}}",
   "experimental.automix.section.playback": "Transition strategy",
   "experimental.automix.section.effects": "Feel and visuals",
+  "experimental.automix.section.models": "Required models",
   "experimental.automix.lockedNotice": "Enable Automix and download its models in Experimental settings first.",
   "experimental.automix.goToExperimental": "Back to Experimental"
 }

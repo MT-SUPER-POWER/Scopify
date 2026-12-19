@@ -3,13 +3,10 @@ import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { FoliaToggle } from "@scopify/ui/scopify/components/folia-panel/controls";
-import {
-  kitMotionTokens,
-  useKitReducedMotion,
-} from "@scopify/ui/scopify/components/folia-panel/motion";
+import { useKitReducedMotion } from "@scopify/ui/scopify/components/folia-panel/motion";
 import {
   FoliaPanelThemeContext,
-  settingsTokens,
+  panelTokens,
 } from "@scopify/ui/scopify/components/folia-panel/tokens";
 import {
   Dialog,
@@ -44,11 +41,8 @@ export function AudioEffectsModal({
     accentColor: daylight ? "#2454e8" : "#90adff",
   };
   const style = {
-    ...settingsTokens(daylight, palette),
-    ...kitMotionTokens(reduced),
-    "--st-card": daylight ? "#ffffff" : "#232327",
-    "--st-win": daylight ? "#f3f3f4" : "#1a1a1d",
-    "--sheet-shadow": daylight ? "0 36px 90px rgba(0,0,0,.26)" : "0 36px 90px rgba(0,0,0,.6)",
+    ...panelTokens(daylight, palette, reduced),
+    "--st-card": daylight ? "rgba(255, 255, 255, 0.62)" : "rgba(255, 255, 255, 0.06)",
     colorScheme: daylight ? "light" : "dark",
   } as CSSProperties;
 
@@ -57,7 +51,7 @@ export function AudioEffectsModal({
       <DialogPortal>
         <DialogOverlay
           className="z-[2080] data-[state=closed]:duration-150 data-[state=open]:duration-200 motion-reduce:animate-none"
-          style={{ backgroundColor: daylight ? "rgba(24,18,12,.36)" : "rgba(0,0,0,.52)" }}
+          style={{ backgroundColor: daylight ? "rgba(24, 18, 12, 0.24)" : "rgba(0, 0, 0, 0.36)" }}
         />
         <DialogPrimitive.Content
           ref={panel}
@@ -75,7 +69,7 @@ export function AudioEffectsModal({
             target.focus({ preventScroll: true });
           }}
           style={style}
-          className="st-window fixed top-1/2 left-1/2 z-[2081] flex h-[720px] max-h-[calc(100dvh-2rem)] w-[880px] max-w-[calc(100vw-2rem)] -translate-1/2 flex-col overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[var(--sheet-shadow),0_0_0_1px_var(--st-line2)] outline-none data-[state=closed]:animate-out data-[state=closed]:duration-150 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[98.5%] data-[state=open]:animate-in data-[state=open]:duration-250 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-3 data-[state=open]:zoom-in-[98.5%] motion-reduce:animate-none"
+          className="st-window fixed top-1/2 left-1/2 z-[2081] flex h-[720px] max-h-[calc(100dvh-2rem)] w-[880px] max-w-[calc(100vw-2rem)] -translate-1/2 flex-col overflow-hidden rounded-[20px] bg-[var(--pn-glass)] text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-[40px] backdrop-saturate-[1.3] outline-none data-[state=closed]:animate-out data-[state=closed]:duration-150 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[98.5%] data-[state=open]:animate-in data-[state=open]:duration-250 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-3 data-[state=open]:zoom-in-[98.5%] motion-reduce:animate-none"
         >
           <FoliaPanelThemeContext.Provider value={{ isDaylight: daylight }}>
             <header className="flex shrink-0 items-start gap-3 pt-4 pr-4 pl-6">

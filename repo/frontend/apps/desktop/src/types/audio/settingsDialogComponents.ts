@@ -12,3 +12,5 @@ export interface AudioEffectsModalProps {
   colors?: FoliaPanelColors;
   returnFocusRef?: RefObject<HTMLElement | null>;
 }
+
+export type AutomixModalProps = AudioEffectsModalProps;

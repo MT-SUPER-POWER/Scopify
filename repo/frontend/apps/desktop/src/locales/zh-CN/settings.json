@@ -362,8 +362,6 @@
   "experimental.automix.animation.sublabel": "智能混音过渡时在画面中央显示一圈进度环，按任意键或点击即可关闭。",
   "experimental.models.title": "本地 AI 模型",
   "experimental.models.directory": "保存位置",
-  "experimental.models.copyPath": "复制路径",
-  "experimental.models.copied": "已复制",
   "experimental.models.openDirectory": "打开文件夹",
   "experimental.models.rescan": "重新校验",
   "experimental.models.name.htdemucs": "Demucs 分轨模型",
@@ -399,6 +397,7 @@
   "experimental.automix.statusEnabled": "运行中 · {{mode}}",
   "experimental.automix.section.playback": "过渡策略",
   "experimental.automix.section.effects": "表现与动效",
+  "experimental.automix.section.models": "相关模型",
   "experimental.automix.lockedNotice": "请先在「实验性」设置中开启智能过渡并完成模型下载。",
   "experimental.automix.goToExperimental": "返回实验性设置"
 }

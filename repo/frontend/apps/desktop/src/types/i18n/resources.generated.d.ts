@@ -2827,6 +2827,7 @@ export default interface Resources {
     "experimental.automix.performance.label": "表现模式";
     "experimental.automix.performance.sublabel": "让过渡带有铺垫与推进，更像现场混音。";
     "experimental.automix.section.effects": "表现与动效";
+    "experimental.automix.section.models": "相关模型";
     "experimental.automix.section.playback": "过渡策略";
     "experimental.automix.statusDisabled": "当前未启用运行";
     "experimental.automix.statusEnabled": "运行中 · {{mode}}";
@@ -2843,8 +2844,6 @@ export default interface Resources {
     "experimental.confirm.total": "合计";
     "experimental.downloadingPercent": "下载中 {{percent}}%";
     "experimental.exclusiveNote": "分轨调音台与智能过渡同一时间只会运行其中一个，开启其一会自动关闭另一个的运行状态。";
-    "experimental.models.copied": "已复制";
-    "experimental.models.copyPath": "复制路径";
     "experimental.models.delete": "删除";
     "experimental.models.deleteAll": "删除全部模型";
     "experimental.models.directory": "保存位置";
