@@ -71,7 +71,10 @@ export function FoliaThemeEditor({
       <ResizablePanel defaultSize="68%" minSize="46%">
         <div className="h-full min-h-0 pr-2">{preview}</div>
       </ResizablePanel>
-      <ResizableHandle className="mx-1 bg-white/10" withHandle />
+      <ResizableHandle
+        className="mx-1 bg-[var(--st-line)] transition-colors hover:bg-[var(--st-line2)]"
+        withHandle
+      />
       <ResizablePanel defaultSize="32%" minSize="320px" maxSize="460px">
         <div className="h-full min-h-0 pl-2">{editor}</div>
       </ResizablePanel>

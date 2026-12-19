@@ -15,13 +15,13 @@ export function FoliaThemeLibraryItem({
 
   return (
     <button
-      className={`relative flex items-center rounded-xl border text-left transition ${collapsed ? "mx-auto size-12 justify-center overflow-visible p-1" : "w-full gap-3 p-2.5"}`}
+      className={`relative flex items-center rounded-xl border text-left transition ${
+        selected
+          ? "border-[var(--st-line2)] bg-[var(--st-fill2)]"
+          : "border-transparent bg-transparent hover:bg-[var(--st-fill)]"
+      } ${collapsed ? "mx-auto size-12 justify-center overflow-visible p-1" : "w-full gap-3 p-2.5"}`}
       aria-pressed={selected}
       onClick={onSelect}
-      style={{
-        backgroundColor: selected ? "var(--st-fill)" : "transparent",
-        borderColor: selected ? "var(--st-line2)" : "transparent",
-      }}
       title={theme.name}
       type="button"
     >

@@ -53,10 +53,10 @@ export function FoliaThemeIdentityControls({
               onClick={() => setThemeVariant(variant)}
               aria-pressed={active}
               style={{
-                backgroundColor: active ? "var(--st-card)" : "transparent",
+                backgroundColor: active ? "var(--st-raise)" : "transparent",
                 borderColor: "transparent",
                 color: active ? "var(--st-t1)" : "var(--st-t2)",
-                boxShadow: active ? "0 1px 3px #0001" : "none",
+                boxShadow: active ? "0 1px 3px rgba(0, 0, 0, 0.16)" : "none",
               }}
               type="button"
             >

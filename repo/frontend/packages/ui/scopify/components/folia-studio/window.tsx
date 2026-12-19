@@ -1,16 +1,17 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { acrylicVariants } from "@scopify/ui/scopify/components/acrylic";
 import { FoliaStudioHeader } from "@scopify/ui/scopify/components/folia-studio/header";
+import { cn } from "@scopify/ui/shadcn/lib/utils";
 import { useId, useRef, type CSSProperties, type ReactNode, type Ref } from "react";
 import {
-  kitMotionTokens,
   kitTransition,
   useKitReducedMotion,
 } from "@scopify/ui/scopify/components/folia-panel/motion";
 import {
   FoliaPanelThemeContext,
-  settingsTokens,
+  panelTokens,
   readableAccentColor,
   type FoliaPanelColors,
 } from "@scopify/ui/scopify/components/folia-panel/tokens";
@@ -54,10 +55,10 @@ export function FoliaStudioWindow({
   };
   return (
     <motion.div
-      className="fixed inset-0 flex items-center justify-center p-3 backdrop-blur-xl sm:p-5"
+      className="fixed inset-0 flex items-center justify-center p-3 sm:p-5"
       style={{
         zIndex: layer,
-        backgroundColor: isDaylight ? "rgba(24,18,12,.36)" : "rgba(0,0,0,.52)",
+        backgroundColor: isDaylight ? "rgba(24, 18, 12, 0.24)" : "rgba(0, 0, 0, 0.36)",
       }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -76,22 +77,29 @@ export function FoliaStudioWindow({
         aria-modal="true"
         aria-labelledby={titleId}
         data-folia-modal-layer={layer}
+        data-slot="acrylic"
+        data-elevation="modal"
+        data-radius="panel"
         tabIndex={-1}
         initial={{ opacity: 0, y: 16, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: 0.99 }}
         transition={kitTransition("unfold", reduced)}
-        className={`st-window folia-studio-window relative flex max-h-full w-full flex-col overflow-hidden rounded-2xl text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,.5),0_0_0_1px_var(--st-line2)] outline-none ${compact ? "max-w-xl" : "h-[780px] max-w-[1240px]"}`}
+        className={cn(
+          acrylicVariants({ elevation: "modal", radius: "panel" }),
+          "st-window folia-studio-window relative flex max-h-full w-full flex-col overflow-hidden text-[color:var(--st-t1)] outline-none",
+          compact ? "max-w-xl" : "h-[780px] max-w-[1240px]",
+        )}
         style={
           {
-            ...settingsTokens(isDaylight, interfaceColors),
-            ...kitMotionTokens(reduced),
-            backgroundColor: surface,
+            ...panelTokens(isDaylight, interfaceColors, reduced),
+            "--scopify-acrylic-surface": "var(--pn-glass)",
+            "--scopify-acrylic-shadow": "var(--pn-shadow)",
             // Window chrome follows appearance; the preview retains the selected lyric colours.
             "--text-primary": isDaylight ? "#171b27" : "#f0f0f3",
             "--text-secondary": "var(--st-t2)",
-            "--st-pv": isDaylight ? "#ececef" : "#151517",
-            "--st-card": isDaylight ? "#ffffff" : "#28282d",
+            "--st-pv": isDaylight ? "rgba(236, 236, 239, 0.72)" : "rgba(0, 0, 0, 0.26)",
+            "--st-card": isDaylight ? "rgba(255, 255, 255, 0.62)" : "rgba(255, 255, 255, 0.06)",
             colorScheme: isDaylight ? "light" : "dark",
           } as CSSProperties
         }

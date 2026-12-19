@@ -1,35 +1,18 @@
 import { Clipboard, Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { colorWithAlpha } from "@/components/lyrics/folia/src/components/visualizer/colorMix";
 import type { FoliaThemeJsonExportProps } from "@/types/lyrics/components";
 
-export function FoliaThemeJsonExport({
-  colors,
-  json,
-  onCopy,
-  onDownload,
-}: FoliaThemeJsonExportProps) {
+export function FoliaThemeJsonExport({ json, onCopy, onDownload }: FoliaThemeJsonExportProps) {
   const { t } = useTranslation();
-  const surfaceStyle = {
-    backgroundColor: colorWithAlpha(colors.backgroundColor, 0.42),
-    borderColor: colorWithAlpha(colors.primaryColor, 0.12),
-  };
 
   return (
-    <section className="space-y-3 rounded-2xl border p-3" style={surfaceStyle}>
-      <span className="text-[10px] font-semibold tracking-[0.2em] uppercase opacity-50">
+    <section className="space-y-3 rounded-xl border border-[var(--st-line)] bg-[var(--st-card)] p-4">
+      <span className="text-xs font-semibold text-[color:var(--st-t2)]">
         {t("folia.options.export")}
       </span>
 
-      <div
-        className="scrollbar-thin max-h-36 scrollbar-thumb-white/18 overflow-y-auto rounded-xl border p-2.5"
-        style={{
-          backgroundColor: colorWithAlpha(colors.backgroundColor, 0.72),
-          borderColor: colorWithAlpha(colors.primaryColor, 0.1),
-          color: colors.secondaryColor,
-        }}
-      >
+      <div className="st-scroll max-h-36 overflow-y-auto rounded-lg border border-[var(--st-line)] bg-[var(--st-pv)] p-2.5 text-[color:var(--st-t2)]">
         <pre className="font-mono text-[10px] leading-relaxed break-all whitespace-pre-wrap">
           {json}
         </pre>
@@ -39,11 +22,7 @@ export function FoliaThemeJsonExport({
         <button
           type="button"
           onClick={onCopy}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs transition hover:brightness-95"
-          style={{
-            borderColor: colorWithAlpha(colors.secondaryColor, 0.3),
-            color: colors.primaryColor,
-          }}
+          className="st-t-fast inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--st-line2)] px-3 py-2 text-xs font-medium text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill)]"
         >
           <Clipboard size={13} />
           {t("folia.options.copyThemeJson")}
@@ -51,11 +30,7 @@ export function FoliaThemeJsonExport({
         <button
           type="button"
           onClick={onDownload}
-          className="inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition hover:brightness-110"
-          style={{
-            backgroundColor: colors.accentColor,
-            color: colors.backgroundColor,
-          }}
+          className="st-t-fast inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--st-accent)] px-3 py-2 text-xs font-medium text-[color:var(--st-on-accent)] transition-[filter] hover:brightness-110"
         >
           <Download size={13} />
           {t("folia.options.downloadThemeJson")}

@@ -1,15 +1,18 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { useKitReducedMotion } from "@scopify/ui/scopify/components/folia-panel/motion";
+import { panelTokens } from "@scopify/ui/scopify/components/folia-panel/tokens";
 
+import {
+  AcrylicAlertDialog,
+  AcrylicAlertDialogAction,
+  AcrylicAlertDialogCancel,
+  AcrylicAlertDialogContent,
+  AcrylicAlertDialogDescription,
+  AcrylicAlertDialogFooter,
+  AcrylicAlertDialogHeader,
+  AcrylicAlertDialogTitle,
+} from "@/components/shared/AcrylicAlertDialog";
 import type { FoliaThemeUnsavedDialogProps } from "@/types/lyrics/components";
 
 export function FoliaThemeUnsavedDialog({
@@ -20,29 +23,60 @@ export function FoliaThemeUnsavedDialog({
   isDaylight,
 }: FoliaThemeUnsavedDialogProps) {
   const { t } = useTranslation();
+  const reduced = useKitReducedMotion();
+  const palette = {
+    primaryColor: isDaylight ? "#171b27" : "#f0f0f3",
+    accentColor: isDaylight ? "#2454e8" : "#90adff",
+  };
+  const style = {
+    ...panelTokens(isDaylight, palette, reduced),
+    "--scopify-acrylic-surface": "var(--pn-glass)",
+    "--scopify-acrylic-shadow": "var(--pn-shadow)",
+    "--scopify-acrylic-foreground": "var(--st-t1)",
+    "--scopify-acrylic-muted-foreground": "var(--st-t2)",
+    colorScheme: isDaylight ? "light" : "dark",
+  } as CSSProperties;
 
   return (
-    <AlertDialog open={open} onOpenChange={(nextOpen) => !nextOpen && onCancel()}>
-      <AlertDialogContent
-        className={`z-190 rounded-2xl ${isDaylight ? "border-black/8 bg-[#f3f3f5] text-[#171b27]" : "border-white/10 bg-[#1c1c1f] text-[#f0f0f3]"}`}
+    <AcrylicAlertDialog open={open} onOpenChange={(nextOpen) => !nextOpen && onCancel()}>
+      <AcrylicAlertDialogContent
+        className="z-190"
         overlayClassName="z-190"
+        overlayStyle={{
+          backgroundColor: isDaylight ? "rgba(24, 18, 12, 0.24)" : "rgba(0, 0, 0, 0.36)",
+        }}
+        style={style}
       >
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("folia.options.themeUnsavedTitle")}</AlertDialogTitle>
-          <AlertDialogDescription>
+        <AcrylicAlertDialogHeader>
+          <AcrylicAlertDialogTitle className="text-[color:var(--st-t1)]">
+            {t("folia.options.themeUnsavedTitle")}
+          </AcrylicAlertDialogTitle>
+          <AcrylicAlertDialogDescription className="text-[color:var(--st-t2)]">
             {t("folia.options.themeUnsavedDescription")}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={onCancel}>{t("folia.ui.cancel")}</AlertDialogCancel>
-          <AlertDialogAction variant="outline" onClick={onDiscard}>
+          </AcrylicAlertDialogDescription>
+        </AcrylicAlertDialogHeader>
+        <AcrylicAlertDialogFooter>
+          <AcrylicAlertDialogCancel
+            onClick={onCancel}
+            className="border-[var(--st-line2)] bg-transparent text-[color:var(--st-t2)] hover:bg-[var(--st-fill)] hover:text-[color:var(--st-t1)]"
+          >
+            {t("folia.ui.cancel")}
+          </AcrylicAlertDialogCancel>
+          <AcrylicAlertDialogAction
+            variant="outline"
+            onClick={onDiscard}
+            className="border-[var(--st-line2)] bg-[var(--st-fill)] text-[color:var(--st-t1)] hover:bg-[var(--st-fill2)]"
+          >
             {t("folia.options.themeDiscardChanges")}
-          </AlertDialogAction>
-          <AlertDialogAction onClick={onSave}>
+          </AcrylicAlertDialogAction>
+          <AcrylicAlertDialogAction
+            onClick={onSave}
+            className="bg-[var(--st-accent)] text-[color:var(--st-on-accent)] hover:bg-[var(--st-accent)] hover:brightness-110"
+          >
             {t("folia.options.themeSaveChanges")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </AcrylicAlertDialogAction>
+        </AcrylicAlertDialogFooter>
+      </AcrylicAlertDialogContent>
+    </AcrylicAlertDialog>
   );
 }

@@ -94,7 +94,6 @@ export function FoliaThemeJsonTransfer({ onSelectTheme, theme }: FoliaThemeJsonT
   return (
     <div className="space-y-3">
       <FoliaThemeJsonExport
-        colors={theme[themeVariant]}
         json={themeJson}
         onCopy={() => void copyTheme()}
         onDownload={downloadTheme}
@@ -126,11 +125,7 @@ export function FoliaThemeJsonTransfer({ onSelectTheme, theme }: FoliaThemeJsonT
         themeName={parsedTheme?.name ?? null}
         validation={validation}
       />
-      {message ? (
-        <p className="px-1 text-[11px] opacity-60" style={{ color: previewColors.secondaryColor }}>
-          {message}
-        </p>
-      ) : null}
+      {message ? <p className="px-1 text-[11px] text-[color:var(--st-t2)]">{message}</p> : null}
     </div>
   );
 }

@@ -282,7 +282,6 @@ export type FoliaThemeImportMode = "new" | "overwrite";
 export type FoliaThemeJsonValidation = "empty" | "invalid" | "valid";
 
 export interface FoliaThemeJsonExportProps {
-  colors: FoliaThemeColors;
   json: string;
   onCopy: () => void;
   onDownload: () => void;

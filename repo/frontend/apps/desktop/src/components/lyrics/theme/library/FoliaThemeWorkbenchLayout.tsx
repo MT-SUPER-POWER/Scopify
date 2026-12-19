@@ -61,7 +61,7 @@ export function FoliaThemeWorkbenchLayout({
 
   if (!isDesktopLayout) {
     return (
-      <div className="scrollbar-thin grid h-full min-h-0 scrollbar-thumb-white/18 gap-4 overflow-y-auto">
+      <div className="st-scroll grid h-full min-h-0 gap-4 overflow-y-auto">
         <div className="min-h-52">{library}</div>
         {editor}
       </div>
@@ -81,7 +81,10 @@ export function FoliaThemeWorkbenchLayout({
       >
         <div className={`h-full min-h-0 ${collapsed ? "pr-1" : "pr-2"}`}>{library}</div>
       </ResizablePanel>
-      <ResizableHandle className="mx-1 bg-white/10" withHandle />
+      <ResizableHandle
+        className="mx-1 bg-[var(--st-line)] transition-colors hover:bg-[var(--st-line2)]"
+        withHandle
+      />
       <ResizablePanel defaultSize="82%" minSize="52%">
         <div className="h-full min-h-0 pl-2">{editor}</div>
       </ResizablePanel>

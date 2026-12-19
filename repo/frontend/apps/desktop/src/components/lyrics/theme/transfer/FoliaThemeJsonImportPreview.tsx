@@ -1,7 +1,6 @@
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { colorWithAlpha } from "@/components/lyrics/folia/src/components/visualizer/colorMix";
 import type { FoliaThemeColors } from "@/types/lyrics/folia/stage";
 import type { FoliaThemeJsonImportPreviewProps } from "@/types/lyrics/components";
 
@@ -26,15 +25,8 @@ export function FoliaThemeJsonImportPreview({
   return (
     <div className="space-y-3">
       {isReady && themeName ? (
-        <div
-          className="flex items-center gap-2 rounded-xl border px-2.5 py-2 text-xs"
-          style={{
-            backgroundColor: colorWithAlpha(colors.accentColor, 0.1),
-            borderColor: colorWithAlpha(colors.accentColor, 0.32),
-            color: colors.primaryColor,
-          }}
-        >
-          <CheckCircle2 size={14} style={{ color: colors.accentColor }} />
+        <div className="flex items-center gap-2 rounded-lg border border-[var(--st-line2)] bg-[var(--st-fill)] px-2.5 py-2 text-xs text-[color:var(--st-t1)]">
+          <CheckCircle2 size={14} className="shrink-0 text-[color:var(--st-accent)]" />
           <span className="min-w-0 truncate">
             {t("folia.options.importThemeName")}: {themeName}
           </span>
@@ -43,14 +35,14 @@ export function FoliaThemeJsonImportPreview({
 
       {validation === "invalid" ? (
         <div
-          className="flex items-center gap-2 rounded-xl border px-2.5 py-2 text-xs"
+          className="flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs"
           style={{
             backgroundColor: "rgba(244, 63, 94, 0.08)",
             borderColor: "rgba(244, 63, 94, 0.26)",
-            color: "#e11d48",
+            color: "#f43f5e",
           }}
         >
-          <AlertCircle size={14} />
+          <AlertCircle size={14} className="shrink-0" />
           {t("folia.options.invalidJsonFormat")}
         </div>
       ) : null}
@@ -61,27 +53,22 @@ export function FoliaThemeJsonImportPreview({
           return (
             <div
               key={key}
-              className="flex min-w-0 items-center gap-2 rounded-xl border p-2.5"
-              style={{
-                backgroundColor: isAccent
-                  ? colorWithAlpha(colors.accentColor, 0.08)
-                  : colorWithAlpha(colors.backgroundColor, 0.36),
-                borderColor: isAccent
-                  ? colorWithAlpha(colors.accentColor, 0.8)
-                  : colorWithAlpha(colors.primaryColor, 0.12),
-              }}
+              className={`flex min-w-0 items-center gap-2 rounded-lg border p-2.5 ${
+                isAccent
+                  ? "border-[var(--st-line2)] bg-[var(--st-fill)]"
+                  : "border-[var(--st-line)] bg-[var(--st-pv)]"
+              }`}
             >
               <i
                 aria-hidden="true"
-                className="size-7 shrink-0 rounded-lg border"
-                style={{
-                  backgroundColor: colors[key],
-                  borderColor: colorWithAlpha(colors.primaryColor, 0.15),
-                }}
+                className="size-7 shrink-0 rounded-md border border-[var(--st-line2)]"
+                style={{ backgroundColor: colors[key] }}
               />
               <span className="min-w-0">
-                <span className="block truncate text-xs font-medium">{t(label)}</span>
-                <span className="block truncate font-mono text-[10px] opacity-55">
+                <span className="block truncate text-xs font-medium text-[color:var(--st-t1)]">
+                  {t(label)}
+                </span>
+                <span className="block truncate font-mono text-[10px] text-[color:var(--st-t2)]">
                   {colors[key].toUpperCase()}
                 </span>
               </span>
@@ -91,10 +78,7 @@ export function FoliaThemeJsonImportPreview({
       </div>
 
       {isReady ? (
-        <div
-          className="grid grid-cols-2 rounded-xl p-1"
-          style={{ backgroundColor: colorWithAlpha(colors.backgroundColor, 0.72) }}
-        >
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--st-fill)] p-1">
           {(["new", "overwrite"] as const).map((mode) => {
             const active = importMode === mode;
             return (
@@ -102,14 +86,11 @@ export function FoliaThemeJsonImportPreview({
                 key={mode}
                 type="button"
                 onClick={() => onImportModeChange(mode)}
-                className="min-h-9 rounded-lg border px-2 text-[11px] transition"
-                style={{
-                  backgroundColor: active
-                    ? colorWithAlpha(colors.accentColor, 0.15)
-                    : "transparent",
-                  borderColor: active ? colorWithAlpha(colors.accentColor, 0.5) : "transparent",
-                  color: active ? colors.primaryColor : `${colors.secondaryColor}99`,
-                }}
+                className={`min-h-8 rounded-md px-2 text-[11px] font-medium transition ${
+                  active
+                    ? "bg-[var(--st-raise)] text-[color:var(--st-t1)] shadow-xs"
+                    : "text-[color:var(--st-t2)] hover:text-[color:var(--st-t1)]"
+                }`}
               >
                 {mode === "new"
                   ? t("folia.options.importAsNew")

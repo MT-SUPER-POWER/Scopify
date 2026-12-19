@@ -72,7 +72,7 @@ export function FoliaThemeLibraryList({
                 <RotateCcw size={14} />
               </button>
               <button
-                className="flex size-8 items-center justify-center rounded-lg bg-white/10 transition hover:bg-white/20 disabled:opacity-30"
+                className="flex size-8 items-center justify-center rounded-lg bg-[var(--st-fill)] transition hover:bg-[var(--st-fill2)] disabled:opacity-30"
                 disabled={isDirty}
                 onClick={createTheme}
                 title={String(t("folia.options.createTheme"))}
