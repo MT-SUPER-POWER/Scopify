@@ -50,4 +50,12 @@
   --shadow-panel: var(--scopify-elevation-panel);
   --shadow-floating: var(--scopify-elevation-floating);
   --shadow-brand: var(--scopify-elevation-brand);
+  --color-acrylic: var(--scopify-acrylic-surface);
+  --color-acrylic-muted: var(--scopify-acrylic-surface-muted);
+  --color-acrylic-foreground: var(--scopify-acrylic-foreground);
+  --color-acrylic-muted-foreground: var(--scopify-acrylic-muted-foreground);
+  --color-acrylic-border: var(--scopify-acrylic-border);
+  --color-acrylic-scrim: var(--scopify-acrylic-scrim);
+  --shadow-acrylic: var(--scopify-acrylic-shadow);
+  --shadow-acrylic-subtle: var(--scopify-acrylic-shadow-subtle);
 }

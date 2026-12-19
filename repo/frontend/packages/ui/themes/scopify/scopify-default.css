@@ -45,6 +45,14 @@
   --scopify-elevation-panel: 0 8px 24px rgb(0 0 0 / 12%);
   --scopify-elevation-floating: 0 18px 48px rgb(0 0 0 / 18%);
   --scopify-elevation-brand: 0 8px 24px rgb(29 185 84 / 28%);
+  --scopify-acrylic-surface: rgb(244 244 245 / 80%);
+  --scopify-acrylic-surface-muted: rgb(255 255 255 / 62%);
+  --scopify-acrylic-foreground: #18181b;
+  --scopify-acrylic-muted-foreground: rgb(24 24 27 / 62%);
+  --scopify-acrylic-border: rgb(0 0 0 / 6%);
+  --scopify-acrylic-scrim: rgb(24 18 12 / 24%);
+  --scopify-acrylic-shadow: 0 30px 80px rgb(0 0 0 / 24%), 0 0 0 1px rgb(0 0 0 / 6%);
+  --scopify-acrylic-shadow-subtle: 0 16px 40px rgb(0 0 0 / 16%), 0 0 0 1px rgb(0 0 0 / 6%);
 }
 
 :root:not([data-theme]).dark,
@@ -68,4 +76,12 @@
   --scopify-elevation-panel: 0 8px 24px rgb(0 0 0 / 30%);
   --scopify-elevation-floating: 0 18px 48px rgb(0 0 0 / 56%);
   --scopify-elevation-brand: 0 8px 24px rgb(30 215 96 / 30%);
+  --scopify-acrylic-surface: rgb(28 28 31 / 80%);
+  --scopify-acrylic-surface-muted: rgb(255 255 255 / 6%);
+  --scopify-acrylic-foreground: #f4f4f5;
+  --scopify-acrylic-muted-foreground: rgb(244 244 245 / 62%);
+  --scopify-acrylic-border: rgb(255 255 255 / 9%);
+  --scopify-acrylic-scrim: rgb(0 0 0 / 36%);
+  --scopify-acrylic-shadow: 0 30px 80px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 9%);
+  --scopify-acrylic-shadow-subtle: 0 16px 40px rgb(0 0 0 / 42%), 0 0 0 1px rgb(255 255 255 / 9%);
 }
