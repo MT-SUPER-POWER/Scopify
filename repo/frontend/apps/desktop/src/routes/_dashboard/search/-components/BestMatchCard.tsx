@@ -100,12 +100,12 @@ export function BestMatchCard({ bestMatch, onNavigate, songs }: Props) {
         <div
           className={
             isClickable
-              ? "group relative flex min-h-55 flex-1 cursor-pointer flex-col justify-end rounded-xl bg-surface-elevated p-6 transition-colors hover:bg-surface-overlay"
-              : "group relative flex min-h-55 flex-1 flex-col justify-end rounded-xl bg-surface-elevated p-6"
+              ? "group acrylic-hover-card relative flex min-h-55 flex-1 cursor-pointer flex-col justify-end rounded-xl bg-surface-elevated p-6 transition-colors hover:bg-surface-overlay [[data-acrylic-shell=true]_&]:bg-content/[0.04] [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200"
+              : "group relative flex min-h-55 flex-1 flex-col justify-end rounded-xl bg-surface-elevated p-6 [[data-acrylic-shell=true]_&]:bg-content/[0.04]"
           }
           onClick={handlePrimaryAction}
         >
-          <div className="mb-5 size-24 overflow-hidden rounded-md bg-surface-sunken shadow-floating">
+          <div className="mb-5 size-24 overflow-hidden rounded-md bg-surface-sunken shadow-floating [[data-acrylic-shell=true]_&]:bg-content/6 [[data-acrylic-shell=true]_&]:shadow-none">
             <Image
               width={96}
               height={96}
@@ -178,7 +178,7 @@ export function BestMatchCard({ bestMatch, onNavigate, songs }: Props) {
           )}
         </div>
       ) : (
-        <div className="flex flex-1 items-center justify-center rounded-xl bg-surface-elevated p-5 text-sm text-content-subtle">
+        <div className="flex flex-1 items-center justify-center rounded-xl bg-surface-elevated p-5 text-sm text-content-subtle [[data-acrylic-shell=true]_&]:bg-content/[0.04]">
           {t("search.section.noMatchingResults")}
         </div>
       )}

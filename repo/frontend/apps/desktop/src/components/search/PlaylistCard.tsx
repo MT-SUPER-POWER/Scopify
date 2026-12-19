@@ -32,7 +32,7 @@ export function PlaylistCard({
 
   return (
     <div
-      className="group relative min-w-0 cursor-pointer rounded-xl bg-surface-elevated p-4 transition-colors hover:bg-surface-overlay active:bg-surface-sunken"
+      className="group acrylic-hover-card relative min-w-0 cursor-pointer rounded-xl bg-surface-elevated p-4 transition-colors hover:bg-surface-overlay active:bg-surface-sunken [[data-acrylic-shell=true]_&]:bg-transparent [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200"
       onClick={onClick}
     >
       <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-md bg-surface-sunken shadow-panel">

@@ -16,7 +16,7 @@ export function ActivityBannerCard({
   if (!imageUrl) return null;
 
   const card = (
-    <article className="group relative aspect-[2.4/1] overflow-hidden rounded-xl border border-content/10 bg-surface-elevated shadow-lg transition-shadow duration-300 select-none">
+    <article className="group relative aspect-[2.4/1] overflow-hidden rounded-xl border border-content/10 bg-surface-elevated shadow-lg transition-shadow duration-300 select-none [[data-acrylic-shell=true]_&]:border-transparent [[data-acrylic-shell=true]_&]:bg-transparent [[data-acrylic-shell=true]_&]:shadow-none">
       <Image
         src={imageUrl}
         alt={banner.typeTitle || imageAlt}

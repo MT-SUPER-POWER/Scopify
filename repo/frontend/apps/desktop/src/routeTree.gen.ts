@@ -51,6 +51,7 @@ import { Route as DashboardRecentReportIndexRouteImport } from './routes/_dashbo
 import { Route as DashboardSettingPanelIndexRouteImport } from './routes/_dashboard/setting/_panel/index'
 import { Route as DashboardSettingDevicesIndexRouteImport } from './routes/_dashboard/setting/devices/index'
 import { Route as DashboardSocialEventIndexRouteImport } from './routes/_dashboard/social/event/index'
+import { Route as DashboardSettingPanelAcrylicUiIndexRouteImport } from './routes/_dashboard/setting/_panel/acrylic-ui/index'
 import { Route as DashboardSettingPanelAiModelsIndexRouteImport } from './routes/_dashboard/setting/_panel/ai-models/index'
 import { Route as DashboardSettingPanelAutomixIndexRouteImport } from './routes/_dashboard/setting/_panel/automix/index'
 import { Route as DashboardSettingPanelBackendIndexRouteImport } from './routes/_dashboard/setting/_panel/backend/index'
@@ -276,6 +277,12 @@ const DashboardSocialEventIndexRoute =
     path: '/event/',
     getParentRoute: () => DashboardSocialRouteRoute,
   } as any)
+const DashboardSettingPanelAcrylicUiIndexRoute =
+  DashboardSettingPanelAcrylicUiIndexRouteImport.update({
+    id: '/acrylic-ui/',
+    path: '/acrylic-ui/',
+    getParentRoute: () => DashboardSettingPanelRouteRoute,
+  } as any)
 const DashboardSettingPanelAiModelsIndexRoute =
   DashboardSettingPanelAiModelsIndexRouteImport.update({
     id: '/ai-models/',
@@ -353,6 +360,7 @@ export interface FileRoutesByFullPath {
   '/setting/': typeof DashboardSettingPanelIndexRoute
   '/setting/devices/': typeof DashboardSettingDevicesIndexRoute
   '/social/event/': typeof DashboardSocialEventIndexRoute
+  '/setting/acrylic-ui/': typeof DashboardSettingPanelAcrylicUiIndexRoute
   '/setting/ai-models/': typeof DashboardSettingPanelAiModelsIndexRoute
   '/setting/automix/': typeof DashboardSettingPanelAutomixIndexRoute
   '/setting/backend/': typeof DashboardSettingPanelBackendIndexRoute
@@ -391,6 +399,7 @@ export interface FileRoutesByTo {
   '/setting': typeof DashboardSettingPanelIndexRoute
   '/setting/devices': typeof DashboardSettingDevicesIndexRoute
   '/social/event': typeof DashboardSocialEventIndexRoute
+  '/setting/acrylic-ui': typeof DashboardSettingPanelAcrylicUiIndexRoute
   '/setting/ai-models': typeof DashboardSettingPanelAiModelsIndexRoute
   '/setting/automix': typeof DashboardSettingPanelAutomixIndexRoute
   '/setting/backend': typeof DashboardSettingPanelBackendIndexRoute
@@ -442,6 +451,7 @@ export interface FileRoutesById {
   '/_dashboard/setting/_panel/': typeof DashboardSettingPanelIndexRoute
   '/_dashboard/setting/devices/': typeof DashboardSettingDevicesIndexRoute
   '/_dashboard/social/event/': typeof DashboardSocialEventIndexRoute
+  '/_dashboard/setting/_panel/acrylic-ui/': typeof DashboardSettingPanelAcrylicUiIndexRoute
   '/_dashboard/setting/_panel/ai-models/': typeof DashboardSettingPanelAiModelsIndexRoute
   '/_dashboard/setting/_panel/automix/': typeof DashboardSettingPanelAutomixIndexRoute
   '/_dashboard/setting/_panel/backend/': typeof DashboardSettingPanelBackendIndexRoute
@@ -491,6 +501,7 @@ export interface FileRouteTypes {
     | '/setting/'
     | '/setting/devices/'
     | '/social/event/'
+    | '/setting/acrylic-ui/'
     | '/setting/ai-models/'
     | '/setting/automix/'
     | '/setting/backend/'
@@ -529,6 +540,7 @@ export interface FileRouteTypes {
     | '/setting'
     | '/setting/devices'
     | '/social/event'
+    | '/setting/acrylic-ui'
     | '/setting/ai-models'
     | '/setting/automix'
     | '/setting/backend'
@@ -579,6 +591,7 @@ export interface FileRouteTypes {
     | '/_dashboard/setting/_panel/'
     | '/_dashboard/setting/devices/'
     | '/_dashboard/social/event/'
+    | '/_dashboard/setting/_panel/acrylic-ui/'
     | '/_dashboard/setting/_panel/ai-models/'
     | '/_dashboard/setting/_panel/automix/'
     | '/_dashboard/setting/_panel/backend/'
@@ -894,6 +907,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSocialEventIndexRouteImport
       parentRoute: typeof DashboardSocialRouteRoute
     }
+    '/_dashboard/setting/_panel/acrylic-ui/': {
+      id: '/_dashboard/setting/_panel/acrylic-ui/'
+      path: '/acrylic-ui'
+      fullPath: '/setting/acrylic-ui/'
+      preLoaderRoute: typeof DashboardSettingPanelAcrylicUiIndexRouteImport
+      parentRoute: typeof DashboardSettingPanelRouteRoute
+    }
     '/_dashboard/setting/_panel/ai-models/': {
       id: '/_dashboard/setting/_panel/ai-models/'
       path: '/ai-models'
@@ -1067,6 +1087,7 @@ const DashboardRecentReportRouteRouteWithChildren =
 
 interface DashboardSettingPanelRouteRouteChildren {
   DashboardSettingPanelIndexRoute: typeof DashboardSettingPanelIndexRoute
+  DashboardSettingPanelAcrylicUiIndexRoute: typeof DashboardSettingPanelAcrylicUiIndexRoute
   DashboardSettingPanelAiModelsIndexRoute: typeof DashboardSettingPanelAiModelsIndexRoute
   DashboardSettingPanelAutomixIndexRoute: typeof DashboardSettingPanelAutomixIndexRoute
   DashboardSettingPanelBackendIndexRoute: typeof DashboardSettingPanelBackendIndexRoute
@@ -1078,6 +1099,8 @@ interface DashboardSettingPanelRouteRouteChildren {
 const DashboardSettingPanelRouteRouteChildren: DashboardSettingPanelRouteRouteChildren =
   {
     DashboardSettingPanelIndexRoute: DashboardSettingPanelIndexRoute,
+    DashboardSettingPanelAcrylicUiIndexRoute:
+      DashboardSettingPanelAcrylicUiIndexRoute,
     DashboardSettingPanelAiModelsIndexRoute:
       DashboardSettingPanelAiModelsIndexRoute,
     DashboardSettingPanelAutomixIndexRoute:

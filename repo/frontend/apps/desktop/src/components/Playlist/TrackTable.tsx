@@ -460,13 +460,13 @@ export default function TracklistTable({
             <TableHeader
               style={{ top: stickyHeaderTop }}
               className={cn(
-                "[container-type:scroll-state] sticky z-10 not-supports-[container-type:scroll-state]:bg-surface-raised",
+                "[container-type:scroll-state] sticky z-10 not-supports-[container-type:scroll-state]:bg-surface-raised [[data-acrylic-shell=true]_&]:not-supports-[container-type:scroll-state]:bg-[color-mix(in_srgb,var(--card)_72%,transparent)] [[data-acrylic-shell=true]_&]:not-supports-[container-type:scroll-state]:backdrop-blur-md",
                 "**:data-[slot=table-head]:h-9",
                 stickyHeaderClassName,
               )}
             >
               {/* 让背景跟随实际吸顶位置，侧栏缩放或恢复滚动位置时也能同步。 */}
-              <TableRow className="border-none hover:bg-transparent [@container_scroll-state(stuck:top)]:shadow-panel [@container_scroll-state(stuck:top)]:*:bg-surface-raised">
+              <TableRow className="border-none hover:bg-transparent [@container_scroll-state(stuck:top)]:shadow-panel [@container_scroll-state(stuck:top)]:*:bg-surface-raised [[data-acrylic-shell=true]_&]:[@container_scroll-state(stuck:top)]:*:bg-[color-mix(in_srgb,var(--card)_72%,transparent)] [[data-acrylic-shell=true]_&]:[@container_scroll-state(stuck:top)]:*:backdrop-blur-md">
                 <TableHead className="pl-4 text-left text-content-muted">
                   <span className="flex size-4 items-center justify-center">#</span>
                 </TableHead>

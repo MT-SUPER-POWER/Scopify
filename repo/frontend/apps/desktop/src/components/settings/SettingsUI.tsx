@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Acrylic } from "@scopify/ui/scopify/components/acrylic";
 import { RotateCcw } from "lucide-react";
 import {
@@ -20,6 +20,7 @@ import type {
   SettingPortInputProps,
   SettingRowProps,
   SettingSectionProps,
+  SettingSliderProps,
 } from "@/types/settings/components";
 
 export function Toggle({ enabled, onChange }: { enabled: boolean; onChange: () => void }) {
@@ -162,6 +163,131 @@ export function SettingPortInput({
         className,
       )}
     />
+  );
+}
+
+/**
+ * 滑块与数值联动控件：双击右侧数值可直接输入精确数字，提交时无感收敛到 [min, max] 边界。
+ */
+export function SettingSlider({
+  value,
+  min,
+  max,
+  step = 1,
+  unit = "",
+  formatValue,
+  ariaLabel,
+  sliderClassName,
+  valueClassName,
+  className,
+  id,
+  onChange,
+}: SettingSliderProps) {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!editing) return;
+    inputRef.current?.focus();
+    inputRef.current?.select();
+  }, [editing]);
+
+  const clampValue = (next: number) => {
+    const rounded = Number.isInteger(step) ? Math.round(next) : next;
+    return Math.min(max, Math.max(min, rounded));
+  };
+
+  const startEditing = () => {
+    setDraft(String(value));
+    setEditing(true);
+  };
+
+  const commit = () => {
+    const trimmed = draft.trim();
+    const withoutUnit =
+      unit && trimmed.endsWith(unit)
+        ? trimmed.slice(0, trimmed.length - unit.length).trim()
+        : trimmed;
+    const parsed = Number(withoutUnit);
+    if (withoutUnit !== "" && Number.isFinite(parsed)) {
+      const clamped = clampValue(parsed);
+      if (clamped !== value) onChange(clamped);
+    }
+    setEditing(false);
+  };
+
+  const cancel = () => {
+    setEditing(false);
+  };
+
+  const displayText = formatValue ? formatValue(value) : `${value}${unit}`;
+
+  return (
+    <div className={cn("flex items-center gap-3", className)}>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-label={ariaLabel}
+        aria-valuetext={displayText}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className={cn("w-32 cursor-pointer accent-brand", sliderClassName)}
+      />
+      {editing ? (
+        <input
+          ref={inputRef}
+          type="text"
+          inputMode="decimal"
+          aria-label={ariaLabel}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              commit();
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              cancel();
+            } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+              event.preventDefault();
+              const base = Number(draft);
+              const current = Number.isFinite(base) ? base : value;
+              const delta = event.key === "ArrowUp" ? step : -step;
+              setDraft(String(clampValue(current + delta)));
+            }
+          }}
+          className={cn(
+            "w-14 shrink-0 rounded border border-ring/70 bg-transparent px-1.5 py-0.5 text-right text-sm text-foreground tabular-nums outline-none",
+            valueClassName,
+          )}
+        />
+      ) : (
+        <span
+          role="button"
+          tabIndex={0}
+          title={t("settings.slider.doubleClickHint")}
+          onDoubleClick={startEditing}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              startEditing();
+            }
+          }}
+          className={cn(
+            "min-w-12 shrink-0 cursor-text rounded px-1.5 py-0.5 text-right text-sm tabular-nums transition-colors hover:bg-black/[0.06] dark:hover:bg-white/[0.08]",
+            valueClassName,
+          )}
+        >
+          {displayText}
+        </span>
+      )}
+    </div>
   );
 }
 

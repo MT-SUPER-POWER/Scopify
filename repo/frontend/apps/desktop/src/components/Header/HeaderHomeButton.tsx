@@ -19,7 +19,7 @@ export function HeaderHomeButton() {
       aria-current={isHome ? "page" : undefined}
       className={cn(
         "flex size-11 shrink-0 items-center justify-center rounded-full transition-all",
-        "bg-surface-sunken/80 hover:scale-105 hover:bg-surface-elevated",
+        "acrylic-header-btn bg-black/[0.03] hover:scale-105 hover:bg-black/[0.075] hover:ring-1 hover:ring-black/[0.06] hover:ring-inset dark:bg-surface-sunken/80 dark:hover:bg-surface-elevated dark:hover:ring-0",
         isHome ? "text-content" : "text-content-muted hover:text-content",
       )}
     >

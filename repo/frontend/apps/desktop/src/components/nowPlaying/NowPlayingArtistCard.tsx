@@ -29,10 +29,10 @@ export function NowPlayingArtistCard({
   const href = `/artist?id=${artistId}`;
 
   return (
-    <section className="overflow-hidden rounded-lg bg-surface-raised pb-4">
+    <section className="overflow-hidden rounded-lg bg-surface-raised pb-4 [[data-acrylic-shell=true]_&]:rounded-xl [[data-acrylic-shell=true]_&]:bg-content/[0.035]">
       <Link
         href={href}
-        className="group relative block aspect-[4/3] overflow-hidden bg-surface-elevated"
+        className="group relative block aspect-[4/3] overflow-hidden bg-surface-elevated [[data-acrylic-shell=true]_&]:bg-content/6"
       >
         {imageUrl ? (
           <Image

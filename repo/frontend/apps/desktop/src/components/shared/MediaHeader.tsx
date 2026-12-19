@@ -64,7 +64,7 @@ export function MediaHeader({
             className="absolute top-0 right-0 h-full w-full object-cover object-[center_16%] @md/hero:w-[min(50%,32rem)] @md/hero:mask-[linear-gradient(to_right,transparent,black_45%)] @md/hero:object-[center_35%]"
             onError={() => setFailedCover(banner)}
           />
-          <div className="absolute inset-0 hidden bg-linear-to-r from-surface-raised/50 via-surface-raised/40 via-55% to-transparent to-75% @md/hero:block" />
+          <div className="absolute inset-0 hidden bg-linear-to-r from-surface-raised/50 via-surface-raised/40 via-55% to-transparent to-75% @md/hero:block [[data-acrylic-shell=true]_&]:from-white/30 [[data-acrylic-shell=true]_&]:via-white/15 dark:[[data-acrylic-shell=true]_&]:from-black/28 dark:[[data-acrylic-shell=true]_&]:via-black/14" />
         </div>
       ) : (
         <div

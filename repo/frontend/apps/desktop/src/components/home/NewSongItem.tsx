@@ -36,14 +36,14 @@ export const NewSongItem = memo(function NewSongItem({ index, onPlay, song }: Ne
     <div
       onClick={handleClick}
       className={cn(
-        "group flex min-w-0 items-center justify-between rounded-lg p-2 transition-colors",
-        "cursor-pointer select-none hover:bg-content/10",
+        "group flex min-w-0 items-center justify-between rounded-lg p-2 transition-colors [[data-acrylic-shell=true]_&]:transition-all",
+        "acrylic-hover-card cursor-pointer select-none hover:bg-content/10",
         isActive && "bg-content/5",
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         {/* Cover with overlay play button */}
-        <div className="relative size-13 shrink-0 overflow-hidden rounded-md bg-surface-sunken shadow-xs">
+        <div className="relative size-13 shrink-0 overflow-hidden rounded-md bg-surface-sunken shadow-xs [[data-acrylic-shell=true]_&]:bg-content/6 [[data-acrylic-shell=true]_&]:shadow-none">
           {coverUrl ? (
             <Image
               src={coverUrl}

@@ -1,8 +1,11 @@
 import { ChevronLeft } from "lucide-react";
+import { acrylicVariants } from "@scopify/ui/scopify/components/acrylic";
 import { useEffect } from "react";
 import { ShortcutHint } from "@/components/shortcuts/ShortcutHint";
+import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
+import { selectIsAcrylicActive, useAcrylicUiStore } from "@/store/module/acrylicUi";
 import { useUiStore } from "@/store/module/ui";
 import {
   Tooltip,
@@ -16,6 +19,7 @@ export function NowPlayingCollapsedRail() {
   const { t } = useTranslation();
   const setIsOpen = useUiStore((s) => s.setIsNowPlayingPanelOpen);
   const isQueueOpen = useUiStore((s) => s.isQueueOpen);
+  const acrylicEnabled = useAcrylicUiStore(selectIsAcrylicActive);
   const label = t("nowPlaying.show");
 
   useEffect(() => {
@@ -30,7 +34,14 @@ export function NowPlayingCollapsedRail() {
             type="button"
             onClick={() => setIsOpen(true)}
             aria-label={label}
-            className="group flex size-full items-center justify-center rounded-lg bg-surface-raised text-content-muted transition-colors hover:bg-surface-elevated hover:text-content dark:bg-surface-sunken"
+            className={
+              acrylicEnabled
+                ? cn(
+                    acrylicVariants({ elevation: "none", radius: "lg" }),
+                    "group flex size-full items-center justify-center bg-[color-mix(in_srgb,var(--card)_calc(var(--scopify-shell-panel-alpha,0.25)*72%),transparent)] text-content-muted backdrop-blur-[var(--scopify-shell-panel-blur,22px)] backdrop-saturate-[1.2] transition-colors hover:bg-[color-mix(in_srgb,var(--card)_78%,transparent)] hover:text-content dark:bg-[color-mix(in_srgb,var(--card)_calc(var(--scopify-shell-panel-alpha,0.25)*100%),transparent)]",
+                  )
+                : "group flex size-full items-center justify-center rounded-lg bg-surface-raised text-content-muted transition-colors hover:bg-surface-elevated hover:text-content dark:bg-surface-sunken"
+            }
           >
             <ChevronLeft className="size-5 transition-transform group-hover:-translate-x-0.5" />
           </button>

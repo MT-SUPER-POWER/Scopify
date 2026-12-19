@@ -18,7 +18,7 @@ function GamePosterCard({ game, compact = false }: { game: GameItem; compact?: b
       href={game.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group relative block aspect-[2/3] overflow-hidden rounded-2xl border border-border/60 bg-surface-elevated shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="group relative block aspect-[2/3] overflow-hidden rounded-2xl border border-border/60 bg-surface-elevated shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [[data-acrylic-shell=true]_&]:rounded-xl [[data-acrylic-shell=true]_&]:border-transparent [[data-acrylic-shell=true]_&]:bg-content/6 [[data-acrylic-shell=true]_&]:shadow-none [[data-acrylic-shell=true]_&]:hover:-translate-y-0.5 [[data-acrylic-shell=true]_&]:hover:shadow-none"
     >
       <Image
         src={game.cover}

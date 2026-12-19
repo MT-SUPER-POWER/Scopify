@@ -59,7 +59,7 @@ export function CategoryTabs() {
             "rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-95",
             active === cat
               ? "bg-brand text-brand-foreground"
-              : "bg-surface-elevated text-content hover:bg-surface-overlay",
+              : "bg-surface-elevated text-content hover:bg-surface-overlay [[data-acrylic-shell=true]_&]:bg-content/[0.06] [[data-acrylic-shell=true]_&]:hover:bg-content/[0.12] [[data-acrylic-shell=true]_&]:hover:ring-1 [[data-acrylic-shell=true]_&]:hover:ring-black/[0.06] [[data-acrylic-shell=true]_&]:hover:backdrop-blur-md [[data-acrylic-shell=true]_&]:hover:ring-inset dark:[[data-acrylic-shell=true]_&]:hover:ring-white/[0.09]",
           )}
         >
           {labelMap[cat]}

@@ -38,7 +38,7 @@ export function CacheCheckbox({
         />
         <span
           className={cn(
-            "grid size-4 place-items-center rounded-[3px] border border-muted-foreground/50 bg-surface-sunken transition-colors group-hover:border-foreground/70 peer-focus-visible:ring-2 peer-focus-visible:ring-ring/60",
+            "grid size-4 place-items-center rounded-[3px] border border-muted-foreground/50 bg-surface-sunken transition-colors group-hover:border-foreground/70 peer-focus-visible:ring-2 peer-focus-visible:ring-ring/60 [[data-acrylic-shell=true]_&]:bg-black/[0.04] dark:[[data-acrylic-shell=true]_&]:bg-white/[0.06]",
             disabled && "border-muted-foreground/35 group-hover:border-muted-foreground/35",
             (checked || indeterminate) &&
               "border-primary bg-primary text-primary-foreground group-hover:border-primary",

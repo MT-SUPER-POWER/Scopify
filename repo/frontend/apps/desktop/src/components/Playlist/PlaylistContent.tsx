@@ -101,7 +101,7 @@ export function PlaylistContent({
       }
     >
       {(openLattice) => (
-        <div className="relative flex min-h-screen w-full flex-col bg-surface-raised font-sans">
+        <div className="relative flex min-h-screen w-full flex-col bg-surface-raised font-sans [[data-acrylic-shell=true]_&]:bg-transparent">
           <PlaylistHero
             isLoading={isLoading}
             themeColor={themeColor}

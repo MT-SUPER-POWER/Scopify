@@ -111,6 +111,7 @@ export const ToplistCard = memo(function ToplistCard({
         "group relative h-100 w-full cursor-pointer overflow-hidden rounded-2xl select-none sm:h-106",
         "border border-content/10 bg-surface-elevated shadow-lg transition-all duration-500",
         "hover:shadow-2xl hover:shadow-black/30",
+        "[[data-acrylic-shell=true]_&]:rounded-xl [[data-acrylic-shell=true]_&]:border-transparent [[data-acrylic-shell=true]_&]:bg-content/[0.04] [[data-acrylic-shell=true]_&]:shadow-none [[data-acrylic-shell=true]_&]:hover:shadow-none",
       )}
     >
       {/* Background Image Carousel (GPU Crossfade) */}

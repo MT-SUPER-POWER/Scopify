@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 
 import type { ArtistInfo } from "@/types/artist/model";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
+import { cn } from "@/lib/utils";
+import { selectIsAcrylicActive, useAcrylicUiStore } from "@/store/module/acrylicUi";
 
 interface Props {
   artist: ArtistInfo;
@@ -11,14 +13,25 @@ interface Props {
 
 export function ArtistHero({ artist }: Props) {
   const { t } = useTranslation();
+  const acrylicEnabled = useAcrylicUiStore(selectIsAcrylicActive);
 
   return (
     <div className="relative flex h-[40vh] min-h-85 w-full items-end md:h-[50vh]">
       <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        className={cn(
+          "absolute inset-0 bg-cover bg-center bg-no-repeat",
+          acrylicEnabled && "[mask-image:linear-gradient(to_bottom,black_45%,transparent_100%)]",
+        )}
         style={{ backgroundImage: `url(${getSizedImageUrl(artist.headerImageUrl, 1600)})` }}
       />
-      <div className="absolute inset-0 bg-linear-to-t from-surface-raised via-surface-raised/70 to-transparent" />
+      <div
+        className={cn(
+          "absolute inset-0 bg-linear-to-t",
+          acrylicEnabled
+            ? "from-transparent via-transparent to-black/15"
+            : "from-surface-raised via-surface-raised/70 to-transparent",
+        )}
+      />
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-2 p-6 md:p-8">
         {artist.isVerified && (
           <div className="flex items-center gap-2 text-sm font-medium text-content md:text-base">

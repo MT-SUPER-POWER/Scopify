@@ -1,7 +1,9 @@
 import React from "react";
+import { Acrylic } from "@scopify/ui/scopify/components/acrylic";
 import { CapabilityGate } from "@/components/provider/CapabilityGate";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSidebarNarrow } from "@/hooks/sidebar/useSidebarNarrow";
+import { selectIsAcrylicActive, useAcrylicUiStore } from "@/store/module/acrylicUi";
 import { LibraryNavigation } from "./LibraryNavigation";
 import { SidebarMenuMemo } from "./SidebarMenu";
 import { SidebarPlaylistLibrary } from "./SidebarPlaylistLibrary";
@@ -9,31 +11,52 @@ import { SidebarPlaylistLibrary } from "./SidebarPlaylistLibrary";
 function SidebarImpl() {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const isCollapsed = useSidebarNarrow(containerRef);
+  const acrylicEnabled = useAcrylicUiStore(selectIsAcrylicActive);
+
+  const inner = (
+    <>
+      <ScrollArea
+        className="min-h-0 flex-1"
+        viewportClassName="[&>div]:!block [&>div]:!min-w-0 [&>div]:!w-full"
+      >
+        <LibraryNavigation
+          isCollapsed={isCollapsed}
+          headerAction={!isCollapsed && <SidebarMenuMemo />}
+        />
+        <CapabilityGate requires="library.playlists">
+          <SidebarPlaylistLibrary isCollapsed={isCollapsed} />
+        </CapabilityGate>
+      </ScrollArea>
+      {isCollapsed && (
+        <footer className="flex h-14 shrink-0 items-center justify-center border-t border-content/5 px-2">
+          <SidebarMenuMemo isCollapsed />
+        </footer>
+      )}
+    </>
+  );
 
   return (
     <aside
       ref={containerRef}
-      className="@container/sidebar flex size-full min-h-0 flex-col bg-surface"
+      className={
+        acrylicEnabled
+          ? "@container/sidebar flex size-full min-h-0 flex-col bg-transparent"
+          : "@container/sidebar flex size-full min-h-0 flex-col bg-surface"
+      }
     >
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md bg-sidebar">
-        <ScrollArea
-          className="min-h-0 flex-1"
-          viewportClassName="[&>div]:!block [&>div]:!min-w-0 [&>div]:!w-full"
+      {acrylicEnabled ? (
+        <Acrylic
+          elevation="none"
+          radius="lg"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[color-mix(in_srgb,var(--sidebar)_calc(var(--scopify-shell-panel-alpha,0.25)*72%),transparent)] backdrop-blur-[var(--scopify-shell-panel-blur,22px)] backdrop-saturate-[1.2] dark:bg-[color-mix(in_srgb,var(--sidebar)_calc(var(--scopify-shell-panel-alpha,0.25)*100%),transparent)]"
         >
-          <LibraryNavigation
-            isCollapsed={isCollapsed}
-            headerAction={!isCollapsed && <SidebarMenuMemo />}
-          />
-          <CapabilityGate requires="library.playlists">
-            <SidebarPlaylistLibrary isCollapsed={isCollapsed} />
-          </CapabilityGate>
-        </ScrollArea>
-        {isCollapsed && (
-          <footer className="flex h-14 shrink-0 items-center justify-center border-t border-content/5 px-2">
-            <SidebarMenuMemo isCollapsed />
-          </footer>
-        )}
-      </div>
+          {inner}
+        </Acrylic>
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md bg-sidebar">
+          {inner}
+        </div>
+      )}
     </aside>
   );
 }

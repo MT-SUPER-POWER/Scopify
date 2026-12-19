@@ -100,8 +100,8 @@ export function LibraryNavigation({ isCollapsed, headerAction }: LibraryNavigati
                     ? "size-12 justify-center"
                     : "min-w-0 gap-3 px-3 py-2.5 text-sm font-medium",
                   active
-                    ? "bg-content/10 text-content"
-                    : "text-content-muted hover:bg-content/5 hover:text-content",
+                    ? "acrylic-active-pill bg-content/10 text-content"
+                    : "text-content-muted hover:bg-content/5 hover:text-content [[data-acrylic-shell=true]_&]:hover:bg-white/24 dark:[[data-acrylic-shell=true]_&]:hover:bg-white/[0.06]",
                 )}
               >
                 <Icon className="size-5 shrink-0" />

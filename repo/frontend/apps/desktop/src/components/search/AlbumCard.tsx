@@ -24,7 +24,7 @@ export function AlbumCard({
   return (
     <div
       className={cn(
-        "group relative min-w-0 rounded-xl bg-surface-elevated p-4 transition-colors hover:bg-surface-overlay active:bg-surface-sunken",
+        "group acrylic-hover-card relative min-w-0 rounded-xl bg-surface-elevated p-4 transition-colors hover:bg-surface-overlay active:bg-surface-sunken [[data-acrylic-shell=true]_&]:bg-transparent [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200",
         onClick && "cursor-pointer",
       )}
       onClick={onClick}

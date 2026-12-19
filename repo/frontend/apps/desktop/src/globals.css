@@ -22,9 +22,213 @@
       var(--card) 100%
     );
   }
+
+  [data-acrylic-shell="true"] .hero-content-transition {
+    background-image: linear-gradient(
+      to bottom,
+      var(--scopify-hero-shade) 0,
+      transparent var(--scopify-hero-transition-depth),
+      transparent 100%
+    );
+  }
+
+  /* Hue-preserving translucent ink tokens inside the experimental frosted shell. */
+  [data-acrylic-shell="true"] {
+    --input: rgb(0 0 0 / 12%);
+    --border: rgb(0 0 0 / 9%);
+    --muted: rgb(0 0 0 / 5%);
+    --secondary: rgb(0 0 0 / 6%);
+    --accent: rgb(0 0 0 / 8%);
+  }
+
+  .dark [data-acrylic-shell="true"] {
+    --input: rgb(255 255 255 / 14%);
+    --border: rgb(255 255 255 / 10%);
+    --muted: rgb(255 255 255 / 6%);
+    --secondary: rgb(255 255 255 / 8%);
+    --accent: rgb(255 255 255 / 10%);
+  }
+}
+
+@keyframes acrylic-drift-a {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(3%, 2.5%, 0) scale(1.06);
+  }
+}
+
+@keyframes acrylic-drift-b {
+  0% {
+    transform: translate3d(2%, 2%, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-3%, -2%, 0) scale(0.98);
+  }
 }
 
 @layer utilities {
+  /* Optical specular glass rules inside the experimental frosted shell (utilities layer beats base utilities). */
+  [data-acrylic-shell="true"] [data-slot="button"][data-variant="outline"] {
+    background-color: rgb(255 255 255 / 26%);
+    border-color: rgb(0 0 0 / 10%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 55%),
+      0 1px 2px rgb(0 0 0 / 4%);
+  }
+
+  [data-acrylic-shell="true"] [data-slot="button"][data-variant="outline"]:hover {
+    background-color: rgb(255 255 255 / 44%);
+    border-color: rgb(0 0 0 / 14%);
+  }
+
+  .dark [data-acrylic-shell="true"] [data-slot="button"][data-variant="outline"] {
+    background-color: rgb(255 255 255 / 6%);
+    border-color: rgb(255 255 255 / 12%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%);
+  }
+
+  .dark [data-acrylic-shell="true"] [data-slot="button"][data-variant="outline"]:hover {
+    background-color: rgb(255 255 255 / 12%);
+    border-color: rgb(255 255 255 / 18%);
+  }
+
+  [data-acrylic-shell="true"] [data-slot="select-trigger"],
+  [data-acrylic-shell="true"] [data-slot="input"] {
+    background-color: rgb(255 255 255 / 20%);
+    border-color: rgb(0 0 0 / 10%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%);
+  }
+
+  [data-acrylic-shell="true"] [data-slot="select-trigger"]:hover {
+    background-color: rgb(255 255 255 / 34%);
+  }
+
+  .dark [data-acrylic-shell="true"] [data-slot="select-trigger"],
+  .dark [data-acrylic-shell="true"] [data-slot="input"] {
+    background-color: rgb(255 255 255 / 5%);
+    border-color: rgb(255 255 255 / 12%);
+    box-shadow: none;
+  }
+
+  .dark [data-acrylic-shell="true"] [data-slot="select-trigger"]:hover {
+    background-color: rgb(255 255 255 / 9%);
+  }
+
+  [data-acrylic-shell="true"] .acrylic-header-btn {
+    background-color: rgb(255 255 255 / 14%);
+    box-shadow: none;
+  }
+
+  [data-acrylic-shell="true"] .acrylic-header-btn:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 48%);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 7%),
+      inset 0 1px 0 rgb(255 255 255 / 75%),
+      0 2px 8px rgb(0 0 0 / 5%);
+  }
+
+  [data-acrylic-shell="true"] .acrylic-header-btn:disabled {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .dark [data-acrylic-shell="true"] .acrylic-header-btn {
+    background-color: rgb(255 255 255 / 4%);
+    box-shadow: none;
+  }
+
+  .dark [data-acrylic-shell="true"] .acrylic-header-btn:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 12%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 12%),
+      inset 0 1px 0 rgb(255 255 255 / 10%);
+  }
+
+  .dark [data-acrylic-shell="true"] .acrylic-header-btn:disabled {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  [data-acrylic-shell="true"] .acrylic-hover-card:hover {
+    background-color: rgb(255 255 255 / 30%);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 7%),
+      inset 0 1px 0 rgb(255 255 255 / 65%),
+      0 4px 16px rgb(0 0 0 / 6%);
+  }
+
+  .dark [data-acrylic-shell="true"] .acrylic-hover-card:hover {
+    background-color: rgb(255 255 255 / 8%);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 10%),
+      inset 0 1px 0 rgb(255 255 255 / 8%),
+      0 6px 20px rgb(0 0 0 / 22%);
+  }
+
+  [data-acrylic-shell="true"] .acrylic-shortcut-card {
+    background-color: rgb(255 255 255 / 24%);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 6%),
+      inset 0 1px 0 rgb(255 255 255 / 50%);
+  }
+
+  [data-acrylic-shell="true"] .acrylic-shortcut-card-interactive:hover {
+    background-color: rgb(255 255 255 / 44%);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 9%),
+      inset 0 1px 0 rgb(255 255 255 / 72%),
+      0 4px 14px rgb(0 0 0 / 6%);
+  }
+
+  .dark [data-acrylic-shell="true"] .acrylic-shortcut-card {
+    background-color: rgb(255 255 255 / 6%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
+  }
+
+  .dark [data-acrylic-shell="true"] .acrylic-shortcut-card-interactive:hover {
+    background-color: rgb(255 255 255 / 11%);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 12%),
+      inset 0 1px 0 rgb(255 255 255 / 8%);
+  }
+
+  [data-acrylic-shell="true"] .acrylic-active-pill {
+    background-color: rgb(255 255 255 / 40%);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 7%),
+      inset 0 1px 0 rgb(255 255 255 / 70%),
+      0 1px 3px rgb(0 0 0 / 5%);
+  }
+
+  .dark [data-acrylic-shell="true"] .acrylic-active-pill {
+    background-color: rgb(255 255 255 / 12%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 10%),
+      inset 0 1px 0 rgb(255 255 255 / 10%);
+  }
+
+  .acrylic-ambient-drift-a {
+    animation: acrylic-drift-a 19s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .acrylic-ambient-drift-b {
+    animation: acrylic-drift-b 24s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .acrylic-ambient-drift-a,
+    .acrylic-ambient-drift-b {
+      animation: none;
+    }
+  }
   /* 主内容区使用按滚动显示的滚动条。滚动时保留即时悬停反馈，避免逐张卡片叠加过渡。 */
   [data-dashboard-main]
     [data-slot="scroll-area-viewport"]:has(

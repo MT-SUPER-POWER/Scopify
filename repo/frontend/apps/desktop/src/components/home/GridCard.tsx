@@ -22,14 +22,15 @@ export function GridCard({
       data-section-item
       onClick={onClick}
       className={cn(
-        "group min-w-0 cursor-pointer overflow-hidden rounded-md transition-colors hover:bg-surface-overlay",
+        "group acrylic-hover-card min-w-0 cursor-pointer overflow-hidden rounded-md transition-colors hover:bg-surface-overlay",
         appearance === "home" ? "bg-transparent p-2" : "bg-surface-elevated p-4",
+        "[[data-acrylic-shell=true]_&]:rounded-xl [[data-acrylic-shell=true]_&]:bg-transparent [[data-acrylic-shell=true]_&]:p-2.5 [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200",
       )}
     >
       <div className={cn("relative", appearance === "home" ? "mb-3" : "mb-4")}>
         <div
           className={cn(
-            "aspect-square w-full overflow-hidden rounded-md bg-surface-sunken shadow-panel",
+            "aspect-square w-full overflow-hidden rounded-md bg-surface-sunken shadow-panel [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:bg-content/6 [[data-acrylic-shell=true]_&]:shadow-none",
             isArtist && "rounded-full",
           )}
         >

@@ -17,6 +17,7 @@ import { adaptNeteaseTrack } from "@/lib/providers/netease/adapters/track";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
+import { selectIsAcrylicActive, useAcrylicUiStore } from "@/store/module/acrylicUi";
 import { collectTracksToScratchpad, useScratchpadStore } from "@/store/module/scratchpad";
 import { useUiStore } from "@/store/module/ui";
 import type { NowPlayingSectionProps } from "@/types/player/nowPlayingComponents";
@@ -30,6 +31,7 @@ const ACTION_BTN =
  */
 export function NowPlayingHero({ song }: NowPlayingSectionProps) {
   const { t } = useTranslation();
+  const acrylicEnabled = useAcrylicUiStore(selectIsAcrylicActive);
   const playback = usePlaybackProjection();
   const commands = usePlaybackCommands();
   const songMvId = useSongMvId(song);
@@ -52,7 +54,11 @@ export function NowPlayingHero({ song }: NowPlayingSectionProps) {
         data-now-playing-media
         className={cn(
           "relative w-full overflow-hidden",
-          isMvOpen ? "aspect-video bg-black" : "aspect-square bg-surface-elevated",
+          isMvOpen
+            ? "aspect-video bg-black"
+            : acrylicEnabled
+              ? "aspect-square bg-transparent [mask-image:linear-gradient(to_bottom,black_52%,transparent_100%)]"
+              : "aspect-square bg-surface-elevated",
         )}
       >
         {mv.activeMvId !== null ? (
@@ -80,10 +86,12 @@ export function NowPlayingHero({ song }: NowPlayingSectionProps) {
               }}
               isPlaying={playback.isPlaying}
             />
-            <div
-              aria-hidden
-              className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-transparent to-surface-raised dark:to-surface-sunken"
-            />
+            {!acrylicEnabled && (
+              <div
+                aria-hidden
+                className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-transparent to-surface-raised dark:to-surface-sunken"
+              />
+            )}
           </>
         )}
       </div>

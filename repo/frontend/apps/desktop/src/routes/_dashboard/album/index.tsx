@@ -65,7 +65,7 @@ function AlbumPage() {
   return (
     <PlaylistLatticeView key={albumId} sourceId={albumId} tracks={tracks} title={ALBUM_INFO.title}>
       {(openLattice) => (
-        <div className="flex min-h-screen w-full flex-col bg-surface-raised">
+        <div className="flex min-h-screen w-full flex-col bg-surface-raised [[data-acrylic-shell=true]_&]:bg-transparent">
           <AlbumHeader info={ALBUM_INFO} themeColor={themeColor} />
           {isRefetchError && (
             <div className="relative z-10 px-6">

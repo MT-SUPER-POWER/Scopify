@@ -111,7 +111,7 @@ export default function MePage() {
   const themeColor = useCoverThemeColor(PROFILE_DATA.avatar);
 
   return (
-    <div className="relative isolate flex min-h-full w-full flex-col bg-surface-raised text-content">
+    <div className="relative isolate flex min-h-full w-full flex-col bg-surface-raised text-content [[data-acrylic-shell=true]_&]:bg-transparent">
       <MediaHeader
         title={PROFILE_DATA.name}
         label={PROFILE_DATA.type}
@@ -162,9 +162,9 @@ export default function MePage() {
                 href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group block rounded-xl border border-border/60 bg-surface-elevated/60 p-4 transition-all duration-200 hover:bg-surface-sunken/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="group acrylic-hover-card block rounded-xl border border-border/60 bg-surface-elevated/60 p-4 transition-all duration-200 hover:bg-surface-sunken/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [[data-acrylic-shell=true]_&]:border-transparent [[data-acrylic-shell=true]_&]:bg-transparent [[data-acrylic-shell=true]_&]:p-3.5"
               >
-                <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-lg bg-surface-sunken shadow-md">
+                <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-lg bg-surface-sunken shadow-md [[data-acrylic-shell=true]_&]:bg-content/6 [[data-acrylic-shell=true]_&]:shadow-none">
                   <Image
                     src={project.img}
                     alt={project.title}

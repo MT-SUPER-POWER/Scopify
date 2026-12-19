@@ -33,7 +33,7 @@ export function RouteScrollSurface({ children }: RouteScrollSurfaceProps) {
       <ScrollArea
         aria-busy={isRestoring}
         className={cn(
-          "isolate z-0 size-full bg-surface-raised",
+          "isolate z-0 size-full bg-surface-raised [[data-acrylic-shell=true]_&]:bg-transparent",
           // MV 网页全屏时，播放器 fixed 铺满窗口；把整个内容层提到顶栏与播放栏之上，否则会被它们压住
           "[html[data-mv-web-fullscreen]_&]:z-300",
           "[&_[data-slot=scroll-area-viewport]>div]:block!",
@@ -53,7 +53,10 @@ export function RouteScrollSurface({ children }: RouteScrollSurfaceProps) {
 function RouteScrollSkeleton({ Placeholder }: { Placeholder: null | RouteRestorationPlaceholder }) {
   if (Placeholder) {
     return (
-      <div aria-hidden="true" className="absolute inset-0 z-10 overflow-hidden bg-surface-raised">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-10 overflow-hidden bg-surface-raised [[data-acrylic-shell=true]_&]:bg-acrylic"
+      >
         <Placeholder />
       </div>
     );
@@ -62,7 +65,7 @@ function RouteScrollSkeleton({ Placeholder }: { Placeholder: null | RouteRestora
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 z-10 animate-pulse bg-surface-raised px-6 pt-8"
+      className="absolute inset-0 z-10 animate-pulse bg-surface-raised px-6 pt-8 [[data-acrylic-shell=true]_&]:bg-acrylic"
     >
       <div className="h-8 w-48 rounded bg-skeleton-subtle" />
       <div className="mt-4 h-4 w-80 max-w-full rounded bg-skeleton-subtle" />

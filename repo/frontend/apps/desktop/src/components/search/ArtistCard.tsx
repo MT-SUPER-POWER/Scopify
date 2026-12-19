@@ -17,7 +17,7 @@ export function ArtistCard({
   return (
     <div
       className={cn(
-        "group flex min-w-0 flex-col items-center rounded-xl bg-surface-elevated p-4 text-center transition-colors hover:bg-surface-overlay active:bg-surface-sunken",
+        "group acrylic-hover-card flex min-w-0 flex-col items-center rounded-xl bg-surface-elevated p-4 text-center transition-colors hover:bg-surface-overlay active:bg-surface-sunken [[data-acrylic-shell=true]_&]:bg-transparent [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200",
         onClick && "cursor-pointer",
       )}
       onClick={onClick}

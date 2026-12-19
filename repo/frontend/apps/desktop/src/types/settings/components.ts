@@ -74,6 +74,21 @@ export interface SettingPortInputProps {
   isInvalid?: boolean;
 }
 
+export interface SettingSliderProps {
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  unit?: string;
+  formatValue?: (value: number) => string;
+  ariaLabel?: string;
+  sliderClassName?: string;
+  valueClassName?: string;
+  className?: string;
+  id?: string;
+  onChange: (value: number) => void;
+}
+
 export interface NetworkSettingsTabProps {
   config: SettingsConfig;
   onDesktopChange: DesktopSettingsChangeHandler;

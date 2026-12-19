@@ -4,7 +4,12 @@ import { ChevronRight, FolderOpen, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { AiModelsList } from "@/components/settings/AiModelsList";
-import { SettingButton, SettingRow, SettingSection } from "@/components/settings/SettingsUI";
+import {
+  SettingButton,
+  SettingRow,
+  SettingSection,
+  SettingSlider,
+} from "@/components/settings/SettingsUI";
 import Link from "@/components/shared/AppLink";
 import { CROSSFADE_MAX_SEC, CROSSFADE_MIN_SEC } from "@/lib/player/automix/crossfadePlanner";
 import { EXPERIMENT_MODELS } from "@/lib/settings/experimentalAudioLogic";
@@ -57,7 +62,7 @@ export function AutomixSettingsPage() {
               <SettingRow
                 label={t("settings.experimental.automix.mode.label")}
                 control={
-                  <div className="inline-flex gap-1 rounded-lg bg-muted p-1">
+                  <div className="inline-flex gap-1 rounded-lg bg-muted p-1 [[data-acrylic-shell=true]_&]:bg-black/[0.05] dark:[[data-acrylic-shell=true]_&]:bg-white/[0.06]">
                     {(["automix", "crossfade"] as const).map((mode) => (
                       <button
                         key={mode}
@@ -67,7 +72,7 @@ export function AutomixSettingsPage() {
                         className={cn(
                           "rounded-md px-3 py-1 text-sm transition-colors",
                           automix.mode === mode
-                            ? "bg-background text-foreground shadow-sm"
+                            ? "acrylic-active-pill bg-background text-foreground shadow-sm"
                             : "text-muted-foreground hover:text-foreground",
                         )}
                       >
@@ -82,23 +87,17 @@ export function AutomixSettingsPage() {
                   label={t("settings.experimental.automix.crossfadeSec.label")}
                   sublabel={t("settings.experimental.automix.crossfadeSec.sublabel")}
                   control={
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="range"
-                        aria-label={t("settings.experimental.automix.crossfadeSec.label")}
-                        min={CROSSFADE_MIN_SEC}
-                        max={CROSSFADE_MAX_SEC}
-                        step={1}
-                        value={automix.crossfadeMaxSec}
-                        onChange={(event) => automix.setCrossfadeMaxSec(Number(event.target.value))}
-                        className="w-32 accent-brand"
-                      />
-                      <span className="w-10 text-right text-sm tabular-nums">
-                        {t("settings.experimental.automix.crossfadeSec.value", {
-                          seconds: automix.crossfadeMaxSec,
-                        })}
-                      </span>
-                    </div>
+                    <SettingSlider
+                      ariaLabel={t("settings.experimental.automix.crossfadeSec.label")}
+                      min={CROSSFADE_MIN_SEC}
+                      max={CROSSFADE_MAX_SEC}
+                      step={1}
+                      value={automix.crossfadeMaxSec}
+                      formatValue={(seconds) =>
+                        t("settings.experimental.automix.crossfadeSec.value", { seconds })
+                      }
+                      onChange={automix.setCrossfadeMaxSec}
+                    />
                   }
                 />
               ) : null}

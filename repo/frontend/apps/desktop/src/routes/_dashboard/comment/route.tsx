@@ -5,7 +5,7 @@ import CommentHeaderSlot from "./-header/Slot";
 
 function CommentLayout() {
   return (
-    <div className="relative min-h-screen w-full bg-surface-raised pb-12 font-sans text-content">
+    <div className="relative min-h-screen w-full bg-surface-raised pb-12 font-sans text-content [[data-acrylic-shell=true]_&]:bg-transparent">
       <Suspense fallback={<CommentHeaderLoading />}>
         <CommentHeaderSlot />
       </Suspense>

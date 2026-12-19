@@ -4,6 +4,7 @@ import { useNowPlayingTint } from "@/hooks/ui/useNowPlayingTint";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
+import { selectIsAcrylicActive, useAcrylicUiStore } from "@/store/module/acrylicUi";
 import { useUiStore } from "@/store/module/ui";
 
 const PREVIEW_LINE_COUNT = 3;
@@ -11,6 +12,7 @@ const PREVIEW_LINE_COUNT = 3;
 /** 「歌词预览」：以封面主色为底，滚动展示当前句及其后两句，点击切到面板的歌词视图（Tab 2）。 */
 export function NowPlayingLyricsPreview({ artworkUrl }: { artworkUrl: string | null | undefined }) {
   const { t } = useTranslation();
+  const acrylicEnabled = useAcrylicUiStore(selectIsAcrylicActive);
   const tint = useNowPlayingTint(artworkUrl);
   const { lines, lastStartedIndex } = useCompanionLyricLine();
 
@@ -25,7 +27,7 @@ export function NowPlayingLyricsPreview({ artworkUrl }: { artworkUrl: string | n
 
   return (
     <section
-      className="relative overflow-hidden rounded-lg bg-surface-raised text-content transition-colors duration-500"
+      className="relative overflow-hidden rounded-lg bg-surface-raised text-content transition-colors duration-500 [[data-acrylic-shell=true]_&]:rounded-xl [[data-acrylic-shell=true]_&]:bg-content/[0.04]"
       style={tint ? { backgroundColor: tint } : undefined}
     >
       <header className="flex items-center justify-between gap-2 px-4 pt-4">
@@ -60,7 +62,7 @@ export function NowPlayingLyricsPreview({ artworkUrl }: { artworkUrl: string | n
           aria-hidden
           className="pointer-events-none absolute inset-x-0 bottom-0 h-10"
           style={{
-            background: `linear-gradient(to bottom, transparent, ${tint ?? "var(--color-surface-raised)"})`,
+            background: `linear-gradient(to bottom, transparent, ${tint ?? (acrylicEnabled ? "var(--scopify-acrylic-surface)" : "var(--color-surface-raised)")})`,
           }}
         />
       </button>

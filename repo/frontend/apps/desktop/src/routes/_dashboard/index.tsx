@@ -27,7 +27,7 @@ function HomePage() {
   useRouteRestorationPlaceholder(HomePageSkeleton);
   return (
     <HomeProvider>
-      <div className="relative min-h-screen bg-surface-raised pb-24 font-sans">
+      <div className="relative min-h-screen bg-surface-raised pb-24 font-sans [[data-acrylic-shell=true]_&]:bg-transparent">
         <div className="relative z-10 mx-auto w-full max-w-400 space-y-7 px-4 py-6 sm:px-6">
           <CapabilityGate requires="recommend.playlists">
             <Suspense fallback={<HomeGreetingLoading />}>

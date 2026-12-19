@@ -24,7 +24,7 @@ export function DiscographyGrid({ albums, loadingAlbumKey, onPlayAlbum, onClickA
           {albums.map((album) => (
             <div
               key={musicResourceKey(album.ref)}
-              className="group cursor-pointer rounded-lg bg-surface-elevated p-4 transition-colors hover:bg-surface-overlay"
+              className="group acrylic-hover-card cursor-pointer rounded-lg bg-surface-elevated p-4 transition-colors hover:bg-surface-overlay [[data-acrylic-shell=true]_&]:rounded-xl [[data-acrylic-shell=true]_&]:bg-transparent [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200"
               onClick={() => onClickAlbum(album.ref.id)}
             >
               <div className="relative mb-4 pb-[100%]">
@@ -34,10 +34,10 @@ export function DiscographyGrid({ albums, loadingAlbumKey, onPlayAlbum, onClickA
                     alt={album.title}
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
-                    className="rounded-md object-cover shadow-panel"
+                    className="rounded-md object-cover shadow-panel [[data-acrylic-shell=true]_&]:shadow-none"
                   />
                 ) : (
-                  <div className="absolute inset-0 rounded-md bg-surface-overlay shadow-panel" />
+                  <div className="absolute inset-0 rounded-md bg-surface-overlay shadow-panel [[data-acrylic-shell=true]_&]:bg-content/6 [[data-acrylic-shell=true]_&]:shadow-none" />
                 )}
                 <button
                   type="button"

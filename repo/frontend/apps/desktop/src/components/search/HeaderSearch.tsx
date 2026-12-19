@@ -1,4 +1,5 @@
 import type { MusicSearchSuggestion } from "@scopify/music-domain/search";
+import { acrylicVariants } from "@scopify/ui/scopify/components/acrylic";
 import { Clock, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -13,11 +14,11 @@ import { useSearchStore } from "@/store/module/search";
 import type { SearchRecentEntry } from "@/types/search/model";
 import { HighlightText, SuggestTag } from "./SearchHelper";
 
-const NAV_BTN = "bg-surface-sunken/80 hover:bg-surface-elevated";
+const NAV_BTN =
+  "bg-black/[0.045] backdrop-blur-xl backdrop-saturate-[1.35] ring-1 ring-inset ring-black/[0.06] hover:bg-black/[0.075] hover:ring-black/[0.10] [[data-acrylic-shell=true]_&]:bg-white/42 [[data-acrylic-shell=true]_&]:hover:bg-white/60 dark:bg-white/[0.06] dark:ring-white/[0.08] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.07)] dark:hover:bg-white/[0.11] dark:hover:ring-white/[0.12] dark:[[data-acrylic-shell=true]_&]:bg-white/[0.07] dark:[[data-acrylic-shell=true]_&]:hover:bg-white/[0.12]";
 const GLASS = cn(
-  "bg-surface-overlay/90 backdrop-blur-2xl",
-  "border border-border",
-  "shadow-floating",
+  acrylicVariants({ elevation: "floating", radius: "none" }),
+  "border border-acrylic-border",
 );
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SEARCH COMPONENT ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -206,7 +207,7 @@ export default function HeaderSearch() {
           !focused && !dropdownVisible && `${NAV_BTN} rounded-full border border-transparent`,
           (focused || dropdownVisible) && GLASS,
           dropdownVisible
-            ? "rounded-t-2xl rounded-b-none border-b border-border"
+            ? "rounded-t-2xl rounded-b-none border-b border-acrylic-border"
             : focused && "rounded-full",
         )}
       >
@@ -252,7 +253,7 @@ export default function HeaderSearch() {
             <X className="size-3.5 text-content-subtle hover:text-content" />
           </button>
         ) : (
-          <div className="hidden shrink-0 items-center gap-1 rounded-md border border-border bg-surface-elevated px-1.5 py-0.5 text-[10px] font-bold text-content-subtle lg:flex">
+          <div className="hidden shrink-0 items-center gap-1 rounded-md border border-acrylic-border bg-content/[0.06] px-1.5 py-0.5 text-[10px] font-bold text-content-subtle lg:flex">
             <span>{isMac ? "⌘" : "Ctrl"}</span>
             <span>K</span>
           </div>
@@ -303,8 +304,8 @@ export default function HeaderSearch() {
                       onMouseEnter={() => setSelectedIndex(i)}
                       onMouseLeave={() => setSelectedIndex(-1)}
                       className={cn(
-                        "group/item relative flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-accent",
-                        selectedIndex === i && "bg-accent",
+                        "group/item relative flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-content/[0.07]",
+                        selectedIndex === i && "bg-content/[0.07]",
                       )}
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -312,7 +313,7 @@ export default function HeaderSearch() {
                         <span className="truncate text-sm text-content-muted">{item.keyword}</span>
                       </div>
                       {filter ? (
-                        <kbd className="ml-auto rounded-md border border-border bg-surface-elevated px-1.5 py-0.5 font-mono text-[11px] text-content-muted transition-opacity group-hover/item:opacity-0">
+                        <kbd className="ml-auto rounded-md border border-acrylic-border bg-content/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-content-muted transition-opacity group-hover/item:opacity-0">
                           {filter.token}
                         </kbd>
                       ) : null}
@@ -359,8 +360,8 @@ export default function HeaderSearch() {
                     onMouseEnter={() => setSelectedIndex(i)}
                     onMouseLeave={() => setSelectedIndex(-1)}
                     className={cn(
-                      "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-accent",
-                      selectedIndex === i && "bg-accent",
+                      "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-content/[0.07]",
+                      selectedIndex === i && "bg-content/[0.07]",
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">

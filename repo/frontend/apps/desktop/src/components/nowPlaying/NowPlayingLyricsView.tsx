@@ -50,7 +50,7 @@ export function NowPlayingLyricsView({ artworkUrl }: { artworkUrl: string | null
 
   return (
     <div
-      className="relative mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-surface-raised text-content transition-colors duration-500"
+      className="relative mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-surface-raised text-content transition-colors duration-500 [[data-acrylic-shell=true]_&]:rounded-xl [[data-acrylic-shell=true]_&]:bg-content/[0.04]"
       style={tint ? { backgroundColor: tint } : undefined}
     >
       <div className="absolute top-2 right-2 z-10 flex items-center gap-1.5">

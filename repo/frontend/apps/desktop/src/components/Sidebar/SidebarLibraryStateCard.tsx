@@ -36,7 +36,7 @@ export function SidebarLibraryStateCard({
   }
 
   return (
-    <div role="status" className="mx-1 mt-2 rounded-xl bg-content/4 p-3.5">
+    <div role="status" className="acrylic-shortcut-card mx-1 mt-2 rounded-xl bg-content/4 p-3.5">
       <div className="flex items-center gap-2 text-content">
         <Icon aria-hidden className="size-4 shrink-0 text-content-muted" />
         <p className="text-sm leading-5 font-medium">{title}</p>

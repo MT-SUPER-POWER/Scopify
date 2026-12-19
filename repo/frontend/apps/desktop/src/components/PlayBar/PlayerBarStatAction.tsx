@@ -38,7 +38,7 @@ export function PlayerBarStatAction({
             "absolute top-0 right-0 z-10 translate-x-[63%] -translate-y-1/3",
             // 修复点 3：加上 transform-gpu 开启 3D 硬件加速，彻底解决 scale 动画和毛玻璃冲突的 Bug
             "transform-gpu",
-            "flex min-w-4 items-center justify-center rounded-full border border-border bg-surface-overlay/80 px-1 py-px text-content shadow-sm backdrop-blur-md",
+            "flex min-w-4 items-center justify-center rounded-full border border-border bg-surface-overlay/80 px-1 py-px text-content shadow-sm backdrop-blur-md [[data-acrylic-shell=true]_&]:border-black/[0.08] [[data-acrylic-shell=true]_&]:bg-white/35 [[data-acrylic-shell=true]_&]:shadow-[inset_0_1px_0_rgb(255_255_255/0.55)] dark:[[data-acrylic-shell=true]_&]:border-white/[0.12] dark:[[data-acrylic-shell=true]_&]:bg-white/[0.10] dark:[[data-acrylic-shell=true]_&]:shadow-none",
             "pointer-events-none text-[9px] leading-none font-bold whitespace-nowrap tabular-nums",
             countClassName,
           )}
@@ -73,7 +73,7 @@ export function PlayerBarStatAction({
           <button
             type="button"
             aria-label={retryLabel}
-            className="absolute top-0 right-1 z-20 flex size-3.5 translate-x-1/2 -translate-y-1/3 items-center justify-center rounded-full border border-border bg-surface text-content-muted transition-colors hover:text-content"
+            className="absolute top-0 right-1 z-20 flex size-3.5 translate-x-1/2 -translate-y-1/3 items-center justify-center rounded-full border border-border bg-surface text-content-muted transition-colors hover:text-content [[data-acrylic-shell=true]_&]:bg-black/[0.08] dark:[[data-acrylic-shell=true]_&]:bg-white/[0.12]"
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();

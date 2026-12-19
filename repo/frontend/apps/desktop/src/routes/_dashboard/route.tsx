@@ -1,9 +1,11 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { Acrylic } from "@scopify/ui/scopify/components/acrylic";
 import dynamic from "@/lib/dynamic";
 import { AnimatePresence } from "framer-motion";
 import { usePathname } from "@/lib/router/navigation";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels";
+import { DashboardAmbientBackdrop } from "./-components/DashboardAmbientBackdrop";
 import { WallpaperSurface, useWallpaperPreload } from "./-components/WallpaperSurface";
 import Header from "@/components/Header";
 import { PlayerBar } from "@/components/PlayBar";
@@ -44,6 +46,7 @@ import { useAnimatedPanelCollapse } from "@/hooks/ui/useAnimatedPanelCollapse";
 import { useDashboardEffects } from "@/hooks/ui/useDashboardEffects";
 import { useNowPlayingPanelVisibility } from "@/hooks/ui/useNowPlayingPanelVisibility";
 import { cn } from "@/lib/utils";
+import { selectIsAcrylicActive, useAcrylicUiStore } from "@/store/module/acrylicUi";
 import { useQueueRadioWall } from "@/store/module/lattice";
 import { useScratchpadStore } from "@/store/module/scratchpad";
 import { useUiStore } from "@/store/module/ui";
@@ -54,9 +57,8 @@ const ScratchpadWorkspace = dynamic(() => import("@/components/scratchpad/Scratc
 const RESIZE_HANDLE_CLASS = cn(
   "relative flex w-2 items-center justify-center bg-transparent transition-colors",
   "focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none",
-  "after:absolute after:inset-y-0 after:w-px after:bg-transparent after:transition-colors",
-  "hover:after:bg-border",
-  "data-[resize-handle-state=drag]:after:bg-content-muted/50",
+  "after:absolute after:inset-y-2 after:w-px after:rounded-full after:bg-transparent after:transition-colors",
+  "hover:after:bg-content/15 data-[resize-handle-state=drag]:after:bg-content/30",
 );
 
 /** 主界面外壳：顶栏、侧栏、内容区、正在播放栏、播放栏。 */
@@ -84,6 +86,9 @@ function DashboardShell({ children }: { children: ReactNode }) {
   }, []);
 
   const isCollapsed = useUiStore((s) => s.isCollapsed);
+  const acrylicEnabled = useAcrylicUiStore(selectIsAcrylicActive);
+  const panelOpacity = useAcrylicUiStore((s) => s.panelOpacity);
+  const glassBlur = useAcrylicUiStore((s) => s.glassBlur);
   const setIsCollapsed = useUiStore((s) => s.setIsCollapsed);
   const isPlayerBarHidden = useUiStore((s) => s.isPlayerBarHidden);
   const isSearchOpen = useUiStore((s) => s.isSearchOpen);
@@ -133,8 +138,21 @@ function DashboardShell({ children }: { children: ReactNode }) {
     <PlaybackMediaRuntimeProvider>
       <div
         data-startup-ready=""
-        className="flex h-screen flex-1 flex-col gap-2 overflow-hidden bg-surface p-2 font-sans text-content"
+        data-acrylic-shell={acrylicEnabled ? "true" : undefined}
+        style={
+          acrylicEnabled
+            ? ({
+                "--scopify-shell-panel-alpha": `${panelOpacity / 100}`,
+                "--scopify-shell-panel-blur": `${glassBlur}px`,
+              } as CSSProperties)
+            : undefined
+        }
+        className={cn(
+          "flex h-screen flex-1 flex-col gap-2 overflow-hidden p-2 font-sans text-content",
+          acrylicEnabled ? "relative isolate bg-transparent" : "bg-surface",
+        )}
       >
+        {acrylicEnabled ? <DashboardAmbientBackdrop /> : null}
         <CommandWorkspaceModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
         <KeyboardShortcutHelp />
         <WhatsNewModal />
@@ -159,7 +177,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
 
         <ConnectionBanner />
 
-        <main data-under-lyric-stage className="relative min-h-0 w-full flex-1">
+        <main data-under-lyric-stage className="relative z-10 min-h-0 w-full flex-1">
           <ResizablePanelGroup
             orientation="horizontal"
             defaultLayout={defaultLayout}
@@ -176,7 +194,11 @@ function DashboardShell({ children }: { children: ReactNode }) {
               collapsible
               collapsedSize={SIDEBAR_COLLAPSED_WIDTH}
               onResize={() => setIsCollapsed(sidebarPanelRef.current?.isCollapsed() ?? false)}
-              className="overflow-hidden rounded-lg bg-surface-sunken"
+              className={
+                acrylicEnabled
+                  ? "overflow-hidden rounded-xl"
+                  : "overflow-hidden rounded-lg bg-surface-sunken"
+              }
             >
               <Sidebar />
             </ResizablePanel>
@@ -211,8 +233,13 @@ function DashboardShell({ children }: { children: ReactNode }) {
           </ResizablePanelGroup>
         </main>
 
-        <footer data-track-drag-chrome data-under-lyric-stage hidden={isPlayerBarHidden}>
-          <PlayerBar />
+        <footer
+          data-track-drag-chrome
+          data-under-lyric-stage
+          hidden={isPlayerBarHidden}
+          className="relative z-10"
+        >
+          <PlayerBar bgClass={acrylicEnabled ? "bg-transparent" : undefined} />
         </footer>
       </div>
     </PlaybackMediaRuntimeProvider>
@@ -224,13 +251,11 @@ function DashboardMain({ className, children }: { className: string; children: R
   const isCenterLyricsOpen = useUiStore((s) => s.isCenterLyricsOpen);
   const setIsCenterLyricsOpen = useUiStore((s) => s.setIsCenterLyricsOpen);
   const setIsNowPlayingPanelOpen = useUiStore((s) => s.setIsNowPlayingPanelOpen);
+  const acrylicEnabled = useAcrylicUiStore(selectIsAcrylicActive);
   const isBackendTakeover = useBackendTakeover();
 
-  return (
-    <div
-      data-dashboard-main
-      className={cn("group/main relative overflow-hidden rounded-lg bg-surface-raised", className)}
-    >
+  const inner = (
+    <>
       {/* 路由内容只隐藏不卸载：等待中的区域保持登记，后端恢复后原地填回。 */}
       <div
         className={cn(
@@ -249,6 +274,31 @@ function DashboardMain({ className, children }: { className: string; children: R
           }}
         />
       )}
+    </>
+  );
+
+  if (acrylicEnabled) {
+    return (
+      <Acrylic
+        data-dashboard-main
+        elevation="none"
+        radius="lg"
+        className={cn(
+          "group/main relative overflow-hidden bg-[color-mix(in_srgb,var(--card)_calc(var(--scopify-shell-panel-alpha,0.25)*72%),transparent)] backdrop-blur-[var(--scopify-shell-panel-blur,22px)] backdrop-saturate-[1.2] dark:bg-[color-mix(in_srgb,var(--card)_calc(var(--scopify-shell-panel-alpha,0.25)*100%),transparent)]",
+          className,
+        )}
+      >
+        {inner}
+      </Acrylic>
+    );
+  }
+
+  return (
+    <div
+      data-dashboard-main
+      className={cn("group/main relative overflow-hidden rounded-lg bg-surface-raised", className)}
+    >
+      {inner}
     </div>
   );
 }

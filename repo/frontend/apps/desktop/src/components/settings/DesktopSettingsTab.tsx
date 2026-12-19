@@ -92,7 +92,7 @@ export function DesktopSettingsTab({
           isColumn
           control={
             <div className="w-full space-y-2">
-              <code className="block w-full rounded border border-input bg-surface-sunken px-3 py-2 text-left text-xs font-medium break-all text-foreground">
+              <code className="block w-full rounded border border-input bg-surface-sunken px-3 py-2 text-left text-xs font-medium break-all text-foreground [[data-acrylic-shell=true]_&]:bg-black/[0.04] dark:[[data-acrylic-shell=true]_&]:bg-white/[0.06]">
                 {logDirectory ??
                   (logDirectory === null
                     ? t("settings.logDirectory.unavailable")

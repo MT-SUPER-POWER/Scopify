@@ -19,7 +19,7 @@ export function DailyCategoryPage() {
   const accountId = useUserStore((state) => state.user?.userId);
   const { t } = useTranslation();
   return (
-    <div className="relative bg-surface-raised">
+    <div className="relative bg-surface-raised [[data-acrylic-shell=true]_&]:bg-transparent">
       {accountId ? (
         <QueryBoundary resetKey={String(accountId)}>
           <DailyCategoryPageBody accountId={accountId} />

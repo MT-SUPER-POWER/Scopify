@@ -1,4 +1,5 @@
 import { Music2, PanelRightClose } from "lucide-react";
+import { Acrylic } from "@scopify/ui/scopify/components/acrylic";
 import { useState } from "react";
 import { NowPlayingLyricsView } from "./NowPlayingLyricsView";
 import { NowPlayingOverview } from "./NowPlayingOverview";
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { usePlayerStore } from "@/store/module/player";
 import { useTranslation } from "react-i18next";
 
+import { selectIsAcrylicActive, useAcrylicUiStore } from "@/store/module/acrylicUi";
 import { useUiStore } from "@/store/module/ui";
 import type { NowPlayingPanelView } from "@/types/player/nowPlayingComponents";
 
@@ -27,16 +29,14 @@ export function NowPlayingPanel() {
   const isQueueOpen = useUiStore((s) => s.isQueueOpen);
   const tab = useUiStore((s) => s.nowPlayingPanelTab);
   const setIsOpen = useUiStore((s) => s.setIsNowPlayingPanelOpen);
+  const acrylicEnabled = useAcrylicUiStore(selectIsAcrylicActive);
   const view: NowPlayingPanelView = isQueueOpen ? "queue" : tab;
   const [isOverCover, setIsOverCover] = useState(true);
   const isFloating = view === "overview" && Boolean(song);
   const isOverlay = isFloating && isOverCover;
 
-  return (
-    <aside
-      aria-label={t("nowPlaying.title")}
-      className="relative flex size-full min-h-0 min-w-70 flex-col overflow-hidden rounded-lg bg-surface-raised dark:bg-surface-sunken"
-    >
+  const panelBody = (
+    <>
       <header
         className={cn(
           "flex h-14 shrink-0 items-center justify-between gap-2 px-4 transition-[background-color,box-shadow] duration-200",
@@ -44,7 +44,9 @@ export function NowPlayingPanel() {
           isFloating &&
             (isOverCover
               ? "bg-linear-to-b from-black/50 to-transparent"
-              : "bg-surface-raised/95 shadow-sm backdrop-blur-md dark:bg-surface-sunken/95"),
+              : acrylicEnabled
+                ? "bg-[color-mix(in_srgb,var(--card)_82%,transparent)] backdrop-blur-[var(--scopify-shell-panel-blur,22px)] backdrop-saturate-[1.15]"
+                : "bg-surface-raised/95 shadow-sm backdrop-blur-md dark:bg-surface-sunken/95"),
         )}
       >
         <NowPlayingPanelTabs view={view} overlay={isOverlay} />
@@ -91,6 +93,28 @@ export function NowPlayingPanel() {
           </p>
         </div>
       )}
+    </>
+  );
+
+  if (acrylicEnabled) {
+    return (
+      <Acrylic asChild elevation="none" radius="lg">
+        <aside
+          aria-label={t("nowPlaying.title")}
+          className="relative flex size-full min-h-0 min-w-70 flex-col overflow-hidden bg-[color-mix(in_srgb,var(--card)_calc(var(--scopify-shell-panel-alpha,0.25)*72%),transparent)] backdrop-blur-[var(--scopify-shell-panel-blur,22px)] backdrop-saturate-[1.2] dark:bg-[color-mix(in_srgb,var(--card)_calc(var(--scopify-shell-panel-alpha,0.25)*100%),transparent)]"
+        >
+          {panelBody}
+        </aside>
+      </Acrylic>
+    );
+  }
+
+  return (
+    <aside
+      aria-label={t("nowPlaying.title")}
+      className="relative flex size-full min-h-0 min-w-70 flex-col overflow-hidden rounded-lg bg-surface-raised dark:bg-surface-sunken"
+    >
+      {panelBody}
     </aside>
   );
 }

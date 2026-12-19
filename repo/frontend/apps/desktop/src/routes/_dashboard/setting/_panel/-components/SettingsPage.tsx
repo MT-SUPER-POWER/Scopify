@@ -50,7 +50,7 @@ const SettingsPage = () => {
         </h1>
       </div>
       <Tabs value={activeTab} onValueChange={handleTabChange} className="flex flex-col">
-        <TabsList className="h-auto w-fit max-w-full justify-start gap-1 self-start overflow-x-auto bg-surface-sunken p-1">
+        <TabsList className="h-auto w-fit max-w-full justify-start gap-1 self-start overflow-x-auto bg-surface-sunken p-1 [[data-acrylic-shell=true]_&]:bg-black/[0.05] dark:[[data-acrylic-shell=true]_&]:bg-white/[0.06]">
           {SETTINGS_TABS.map((tab) => (
             <TabsTrigger key={tab.id} value={tab.id} className="shrink-0 px-4 py-2">
               {t(tab.labelKey)}
