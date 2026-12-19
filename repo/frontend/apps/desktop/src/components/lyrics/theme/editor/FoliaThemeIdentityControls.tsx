@@ -15,7 +15,7 @@ export function FoliaThemeIdentityControls({
   const setThemeVariant = useLyricStageStore((state) => state.setThemeVariant);
 
   return (
-    <div className="rounded-xl border border-[var(--st-line)] bg-[var(--st-card)] p-4">
+    <div className="border-b border-[var(--st-line)] pb-4">
       <div className="mb-3 flex items-center justify-between gap-3">
         <label className="min-w-0 flex-1 space-y-1">
           <span className="text-xs font-medium text-[color:var(--st-t2)]">

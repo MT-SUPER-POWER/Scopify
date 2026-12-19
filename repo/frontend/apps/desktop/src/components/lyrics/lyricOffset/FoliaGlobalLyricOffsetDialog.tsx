@@ -112,7 +112,7 @@ export function FoliaGlobalLyricOffsetDialog({
                   </motion.div>
                 </AnimatePresence>
               </div>
-              <div className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-card)] p-5">
+              <div className="pt-1">
                 <div className="text-center">
                   <span className="font-mono text-4xl font-semibold tabular-nums">
                     {draft > 0 ? `+${draft}` : draft}

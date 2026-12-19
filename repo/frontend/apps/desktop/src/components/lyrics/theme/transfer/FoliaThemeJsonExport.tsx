@@ -7,10 +7,10 @@ export function FoliaThemeJsonExport({ json, onCopy, onDownload }: FoliaThemeJso
   const { t } = useTranslation();
 
   return (
-    <section className="space-y-3 rounded-xl border border-[var(--st-line)] bg-[var(--st-card)] p-4">
-      <span className="text-xs font-semibold text-[color:var(--st-t2)]">
+    <section className="space-y-3 border-b border-[var(--st-line)] pb-5">
+      <h3 className="border-b border-[var(--st-line2)] pb-2 text-xs font-semibold text-[color:var(--st-t2)]">
         {t("folia.options.export")}
-      </span>
+      </h3>
 
       <div className="st-scroll max-h-36 overflow-y-auto rounded-lg border border-[var(--st-line)] bg-[var(--st-pv)] p-2.5 text-[color:var(--st-t2)]">
         <pre className="font-mono text-[10px] leading-relaxed break-all whitespace-pre-wrap">

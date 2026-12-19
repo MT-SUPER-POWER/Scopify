@@ -43,7 +43,7 @@ export function FoliaVisualSettingsPanel({
       onValueChange={(value) => onSectionChange(value as FoliaStageEditSection)}
       className="min-h-0 gap-0"
     >
-      <div className="flex min-h-11 shrink-0 items-center gap-2 border-b border-[var(--st-line)] px-4 sm:pl-6">
+      <div className="flex min-h-11 shrink-0 items-center gap-2 border-b border-[var(--st-line)] px-5 sm:px-6">
         <TabsList variant="line" className="folia-studio-tab-list min-w-0 flex-1">
           {sections.map(({ value, label }) => (
             <TabsTrigger key={value} value={value} className="folia-studio-tab">
@@ -65,7 +65,7 @@ export function FoliaVisualSettingsPanel({
         <TabsContent
           key={value}
           value={value}
-          className="st-scroll m-0 min-h-0 space-y-6 px-4 pt-6 pb-10 sm:pl-6 lg:overflow-y-auto"
+          className="st-scroll m-0 min-h-0 space-y-6 px-5 pt-6 pb-10 sm:px-6 lg:overflow-y-auto"
         >
           {value === "visualizer" && <FoliaVisualizerSettingsSection model={model} />}
           {value === "background" && <FoliaBackgroundSettingsSection model={model} />}

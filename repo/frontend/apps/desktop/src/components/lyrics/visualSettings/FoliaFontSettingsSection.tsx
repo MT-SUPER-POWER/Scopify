@@ -2,6 +2,7 @@ import {
   FoliaSettingsGroup,
   FoliaSettingsRange,
   FoliaSettingsRow,
+  FoliaSettingsSelect,
 } from "@scopify/ui/scopify/components/folia-studio/settings";
 import { FoliaThemeQuickPicker } from "@/components/lyrics/theme/FoliaThemeQuickPicker";
 import type { FoliaVisualSettingsPanelProps } from "@/types/lyrics/folia/visualSettings";
@@ -15,18 +16,17 @@ export function FoliaFontSettingsSection({
     <>
       <FoliaSettingsGroup title={t("folia.options.previewCommonSettings")}>
         <FoliaSettingsRow label={t("folia.options.fontFamily")}>
-          <select
+          <FoliaSettingsSelect
             aria-label={t("folia.options.fontFamily")}
             value={m.fontStyleValue}
             onChange={(e) => m.onFontStyleChange(e.target.value as typeof m.fontStyleValue)}
-            className="max-w-44 rounded-lg bg-[var(--st-fill)] px-2 py-1.5 text-sm"
           >
             {m.fontStyleOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </FoliaSettingsSelect>
         </FoliaSettingsRow>
         <FoliaSettingsRange
           label={t("folia.options.fontSize")}

@@ -85,11 +85,17 @@
   outline-offset: 5px;
 }
 
-/* Adapt the existing mode-owned panels to the studio surface without changing their tuning APIs. */
-.folia-studio-tuning > :is(div, section) {
-  border-radius: 12px;
-  border-color: var(--st-line) !important;
-  background-color: var(--st-card) !important;
+/* Flatten mode-owned panels inside the studio window to match the frameless hairline layout. */
+.folia-studio-tuning > :is(div, section):not([data-slot="folia-settings-group"]) {
+  border-width: 0 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+.folia-studio-tuning > :is(div, section) + :is(div, section) {
+  border-top: 1px solid var(--st-line) !important;
+  padding-top: 1.5rem !important;
 }
 .folia-studio-tuning [class*="tracking-"] {
   letter-spacing: normal;

@@ -9,6 +9,7 @@ const studioSettingsColors = {
   "--st-card": "var(--scopify-acrylic-surface-muted)",
   "--st-fill": "color-mix(in srgb, var(--foreground) 7%, transparent)",
   "--st-line": "var(--scopify-acrylic-border)",
+  "--st-line2": "var(--scopify-acrylic-border)",
   "--st-t2": "var(--scopify-acrylic-muted-foreground)",
   "--st-accent": "var(--primary)",
   "--st-on-accent": "var(--primary-foreground)",

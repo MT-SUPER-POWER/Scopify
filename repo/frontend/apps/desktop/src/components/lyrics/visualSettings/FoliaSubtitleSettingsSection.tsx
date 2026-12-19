@@ -1,6 +1,7 @@
 import {
   FoliaSettingsGroup,
   FoliaSettingsRow,
+  FoliaSettingsSelect,
   FoliaSettingsToggle,
 } from "@scopify/ui/scopify/components/folia-studio/settings";
 import { FoliaHarmonySettingsCard } from "@/components/lyrics/visualSettings/FoliaHarmonySettingsCard";
@@ -20,20 +21,19 @@ export function FoliaSubtitleSettingsSection({ model: m }: FoliaVisualSettingsSe
       <FoliaSubtitleOverlaySettings />
       <FoliaSettingsGroup title={t("folia.options.subtitleFontFamily")}>
         <FoliaSettingsRow label={t("folia.options.subtitleContentMode")}>
-          <select
+          <FoliaSettingsSelect
             aria-label={t("folia.options.subtitleContentMode")}
             value={m.subtitleContentMode}
             onChange={(e) =>
               m.onSubtitleContentModeChange(e.target.value as typeof m.subtitleContentMode)
             }
-            className="max-w-40 rounded-lg bg-[var(--st-fill)] px-2 py-1.5 text-sm"
           >
             {contentOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </FoliaSettingsSelect>
         </FoliaSettingsRow>
         <FoliaSettingsToggle
           label={t("folia.options.subtitleFontInheritsLyrics")}
@@ -42,10 +42,9 @@ export function FoliaSubtitleSettingsSection({ model: m }: FoliaVisualSettingsSe
         />
         {!m.subtitleFontInheritsLyrics ? (
           <FoliaSettingsRow label={t("folia.options.subtitleFontFamily")}>
-            <select
+            <FoliaSettingsSelect
               aria-label={t("folia.options.subtitleFontFamily")}
               value={m.subtitleFontFamily ? "custom" : m.subtitleFontStyle}
-              className="max-w-44 rounded-lg bg-[var(--st-fill)] px-2 py-1.5 text-sm"
               onChange={(e) => {
                 const value = e.target.value;
                 if (value === "custom") m.onOpenSubtitleFontPicker();
@@ -60,7 +59,7 @@ export function FoliaSubtitleSettingsSection({ model: m }: FoliaVisualSettingsSe
                   {option.label}
                 </option>
               ))}
-            </select>
+            </FoliaSettingsSelect>
           </FoliaSettingsRow>
         ) : null}
       </FoliaSettingsGroup>

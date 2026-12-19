@@ -15,7 +15,7 @@ export function FoliaRandomSettingsSection() {
   const pool = useFoliaRandomPool();
   return (
     <FoliaSettingsGroup title={t("folia.options.randomPool")}>
-      <div className="p-3">
+      <div className="py-3">
         <div className="mb-3 text-right text-xs text-[color:var(--st-t2)]">{pool.countLabel}</div>
         <FoliaPictureChecks
           value={pool.modes}

@@ -24,10 +24,10 @@ export function FoliaPartitaSettingsSection({ model: m }: FoliaVisualSettingsSec
       />
       <FoliaSettingsToggle
         label={t("folia.options.avoidOverlap")}
+        description={t("folia.options.avoidOverlapHint")}
         checked={Boolean(tuning.avoidOverlap)}
         onChange={(avoidOverlap) => patch({ avoidOverlap })}
       />
-      <p className="text-xs opacity-50">{t("folia.options.avoidOverlapHint")}</p>
       <FoliaSettingsRange
         label={t("folia.options.partitaStaggerMin")}
         min={0}

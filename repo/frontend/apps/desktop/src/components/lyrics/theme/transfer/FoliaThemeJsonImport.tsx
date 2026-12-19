@@ -25,10 +25,10 @@ export function FoliaThemeJsonImport({
   const isReady = validation === "valid";
 
   return (
-    <section className="space-y-3 rounded-xl border border-[var(--st-line)] bg-[var(--st-card)] p-4">
-      <span className="text-xs font-semibold text-[color:var(--st-t2)]">
+    <section className="space-y-3 pt-1">
+      <h3 className="border-b border-[var(--st-line2)] pb-2 text-xs font-semibold text-[color:var(--st-t2)]">
         {t("folia.options.import")}
-      </span>
+      </h3>
 
       <div
         onDragLeave={onDragLeave}

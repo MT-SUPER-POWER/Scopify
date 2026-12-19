@@ -2,6 +2,7 @@ import {
   FoliaSettingsGroup,
   FoliaSettingsRange,
   FoliaSettingsRow,
+  FoliaSettingsSelect,
   FoliaSettingsToggle,
 } from "@scopify/ui/scopify/components/folia-studio/settings";
 import { useTranslation } from "react-i18next";
@@ -35,7 +36,6 @@ const SOURCE_LABELS = {
   translation: "folia.options.subtitleContentTranslation",
   romanization: "folia.options.subtitleContentRomanization",
 } as const;
-const SELECT_CLASS = "max-w-44 rounded-lg bg-[var(--st-fill)] px-2 py-1.5 text-sm";
 
 export function FoliaSubtitleOverlaySettings() {
   const { t } = useTranslation();
@@ -56,28 +56,27 @@ export function FoliaSubtitleOverlaySettings() {
         onChange={(hideTranslationSubtitle) => patchSettings({ hideTranslationSubtitle })}
       />
       <FoliaSettingsRow label={t("folia.options.subtitleOverlayRows")}>
-        <select
+        <FoliaSettingsSelect
           aria-label={t("folia.options.subtitleOverlayRows")}
           value={rows.length}
           onChange={(event) => {
             const count = Number(event.target.value) as (typeof ROW_COUNTS)[number];
             patchSettings({ subtitleOverlayLayout: withSubtitleOverlayRowCount(layout, count) });
           }}
-          className={SELECT_CLASS}
         >
           {ROW_COUNTS.map((count) => (
             <option key={count} value={count}>
               {t(ROW_COUNT_LABELS[count])}
             </option>
           ))}
-        </select>
+        </FoliaSettingsSelect>
       </FoliaSettingsRow>
       {rows.map((source, index) => {
         const label = t(ROW_LABELS[index]);
         const choices = index === 0 ? SUBTITLE_OVERLAY_FIRST_ROWS : SUBTITLE_OVERLAY_FOLLOW_ROWS;
         return (
           <FoliaSettingsRow key={index} label={label}>
-            <select
+            <FoliaSettingsSelect
               aria-label={label}
               value={source}
               onChange={(event) =>
@@ -89,14 +88,13 @@ export function FoliaSubtitleOverlaySettings() {
                   ),
                 })
               }
-              className={SELECT_CLASS}
             >
               {choices.map((choice) => (
                 <option key={choice} value={choice}>
                   {t(SOURCE_LABELS[choice])}
                 </option>
               ))}
-            </select>
+            </FoliaSettingsSelect>
           </FoliaSettingsRow>
         );
       })}

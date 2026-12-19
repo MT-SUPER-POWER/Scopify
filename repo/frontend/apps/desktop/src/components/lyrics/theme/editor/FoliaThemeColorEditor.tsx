@@ -64,7 +64,7 @@ export function FoliaThemeColorEditor({
         })}
       </div>
 
-      <div className="space-y-3 rounded-xl border border-[var(--st-line)] bg-[var(--st-card)] p-4">
+      <div className="space-y-3 pt-1">
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm font-medium">{activeLabel ? t(activeLabel) : null}</span>
           <span

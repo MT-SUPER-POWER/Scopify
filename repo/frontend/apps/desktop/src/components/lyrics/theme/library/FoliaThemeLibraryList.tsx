@@ -41,7 +41,7 @@ export function FoliaThemeLibraryList({
 
   return (
     <aside
-      className={`flex h-full min-h-0 flex-col border border-[var(--st-line)] bg-[var(--st-card)] ${collapsed ? "items-center rounded-xl p-1.5" : "rounded-xl p-3"}`}
+      className={`flex h-full min-h-0 flex-col ${collapsed ? "items-center p-1.5" : "py-2 pr-1"}`}
     >
       <div
         className={`flex items-center gap-1 ${collapsed ? "mb-2 justify-center" : "mb-3 w-full justify-between"}`}
