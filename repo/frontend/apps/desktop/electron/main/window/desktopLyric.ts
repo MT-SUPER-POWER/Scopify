@@ -72,6 +72,75 @@ let mouseEventsIgnored = false;
 // 悬停由主进程按系统光标判定：穿透切换时 DOM 的 mouseenter/leave 会漏发或抖动。
 let cursorInside = false;
 let cursorPollTimer: ReturnType<typeof setInterval> | null = null;
+let displayListenersAttached = false;
+
+export interface DesktopLyricRect {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+}
+
+export function applyMacWorkspaceBehavior(
+  window: Pick<BrowserWindow, "setVisibleOnAllWorkspaces">,
+  alwaysOnTop: boolean,
+  platform: NodeJS.Platform = process.platform,
+) {
+  if (platform !== "darwin") return;
+  // skipTransformProcessType 避免触发 macOS 进程类型切换导致 Dock 图标闪烁。
+  window.setVisibleOnAllWorkspaces(true, {
+    visibleOnFullScreen: alwaysOnTop,
+    skipTransformProcessType: true,
+  });
+}
+
+export function clampBoundsToWorkArea(
+  bounds: DesktopLyricRect,
+  workArea: DesktopLyricRect,
+): DesktopLyricRect {
+  const height = clamp(Math.round(bounds.height), MIN_HEIGHT, MAX_HEIGHT);
+  const preferredWidth = clamp(Math.round(bounds.width), MIN_WIDTH, MAX_WIDTH);
+  const width = Math.min(preferredWidth, workArea.width);
+  return {
+    height,
+    width,
+    x: clamp(Math.round(bounds.x), workArea.x, workArea.x + workArea.width - width),
+    y: clamp(Math.round(bounds.y), workArea.y, workArea.y + workArea.height - height),
+  };
+}
+
+function clampWindowToVisibleDisplay() {
+  if (!isWindowAlive(desktopLyricWindow)) return;
+  const current = desktopLyricWindow.getBounds();
+  const area = screen.getDisplayMatching(current).workArea;
+  const next = clampBoundsToWorkArea({ ...current, ...cachedSize }, area);
+  if (
+    next.x === current.x &&
+    next.y === current.y &&
+    next.width === current.width &&
+    next.height === current.height
+  ) {
+    return;
+  }
+  cachedSize.width = next.width;
+  cachedSize.height = next.height;
+  desktopLyricWindow.setBounds(next);
+  saveWindowState();
+}
+
+function attachDisplayListeners() {
+  if (displayListenersAttached) return;
+  displayListenersAttached = true;
+  screen.on("display-removed", clampWindowToVisibleDisplay);
+  screen.on("display-metrics-changed", clampWindowToVisibleDisplay);
+}
+
+function detachDisplayListeners() {
+  if (!displayListenersAttached) return;
+  displayListenersAttached = false;
+  screen.removeListener("display-removed", clampWindowToVisibleDisplay);
+  screen.removeListener("display-metrics-changed", clampWindowToVisibleDisplay);
+}
 
 export interface DesktopLyricCompanionOptions {
   rendererBaseUrl: string;
@@ -221,6 +290,7 @@ function stopCursorPolling() {
 function applyPreferences(window: BrowserWindow) {
   const { alwaysOnTop, locked, skipTaskbar } = getPreferences();
   window.setAlwaysOnTop(alwaysOnTop, "screen-saver");
+  applyMacWorkspaceBehavior(window, alwaysOnTop);
   window.setSkipTaskbar(skipTaskbar);
   window.setMovable(!locked);
   window.setResizable(!locked);
@@ -265,6 +335,7 @@ function closeDesktopLyricWindow() {
   saveWindowState();
   desktopLyricWindow.destroy();
   desktopLyricWindow = null;
+  detachDisplayListeners();
   stopCursorPolling();
   updatePowerSaveBlocker();
   return true;
@@ -455,13 +526,7 @@ function resolveInitialBounds(state: DesktopLyricWindowState) {
       width: preferredWidth,
       height,
     }).workArea;
-    const width = Math.min(preferredWidth, area.width);
-    return {
-      height,
-      width,
-      x: clamp(Math.round(state.x), area.x, area.x + area.width - width),
-      y: clamp(Math.round(state.y), area.y, area.y + area.height - height),
-    };
+    return clampBoundsToWorkArea({ x: state.x, y: state.y, width: preferredWidth, height }, area);
   }
 
   const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
@@ -600,7 +665,10 @@ function showDesktopLyricWindow() {
     show: false,
     skipTaskbar,
     transparent: true,
+    // macOS 使用 NSPanel 避免覆盖全屏空间时抢夺焦点或隐藏 Dock 图标。
+    ...(process.platform === "darwin" ? { type: "panel" as const } : {}),
     webPreferences: {
+      backgroundThrottling: false,
       contextIsolation: true,
       nodeIntegration: false,
       preload: __preloadScript,
@@ -608,6 +676,7 @@ function showDesktopLyricWindow() {
     },
   });
   desktopLyricWindow = window;
+  attachDisplayListeners();
 
   mouseEventsIgnored = false;
   interactiveRects = [];
@@ -632,7 +701,9 @@ function showDesktopLyricWindow() {
   window.once("ready-to-show", () => {
     if (!isWindowAlive(window)) return;
     window.showInactive();
-    window.setAlwaysOnTop(getPreferences().alwaysOnTop, "screen-saver");
+    const { alwaysOnTop: nextAlwaysOnTop } = getPreferences();
+    window.setAlwaysOnTop(nextAlwaysOnTop, "screen-saver");
+    applyMacWorkspaceBehavior(window, nextAlwaysOnTop);
     notifyPreferencesChanged();
     updatePowerSaveBlocker();
     startCursorPolling();
@@ -655,6 +726,7 @@ function showDesktopLyricWindow() {
 
   window.on("closed", () => {
     if (desktopLyricWindow === window) desktopLyricWindow = null;
+    detachDisplayListeners();
     stopCursorPolling();
     interactiveRects = [];
     mouseEventsIgnored = false;
