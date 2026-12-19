@@ -51,6 +51,8 @@ import { Route as DashboardRecentReportIndexRouteImport } from './routes/_dashbo
 import { Route as DashboardSettingPanelIndexRouteImport } from './routes/_dashboard/setting/_panel/index'
 import { Route as DashboardSettingDevicesIndexRouteImport } from './routes/_dashboard/setting/devices/index'
 import { Route as DashboardSocialEventIndexRouteImport } from './routes/_dashboard/social/event/index'
+import { Route as DashboardSettingPanelAiModelsIndexRouteImport } from './routes/_dashboard/setting/_panel/ai-models/index'
+import { Route as DashboardSettingPanelAutomixIndexRouteImport } from './routes/_dashboard/setting/_panel/automix/index'
 import { Route as DashboardSettingPanelBackendIndexRouteImport } from './routes/_dashboard/setting/_panel/backend/index'
 import { Route as DashboardSettingPanelCacheIndexRouteImport } from './routes/_dashboard/setting/_panel/cache/index'
 import { Route as DashboardSettingPanelAppearanceBackgroundIndexRouteImport } from './routes/_dashboard/setting/_panel/appearance/background/index'
@@ -274,6 +276,18 @@ const DashboardSocialEventIndexRoute =
     path: '/event/',
     getParentRoute: () => DashboardSocialRouteRoute,
   } as any)
+const DashboardSettingPanelAiModelsIndexRoute =
+  DashboardSettingPanelAiModelsIndexRouteImport.update({
+    id: '/ai-models/',
+    path: '/ai-models/',
+    getParentRoute: () => DashboardSettingPanelRouteRoute,
+  } as any)
+const DashboardSettingPanelAutomixIndexRoute =
+  DashboardSettingPanelAutomixIndexRouteImport.update({
+    id: '/automix/',
+    path: '/automix/',
+    getParentRoute: () => DashboardSettingPanelRouteRoute,
+  } as any)
 const DashboardSettingPanelBackendIndexRoute =
   DashboardSettingPanelBackendIndexRouteImport.update({
     id: '/backend/',
@@ -339,6 +353,8 @@ export interface FileRoutesByFullPath {
   '/setting/': typeof DashboardSettingPanelIndexRoute
   '/setting/devices/': typeof DashboardSettingDevicesIndexRoute
   '/social/event/': typeof DashboardSocialEventIndexRoute
+  '/setting/ai-models/': typeof DashboardSettingPanelAiModelsIndexRoute
+  '/setting/automix/': typeof DashboardSettingPanelAutomixIndexRoute
   '/setting/backend/': typeof DashboardSettingPanelBackendIndexRoute
   '/setting/cache/': typeof DashboardSettingPanelCacheIndexRoute
   '/setting/appearance/background/': typeof DashboardSettingPanelAppearanceBackgroundIndexRoute
@@ -375,6 +391,8 @@ export interface FileRoutesByTo {
   '/setting': typeof DashboardSettingPanelIndexRoute
   '/setting/devices': typeof DashboardSettingDevicesIndexRoute
   '/social/event': typeof DashboardSocialEventIndexRoute
+  '/setting/ai-models': typeof DashboardSettingPanelAiModelsIndexRoute
+  '/setting/automix': typeof DashboardSettingPanelAutomixIndexRoute
   '/setting/backend': typeof DashboardSettingPanelBackendIndexRoute
   '/setting/cache': typeof DashboardSettingPanelCacheIndexRoute
   '/setting/appearance/background': typeof DashboardSettingPanelAppearanceBackgroundIndexRoute
@@ -424,6 +442,8 @@ export interface FileRoutesById {
   '/_dashboard/setting/_panel/': typeof DashboardSettingPanelIndexRoute
   '/_dashboard/setting/devices/': typeof DashboardSettingDevicesIndexRoute
   '/_dashboard/social/event/': typeof DashboardSocialEventIndexRoute
+  '/_dashboard/setting/_panel/ai-models/': typeof DashboardSettingPanelAiModelsIndexRoute
+  '/_dashboard/setting/_panel/automix/': typeof DashboardSettingPanelAutomixIndexRoute
   '/_dashboard/setting/_panel/backend/': typeof DashboardSettingPanelBackendIndexRoute
   '/_dashboard/setting/_panel/cache/': typeof DashboardSettingPanelCacheIndexRoute
   '/_dashboard/setting/_panel/appearance/background/': typeof DashboardSettingPanelAppearanceBackgroundIndexRoute
@@ -471,6 +491,8 @@ export interface FileRouteTypes {
     | '/setting/'
     | '/setting/devices/'
     | '/social/event/'
+    | '/setting/ai-models/'
+    | '/setting/automix/'
     | '/setting/backend/'
     | '/setting/cache/'
     | '/setting/appearance/background/'
@@ -507,6 +529,8 @@ export interface FileRouteTypes {
     | '/setting'
     | '/setting/devices'
     | '/social/event'
+    | '/setting/ai-models'
+    | '/setting/automix'
     | '/setting/backend'
     | '/setting/cache'
     | '/setting/appearance/background'
@@ -555,6 +579,8 @@ export interface FileRouteTypes {
     | '/_dashboard/setting/_panel/'
     | '/_dashboard/setting/devices/'
     | '/_dashboard/social/event/'
+    | '/_dashboard/setting/_panel/ai-models/'
+    | '/_dashboard/setting/_panel/automix/'
     | '/_dashboard/setting/_panel/backend/'
     | '/_dashboard/setting/_panel/cache/'
     | '/_dashboard/setting/_panel/appearance/background/'
@@ -868,6 +894,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSocialEventIndexRouteImport
       parentRoute: typeof DashboardSocialRouteRoute
     }
+    '/_dashboard/setting/_panel/ai-models/': {
+      id: '/_dashboard/setting/_panel/ai-models/'
+      path: '/ai-models'
+      fullPath: '/setting/ai-models/'
+      preLoaderRoute: typeof DashboardSettingPanelAiModelsIndexRouteImport
+      parentRoute: typeof DashboardSettingPanelRouteRoute
+    }
+    '/_dashboard/setting/_panel/automix/': {
+      id: '/_dashboard/setting/_panel/automix/'
+      path: '/automix'
+      fullPath: '/setting/automix/'
+      preLoaderRoute: typeof DashboardSettingPanelAutomixIndexRouteImport
+      parentRoute: typeof DashboardSettingPanelRouteRoute
+    }
     '/_dashboard/setting/_panel/backend/': {
       id: '/_dashboard/setting/_panel/backend/'
       path: '/backend'
@@ -1027,6 +1067,8 @@ const DashboardRecentReportRouteRouteWithChildren =
 
 interface DashboardSettingPanelRouteRouteChildren {
   DashboardSettingPanelIndexRoute: typeof DashboardSettingPanelIndexRoute
+  DashboardSettingPanelAiModelsIndexRoute: typeof DashboardSettingPanelAiModelsIndexRoute
+  DashboardSettingPanelAutomixIndexRoute: typeof DashboardSettingPanelAutomixIndexRoute
   DashboardSettingPanelBackendIndexRoute: typeof DashboardSettingPanelBackendIndexRoute
   DashboardSettingPanelCacheIndexRoute: typeof DashboardSettingPanelCacheIndexRoute
   DashboardSettingPanelAppearanceBackgroundIndexRoute: typeof DashboardSettingPanelAppearanceBackgroundIndexRoute
@@ -1036,6 +1078,10 @@ interface DashboardSettingPanelRouteRouteChildren {
 const DashboardSettingPanelRouteRouteChildren: DashboardSettingPanelRouteRouteChildren =
   {
     DashboardSettingPanelIndexRoute: DashboardSettingPanelIndexRoute,
+    DashboardSettingPanelAiModelsIndexRoute:
+      DashboardSettingPanelAiModelsIndexRoute,
+    DashboardSettingPanelAutomixIndexRoute:
+      DashboardSettingPanelAutomixIndexRoute,
     DashboardSettingPanelBackendIndexRoute:
       DashboardSettingPanelBackendIndexRoute,
     DashboardSettingPanelCacheIndexRoute: DashboardSettingPanelCacheIndexRoute,

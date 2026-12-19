@@ -1,14 +1,11 @@
+import { Button } from "@scopify/ui/shadcn/components/button";
 import { Switch } from "@scopify/ui/shadcn/components/switch";
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import Link from "@/components/shared/AppLink";
 import { SettingButton, SettingRow, SettingSection } from "@/components/settings/SettingsUI";
-import { CROSSFADE_MAX_SEC, CROSSFADE_MIN_SEC } from "@/lib/player/automix/crossfadePlanner";
-import { cn } from "@/lib/utils";
-import { useAiModelsStore } from "@/store/module/aiModels";
-import { useAutomixStore } from "@/store/module/automix";
-import { useStemMixerStore } from "@/store/module/stemMixer";
-
 import {
   computeDownloadProgress,
   computeMissingModels,
@@ -16,28 +13,16 @@ import {
   isDownloading,
   type AudioExperiment,
   type MissingModel,
-} from "./experimentalAudioLogic";
+} from "@/lib/settings/experimentalAudioLogic";
+import { useAiModelsStore } from "@/store/module/aiModels";
+import { useAutomixStore } from "@/store/module/automix";
+import { useStemMixerStore } from "@/store/module/stemMixer";
+
 import { ModelDownloadConfirmDialog } from "./ModelDownloadConfirmDialog";
 
 interface PendingConfirm {
   experiment: AudioExperiment;
   missing: MissingModel[];
-}
-
-function SubControlRow({
-  label,
-  sublabel,
-  control,
-}: {
-  label: string;
-  sublabel?: string;
-  control: React.ReactNode;
-}) {
-  return (
-    <div className="ml-4 border-l border-border pl-4">
-      <SettingRow label={label} sublabel={sublabel} control={control} />
-    </div>
-  );
 }
 
 export function AudioExperimentsSection() {
@@ -149,89 +134,24 @@ export function AudioExperimentsSection() {
         control={renderSwitch("automix", automix.experimentEnabled, automixLabel)}
       />
       {automix.experimentEnabled ? (
-        <>
-          <SubControlRow
-            label={t("settings.experimental.automix.enabled.label")}
-            sublabel={t("settings.experimental.automix.enabled.sublabel")}
-            control={
-              <Switch
-                aria-label={t("settings.experimental.automix.enabled.label")}
-                checked={automix.enabled}
-                onCheckedChange={automix.setEnabled}
-              />
-            }
-          />
-          <SubControlRow
-            label={t("settings.experimental.automix.mode.label")}
-            control={
-              <div className="inline-flex gap-1 rounded-lg bg-muted p-1">
-                {(["automix", "crossfade"] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={automix.mode === mode}
-                    onClick={() => automix.setMode(mode)}
-                    className={cn(
-                      "rounded-md px-3 py-1 text-sm transition-colors",
-                      automix.mode === mode
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {t(`settings.experimental.automix.mode.${mode}`)}
-                  </button>
-                ))}
-              </div>
-            }
-          />
-          {automix.mode === "crossfade" ? (
-            <SubControlRow
-              label={t("settings.experimental.automix.crossfadeSec.label")}
-              sublabel={t("settings.experimental.automix.crossfadeSec.sublabel")}
-              control={
-                <div className="flex items-center gap-3">
-                  <input
-                    type="range"
-                    aria-label={t("settings.experimental.automix.crossfadeSec.label")}
-                    min={CROSSFADE_MIN_SEC}
-                    max={CROSSFADE_MAX_SEC}
-                    step={1}
-                    value={automix.crossfadeMaxSec}
-                    onChange={(event) => automix.setCrossfadeMaxSec(Number(event.target.value))}
-                    className="w-32 accent-brand"
-                  />
-                  <span className="w-10 text-right text-sm tabular-nums">
-                    {t("settings.experimental.automix.crossfadeSec.value", {
-                      seconds: automix.crossfadeMaxSec,
-                    })}
-                  </span>
-                </div>
-              }
-            />
-          ) : null}
-          <SubControlRow
-            label={t("settings.experimental.automix.performance.label")}
-            sublabel={t("settings.experimental.automix.performance.sublabel")}
-            control={
-              <Switch
-                aria-label={t("settings.experimental.automix.performance.label")}
-                checked={automix.performance}
-                onCheckedChange={automix.setPerformance}
-              />
-            }
-          />
-          <SubControlRow
-            label={t("settings.experimental.automix.animation.label")}
-            sublabel={t("settings.experimental.automix.animation.sublabel")}
-            control={
-              <Switch
-                aria-label={t("settings.experimental.automix.animation.label")}
-                checked={automix.transitionAnimation}
-                onCheckedChange={automix.setTransitionAnimation}
-              />
-            }
-          />
-        </>
+        <SettingRow
+          label={t("settings.experimental.automix.entryLabel")}
+          sublabel={
+            automix.enabled
+              ? t("settings.experimental.automix.statusEnabled", {
+                  mode: t(`settings.experimental.automix.mode.${automix.mode}`),
+                })
+              : t("settings.experimental.automix.statusDisabled")
+          }
+          control={
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/setting/automix">
+                {t("settings.experimental.automix.configure")}
+                <ChevronRight />
+              </Link>
+            </Button>
+          }
+        />
       ) : null}
       {stemExperiment && automix.experimentEnabled ? (
         <p className="mb-6 text-sm leading-relaxed text-muted-foreground">

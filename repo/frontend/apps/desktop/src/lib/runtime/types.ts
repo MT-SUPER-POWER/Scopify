@@ -98,6 +98,7 @@ export interface RuntimeCache {
   ): Promise<CacheStaleLookupResult<T> | null>;
   pickDirectory(): Promise<SwitchCacheRootResult | null>;
   resetDirectory(): Promise<SwitchCacheRootResult>;
+  openDirectory(): Promise<boolean>;
   savePreferences(preferences: CachePreferences): Promise<CachePreferences>;
   set<T = unknown>(key: string, value: T, ttlMs: number): Promise<void>;
   setScoped<T = unknown>(

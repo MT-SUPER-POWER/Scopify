@@ -5,6 +5,7 @@ export interface CacheCheckboxProps {
   disabled?: boolean;
   indeterminate?: boolean;
   label: string;
+  labelClassName?: string;
   onCheckedChange: (checked: boolean) => void;
 }
 

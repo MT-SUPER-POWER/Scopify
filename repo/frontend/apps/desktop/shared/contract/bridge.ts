@@ -220,6 +220,7 @@ export interface DesktopBridge<TLyrics = unknown> {
   getCacheStats(): Promise<DesktopCacheStats>;
   pickCacheDirectory(): Promise<SwitchCacheRootResult | null>;
   resetCacheDirectory(): Promise<SwitchCacheRootResult>;
+  openCacheDirectory(): Promise<boolean>;
   getLyricOverride(songKey: string): Promise<UserLyricOverrideRecord | null>;
   setLyricMatch(songKey: string, matchJson: string): Promise<boolean>;
   clearLyricMatch(songKey: string): Promise<boolean>;

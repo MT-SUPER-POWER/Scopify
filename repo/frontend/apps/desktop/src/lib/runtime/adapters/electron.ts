@@ -95,6 +95,7 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
         if (result?.ok) cachedHostConfig = null;
         return result;
       },
+      openDirectory: () => bridge.openCacheDirectory(),
       getPreferences: async () => {
         if (!cachedHostConfig) {
           cachedHostConfig = await bridge.getHostConfig();

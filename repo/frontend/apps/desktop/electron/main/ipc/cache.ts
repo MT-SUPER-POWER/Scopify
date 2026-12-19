@@ -1,5 +1,6 @@
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { app, dialog, ipcMain, type BrowserWindow } from "electron";
+import { app, dialog, ipcMain, shell, type BrowserWindow } from "electron";
 import type {
   CacheMediaKind,
   CacheScope,
@@ -130,5 +131,10 @@ export function registerCacheIpc(
   });
   handle("cache:reset-dir", null, () => {
     return switchRoot(options.defaultDir ?? join(app.getPath("userData"), "cache"));
+  });
+  handle("cache:open-dir", false, async () => {
+    const dir = cacheHost.getRootDir();
+    await mkdir(dir, { recursive: true });
+    return (await shell.openPath(dir)) === "";
   });
 }

@@ -1,20 +1,20 @@
-import { Copy, FolderOpen, RefreshCw } from "lucide-react";
+import { Copy, FolderOpen, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AiModelEntrySnapshot, AiModelId } from "@shared/contract/aiModels";
 
-import { SettingButton, SettingSection } from "@/components/settings/SettingsUI";
-import { useAiModelsStore } from "@/store/module/aiModels";
-import { useAutomixStore } from "@/store/module/automix";
-import { useStemMixerStore } from "@/store/module/stemMixer";
-
+import { SettingButton } from "@/components/settings/SettingsUI";
 import {
   ALL_MODEL_IDS,
   EXPERIMENT_MODELS,
   formatMiB,
   resolveDependentExperiments,
   type AudioExperiment,
-} from "./experimentalAudioLogic";
+} from "@/lib/settings/experimentalAudioLogic";
+import { useAiModelsStore } from "@/store/module/aiModels";
+import { useAutomixStore } from "@/store/module/automix";
+import { useStemMixerStore } from "@/store/module/stemMixer";
+
 import { ModelDeleteConfirmDialog } from "./ModelDeleteConfirmDialog";
 
 interface DeleteRequest {
@@ -27,7 +27,7 @@ const usedBy = (id: AiModelId): AudioExperiment[] =>
     EXPERIMENT_MODELS[experiment].includes(id),
   );
 
-function ModelRow({
+function ModelCard({
   entry,
   onDownload,
   onCancel,
@@ -44,27 +44,11 @@ function ModelRow({
   const busy = entry.state === "downloading" || entry.state === "verifying";
 
   return (
-    <div className="mb-5 rounded-lg border border-border p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-base font-medium text-foreground">
-            {t(`settings.experimental.models.name.${entry.id}`)}
-          </span>
-          <span className="text-sm break-all text-muted-foreground">
-            {entry.file} · {formatMiB(entry.bytes)}
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {t("settings.experimental.models.usedByLabel", {
-              features: usedBy(entry.id)
-                .map((experiment) => t(`settings.experimental.models.usedBy.${experiment}`))
-                .join(" / "),
-            })}
-          </span>
-          <span className="text-sm text-foreground">
-            {t(`settings.experimental.models.state.${entry.state}`)}
-            {entry.state === "downloading" && entry.mirrorHost ? ` · ${entry.mirrorHost}` : ""}
-          </span>
-        </div>
+    <section>
+      <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+        <h2 className="text-base font-semibold text-foreground">
+          {t(`settings.experimental.models.name.${entry.id}`)}
+        </h2>
         <div className="flex shrink-0 flex-wrap justify-end gap-2">
           {entry.state === "downloading" ? (
             <SettingButton onClick={onCancel}>{t("common.action.cancel")}</SettingButton>
@@ -86,8 +70,24 @@ function ModelRow({
           )}
         </div>
       </div>
+      <div className="flex flex-col gap-1.5">
+        <span className="font-mono text-xs break-all text-muted-foreground">
+          {entry.file} · {formatMiB(entry.bytes)}
+        </span>
+        <span className="text-sm text-muted-foreground">
+          {t("settings.experimental.models.usedByLabel", {
+            features: usedBy(entry.id)
+              .map((experiment) => t(`settings.experimental.models.usedBy.${experiment}`))
+              .join(" / "),
+          })}
+        </span>
+        <span className="text-sm text-foreground">
+          {t(`settings.experimental.models.state.${entry.state}`)}
+          {entry.state === "downloading" && entry.mirrorHost ? ` · ${entry.mirrorHost}` : ""}
+        </span>
+      </div>
       {entry.state === "downloading" ? (
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-4 flex items-center gap-3">
           <div
             role="progressbar"
             aria-valuemin={0}
@@ -97,7 +97,7 @@ function ModelRow({
           >
             <div className="h-full bg-brand transition-[width]" style={{ width: `${percent}%` }} />
           </div>
-          <span className="w-24 text-right text-xs text-muted-foreground tabular-nums">
+          <span className="shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
             {formatMiB(entry.downloadedBytes)} / {formatMiB(total)}
           </span>
         </div>
@@ -105,11 +105,11 @@ function ModelRow({
       {entry.state === "error" && entry.lastError ? (
         <p className="mt-3 text-sm break-words text-destructive">{entry.lastError}</p>
       ) : null}
-    </div>
+    </section>
   );
 }
 
-export function AiModelsManagerSection() {
+export function AiModelsPage() {
   const { t } = useTranslation();
   const snapshot = useAiModelsStore((state) => state.snapshot);
   const models = useAiModelsStore();
@@ -147,11 +147,15 @@ export function AiModelsManagerSection() {
     else await models.remove(request.ids[0]);
   };
 
+  const hasInstalled = snapshot?.entries.some((entry) => entry.state !== "missing") ?? false;
+
   return (
-    <SettingSection
-      title={t("settings.experimental.models.title")}
-      actions={
-        <div className="flex gap-2">
+    <div className="flex flex-col pb-10 md:pb-12">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-3xl font-black tracking-tight text-foreground md:text-4xl">
+          {t("settings.experimental.models.title")}
+        </h1>
+        <div className="flex flex-wrap items-center gap-2">
           <SettingButton disabled={!snapshot} onClick={() => void models.openDirectory()}>
             <FolderOpen className="size-4" />
             {t("settings.experimental.models.openDirectory")}
@@ -160,15 +164,22 @@ export function AiModelsManagerSection() {
             <RefreshCw className="size-4" />
             {t("settings.experimental.models.rescan")}
           </SettingButton>
+          <SettingButton
+            disabled={!hasInstalled}
+            onClick={() => setDeleting({ ids: ALL_MODEL_IDS, all: true })}
+          >
+            <Trash2 className="size-4" />
+            {t("settings.experimental.models.deleteAll")}
+          </SettingButton>
         </div>
-      }
-    >
-      <div className="mb-6 flex flex-col gap-2">
+      </div>
+
+      <div className="mb-8 flex flex-col gap-2">
         <span className="text-sm text-muted-foreground">
           {t("settings.experimental.models.directory")}
         </span>
         <div className="flex items-center gap-2">
-          <code className="block min-w-0 flex-1 rounded border border-input bg-surface-sunken px-3 py-2 text-left text-xs font-medium break-all text-foreground">
+          <code className="block min-w-0 flex-1 rounded border border-input bg-surface-sunken px-3 py-2 font-mono text-xs font-medium break-all text-foreground select-text">
             {snapshot?.directory ?? "…"}
           </code>
           <SettingButton
@@ -183,24 +194,22 @@ export function AiModelsManagerSection() {
           </SettingButton>
         </div>
       </div>
-      {ALL_MODEL_IDS.map((id) => {
-        const entry = snapshot?.entries.find((item) => item.id === id);
-        return entry ? (
-          <ModelRow
-            key={id}
-            entry={entry}
-            onDownload={() => void models.download(id)}
-            onCancel={() => void models.cancel(id)}
-            onDelete={() => setDeleting({ ids: [id], all: false })}
-          />
-        ) : null;
-      })}
-      <SettingButton
-        disabled={!snapshot || snapshot.entries.every((entry) => entry.state === "missing")}
-        onClick={() => setDeleting({ ids: ALL_MODEL_IDS, all: true })}
-      >
-        {t("settings.experimental.models.deleteAll")}
-      </SettingButton>
+
+      <div className="grid grid-cols-1 items-start gap-x-16 gap-y-10 pb-12 lg:grid-cols-2">
+        {ALL_MODEL_IDS.map((id) => {
+          const entry = snapshot?.entries.find((item) => item.id === id);
+          return entry ? (
+            <ModelCard
+              key={id}
+              entry={entry}
+              onDownload={() => void models.download(id)}
+              onCancel={() => void models.cancel(id)}
+              onDelete={() => setDeleting({ ids: [id], all: false })}
+            />
+          ) : null;
+        })}
+      </div>
+
       <ModelDeleteConfirmDialog
         open={deleting !== null}
         all={deleting?.all ?? false}
@@ -208,6 +217,6 @@ export function AiModelsManagerSection() {
         onConfirm={() => void confirmDelete()}
         onCancel={() => setDeleting(null)}
       />
-    </SettingSection>
+    </div>
   );
 }

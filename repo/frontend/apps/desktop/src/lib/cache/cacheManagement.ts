@@ -31,6 +31,10 @@ export function resetCacheDirectory(): Promise<SwitchCacheRootResult> {
   return runtime.cache.resetDirectory();
 }
 
+export function openCacheDirectory(): Promise<boolean> {
+  return runtime.cache.openDirectory();
+}
+
 export function getCachePreferences(): Promise<CachePreferences> {
   return runtime.cache.getPreferences();
 }

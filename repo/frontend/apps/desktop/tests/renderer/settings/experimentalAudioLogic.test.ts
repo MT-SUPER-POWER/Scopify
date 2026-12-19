@@ -8,7 +8,8 @@ import {
   EXPERIMENT_MODELS,
   formatMiB,
   resolveDependentExperiments,
-} from "@/routes/_dashboard/setting/_panel/-components/experimentalAudioLogic";
+  summarizeInstalledModels,
+} from "@/lib/settings/experimentalAudioLogic";
 
 const entry = (patch: Partial<AiModelEntrySnapshot> & Pick<AiModelEntrySnapshot, "id">) =>
   ({
@@ -80,5 +81,19 @@ describe("computeDownloadProgress / formatMiB", () => {
   it("formats exact sizes in MiB", () => {
     expect(formatMiB(91838176)).toBe("87.6 MiB");
     expect(formatMiB(41102271)).toBe("39.2 MiB");
+  });
+
+  it("summarizes installed models", () => {
+    expect(summarizeInstalledModels(null)).toEqual({
+      readyCount: 0,
+      totalCount: 2,
+      totalBytes: 0,
+    });
+    const snap = snapshot(entry({ id: "htdemucs", state: "ready" }), entry({ id: "beat_this" }));
+    expect(summarizeInstalledModels(snap)).toEqual({
+      readyCount: 1,
+      totalCount: 2,
+      totalBytes: 91838176,
+    });
   });
 });

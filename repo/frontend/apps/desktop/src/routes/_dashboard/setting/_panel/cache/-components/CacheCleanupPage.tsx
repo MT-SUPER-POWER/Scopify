@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { RefreshCw, Trash2 } from "lucide-react";
+import { ChevronRight, Folder, FolderOpen, RefreshCw, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@scopify/ui/shadcn/components/button";
 import { Skeleton } from "@scopify/ui/shadcn/components/skeleton";
 import { QueryBoundary } from "@/components/shared/QueryBoundary";
 import { useCacheManagement } from "@/hooks/cache/useCacheManagement";
+import { openCacheDirectory } from "@/lib/cache/cacheManagement";
 import { getCacheKindSelectionState, hasCacheData } from "@/lib/cache/cacheSelection";
 import { formatCacheSize, getCacheCategoryLabels } from "@/lib/cache/presentation";
 import { cn } from "@/lib/utils";
@@ -38,9 +39,16 @@ function CacheCleanupContent() {
   } = useCacheManagement();
   const { t } = useTranslation();
   const [target, setTarget] = useState<CacheMediaKind | "selected" | null>(null);
+  const [expandedKinds, setExpandedKinds] = useState<Record<CacheMediaKind, boolean>>({
+    file: true,
+    db: true,
+  });
   const pendingKind = target === "selected" ? null : target;
   const busy = isLoading || isClearing;
   const hasSelection = hasCacheData(selection);
+  const toggleExpand = (kind: CacheMediaKind) => {
+    setExpandedKinds((prev) => ({ ...prev, [kind]: !prev[kind] }));
+  };
   const kindLabels = {
     file: t("settings.cache.kind.file.title"),
     db: t("settings.cache.kind.db.title"),
@@ -66,19 +74,21 @@ function CacheCleanupContent() {
 
   return (
     <div className="flex flex-col pb-10 md:pb-12">
-      <div className="max-w-4xl">
-        <div className="mb-8 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-3xl font-black tracking-tight text-foreground md:text-4xl">
-              {t("settings.cache.cleanup.title")}
-            </h1>
-            {stats ? (
-              <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                <span>{t("settings.cache.dir.label")}</span>
-                <code className="font-mono text-xs break-all select-text">{stats.rootDir}</code>
-              </p>
-            ) : null}
-          </div>
+      <div className="mb-8 flex items-center justify-between gap-4">
+        <h1 className="text-3xl font-black tracking-tight text-foreground md:text-4xl">
+          {t("settings.cache.cleanup.title")}
+        </h1>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!stats}
+            onClick={() => void openCacheDirectory()}
+            className="shrink-0"
+          >
+            <FolderOpen className="size-4" />
+            {t("settings.cache.cleanup.openDirectory")}
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -90,72 +100,100 @@ function CacheCleanupContent() {
             {t("settings.cache.cleanup.refresh")}
           </Button>
         </div>
+      </div>
 
-        {error ? (
-          <p role="alert" className="mb-6 text-sm text-destructive">
-            {t("settings.cache.statsFailed")}
-          </p>
-        ) : null}
+      {error ? (
+        <p role="alert" className="mb-6 text-sm text-destructive">
+          {t("settings.cache.statsFailed")}
+        </p>
+      ) : null}
 
-        <div className="space-y-8 pb-32" aria-busy={busy}>
-          {!stats ? (
-            <>
-              <Skeleton className="h-48 w-full" />
-              <Skeleton className="h-80 w-full" />
-            </>
-          ) : (
-            (["file", "db"] as const).map((kind) => {
-              const summary = stats.byKind[kind];
-              const entries = stats.entries.filter((entry) => entry.kind === kind);
-              const state = getCacheKindSelectionState(kind, selectedCategories, entries);
-              const disabled = busy || !hasCacheData(summary);
-              return (
-                <section key={kind} className="border-b border-border pb-6 last:border-b-0">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="space-y-6 pb-32" aria-busy={busy}>
+        {!stats ? (
+          <>
+            <Skeleton className="h-44 w-full rounded-lg" />
+            <Skeleton className="h-44 w-full rounded-lg" />
+          </>
+        ) : (
+          (["file", "db"] as const).map((kind) => {
+            const summary = stats.byKind[kind];
+            const entries = stats.entries.filter((entry) => entry.kind === kind);
+            const state = getCacheKindSelectionState(kind, selectedCategories, entries);
+            const disabled = busy || !hasCacheData(summary);
+            const isExpanded = expandedKinds[kind];
+            const panelId = `cache-kind-panel-${kind}`;
+            const FolderIcon = isExpanded ? FolderOpen : Folder;
+            return (
+              <section key={kind} className="border-b border-border pb-5 last:border-b-0">
+                <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      aria-controls={panelId}
+                      aria-label={kindLabels[kind]}
+                      onClick={() => toggleExpand(kind)}
+                      className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    >
+                      <ChevronRight
+                        className={cn(
+                          "size-4 transition-transform duration-150",
+                          isExpanded && "rotate-90",
+                        )}
+                      />
+                    </button>
+                    <FolderIcon
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                     <CacheCheckbox
                       checked={state.checked}
                       indeterminate={state.indeterminate}
                       disabled={disabled}
                       label={kindLabels[kind]}
+                      labelClassName="text-base font-semibold"
                       onCheckedChange={(checked) => toggleKind(kind, checked)}
                     />
-                    <p className="text-sm text-muted-foreground tabular-nums">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(kind)}
+                      className="cursor-pointer text-sm text-muted-foreground tabular-nums transition-colors hover:text-foreground"
+                    >
                       {t("settings.cache.cleanup.kindSummary", {
                         count: summary.entryCount,
                         size: formatCacheSize(summary.sizeBytes),
                       })}
-                    </p>
-                    <Button
-                      className="ml-auto"
-                      variant="outline"
-                      size="sm"
-                      disabled={disabled}
-                      aria-label={`${t("settings.cache.cleanup.clearKind")} · ${kindLabels[kind]}`}
-                      onClick={() => setTarget(kind)}
-                    >
-                      <Trash2 />
-                      {t("settings.cache.cleanup.clearKind")}
-                    </Button>
+                    </button>
                   </div>
-                  <p className="mt-1 mb-3 ml-7 text-sm leading-relaxed text-muted-foreground">
-                    {kind === "file"
-                      ? t("settings.cache.kind.file.description")
-                      : t("settings.cache.kind.db.description")}
-                  </p>
-                  <div className="ml-7 divide-y divide-border/65">
+                  <Button
+                    className="shrink-0"
+                    variant="outline"
+                    size="sm"
+                    disabled={disabled}
+                    aria-label={`${t("settings.cache.cleanup.clearKind")} · ${kindLabels[kind]}`}
+                    onClick={() => setTarget(kind)}
+                  >
+                    <Trash2 />
+                    {t("settings.cache.cleanup.clearKind")}
+                  </Button>
+                </div>
+                <p className="mt-1.5 pl-8.5 text-sm leading-relaxed text-muted-foreground">
+                  {kind === "file"
+                    ? t("settings.cache.kind.file.description")
+                    : t("settings.cache.kind.db.description")}
+                </p>
+                {isExpanded ? (
+                  <div id={panelId} className="mt-3 divide-y divide-border/60 pl-8.5">
                     {entries.map((entry) => (
-                      <div
-                        key={entry.id}
-                        className="flex min-h-12 items-center justify-between gap-4 py-3"
-                      >
-                        <div className="min-w-0">
+                      <div key={entry.id} className="flex items-center justify-between gap-6 py-3">
+                        <div className="min-w-0 flex-1">
                           <CacheCheckbox
                             checked={selectedCategories.has(entry.id)}
                             disabled={busy || !hasCacheData(entry)}
                             label={categoryLabels[entry.id]}
                             onCheckedChange={(checked) => toggleCategory(entry.id, checked)}
                           />
-                          <code className="mt-1 ml-7 block font-mono text-xs break-all text-muted-foreground select-text">
+                          <code className="mt-1 block pl-7 font-mono text-xs break-all text-muted-foreground select-text">
                             {entry.location}
                           </code>
                         </div>
@@ -168,11 +206,11 @@ function CacheCleanupContent() {
                       </div>
                     ))}
                   </div>
-                </section>
-              );
-            })
-          )}
-        </div>
+                ) : null}
+              </section>
+            );
+          })
+        )}
       </div>
 
       <div

@@ -4,6 +4,7 @@ import {
   Captions,
   ChartNoAxesColumn,
   Cloud,
+  Cpu,
   DatabaseZap,
   FlaskConical,
   HardDrive,
@@ -19,6 +20,7 @@ import {
   Radio,
   Server,
   Settings2,
+  SlidersHorizontal,
   UserRound,
   Users,
 } from "lucide-react";
@@ -170,6 +172,24 @@ export const COMMAND_WORKSPACE_NAVIGATION_TARGETS = [
     summary: "实验性功能设置",
     keywords:
       "设置 設定 实验性 實驗性 影厅 影廳 Automix 智能过渡 智能過渡 混音 分轨 分軌 调音台 調音台 AI 模型 stem experimental labs cinema",
+  },
+  {
+    id: "go:/setting/automix",
+    href: "/setting/automix",
+    icon: SlidersHorizontal,
+    labelKey: "settings.experimental.automix.label",
+    path: "设置 › 实验性",
+    summary: "智能过渡方式、交叉淡化时长与过渡动效",
+    keywords: "Automix 智能过渡 智能過渡 混音 交叉淡化 crossfade 表现模式 过渡环",
+  },
+  {
+    id: "go:/setting/ai-models",
+    href: "/setting/ai-models",
+    icon: Cpu,
+    labelKey: "settings.experimental.models.title",
+    path: "设置 › 实验性",
+    summary: "查看、校验或清理本地 AI 模型文件",
+    keywords: "AI 模型 本地模型 htdemucs beat_this demucs 下载 校验 删除 models",
   },
   {
     id: "go:/setting/cache",

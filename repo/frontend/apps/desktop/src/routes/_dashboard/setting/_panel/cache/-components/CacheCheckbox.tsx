@@ -8,6 +8,7 @@ export function CacheCheckbox({
   disabled = false,
   indeterminate = false,
   label,
+  labelClassName,
   onCheckedChange,
 }: CacheCheckboxProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -22,7 +23,7 @@ export function CacheCheckbox({
       htmlFor={id}
       className={cn(
         "group flex cursor-pointer items-center gap-3",
-        disabled && "cursor-not-allowed opacity-45",
+        disabled && "cursor-not-allowed opacity-55",
       )}
     >
       <span className="relative grid size-4 shrink-0 place-items-center">
@@ -37,8 +38,10 @@ export function CacheCheckbox({
         />
         <span
           className={cn(
-            "grid size-4 place-items-center rounded-[3px] border border-input bg-background transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring/60",
-            (checked || indeterminate) && "border-primary bg-primary text-primary-foreground",
+            "grid size-4 place-items-center rounded-[3px] border border-muted-foreground/50 bg-surface-sunken transition-colors group-hover:border-foreground/70 peer-focus-visible:ring-2 peer-focus-visible:ring-ring/60",
+            disabled && "border-muted-foreground/35 group-hover:border-muted-foreground/35",
+            (checked || indeterminate) &&
+              "border-primary bg-primary text-primary-foreground group-hover:border-primary",
           )}
           aria-hidden="true"
         >
@@ -49,7 +52,7 @@ export function CacheCheckbox({
           ) : null}
         </span>
       </span>
-      <span className="text-sm font-medium text-foreground">{label}</span>
+      <span className={cn("text-sm font-medium text-foreground", labelClassName)}>{label}</span>
     </label>
   );
 }

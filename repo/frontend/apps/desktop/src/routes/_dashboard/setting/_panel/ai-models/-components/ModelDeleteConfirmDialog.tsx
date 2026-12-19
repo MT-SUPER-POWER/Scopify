@@ -10,8 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-import type { AudioExperiment } from "./experimentalAudioLogic";
+import type { AudioExperiment } from "@/lib/settings/experimentalAudioLogic";
 
 interface ModelDeleteConfirmDialogProps {
   open: boolean;
@@ -36,24 +35,29 @@ export function ModelDeleteConfirmDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => !next && onCancel()}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
+      <AlertDialogContent
+        className="gap-6 rounded-2xl border-border/80 bg-surface-overlay p-7 shadow-floating sm:max-w-md"
+        overlayClassName="backdrop-blur-sm"
+      >
+        <AlertDialogHeader className="gap-2">
+          <AlertDialogTitle className="text-lg font-semibold tracking-tight text-foreground">
             {t(
               all
                 ? "settings.experimental.confirm.deleteAllTitle"
                 : "settings.experimental.confirm.deleteTitle",
             )}
           </AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogDescription className="text-sm leading-relaxed text-muted-foreground">
             {dependents.length > 0
               ? t("settings.experimental.confirm.deleteWithDependents", { features })
               : t("settings.experimental.confirm.deleteBody")}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={onCancel}>{t("common.action.cancel")}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+        <AlertDialogFooter className="gap-2.5 sm:gap-3">
+          <AlertDialogCancel className="px-5" onClick={onCancel}>
+            {t("common.action.cancel")}
+          </AlertDialogCancel>
+          <AlertDialogAction className="px-5" variant="destructive" onClick={onConfirm}>
             {t("settings.experimental.models.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>

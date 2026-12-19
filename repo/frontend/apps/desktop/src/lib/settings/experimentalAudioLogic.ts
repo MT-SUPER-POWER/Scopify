@@ -22,6 +22,12 @@ export interface MissingModel {
   bytes: number;
 }
 
+export interface InstalledModelsSummary {
+  readyCount: number;
+  totalCount: number;
+  totalBytes: number;
+}
+
 export type ExperimentFlags = Record<AudioExperiment, boolean>;
 
 const findEntry = (snapshot: AiModelsSnapshot | null, id: AiModelId): AiModelEntrySnapshot | null =>
@@ -39,6 +45,26 @@ export function computeMissingModels(
 
 export function formatMiB(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MiB`;
+}
+
+/** 汇总已就绪的本地 AI 模型数量与总占用字节数。 */
+export function summarizeInstalledModels(
+  snapshot: AiModelsSnapshot | null,
+): InstalledModelsSummary {
+  let readyCount = 0;
+  let totalBytes = 0;
+  for (const id of ALL_MODEL_IDS) {
+    const entry = findEntry(snapshot, id);
+    if (entry?.state === "ready") {
+      readyCount += 1;
+      totalBytes += entry.bytes || FALLBACK_BYTES[id];
+    }
+  }
+  return {
+    readyCount,
+    totalCount: ALL_MODEL_IDS.length,
+    totalBytes,
+  };
 }
 
 /** 依赖这些模型的、当前已开启的实验功能。 */

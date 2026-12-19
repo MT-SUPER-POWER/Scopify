@@ -269,6 +269,7 @@ const electronAPI: DesktopBridge = {
   clearCacheByKind: (kind) => ipcRenderer.invoke("cache:clear-by-kind", kind),
   pickCacheDirectory: () => ipcRenderer.invoke("cache:pick-dir"),
   resetCacheDirectory: () => ipcRenderer.invoke("cache:reset-dir"),
+  openCacheDirectory: () => ipcRenderer.invoke("cache:open-dir"),
   getLyricOverride: (songKey) => ipcRenderer.invoke("user-data:get-lyric-override", songKey),
   setLyricMatch: (songKey, matchJson) =>
     ipcRenderer.invoke("user-data:set-lyric-match", songKey, matchJson),
