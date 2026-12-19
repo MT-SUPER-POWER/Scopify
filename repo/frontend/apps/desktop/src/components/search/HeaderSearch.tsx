@@ -16,7 +16,7 @@ import type { SearchRecentEntry } from "@/types/search/model";
 import { HighlightText, SuggestTag } from "./SearchHelper";
 
 const CLASSIC_NAV_BTN =
-  "bg-background shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.07] hover:ring-black/[0.13] dark:bg-surface-sunken/80 dark:shadow-none dark:ring-0 dark:hover:bg-surface-elevated";
+  "bg-surface-sunken/75 hover:bg-surface-sunken dark:bg-surface-sunken/80 dark:hover:bg-surface-elevated";
 const ACRYLIC_NAV_BTN =
   "bg-white/42 backdrop-blur-xl backdrop-saturate-[1.35] ring-1 ring-inset ring-black/[0.06] hover:bg-white/60 hover:ring-black/[0.10] dark:bg-white/[0.07] dark:ring-white/[0.08] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.07)] dark:hover:bg-white/[0.12] dark:hover:ring-white/[0.12]";
 const CLASSIC_GLASS = cn(
@@ -41,7 +41,7 @@ export default function HeaderSearch() {
   const itemSelectedClass = isAcrylic ? "bg-content/[0.07]" : "bg-accent";
   const kbdClass = isAcrylic
     ? "border-acrylic-border bg-content/[0.06]"
-    : "border-border bg-surface-elevated";
+    : "border-border bg-surface-raised/85 dark:bg-surface-elevated";
   const provider = useActiveProvider();
   const intervalRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);

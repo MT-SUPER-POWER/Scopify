@@ -38,7 +38,7 @@ export function SidebarLibraryStateCard({
   return (
     <div
       role="status"
-      className="acrylic-shortcut-card mx-1 mt-2 rounded-xl border border-border/80 bg-background p-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.03)] dark:border-transparent dark:bg-content/4 dark:shadow-none [[data-acrylic-shell=true]_&]:border-transparent"
+      className="acrylic-shortcut-card mx-1 mt-2 rounded-xl bg-surface-elevated/90 p-3.5 ring-1 ring-content/[0.05] dark:bg-content/4 dark:ring-0 [[data-acrylic-shell=true]_&]:ring-0"
     >
       <div className="flex items-center gap-2 text-content">
         <Icon aria-hidden className="size-4 shrink-0 text-content-muted" />

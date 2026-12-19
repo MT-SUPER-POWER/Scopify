@@ -42,13 +42,15 @@ export function CommandWorkspaceRootList({
             <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-content/8 text-content-muted">
               <CommandWorkspaceIcon id={item.id} icon={item.icon} />
             </span>
-            {item.active ? <Check aria-label="当前选择" className="size-4 shrink-0" /> : null}
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium text-content">
                 <HighlightedLabel text={item.label} ranges={item.labelRanges} />
               </span>
               <span className="block truncate text-xs text-content-muted">{item.summary}</span>
             </span>
+            {item.active ? (
+              <Check aria-label="当前选择" className="size-4 shrink-0 text-content" />
+            ) : null}
             {item.type === "workspace" || item.foliaEntry?.action.kind === "group" ? (
               <ChevronRight className="size-4 shrink-0 text-content-muted" />
             ) : null}

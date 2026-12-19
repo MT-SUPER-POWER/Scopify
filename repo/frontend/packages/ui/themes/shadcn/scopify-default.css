@@ -4,38 +4,38 @@
   color-scheme: light;
 
   --radius: 0.625rem;
-  /* Neutral gallery light surfaces: crisp white main canvas/controls over a soft light-grey outer tray. */
-  --background: #ffffff;
-  --foreground: #18181b;
-  --card: #ffffff;
-  --card-foreground: #18181b;
-  --popover: #ffffff;
-  --popover-foreground: #18181b;
+  /* Brightened low-chroma warm-milk light surfaces: #fcfbf9 panels over a #f3f1ee outer tray, #e8e5e0 recessed header controls, and #fffefd lifted controls. */
+  --background: #fffefd;
+  --foreground: #1b1917;
+  --card: #fcfbf9;
+  --card-foreground: #1b1917;
+  --popover: #fffefd;
+  --popover-foreground: #1b1917;
   --primary: #1db954;
   --primary-foreground: #000000;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #63636e;
-  --accent: #e9e9ec;
-  --accent-foreground: #18181b;
+  --secondary: #f3f1ee;
+  --secondary-foreground: #1b1917;
+  --muted: #f3f1ee;
+  --muted-foreground: #5c5854;
+  --accent: #e8e5e0;
+  --accent-foreground: #1b1917;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: rgb(0 0 0 / 8%);
-  --input: rgb(0 0 0 / 13%);
+  --border: rgb(27 25 23 / 7%);
+  --input: rgb(27 25 23 / 13%);
   --ring: #1db954;
   --chart-1: #1db954;
   --chart-2: #2563eb;
   --chart-3: #9333ea;
   --chart-4: #d97706;
   --chart-5: #dc2626;
-  --sidebar: #fafafa;
-  --sidebar-foreground: #18181b;
+  --sidebar: #fcfbf9;
+  --sidebar-foreground: #1b1917;
   --sidebar-primary: #1db954;
   --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #ececef;
-  --sidebar-accent-foreground: #18181b;
-  --sidebar-border: rgb(0 0 0 / 8%);
+  --sidebar-accent: #f1efeb;
+  --sidebar-accent-foreground: #1b1917;
+  --sidebar-border: rgb(27 25 23 / 7%);
   --sidebar-ring: #1db954;
 }
 

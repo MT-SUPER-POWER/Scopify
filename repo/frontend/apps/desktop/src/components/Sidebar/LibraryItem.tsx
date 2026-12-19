@@ -30,7 +30,7 @@ export const LibraryItem = ({
         href={href}
         onClick={onClick}
         title={title}
-        className="group flex h-14 w-full cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-black/[0.04] active:scale-95 dark:hover:bg-content/10"
+        className="group flex h-14 w-full cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-surface-elevated/70 active:scale-95 dark:hover:bg-content/10"
       >
         <div className="relative size-12 overflow-hidden rounded-md shadow-panel transition-transform group-hover:scale-110">
           <Image
@@ -55,7 +55,7 @@ export const LibraryItem = ({
       href={href}
       onClick={onClick}
       title={title}
-      className="group flex w-full min-w-0 cursor-pointer items-center gap-3 overflow-hidden rounded-md p-2 transition-colors hover:bg-black/[0.04] dark:hover:bg-content/10"
+      className="group flex w-full min-w-0 cursor-pointer items-center gap-3 overflow-hidden rounded-md p-2 transition-colors hover:bg-surface-elevated/70 dark:hover:bg-content/10"
     >
       <div className="relative size-12 shrink-0 overflow-hidden rounded-md shadow-panel transition-transform group-hover:scale-105">
         <Image

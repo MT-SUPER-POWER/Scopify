@@ -32,7 +32,7 @@ export function GridCard({
       <div className={cn("relative", appearance === "home" ? "mb-3" : "mb-4")}>
         <div
           className={cn(
-            "aspect-square w-full overflow-hidden rounded-md bg-surface-sunken shadow-panel ring-1 ring-black/[0.06] dark:ring-0 [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:bg-content/6 [[data-acrylic-shell=true]_&]:shadow-none [[data-acrylic-shell=true]_&]:ring-0",
+            "aspect-square w-full overflow-hidden rounded-md bg-surface-sunken shadow-panel ring-1 ring-content/[0.07] ring-inset dark:ring-white/[0.06] [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:bg-content/6 [[data-acrylic-shell=true]_&]:shadow-none [[data-acrylic-shell=true]_&]:ring-0",
             isArtist && "rounded-full",
           )}
         >

@@ -17,10 +17,10 @@ import {
 const NAV_BTN = cn(
   headerStyles.noDrag,
   "acrylic-header-btn flex size-8 items-center justify-center rounded-full transition-all",
-  "bg-background text-content-muted shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.07] hover:bg-background hover:text-content hover:ring-black/[0.13]",
-  "dark:bg-surface-sunken/80 dark:shadow-none dark:ring-0 dark:hover:bg-surface-elevated dark:hover:ring-0",
-  "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-content-subtle/50 disabled:shadow-none disabled:ring-0 disabled:hover:bg-transparent disabled:hover:text-content-subtle/50 disabled:hover:ring-0",
-  "dark:disabled:bg-surface-sunken/40 dark:disabled:hover:bg-surface-sunken/40",
+  "bg-surface-sunken/75 text-content-muted hover:bg-surface-sunken hover:text-content",
+  "dark:bg-surface-sunken/80 dark:hover:bg-surface-elevated",
+  "disabled:cursor-not-allowed disabled:bg-surface-sunken/45 disabled:text-content-muted/55 disabled:hover:bg-surface-sunken/45 disabled:hover:text-content-muted/55",
+  "dark:disabled:bg-surface-sunken/40 dark:disabled:text-content-subtle/50 dark:disabled:hover:bg-surface-sunken/40 dark:disabled:hover:text-content-subtle/50",
 );
 
 /**

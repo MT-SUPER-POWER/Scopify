@@ -36,7 +36,7 @@ export function NotificationCenter() {
           type="button"
           aria-label={`${t("notifications.title")} · ${t("notifications.unreadCount", { count: center.unreadCount })}${updateHint ? ` · ${updateHint}` : ""}`}
           title={updateHint}
-          className="acrylic-header-btn relative flex size-10 items-center justify-center rounded-full bg-background text-content-muted shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.07] transition-all hover:bg-background hover:text-content hover:ring-black/[0.13] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:bg-surface-sunken/80 dark:shadow-none dark:ring-0 dark:hover:bg-surface-elevated dark:hover:ring-0"
+          className="acrylic-header-btn relative flex size-10 items-center justify-center rounded-full bg-surface-sunken/75 text-content-muted transition-colors hover:bg-surface-sunken hover:text-content focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:bg-surface-sunken/80 dark:hover:bg-surface-elevated"
         >
           <UpdateProgressRing state={updateState} />
           <span className="relative inline-flex size-4.5" aria-hidden="true">

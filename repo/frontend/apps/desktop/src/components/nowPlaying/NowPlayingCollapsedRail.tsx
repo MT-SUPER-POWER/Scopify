@@ -40,7 +40,7 @@ export function NowPlayingCollapsedRail() {
                     acrylicVariants({ elevation: "none", radius: "lg" }),
                     "group flex size-full items-center justify-center bg-[color-mix(in_srgb,var(--card)_calc(var(--scopify-shell-panel-alpha,0.25)*72%),transparent)] text-content-muted backdrop-blur-[var(--scopify-shell-panel-blur,22px)] backdrop-saturate-[1.2] transition-colors hover:bg-[color-mix(in_srgb,var(--card)_78%,transparent)] hover:text-content dark:bg-[color-mix(in_srgb,var(--card)_calc(var(--scopify-shell-panel-alpha,0.25)*100%),transparent)]",
                   )
-                : "group flex size-full items-center justify-center rounded-lg border border-border bg-sidebar text-content-muted shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors hover:bg-background hover:text-content dark:border-transparent dark:bg-surface-sunken dark:shadow-none dark:hover:bg-surface-elevated"
+                : "group flex size-full items-center justify-center rounded-lg border border-border bg-sidebar text-content-muted shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors hover:bg-surface-elevated hover:text-content dark:border-transparent dark:bg-surface-sunken dark:shadow-none dark:hover:bg-surface-elevated"
             }
           >
             <ChevronLeft className="size-5 transition-transform group-hover:-translate-x-0.5" />

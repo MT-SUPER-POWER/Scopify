@@ -108,7 +108,7 @@ export function HomeGreeting() {
                       `/playlist/?id=${encodeURIComponent(item.ref.id)}&isRecommend=true`,
                     )
                   }
-                  className="group acrylic-shortcut-card acrylic-shortcut-card-interactive relative flex cursor-pointer items-center overflow-hidden rounded-md border border-border/80 bg-surface-elevated/75 pr-4 transition-colors hover:border-border hover:bg-surface-sunken dark:border-transparent dark:bg-content/10 dark:hover:bg-content/20 [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:border-transparent [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200"
+                  className="group acrylic-shortcut-card acrylic-shortcut-card-interactive relative flex cursor-pointer items-center overflow-hidden rounded-md bg-surface-elevated pr-4 transition-colors hover:bg-surface-sunken dark:bg-content/10 dark:hover:bg-content/20 [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200"
                 >
                   {item.coverUrl ? (
                     <Image

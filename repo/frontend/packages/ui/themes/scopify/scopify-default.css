@@ -5,7 +5,7 @@
   --scopify-font-code: Consolas, "SFMono-Regular", "Liberation Mono", monospace;
   --scopify-font-reading: Georgia, "Noto Serif SC", serif;
   --scopify-surface-inverse: #121212;
-  --scopify-content-subtle: #8a8a93;
+  --scopify-content-subtle: #7d7873;
   --scopify-brand-hover: #169c46;
   --scopify-success: #15803d;
   --scopify-success-foreground: #ffffff;
@@ -42,8 +42,9 @@
   --scopify-skeleton-subtle: rgb(0 0 0 / 5%);
   --scopify-scrollbar-thumb: rgb(0 0 0 / 16%);
   --scopify-scrollbar-thumb-hover: rgb(0 0 0 / 28%);
-  --scopify-elevation-panel: 0 4px 12px rgb(0 0 0 / 7%);
-  --scopify-elevation-floating: 0 14px 36px rgb(0 0 0 / 12%);
+  --scopify-elevation-panel:
+    0 10px 22px -6px rgb(28 24 20 / 12%), 0 2px 6px -2px rgb(28 24 20 / 6%);
+  --scopify-elevation-floating: 0 14px 36px rgb(28 24 20 / 12%);
   --scopify-elevation-brand: 0 8px 24px rgb(29 185 84 / 28%);
   --scopify-acrylic-surface: rgb(244 244 245 / 80%);
   --scopify-acrylic-surface-muted: rgb(255 255 255 / 62%);
@@ -74,7 +75,7 @@
   --scopify-skeleton-subtle: rgb(255 255 255 / 6%);
   --scopify-scrollbar-thumb: rgb(255 255 255 / 18%);
   --scopify-scrollbar-thumb-hover: rgb(255 255 255 / 30%);
-  --scopify-elevation-panel: 0 8px 24px rgb(0 0 0 / 30%);
+  --scopify-elevation-panel: 0 10px 24px -6px rgb(0 0 0 / 45%);
   --scopify-elevation-floating: 0 18px 48px rgb(0 0 0 / 56%);
   --scopify-elevation-brand: 0 8px 24px rgb(30 215 96 / 30%);
   --scopify-acrylic-surface: rgb(28 28 31 / 80%);
