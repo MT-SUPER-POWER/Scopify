@@ -4,12 +4,12 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  AcrylicAlertDialog,
+  AcrylicAlertDialogContent,
+  AcrylicAlertDialogFooter,
+  AcrylicAlertDialogHeader,
+  AcrylicAlertDialogTitle,
+} from "@/components/shared/AcrylicAlertDialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useActiveAccount } from "@/hooks/auth/useProviderAccounts";
 import { useLibraryPlaylistActions } from "@/hooks/library/useLibraryPlaylistActions";
@@ -121,22 +121,22 @@ export function ScratchpadSaveToPlaylistDialog() {
   };
 
   return (
-    <AlertDialog
+    <AcrylicAlertDialog
       open={open}
       onOpenChange={(nextOpen) => {
         if (!nextOpen && !submitting) closeSaveDialog();
       }}
     >
-      <AlertDialogContent className="max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2 text-base font-semibold">
+      <AcrylicAlertDialogContent className="max-w-md">
+        <AcrylicAlertDialogHeader>
+          <AcrylicAlertDialogTitle className="flex items-center gap-2 text-base font-semibold">
             <FolderPlus className="size-4.5 text-brand" />
             <span>{t("scratchpad.saveDialogTitle")}</span>
-          </AlertDialogTitle>
-        </AlertDialogHeader>
+          </AcrylicAlertDialogTitle>
+        </AcrylicAlertDialogHeader>
 
         <div className="space-y-3 py-1">
-          <p className="text-xs text-content-muted">
+          <p className="text-xs text-acrylic-muted-foreground">
             {t("scratchpad.saveDialogSubtitle", {
               count: matchingTracks.length,
               provider: providerLabel(provider.provider, t),
@@ -144,7 +144,7 @@ export function ScratchpadSaveToPlaylistDialog() {
           </p>
 
           {skippedCount > 0 && (
-            <div className="rounded-lg border border-border/70 bg-surface-sunken px-3 py-2 text-xs text-content-muted">
+            <div className="rounded-lg border border-acrylic-border bg-acrylic-muted px-3 py-2 text-xs text-acrylic-muted-foreground">
               {t("scratchpad.saveDialogSkippedOtherProvider", {
                 skipped: skippedCount,
                 provider: providerLabel(provider.provider, t),
@@ -153,23 +153,23 @@ export function ScratchpadSaveToPlaylistDialog() {
           )}
 
           {!canManage ? (
-            <div className="rounded-xl border border-border/70 bg-surface-sunken/70 px-4 py-6 text-center text-sm text-content-muted">
+            <div className="rounded-xl border border-acrylic-border bg-acrylic-muted px-4 py-6 text-center text-sm text-acrylic-muted-foreground">
               {t("scratchpad.saveDialogLoginRequired")}
             </div>
           ) : matchingTracks.length === 0 ? (
-            <div className="rounded-xl border border-border/70 bg-surface-sunken/70 px-4 py-6 text-center text-sm text-content-muted">
+            <div className="rounded-xl border border-acrylic-border bg-acrylic-muted px-4 py-6 text-center text-sm text-acrylic-muted-foreground">
               {t("scratchpad.saveDialogNoMatchingTracks")}
             </div>
           ) : (
             <>
               <div className="space-y-1.5">
-                <p className="text-xs font-medium text-content-muted">
+                <p className="text-xs font-medium text-acrylic-muted-foreground">
                   {t("scratchpad.saveDialogExisting")}
                 </p>
-                <ScrollArea className="h-48 rounded-lg border border-border/70 bg-surface-sunken/40">
+                <ScrollArea className="h-48 rounded-lg border border-acrylic-border bg-acrylic-muted/50">
                   <div className="space-y-1 p-1.5">
                     {ownPlaylists.length === 0 ? (
-                      <p className="py-8 text-center text-xs text-content-muted">
+                      <p className="py-8 text-center text-xs text-acrylic-muted-foreground">
                         {t("song.similar.noPlaylists")}
                       </p>
                     ) : (
@@ -213,8 +213,8 @@ export function ScratchpadSaveToPlaylistDialog() {
                 </ScrollArea>
               </div>
 
-              <div className="space-y-2 border-t border-border/60 pt-3">
-                <p className="text-xs font-medium text-content-muted">
+              <div className="space-y-2 border-t border-acrylic-border pt-3">
+                <p className="text-xs font-medium text-acrylic-muted-foreground">
                   {t("scratchpad.saveDialogCreateNew")}
                 </p>
                 <div className="flex items-center gap-2">
@@ -265,12 +265,12 @@ export function ScratchpadSaveToPlaylistDialog() {
           )}
         </div>
 
-        <AlertDialogFooter>
+        <AcrylicAlertDialogFooter>
           <Button variant="ghost" disabled={submitting} onClick={() => closeSaveDialog()}>
             {t("common.action.cancel")}
           </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </AcrylicAlertDialogFooter>
+      </AcrylicAlertDialogContent>
+    </AcrylicAlertDialog>
   );
 }

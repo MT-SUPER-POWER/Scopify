@@ -1,12 +1,12 @@
 import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  AcrylicAlertDialog,
+  AcrylicAlertDialogCancel,
+  AcrylicAlertDialogContent,
+  AcrylicAlertDialogDescription,
+  AcrylicAlertDialogFooter,
+  AcrylicAlertDialogHeader,
+  AcrylicAlertDialogTitle,
+} from "@/components/shared/AcrylicAlertDialog";
 import { VoiceTranscriptPanel } from "@/components/voice/VoiceTranscriptPanel";
 import { useVoiceTranscriptQuery } from "@/hooks/voice/useVoiceTranscriptQuery";
 import { useTranslation } from "react-i18next";
@@ -25,12 +25,16 @@ export function VoiceTranscriptDialog({ onOpenChange, open, voice }: VoiceTransc
   const sentences = transcriptQuery.data?.sents ?? [];
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="flex w-[min(42rem,calc(100%-2rem))] max-w-none flex-col gap-0 overflow-hidden bg-surface-elevated p-0 text-content">
-        <AlertDialogHeader className="sr-only">
-          <AlertDialogTitle>{voice?.name ?? t("library.voiceTranscript.title")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("library.voiceTranscript.title")}</AlertDialogDescription>
-        </AlertDialogHeader>
+    <AcrylicAlertDialog open={open} onOpenChange={onOpenChange}>
+      <AcrylicAlertDialogContent className="flex w-[min(42rem,calc(100%-2rem))] max-w-none flex-col gap-0 overflow-hidden p-0 text-content">
+        <AcrylicAlertDialogHeader className="sr-only">
+          <AcrylicAlertDialogTitle>
+            {voice?.name ?? t("library.voiceTranscript.title")}
+          </AcrylicAlertDialogTitle>
+          <AcrylicAlertDialogDescription>
+            {t("library.voiceTranscript.title")}
+          </AcrylicAlertDialogDescription>
+        </AcrylicAlertDialogHeader>
 
         <VoiceTranscriptPanel
           isError={transcriptQuery.isError}
@@ -40,12 +44,12 @@ export function VoiceTranscriptDialog({ onOpenChange, open, voice }: VoiceTransc
           voice={voice}
         />
 
-        <AlertDialogFooter className="border-t border-border p-4">
-          <AlertDialogCancel className="bg-content/5 text-content hover:bg-content/10 hover:text-content">
+        <AcrylicAlertDialogFooter className="border-t border-acrylic-border p-4">
+          <AcrylicAlertDialogCancel className="bg-content/5 text-content hover:bg-content/10 hover:text-content">
             {t("common.action.cancel")}
-          </AlertDialogCancel>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </AcrylicAlertDialogCancel>
+        </AcrylicAlertDialogFooter>
+      </AcrylicAlertDialogContent>
+    </AcrylicAlertDialog>
   );
 }

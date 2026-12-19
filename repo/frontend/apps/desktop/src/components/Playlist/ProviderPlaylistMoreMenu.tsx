@@ -3,12 +3,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { SidebarPlaylistConfirmDialog } from "@/components/Sidebar/SidebarPlaylistConfirmDialog";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  AcrylicAlertDialog,
+  AcrylicAlertDialogContent,
+  AcrylicAlertDialogFooter,
+  AcrylicAlertDialogHeader,
+  AcrylicAlertDialogTitle,
+} from "@/components/shared/AcrylicAlertDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -136,13 +136,16 @@ export function ProviderPlaylistMoreMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <AlertDialog open={renaming} onOpenChange={(open) => !open && !busy && setRenaming(false)}>
-        <AlertDialogContent className="max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-base font-semibold">
+      <AcrylicAlertDialog
+        open={renaming}
+        onOpenChange={(open) => !open && !busy && setRenaming(false)}
+      >
+        <AcrylicAlertDialogContent className="max-w-md">
+          <AcrylicAlertDialogHeader>
+            <AcrylicAlertDialogTitle className="text-base font-semibold">
               {t("sidebar.lib.renameTitle")}
-            </AlertDialogTitle>
-          </AlertDialogHeader>
+            </AcrylicAlertDialogTitle>
+          </AcrylicAlertDialogHeader>
           <Input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -156,7 +159,7 @@ export function ProviderPlaylistMoreMenu({
               }
             }}
           />
-          <AlertDialogFooter>
+          <AcrylicAlertDialogFooter>
             <Button variant="ghost" onClick={() => setRenaming(false)} disabled={rename.isPending}>
               {t("common.action.cancel")}
             </Button>
@@ -166,9 +169,9 @@ export function ProviderPlaylistMoreMenu({
             >
               {t("common.action.confirm")}
             </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+          </AcrylicAlertDialogFooter>
+        </AcrylicAlertDialogContent>
+      </AcrylicAlertDialog>
 
       <SidebarPlaylistConfirmDialog
         open={deleting}

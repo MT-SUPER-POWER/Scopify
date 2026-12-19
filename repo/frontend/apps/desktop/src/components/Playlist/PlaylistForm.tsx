@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { PlaylistTagSelector } from "@/components/Playlist/PlaylistTagSelector";
 import { usePrimaryScrollSurface } from "@/components/shared/NavigationScrollProvider";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  AcrylicAlertDialog,
+  AcrylicAlertDialogContent,
+  AcrylicAlertDialogFooter,
+  AcrylicAlertDialogHeader,
+  AcrylicAlertDialogTitle,
+} from "@/components/shared/AcrylicAlertDialog";
 import { useTranslation } from "react-i18next";
 
 import type { UpdatePlaylistDialogProps } from "@/types/playlist/components";
@@ -71,8 +71,8 @@ export function UpdatePlaylistDialog({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={(v) => !v && onCancel()}>
-      <AlertDialogContent
+    <AcrylicAlertDialog open={open} onOpenChange={(v) => !v && onCancel()}>
+      <AcrylicAlertDialogContent
         overlayClassName="backdrop-blur-md overscroll-contain"
         overlayProps={{
           onWheel: (e) => e.stopPropagation(),
@@ -82,13 +82,13 @@ export function UpdatePlaylistDialog({
         onWheel={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
-        className="pointer-events-auto flex w-150 max-w-[90vw] flex-col overscroll-contain rounded-xl border bg-surface-overlay p-6 shadow-floating"
+        className="pointer-events-auto flex w-150 max-w-[90vw] flex-col overscroll-contain rounded-xl p-6"
       >
-        <AlertDialogHeader className="mb-4">
-          <AlertDialogTitle className="text-left text-xl font-bold tracking-tight text-content">
+        <AcrylicAlertDialogHeader className="mb-4">
+          <AcrylicAlertDialogTitle className="text-left text-xl font-bold tracking-tight text-content">
             {t("playlist.form.editTitle")}
-          </AlertDialogTitle>
-        </AlertDialogHeader>
+          </AcrylicAlertDialogTitle>
+        </AcrylicAlertDialogHeader>
 
         <div className="mt-2 flex gap-6">
           {/* 左侧表单区 */}
@@ -163,7 +163,7 @@ export function UpdatePlaylistDialog({
         </div>
 
         {/* 底部按钮区 */}
-        <AlertDialogFooter className="mt-8 flex w-full gap-3 sm:justify-end">
+        <AcrylicAlertDialogFooter className="mt-8 flex w-full gap-3 sm:justify-end">
           <button
             type="button"
             onClick={onCancel}
@@ -179,8 +179,8 @@ export function UpdatePlaylistDialog({
           >
             {loading ? t("common.action.saving") : t("common.action.save")}
           </button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </AcrylicAlertDialogFooter>
+      </AcrylicAlertDialogContent>
+    </AcrylicAlertDialog>
   );
 }

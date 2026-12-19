@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
+import { Acrylic } from "@scopify/ui/scopify/components/acrylic";
 import { RotateCcw } from "lucide-react";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  AcrylicAlertDialog,
+  AcrylicAlertDialogContent,
+  AcrylicAlertDialogDescription,
+  AcrylicAlertDialogFooter,
+  AcrylicAlertDialogHeader,
+  AcrylicAlertDialogTitle,
+} from "@/components/shared/AcrylicAlertDialog";
 import { Skeleton } from "@scopify/ui/shadcn/components/skeleton";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
@@ -359,13 +360,13 @@ export function SaveChangesButton({
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0",
       )}
     >
-      <div className="flex items-center gap-2 rounded-full border border-border/60 bg-surface/90 p-1.5 shadow-floating backdrop-blur-md">
+      <Acrylic elevation="floating" radius="full" className="flex items-center gap-2 p-1.5">
         {onDiscard ? (
           <button
             type="button"
             onClick={onDiscard}
             disabled={isSaving}
-            className="hover:bg-surface-hover flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold text-muted-foreground transition-all hover:text-foreground active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+            className="flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold text-acrylic-muted-foreground transition-all hover:bg-content/[0.06] hover:text-acrylic-foreground active:scale-95 disabled:pointer-events-none disabled:opacity-50"
           >
             <RotateCcw className="size-3.5" />
             {t("settings.discard")}
@@ -379,7 +380,7 @@ export function SaveChangesButton({
         >
           {isSaving ? `${t("settings.confirm.confirm")}...` : t("settings.save")}
         </button>
-      </div>
+      </Acrylic>
     </div>
   );
 }
@@ -398,21 +399,21 @@ export function SaveConfirmModal({
     : t("settings.confirm.subtitle.instant");
 
   return (
-    <AlertDialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <AlertDialogContent
-        className="w-100 rounded-xl border-none bg-surface-overlay p-8 text-center shadow-floating"
+    <AcrylicAlertDialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
+      <AcrylicAlertDialogContent
+        className="w-100 rounded-xl p-8 text-center"
         overlayClassName="backdrop-blur-sm"
       >
-        <AlertDialogHeader className="mb-8 w-full space-y-2 text-center sm:place-items-center sm:text-center">
-          <AlertDialogTitle className="text-2xl font-bold tracking-tight text-foreground">
+        <AcrylicAlertDialogHeader className="mb-8 w-full space-y-2 text-center sm:place-items-center sm:text-center">
+          <AcrylicAlertDialogTitle className="text-2xl font-bold tracking-tight">
             {t("settings.confirm.title")}
-          </AlertDialogTitle>
-          <AlertDialogDescription className="text-sm text-muted-foreground">
+          </AcrylicAlertDialogTitle>
+          <AcrylicAlertDialogDescription className="text-sm">
             {subtitle}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
+          </AcrylicAlertDialogDescription>
+        </AcrylicAlertDialogHeader>
 
-        <AlertDialogFooter className="flex w-full flex-col gap-4 sm:flex-col">
+        <AcrylicAlertDialogFooter className="flex w-full flex-col gap-4 sm:flex-col">
           <button
             type="button"
             onClick={onConfirm}
@@ -430,8 +431,8 @@ export function SaveConfirmModal({
           >
             <span className="text-base font-bold">{t("settings.confirm.cancel")}</span>
           </button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </AcrylicAlertDialogFooter>
+      </AcrylicAlertDialogContent>
+    </AcrylicAlertDialog>
   );
 }

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  AcrylicAlertDialog,
+  AcrylicAlertDialogContent,
+  AcrylicAlertDialogFooter,
+  AcrylicAlertDialogHeader,
+  AcrylicAlertDialogTitle,
+} from "@/components/shared/AcrylicAlertDialog";
 import { Button } from "@scopify/ui/shadcn/components/button";
 import { Input } from "@scopify/ui/shadcn/components/input";
 import { useLibraryPlaylistActions } from "@/hooks/library/useLibraryPlaylistActions";
@@ -60,17 +60,17 @@ export function CreatePlaylistFromTracksDialog({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-base font-semibold">
+    <AcrylicAlertDialog open={open} onOpenChange={onOpenChange}>
+      <AcrylicAlertDialogContent className="max-w-md">
+        <AcrylicAlertDialogHeader>
+          <AcrylicAlertDialogTitle className="text-base font-semibold">
             {t("sidebar.menu.createPlaylist")}
-          </AlertDialogTitle>
-        </AlertDialogHeader>
+          </AcrylicAlertDialogTitle>
+        </AcrylicAlertDialogHeader>
 
         <div className="space-y-3 py-2">
           {tracks.length > 0 && (
-            <p className="text-xs text-content-muted">
+            <p className="text-xs text-acrylic-muted-foreground">
               将选中的 {tracks.length} 首歌曲收纳至新歌单：
             </p>
           )}
@@ -89,15 +89,15 @@ export function CreatePlaylistFromTracksDialog({
           />
         </div>
 
-        <AlertDialogFooter>
+        <AcrylicAlertDialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
             {t("common.action.cancel")}
           </Button>
           <Button variant="default" onClick={() => void handleConfirm()} disabled={isSubmitting}>
             {isSubmitting ? t("common.status.loading") : t("common.action.confirm")}
           </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </AcrylicAlertDialogFooter>
+      </AcrylicAlertDialogContent>
+    </AcrylicAlertDialog>
   );
 }

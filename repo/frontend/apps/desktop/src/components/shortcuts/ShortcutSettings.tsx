@@ -8,16 +8,16 @@ import { useTranslation } from "react-i18next";
 import { SettingSection } from "@/components/settings/SettingsUI";
 import { ShortcutBindingRow } from "./ShortcutBindingRow";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+  AcrylicAlertDialog,
+  AcrylicAlertDialogAction,
+  AcrylicAlertDialogCancel,
+  AcrylicAlertDialogContent,
+  AcrylicAlertDialogDescription,
+  AcrylicAlertDialogFooter,
+  AcrylicAlertDialogHeader,
+  AcrylicAlertDialogTitle,
+  AcrylicAlertDialogTrigger,
+} from "@/components/shared/AcrylicAlertDialog";
 
 export function ShortcutSettings() {
   const { t } = useTranslation();
@@ -55,8 +55,8 @@ export function ShortcutSettings() {
             className="w-full border-input bg-transparent pl-9 text-foreground placeholder:text-muted-foreground"
           />
         </div>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
+        <AcrylicAlertDialog>
+          <AcrylicAlertDialogTrigger asChild>
             <button
               type="button"
               title={t("shortcuts.resetAll")}
@@ -65,22 +65,24 @@ export function ShortcutSettings() {
             >
               <RotateCcw className="size-4" />
             </button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>恢复全部默认值</AlertDialogTitle>
-              <AlertDialogDescription>
+          </AcrylicAlertDialogTrigger>
+          <AcrylicAlertDialogContent>
+            <AcrylicAlertDialogHeader>
+              <AcrylicAlertDialogTitle>恢复全部默认值</AcrylicAlertDialogTitle>
+              <AcrylicAlertDialogDescription>
                 确定要清除所有自定义的快捷键绑定吗？此操作将恢复系统默认设置，且无法撤销。
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t("common.action.cancel") || "取消"}</AlertDialogCancel>
-              <AlertDialogAction onClick={resetAllShortcuts}>
+              </AcrylicAlertDialogDescription>
+            </AcrylicAlertDialogHeader>
+            <AcrylicAlertDialogFooter>
+              <AcrylicAlertDialogCancel>
+                {t("common.action.cancel") || "取消"}
+              </AcrylicAlertDialogCancel>
+              <AcrylicAlertDialogAction onClick={resetAllShortcuts}>
                 {t("common.action.confirm") || "确定"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+              </AcrylicAlertDialogAction>
+            </AcrylicAlertDialogFooter>
+          </AcrylicAlertDialogContent>
+        </AcrylicAlertDialog>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-x-16 gap-y-10 lg:grid-cols-2">
