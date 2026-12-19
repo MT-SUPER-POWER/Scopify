@@ -160,7 +160,7 @@ const NomandBackgroundSettingsCard: React.FC<NomandBackgroundSettingsCardProps> 
         onSliderCommit={onSliderCommit}
       />
 
-      <div className="space-y-3 rounded-2xl border p-3" style={{ borderColor }}>
+      <div className="space-y-3 border-t pt-4" style={{ borderColor }}>
         <BackgroundToggleRow
           label={t("folia.options.nomandBackgroundOverlay")}
           description={t("folia.options.nomandBackgroundOverlayDesc")}

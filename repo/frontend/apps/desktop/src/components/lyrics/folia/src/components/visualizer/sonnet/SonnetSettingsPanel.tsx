@@ -4,7 +4,6 @@ import {
   type SonnetOuterFrameMode,
   type SonnetTuning,
 } from "../../../types";
-import { colorWithAlpha } from "../colorMix";
 import type { VisualizerSettingsPanelProps } from "../definition";
 import VisualizerPresetGroup, { type VisualizerPresetOption } from "../VisualizerPresetGroup";
 import { SonnetRangeControl, SonnetSettingsSection } from "./SonnetSettingsControls";
@@ -91,13 +90,7 @@ const SonnetSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
       </div>
 
       <SonnetSettingsSection title={t("folia.options.sonnetQualitySection")}>
-        <div
-          className="space-y-2.5 rounded-2xl border p-3.5"
-          style={{
-            borderColor: colorWithAlpha(theme.secondaryColor, isDaylight ? 0.18 : 0.14),
-            backgroundColor: colorWithAlpha(theme.backgroundColor, isDaylight ? 0.24 : 0.34),
-          }}
-        >
+        <div className="space-y-2.5">
           <SonnetRangeControl
             label={t("folia.options.sonnetTextureResolution")}
             value={sonnetTuning.textureResolution}

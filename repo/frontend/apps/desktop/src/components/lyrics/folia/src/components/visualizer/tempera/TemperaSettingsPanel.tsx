@@ -1,6 +1,5 @@
 import React, { useMemo } from "react";
 import { DEFAULT_TEMPERA_TUNING, type TemperaColorMode, type TemperaTuning } from "../../../types";
-import { colorWithAlpha } from "../colorMix";
 import type { VisualizerSettingsPanelProps } from "../definition";
 import VisualizerPresetGroup, { type VisualizerPresetOption } from "../VisualizerPresetGroup";
 import { TemperaRangeControl, TemperaSettingsSection } from "./TemperaSettingsControls";
@@ -84,13 +83,7 @@ const TemperaSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
       </TemperaSettingsSection>
 
       <TemperaSettingsSection title={t("folia.options.temperaQualitySection")}>
-        <div
-          className="space-y-2.5 rounded-2xl border p-3.5"
-          style={{
-            borderColor: colorWithAlpha(theme.secondaryColor, isDaylight ? 0.18 : 0.14),
-            backgroundColor: colorWithAlpha(theme.backgroundColor, isDaylight ? 0.24 : 0.34),
-          }}
-        >
+        <div className="space-y-2.5">
           <TemperaRangeControl
             label={t("folia.options.temperaTextureResolution")}
             value={temperaTuning.textureResolution}

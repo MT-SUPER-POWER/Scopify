@@ -29,7 +29,7 @@ const NomandHalftoneDotsSettings: React.FC<NomandBackgroundEffectPanelProps> = (
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border p-3" style={{ borderColor }}>
+    <div className="space-y-4 border-t pt-4" style={{ borderColor }}>
       <div
         className="text-xs font-medium tracking-[0.2em] uppercase"
         style={{ color: theme.secondaryColor }}

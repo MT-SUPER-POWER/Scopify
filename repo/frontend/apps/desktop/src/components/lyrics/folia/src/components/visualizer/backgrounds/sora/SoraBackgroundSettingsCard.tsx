@@ -136,7 +136,7 @@ export default function SoraBackgroundSettingsCard({
       )}
 
       {!tuning.blank && (
-        <div className="space-y-3 rounded-2xl border p-3" style={{ borderColor }}>
+        <div className="space-y-3 border-t pt-4" style={{ borderColor }}>
           <SliderRow
             label="星点密度"
             value={tuning.starDensity}

@@ -178,7 +178,7 @@ const LatentBackgroundSettingsCard: React.FC<LatentBackgroundSettingsCardProps> 
         theme={theme}
       />
 
-      <div className="space-y-3 rounded-2xl border p-3" style={{ borderColor }}>
+      <div className="space-y-3 border-t pt-4" style={{ borderColor }}>
         <BackgroundToggleRow
           label={t("folia.options.nomandBackgroundOverlay")}
           description={t("folia.options.nomandBackgroundOverlayDesc")}
@@ -201,7 +201,7 @@ const LatentBackgroundSettingsCard: React.FC<LatentBackgroundSettingsCardProps> 
         </div>
       </div>
 
-      <div className="space-y-4 rounded-2xl border p-3" style={{ borderColor }}>
+      <div className="space-y-4 border-t pt-4" style={{ borderColor }}>
         <div
           className="text-xs font-medium tracking-[0.2em] uppercase"
           style={{ color: theme.secondaryColor }}
@@ -247,7 +247,7 @@ const LatentBackgroundSettingsCard: React.FC<LatentBackgroundSettingsCardProps> 
         />
       </div>
 
-      <div className="space-y-4 rounded-2xl border p-3" style={{ borderColor }}>
+      <div className="space-y-4 border-t pt-4" style={{ borderColor }}>
         <div
           className="text-xs font-medium tracking-[0.2em] uppercase"
           style={{ color: theme.secondaryColor }}
