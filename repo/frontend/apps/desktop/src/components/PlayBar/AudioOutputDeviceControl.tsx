@@ -1,11 +1,15 @@
 import { MonitorSpeaker } from "lucide-react";
 import { AudioOutputDevicePanel } from "@/components/player/AudioOutputDevicePanel";
 import { ShortcutHint } from "@/components/shortcuts/ShortcutHint";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverArrow,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import { PLAYBAR_POPOVER_PLACEMENT } from "@/constants/playerBar";
 import { useAudioOutputStore } from "@/store/module/audioOutput";
 import { useTranslation } from "react-i18next";
-import { PopoverArrow } from "@scopify/ui/scopify/components/popover-arrow";
 
 import {
   Tooltip,
@@ -20,10 +24,10 @@ export function AudioOutputDeviceControl() {
   const setPopoverOpen = useAudioOutputStore((state) => state.setPopoverOpen);
 
   return (
-    <Popover open={isPopoverOpen} onOpenChange={setPopoverOpen}>
+    <AcrylicPopover open={isPopoverOpen} onOpenChange={setPopoverOpen}>
       <TooltipProvider>
         <Tooltip>
-          <PopoverTrigger asChild>
+          <AcrylicPopoverTrigger asChild>
             <TooltipTrigger asChild>
               <button
                 type="button"
@@ -35,7 +39,7 @@ export function AudioOutputDeviceControl() {
                 <MonitorSpeaker className="size-4 lg:size-5" />
               </button>
             </TooltipTrigger>
-          </PopoverTrigger>
+          </AcrylicPopoverTrigger>
           <TooltipContent side="top" sideOffset={8}>
             <ShortcutHint
               commandId="toggle-audio-output-device"
@@ -44,14 +48,15 @@ export function AudioOutputDeviceControl() {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <PopoverContent
+      <AcrylicPopoverContent
         {...PLAYBAR_POPOVER_PLACEMENT}
-        className="z-2000 flex w-80 flex-col gap-3 p-4 shadow-floating"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        className="z-2000 flex w-80 flex-col gap-3 p-4"
       >
         <h3 className="text-sm font-semibold">{t("audioSettings.outputTitle")}</h3>
         <AudioOutputDevicePanel />
-        <PopoverArrow />
-      </PopoverContent>
-    </Popover>
+        <AcrylicPopoverArrow />
+      </AcrylicPopoverContent>
+    </AcrylicPopover>
   );
 }

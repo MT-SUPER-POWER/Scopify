@@ -1,5 +1,9 @@
-import { PopoverArrow } from "@scopify/ui/scopify/components/popover-arrow";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverArrow,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import { PersonalFmControlTrigger } from "@/components/player/PersonalFmControlTrigger";
 import { PersonalFmSelectionTrack } from "@/components/player/PersonalFmSelectionTrack";
 import {
@@ -52,23 +56,23 @@ export function PersonalFmControlPanel({ placement = "playbar" }: PersonalFmCont
       "shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-wait disabled:opacity-45",
       active
         ? "border-brand/40 bg-brand text-brand-foreground shadow-brand"
-        : "border-content/10 bg-surface text-content-muted hover:border-content/20 hover:bg-content/5 hover:text-content",
+        : "border-acrylic-border bg-content/6 text-content-muted hover:border-content/20 hover:bg-content/10 hover:text-content",
     );
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <AcrylicPopover>
+      <AcrylicPopoverTrigger asChild>
         <PersonalFmControlTrigger
           ariaLabel={t("personalFm.settings.title")}
           iconClassName={placement === "playlist" ? "size-8" : "size-4 lg:size-5"}
           isLoading={isLoading}
         />
-      </PopoverTrigger>
-      <PopoverContent
+      </AcrylicPopoverTrigger>
+      <AcrylicPopoverContent
         {...(placement === "playbar"
           ? PLAYBAR_POPOVER_PLACEMENT
           : { align: "start", sideOffset: 12 })}
-        className="w-[min(42rem,calc(100vw-2rem))] border-border bg-surface-overlay p-0 text-content shadow-floating"
+        className="w-[min(42rem,calc(100vw-2rem))] p-0"
       >
         <div className="max-h-[min(72vh,36rem)] overflow-y-auto rounded-[inherit] p-4">
           <div className="mb-4 flex justify-start">
@@ -131,8 +135,8 @@ export function PersonalFmControlPanel({ placement = "playbar" }: PersonalFmCont
             ))}
           </div>
         </div>
-        {placement === "playbar" && <PopoverArrow />}
-      </PopoverContent>
-    </Popover>
+        {placement === "playbar" && <AcrylicPopoverArrow />}
+      </AcrylicPopoverContent>
+    </AcrylicPopover>
   );
 }

@@ -14,9 +14,9 @@ import type { QualityOption } from "@/types/player/bar";
 export const PLAYBAR_POPOVER_PLACEMENT = {
   side: "top",
   align: "end",
-  alignOffset: -10,
-  arrowPadding: 6,
-  sideOffset: 4,
+  alignOffset: -20,
+  arrowPadding: 22,
+  sideOffset: 10,
   collisionPadding: 12,
 } as const;
 

@@ -15,7 +15,7 @@ export function NotificationToolbar(props: NotificationToolbarProps) {
   const pending = useNotificationStore((state) => state.pending);
   return (
     <header className="shrink-0 px-4 pt-2">
-      <div className="flex items-center gap-1 border-b border-border">
+      <div className="flex items-center gap-1 border-b border-acrylic-border">
         <div
           role="group"
           aria-label={t("notifications.title")}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Crosshair, List, Settings2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { acrylicVariants } from "@scopify/ui/scopify/components/acrylic";
 import { Switch } from "@scopify/ui/shadcn/components/switch";
 import { PLAYLIST_VIEW_MODES } from "@/constants/playlistViews";
 import { ZOOM_STEP } from "@/lib/playlist/zoomKeys";
@@ -76,7 +77,10 @@ export function PlaylistViewTools({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="max-h-[calc(100cqh-104px)] w-[min(296px,calc(100cqw-48px))] origin-bottom-right overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover/95 p-1.5 shadow-floating backdrop-blur-xl"
+            className={cn(
+              acrylicVariants({ elevation: "floating", radius: "panel" }),
+              "max-h-[calc(100cqh-104px)] w-[min(296px,calc(100cqw-48px))] origin-bottom-right overflow-y-auto overscroll-contain p-1.5",
+            )}
           >
             <div className="grid grid-cols-4 gap-1 p-0.5">
               <button

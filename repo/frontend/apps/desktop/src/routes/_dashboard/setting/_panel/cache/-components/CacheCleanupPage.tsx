@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronRight, Folder, FolderOpen, RefreshCw, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { Acrylic } from "@scopify/ui/scopify/components/acrylic";
 import { Button } from "@scopify/ui/shadcn/components/button";
 import { Skeleton } from "@scopify/ui/shadcn/components/skeleton";
 import { QueryBoundary } from "@/components/shared/QueryBoundary";
@@ -366,12 +367,16 @@ function CacheCleanupContent() {
         )}
         inert={!hasSelection}
       >
-        <div className="flex items-center justify-between gap-4 rounded-full border border-border/80 bg-surface-overlay/95 px-6 py-3.5 shadow-floating backdrop-blur-md">
+        <Acrylic
+          elevation="floating"
+          radius="full"
+          className="flex items-center justify-between gap-4 px-6 py-3.5"
+        >
           <div className="flex items-center gap-3">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-destructive/15 text-destructive">
               <Trash2 className="size-3.5" />
             </span>
-            <p className="text-sm font-medium text-foreground">
+            <p className="text-sm font-medium text-acrylic-foreground">
               {t("settings.cache.cleanup.selection", {
                 count: selection.entryCount,
                 size: formatCacheSize(selection.sizeBytes),
@@ -387,7 +392,7 @@ function CacheCleanupContent() {
           >
             {t("settings.cache.cleanup.action")}
           </Button>
-        </div>
+        </Acrylic>
       </div>
 
       <CacheCleanupConfirmDialog

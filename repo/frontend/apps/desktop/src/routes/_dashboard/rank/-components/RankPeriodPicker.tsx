@@ -3,7 +3,11 @@ import { CalendarDays } from "lucide-react";
 import { useState } from "react";
 import { enUS, zhCN, zhTW } from "react-day-picker/locale";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import { cn } from "@/lib/utils";
 import { useI18nStore } from "@/store/module/i18n";
 import { useTranslation } from "react-i18next";
@@ -34,14 +38,14 @@ export function RankPeriodPicker({ range, date, onChange }: RankPeriodPickerProp
     : t(`library.rank.current.${range}`);
 
   return (
-    <Popover
+    <AcrylicPopover
       open={open}
       onOpenChange={(nextOpen) => {
         if (nextOpen) setToday(new Date());
         setOpen(nextOpen);
       }}
     >
-      <PopoverTrigger asChild>
+      <AcrylicPopoverTrigger asChild>
         <button
           type="button"
           aria-label={t("library.rank.pickPeriod")}
@@ -50,13 +54,8 @@ export function RankPeriodPicker({ range, date, onChange }: RankPeriodPickerProp
           <CalendarDays className="size-5" />
           <span>{label}</span>
         </button>
-      </PopoverTrigger>
-      <PopoverContent
-        side="bottom"
-        align="end"
-        sideOffset={8}
-        className="w-auto border-border bg-surface-overlay p-0 text-content"
-      >
+      </AcrylicPopoverTrigger>
+      <AcrylicPopoverContent side="bottom" align="end" sideOffset={8} className="w-auto p-0">
         <div role="tablist" className="flex items-center gap-1 p-3 pb-0">
           {RANGES.map((item) => (
             <button
@@ -96,7 +95,7 @@ export function RankPeriodPicker({ range, date, onChange }: RankPeriodPickerProp
             />
           </div>
         )}
-      </PopoverContent>
-    </Popover>
+      </AcrylicPopoverContent>
+    </AcrylicPopover>
   );
 }

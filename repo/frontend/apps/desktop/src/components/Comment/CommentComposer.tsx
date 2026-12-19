@@ -1,7 +1,11 @@
 import { Smile } from "lucide-react";
 import Image from "@/components/shared/AppImage";
 import { useEffect, useRef, useState } from "react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
 import { cn } from "@/lib/utils";
 import emojiData from "@/resources/emoji.json";
@@ -117,8 +121,8 @@ export function CommentComposer({
         />
         {isActive && (
           <div className="mt-2 flex items-center gap-2">
-            <Popover>
-              <PopoverTrigger asChild>
+            <AcrylicPopover>
+              <AcrylicPopoverTrigger asChild>
                 <button
                   type="button"
                   aria-label={t("comments.input.emoji")}
@@ -126,12 +130,12 @@ export function CommentComposer({
                 >
                   <Smile className="size-5" />
                 </button>
-              </PopoverTrigger>
-              <PopoverContent
+              </AcrylicPopoverTrigger>
+              <AcrylicPopoverContent
                 side="bottom"
                 align="start"
                 sideOffset={8}
-                className="emoji-popover z-100 w-80 border bg-popover p-3 text-popover-foreground shadow-floating"
+                className="emoji-popover z-100 w-80 p-3"
                 onOpenAutoFocus={(event) => event.preventDefault()}
                 onCloseAutoFocus={(event) => event.preventDefault()}
               >
@@ -154,8 +158,8 @@ export function CommentComposer({
                     </button>
                   ))}
                 </div>
-              </PopoverContent>
-            </Popover>
+              </AcrylicPopoverContent>
+            </AcrylicPopover>
             {text.length > MAX_LENGTH * 0.8 && (
               <span
                 className={cn(

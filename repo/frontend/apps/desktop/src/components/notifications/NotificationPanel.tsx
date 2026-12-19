@@ -29,7 +29,7 @@ export function NotificationPanel(props: NotificationPanelProps) {
       {(localError || Boolean(snapshot?.errors.length)) && (
         <p
           role="status"
-          className="border-b border-border bg-warning/5 px-5 py-3 text-xs leading-relaxed text-warning"
+          className="border-b border-acrylic-border bg-warning/5 px-5 py-3 text-xs leading-relaxed text-warning"
         >
           {t(localError ? "notifications.localError" : "notifications.error")}
         </p>
@@ -39,7 +39,7 @@ export function NotificationPanel(props: NotificationPanelProps) {
           <NotificationList {...props} />
         </div>
       </ScrollArea>
-      <footer className="flex min-h-11 shrink-0 items-center justify-between gap-3 border-t border-border/50 px-4 py-2 text-xs text-content-subtle">
+      <footer className="flex min-h-11 shrink-0 items-center justify-between gap-3 border-t border-acrylic-border px-4 py-2 text-xs text-content-subtle">
         <span className="flex min-w-0 items-center gap-1.5" aria-live="polite">
           {quiet ? (
             <>

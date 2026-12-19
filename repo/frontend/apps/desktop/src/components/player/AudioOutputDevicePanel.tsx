@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { useEffect } from "react";
+import { AcrylicButton } from "@scopify/ui/scopify/components/acrylic-button";
 
 import {
   Select,
@@ -51,7 +52,7 @@ export function AudioOutputDevicePanel() {
           >
             <SelectTrigger
               aria-label={t("audioSettings.outputTitle")}
-              className="h-10 w-full bg-background"
+              className="h-10 w-full rounded-xl border-acrylic-border bg-content/[0.05] shadow-none hover:bg-content/[0.08]"
             >
               <SelectValue />
             </SelectTrigger>
@@ -67,16 +68,17 @@ export function AudioOutputDevicePanel() {
             </SelectContent>
           </Select>
         </div>
-        <button
+        <AcrylicButton
           aria-label={t("audioSettings.outputRefresh")}
-          className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          variant="ghost"
+          size="icon-lg"
           disabled={isLoading}
           onClick={() => void refresh()}
           title={t("audioSettings.outputRefresh")}
           type="button"
         >
           <RefreshCw className={`size-4 ${isLoading ? "animate-spin" : ""}`} />
-        </button>
+        </AcrylicButton>
       </div>
 
       {isLoading ? (

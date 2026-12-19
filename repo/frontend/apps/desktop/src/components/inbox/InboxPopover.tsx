@@ -1,6 +1,10 @@
 import { X } from "lucide-react";
-import { PopoverArrow } from "@scopify/ui/scopify/components/popover-arrow";
-import { Popover, PopoverContent, PopoverTrigger } from "@scopify/ui/shadcn/components/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverArrow,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import {
   Sheet,
   SheetClose,
@@ -32,7 +36,7 @@ export function InboxPopover({
         <SheetContent
           side="bottom"
           showCloseButton={false}
-          className="gap-0 rounded-t-2xl border-border bg-popover p-0 pb-[env(safe-area-inset-bottom)]"
+          className="gap-0 rounded-t-2xl border-acrylic-border bg-acrylic p-0 pb-[env(safe-area-inset-bottom)] text-acrylic-foreground backdrop-blur-[40px] backdrop-saturate-[1.3]"
         >
           <SheetTitle className="sr-only">{title}</SheetTitle>
           <SheetDescription className="sr-only">{description ?? title}</SheetDescription>
@@ -52,21 +56,21 @@ export function InboxPopover({
       </Sheet>
     );
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent
+    <AcrylicPopover open={open} onOpenChange={onOpenChange}>
+      <AcrylicPopoverTrigger asChild>{trigger}</AcrylicPopoverTrigger>
+      <AcrylicPopoverContent
         side="bottom"
         align="end"
         alignOffset={alignOffset}
-        sideOffset={8}
-        arrowPadding={20}
+        sideOffset={10}
+        arrowPadding={22}
         collisionPadding={12}
         aria-label={title}
-        className="w-[min(440px,calc(100vw-24px))] rounded-2xl border-border bg-popover p-0 shadow-floating"
+        className="w-[min(440px,calc(100vw-24px))] p-0"
       >
         <div className="overflow-hidden rounded-[inherit]">{children}</div>
-        <PopoverArrow width={20} height={10} />
-      </PopoverContent>
-    </Popover>
+        <AcrylicPopoverArrow />
+      </AcrylicPopoverContent>
+    </AcrylicPopover>
   );
 }

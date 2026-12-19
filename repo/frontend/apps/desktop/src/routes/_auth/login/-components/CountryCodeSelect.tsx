@@ -3,7 +3,11 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { COUNTRY_CODES, getCountryByCode } from "@/constants/countryCodes";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import type { CountryCodeItem, CountryCodeSelectProps } from "@/types/auth/login";
@@ -41,8 +45,8 @@ export function CountryCodeSelect({ value, onChange, disabled = false }: Country
   const getCountryName = (country: CountryCodeItem) => (isEn ? country.nameEn : country.nameZh);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+    <AcrylicPopover open={open} onOpenChange={setOpen}>
+      <AcrylicPopoverTrigger asChild>
         <button
           type="button"
           disabled={disabled}
@@ -56,13 +60,9 @@ export function CountryCodeSelect({ value, onChange, disabled = false }: Country
           <span className="font-mono text-xs text-content">+{currentCountry.code}</span>
           <ChevronDown className="size-3 text-content-subtle opacity-70" />
         </button>
-      </PopoverTrigger>
+      </AcrylicPopoverTrigger>
 
-      <PopoverContent
-        align="start"
-        sideOffset={6}
-        className="w-64 border-content/10 bg-surface-elevated p-2 shadow-floating backdrop-blur-xl"
-      >
+      <AcrylicPopoverContent align="start" sideOffset={6} className="w-64 p-2">
         <div className="relative mb-2">
           <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-content-subtle" />
           <input
@@ -123,8 +123,8 @@ export function CountryCodeSelect({ value, onChange, disabled = false }: Country
             </div>
           )}
         </ScrollArea>
-      </PopoverContent>
-    </Popover>
+      </AcrylicPopoverContent>
+    </AcrylicPopover>
   );
 }
 

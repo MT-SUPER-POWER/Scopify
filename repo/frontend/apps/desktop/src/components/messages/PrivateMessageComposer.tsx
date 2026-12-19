@@ -1,6 +1,10 @@
 import { LoaderCircle, Send, Smile } from "lucide-react";
 import { Button } from "@scopify/ui/shadcn/components/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@scopify/ui/shadcn/components/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import { MESSAGE_EMOJI } from "@/constants/inbox";
 import { useTranslation } from "react-i18next";
 
@@ -49,8 +53,8 @@ export function PrivateMessageComposer({
           <span className="mr-auto text-xs text-content-subtle tabular-nums">
             {value.length}/1000
           </span>
-          <Popover>
-            <PopoverTrigger asChild>
+          <AcrylicPopover>
+            <AcrylicPopoverTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
@@ -60,8 +64,12 @@ export function PrivateMessageComposer({
               >
                 <Smile className="size-4" />
               </Button>
-            </PopoverTrigger>
-            <PopoverContent side="top" align="end" className="grid w-48 grid-cols-4 gap-1 p-2">
+            </AcrylicPopoverTrigger>
+            <AcrylicPopoverContent
+              side="top"
+              align="end"
+              className="grid w-48 grid-cols-4 gap-1 p-2"
+            >
               {MESSAGE_EMOJI.map((emoji) => (
                 <Button
                   key={emoji}
@@ -75,8 +83,8 @@ export function PrivateMessageComposer({
                   {emoji}
                 </Button>
               ))}
-            </PopoverContent>
-          </Popover>
+            </AcrylicPopoverContent>
+          </AcrylicPopover>
           <Button type="submit" variant="ghost" size="sm" disabled={disabled || !value.trim()}>
             {sending ? (
               <LoaderCircle className="size-3.5 animate-spin" />

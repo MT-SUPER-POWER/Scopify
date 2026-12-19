@@ -1,11 +1,15 @@
 import { ListMusic, LocateFixed } from "lucide-react";
 import { useRef } from "react";
-import { PopoverArrow } from "@scopify/ui/scopify/components/popover-arrow";
 
 import { PlayerQueueList } from "@/components/player/PlayerQueueList";
 import { QueueRadioWallButton } from "@/components/Playlist/lattice/QueueRadioWallButton";
 import { ShortcutHint } from "@/components/shortcuts/ShortcutHint";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverArrow,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import { PLAYBAR_POPOVER_PLACEMENT } from "@/constants/playerBar";
 import { useNowPlayingPanelVisibility } from "@/hooks/ui/useNowPlayingPanelVisibility";
 import { cn } from "@/lib/utils";
@@ -58,10 +62,10 @@ export const QueuePopover = () => {
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <AcrylicPopover open={open} onOpenChange={setOpen}>
       <TooltipProvider>
         <Tooltip>
-          <PopoverTrigger asChild>
+          <AcrylicPopoverTrigger asChild>
             <TooltipTrigger asChild>
               <button
                 type="button"
@@ -71,19 +75,16 @@ export const QueuePopover = () => {
                 <ListMusic className="size-5" />
               </button>
             </TooltipTrigger>
-          </PopoverTrigger>
+          </AcrylicPopoverTrigger>
           <TooltipContent side="top" sideOffset={8}>
             <ShortcutHint commandId="toggle-queue" label={t("queue.triggerTitle")} />
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <PopoverContent
-        {...PLAYBAR_POPOVER_PLACEMENT}
-        className="w-96 border border-content/10 bg-surface-elevated p-0 text-content shadow-2xl [--popover-arrow-border:color-mix(in_srgb,var(--foreground)_10%,transparent)] [--popover-arrow-fill:var(--secondary)]"
-      >
+      <AcrylicPopoverContent {...PLAYBAR_POPOVER_PLACEMENT} className="w-96 p-0">
         <div
           data-track-drag-chrome
-          className="sticky top-0 z-10 flex items-center justify-between border-b border-content/10 bg-surface-elevated/90 p-4 backdrop-blur-sm"
+          className="sticky top-0 z-10 flex items-center justify-between border-b border-acrylic-border bg-transparent p-4"
         >
           <div>
             <h3 className="text-lg font-bold">{t("queue.title")}</h3>
@@ -104,9 +105,9 @@ export const QueuePopover = () => {
           </div>
         </div>
         <PlayerQueueList ref={queueListRef} isOpen={open} />
-        <PopoverArrow />
-      </PopoverContent>
-    </Popover>
+        <AcrylicPopoverArrow />
+      </AcrylicPopoverContent>
+    </AcrylicPopover>
   );
 };
 

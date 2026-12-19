@@ -1,10 +1,14 @@
 import { Captions } from "lucide-react";
 import Link from "@/components/shared/AppLink";
 import { toast } from "sonner";
-import { PopoverArrow } from "@scopify/ui/scopify/components/popover-arrow";
-import { Button } from "@scopify/ui/shadcn/components/button";
+import { AcrylicButton } from "@scopify/ui/scopify/components/acrylic-button";
 import { Switch } from "@scopify/ui/shadcn/components/switch";
-import { Popover, PopoverTrigger, PopoverContent } from "@scopify/ui/shadcn/components/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverArrow,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import {
   Tooltip,
   TooltipTrigger,
@@ -58,10 +62,10 @@ export function DesktopControlPopover() {
   };
 
   return (
-    <Popover open={control.open} onOpenChange={control.setOpen}>
+    <AcrylicPopover open={control.open} onOpenChange={control.setOpen}>
       <TooltipProvider>
         <Tooltip>
-          <PopoverTrigger asChild>
+          <AcrylicPopoverTrigger asChild>
             <TooltipTrigger asChild>
               <button
                 type="button"
@@ -74,7 +78,7 @@ export function DesktopControlPopover() {
                 <Captions className="size-5 stroke-[1.65px] lg:size-6" />
               </button>
             </TooltipTrigger>
-          </PopoverTrigger>
+          </AcrylicPopoverTrigger>
           <TooltipContent side="top">
             <ShortcutHint
               commandId="toggle-subtitle-controls"
@@ -83,7 +87,10 @@ export function DesktopControlPopover() {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <PopoverContent {...PLAYBAR_POPOVER_PLACEMENT} className="z-2000 flex w-80 flex-col gap-4">
+      <AcrylicPopoverContent
+        {...PLAYBAR_POPOVER_PLACEMENT}
+        className="z-2000 flex w-80 flex-col gap-4"
+      >
         <section className="space-y-4">
           <h3 className="text-base font-semibold">{t("subtitleControl.title")}</h3>
           <div className="flex items-center justify-between gap-3">
@@ -120,22 +127,22 @@ export function DesktopControlPopover() {
           {control.failed && (
             <div role="alert" className="space-y-2 text-sm text-danger">
               <p>{t("subtitleControl.failed")}</p>
-              <Button size="sm" variant="outline" onClick={() => void control.refresh()}>
+              <AcrylicButton size="sm" onClick={() => void control.refresh()}>
                 {t("subtitleControl.retry")}
-              </Button>
+              </AcrylicButton>
             </div>
           )}
-          <Button variant="outline" size="sm" className="w-full" asChild>
+          <AcrylicButton className="w-full" asChild>
             <Link
               href="/setting?tab=appearance#subtitle-style"
               onClick={() => control.setOpen(false)}
             >
               {t("subtitleControl.style")}
             </Link>
-          </Button>
+          </AcrylicButton>
         </section>
 
-        <section className="space-y-4 border-t border-border pt-4">
+        <section className="space-y-4 border-t border-acrylic-border pt-4">
           <h3 className="text-base font-semibold">{t("desktopPlaybackController.title")}</h3>
           <div className="flex items-center justify-between gap-3">
             <ShortcutHint
@@ -157,30 +164,24 @@ export function DesktopControlPopover() {
                   {wallpaperModel.status.diagnostic}
                 </p>
               )}
-              <Button
+              <AcrylicButton
                 size="sm"
-                variant="outline"
                 disabled={wallpaper.isPending}
                 onClick={() => void wallpaper.retry()}
               >
                 {t("desktopPlaybackController.retry")}
-              </Button>
+              </AcrylicButton>
             </div>
           )}
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full"
-            onClick={() => void openController()}
-          >
+          <AcrylicButton className="w-full" onClick={() => void openController()}>
             <ShortcutHint
               commandId="toggle-desktop-controller"
               label={t("desktopPlaybackController.open")}
             />
-          </Button>
+          </AcrylicButton>
         </section>
-        <PopoverArrow />
-      </PopoverContent>
-    </Popover>
+        <AcrylicPopoverArrow />
+      </AcrylicPopoverContent>
+    </AcrylicPopover>
   );
 }

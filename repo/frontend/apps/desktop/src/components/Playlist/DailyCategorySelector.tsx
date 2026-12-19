@@ -2,7 +2,11 @@ import { Tags } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@scopify/ui/shadcn/components/tooltip";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import { QueryBoundary } from "@/components/shared/QueryBoundary";
 import {
   useDailyCategoryConfigs,
@@ -21,9 +25,9 @@ export function DailyCategorySelector(props: DailyCategorySelectorProps) {
   const locale = useI18nStore((state) => state.locale);
   const label = locale === "en-US" ? "Choose styles" : locale === "zh-TW" ? "選擇風格" : "选择风格";
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <AcrylicPopover open={open} onOpenChange={setOpen}>
       <Tooltip>
-        <PopoverTrigger asChild>
+        <AcrylicPopoverTrigger asChild>
           <TooltipTrigger asChild>
             <button
               type="button"
@@ -33,20 +37,17 @@ export function DailyCategorySelector(props: DailyCategorySelectorProps) {
               <Tags className="size-5" />
             </button>
           </TooltipTrigger>
-        </PopoverTrigger>
+        </AcrylicPopoverTrigger>
         <TooltipContent sideOffset={6}>{label}</TooltipContent>
       </Tooltip>
-      <PopoverContent
-        align="start"
-        className="w-[min(34rem,90vw)] border-border bg-surface-overlay text-content"
-      >
+      <AcrylicPopoverContent align="start" className="w-[min(34rem,90vw)]">
         {open && (
           <QueryBoundary resetKey={String(props.accountId)} compact>
             <DailyCategorySelectorBody {...props} onClose={() => setOpen(false)} />
           </QueryBoundary>
         )}
-      </PopoverContent>
-    </Popover>
+      </AcrylicPopoverContent>
+    </AcrylicPopover>
   );
 }
 

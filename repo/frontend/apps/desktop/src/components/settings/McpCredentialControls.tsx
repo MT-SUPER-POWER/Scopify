@@ -2,7 +2,11 @@ import { Braces, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverAnchor,
+  AcrylicPopoverContent,
+} from "@/components/shared/AcrylicPopover";
 import { useTranslation } from "react-i18next";
 
 import type { McpCredentialControlsProps } from "@/types/settings/components";
@@ -94,11 +98,11 @@ export function McpCredentialControls({
       label={t("settings.mcp.credential.label")}
       sublabel={t("settings.mcp.credential.sublabel")}
       control={
-        <Popover
+        <AcrylicPopover
           open={isPreviewOpen && Boolean(clientConfiguration)}
           onOpenChange={setIsPreviewOpen}
         >
-          <PopoverAnchor asChild>
+          <AcrylicPopoverAnchor asChild>
             <button
               type="button"
               disabled={isRevealingCredential}
@@ -112,18 +116,22 @@ export function McpCredentialControls({
               )}
               {t("settings.mcp.credential.reveal")}
             </button>
-          </PopoverAnchor>
+          </AcrylicPopoverAnchor>
           {clientConfiguration ? (
-            <PopoverContent align="end" sideOffset={8} className="w-[min(28rem,calc(100vw-2rem))]">
+            <AcrylicPopoverContent
+              align="end"
+              sideOffset={8}
+              className="w-[min(28rem,calc(100vw-2rem))]"
+            >
               <McpClientConfigurationPreview
                 configuration={clientConfiguration}
                 isRotating={isRotatingCredential}
                 onCopy={copy}
                 onRotate={rotate}
               />
-            </PopoverContent>
+            </AcrylicPopoverContent>
           ) : null}
-        </Popover>
+        </AcrylicPopover>
       }
     />
   );

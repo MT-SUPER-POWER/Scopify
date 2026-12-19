@@ -2,11 +2,15 @@ import { SlidersHorizontal, Waves, X } from "lucide-react";
 import { useTheme } from "@/components/providers/theme-provider";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { PopoverArrow } from "@scopify/ui/scopify/components/popover-arrow";
 
 import { AudioEffectsModal } from "@/components/player/AudioEffectsModal";
 import { AudioQualityDialog } from "@/components/player/AudioQualityDialog";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AcrylicPopover,
+  AcrylicPopoverArrow,
+  AcrylicPopoverContent,
+  AcrylicPopoverTrigger,
+} from "@/components/shared/AcrylicPopover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PLAYBAR_POPOVER_PLACEMENT } from "@/constants/playerBar";
 import { useAudioEqualizerStore } from "@/store/module/audioEqualizer";
@@ -21,7 +25,7 @@ export function AudioSettingsDialog({ children }: AudioSettingsDialogProps) {
 
   return (
     <>
-      <Popover
+      <AcrylicPopover
         open={surface === "quality"}
         onOpenChange={(open) => {
           if (open) setSurface("quality");
@@ -29,13 +33,13 @@ export function AudioSettingsDialog({ children }: AudioSettingsDialogProps) {
             setSurface(null);
         }}
       >
-        <PopoverTrigger ref={trigger} asChild>
+        <AcrylicPopoverTrigger ref={trigger} asChild>
           {children}
-        </PopoverTrigger>
-        <PopoverContent
+        </AcrylicPopoverTrigger>
+        <AcrylicPopoverContent
           {...PLAYBAR_POPOVER_PLACEMENT}
           aria-label={t("audioSettings.title")}
-          className="w-md max-w-[calc(100vw-2rem)] border bg-popover p-0 text-popover-foreground shadow-floating"
+          className="w-md max-w-[calc(100vw-2rem)] p-0"
           onCloseAutoFocus={(event) => {
             if (useAudioEqualizerStore.getState().settingsSurface === "equalizer") {
               event.preventDefault();
@@ -43,8 +47,8 @@ export function AudioSettingsDialog({ children }: AudioSettingsDialogProps) {
           }}
         >
           <div className="flex items-center gap-2 px-4 pt-3">
-            <div className="grid flex-1 grid-cols-2 rounded-lg bg-muted/60 p-0.5">
-              <span className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-popover text-xs font-medium text-foreground shadow-sm">
+            <div className="grid flex-1 grid-cols-2 rounded-lg bg-content/8 p-0.5">
+              <span className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-acrylic-muted text-xs font-medium text-acrylic-foreground shadow-sm">
                 <Waves className="size-3.5" />
                 {t("audioSettings.qualityTab")}
               </span>
@@ -74,10 +78,10 @@ export function AudioSettingsDialog({ children }: AudioSettingsDialogProps) {
             <div className="min-w-0 px-4 py-3">
               <AudioQualityDialog />
             </div>
-            <PopoverArrow />
           </ScrollArea>
-        </PopoverContent>
-      </Popover>
+          <AcrylicPopoverArrow />
+        </AcrylicPopoverContent>
+      </AcrylicPopover>
       <AudioEffectsModal
         open={surface === "equalizer"}
         onOpenChange={(open) => {
