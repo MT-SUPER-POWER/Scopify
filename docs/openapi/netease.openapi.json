@@ -2948,6 +2948,77 @@
         }
       }
     },
+    "/search/hot/detail": {
+      "get": {
+        "tags": ["搜索"],
+        "operationId": "neteaseSearchHotDetail",
+        "summary": "获取热搜列表（详情）",
+        "description": "对应后端 `module/(search)/search_hot_detail.js`，转发至 `/api/hotsearchlist/get`（`weapi`）。响应字段待后续讨论接入时按实测响应细化。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchHotDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search/hot/ids": {
+      "get": {
+        "tags": ["搜索"],
+        "operationId": "neteaseSearchHotIds",
+        "summary": "获取热搜列表风格 ID",
+        "description": "对应后端 `module/search_hot_ids.js`，转发至 `/api/search/pc/chart/list`（`xeapi`），用于获取热搜风格榜单 ID 供 `/search/hot/detail/v1` 使用。响应字段待后续讨论接入时按实测响应细化。",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchHotIdsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search/hot/detail/v1": {
+      "get": {
+        "tags": ["搜索"],
+        "operationId": "neteaseSearchHotDetailV1",
+        "summary": "获取指定风格 ID 的热搜列表",
+        "description": "对应后端 `module/search_hot_detail_v1.js`，转发至 `/api/search/pc/chart/detail`（`xeapi`）。注意：上游 `public/docs/home.md` 中示例路径误写为 `/search/hot/detail`，实际挂载路由为 `/search/hot/detail/v1`。响应字段待后续讨论接入时按实测响应细化。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "热搜列表风格 ID，可通过 `/search/hot/ids` 获取；默认榜单可不填。已知值：`HOT_SEARCH_STYLE_ACG#@#`（ACG 榜）、`HOT_SEARCH_STYLE_TRADITION#@#`（古风榜）、`HOT_SEARCH_STYLE_RAP#@#`（说唱榜）、`HOT_SEARCH_STYLE_FOLKSONG#@#`（民谣榜）、`HOT_SEARCH_STYLE_ROCK#@#`（摇滚榜）。",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchHotDetailV1Response"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/search/suggest/pc": {
       "get": {
         "tags": ["搜索"],
@@ -11069,6 +11140,39 @@
                 }
               }
             }
+          }
+        }
+      },
+      "SearchHotDetailResponse": {
+        "type": "object",
+        "required": ["code"],
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          }
+        }
+      },
+      "SearchHotIdsResponse": {
+        "type": "object",
+        "required": ["code"],
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          }
+        }
+      },
+      "SearchHotDetailV1Response": {
+        "type": "object",
+        "required": ["code"],
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
           }
         }
       },
