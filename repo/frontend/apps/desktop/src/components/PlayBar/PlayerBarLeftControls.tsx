@@ -77,10 +77,10 @@ export function PlayerBarLeftControls({
   return (
     <div
       className={cn(
-        "flex min-w-0 items-center gap-3 lg:gap-4",
+        "@container/playbar-left flex min-w-0 items-center gap-3 lg:gap-4",
         isLyricStageBar
-          ? "justify-start"
-          : "flex-1 md:w-fit md:max-w-full md:flex-none md:justify-self-start",
+          ? "w-full justify-start"
+          : "flex-1 md:w-full md:flex-none md:justify-self-start",
       )}
     >
       {/* 专辑封面 */}
@@ -151,9 +151,7 @@ export function PlayerBarLeftControls({
       <div
         className={cn(
           "flex min-w-0 flex-1 flex-col justify-center overflow-hidden",
-          isLyricStageBar
-            ? "max-w-[min(26vw,280px)]"
-            : "max-w-30 sm:max-w-40 md:w-fit md:flex-none lg:max-w-60",
+          isLyricStageBar ? "max-w-[min(26vw,280px)]" : "max-w-60",
         )}
       >
         {currentSong ? (
@@ -211,7 +209,7 @@ export function PlayerBarLeftControls({
       {neteaseSong && (
         <div
           className={cn(
-            "hidden shrink-0 items-center gap-4 sm:flex lg:gap-5",
+            "hidden shrink-0 items-center gap-4 pr-4 lg:gap-5 @min-[340px]/playbar-left:flex",
             isLyricStageBar && "hidden",
           )}
         >

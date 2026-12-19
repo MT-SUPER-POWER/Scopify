@@ -35,7 +35,7 @@ export function PlayerBarProviderActions({ track, liked }: { track: PlayerTrack;
   if (!canLike && !canComment) return null;
 
   return (
-    <div className="hidden shrink-0 items-center gap-4 sm:flex lg:gap-5">
+    <div className="hidden shrink-0 items-center gap-4 pr-4 lg:gap-5 @min-[340px]/playbar-left:flex">
       {canLike && (
         <PlayerBarStatAction
           count={likeCount.data ?? undefined}
