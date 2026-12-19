@@ -113,9 +113,11 @@ export function MediaHeader({
           title={title}
         />
         {/* 分隔点放进列间距，换行到行首时自然裁去。 */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 overflow-x-clip text-xs text-content/80 lg:text-sm [&>span]:relative [&>span]:before:absolute [&>span]:before:-left-2 [&>span]:before:-translate-x-1/2 [&>span]:before:content-['•']">
-          {children}
-        </div>
+        {children ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 overflow-x-clip text-xs text-content/80 lg:text-sm [&>span]:relative [&>span]:before:absolute [&>span]:before:-left-2 [&>span]:before:-translate-x-1/2 [&>span]:before:content-['•']">
+            {children}
+          </div>
+        ) : null}
       </div>
     </div>
   );

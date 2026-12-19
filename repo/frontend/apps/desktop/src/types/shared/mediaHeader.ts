@@ -12,7 +12,7 @@ export interface HeaderDescriptionProps {
 }
 
 export interface MediaHeaderProps extends HeaderDescriptionProps {
-  children: ReactNode;
+  children?: ReactNode;
   customCover?: ReactNode;
   label: string;
   tags?: string[];
