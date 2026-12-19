@@ -22,7 +22,7 @@ export const socialProfilePageClass = "px-[clamp(20px,3vw,48px)] pt-10 pb-12";
 /**
  * 社交弹窗的 DialogContent。弹窗里的发布框不画分隔线（发布框只出现在弹窗与个人主页动态栏）。
  */
-export const socialDialogClass = `${interactiveClass} max-h-[85dvh] overflow-y-auto bg-popover text-foreground`;
+export const socialDialogClass = `${interactiveClass} max-h-[85dvh] overflow-y-auto text-foreground`;
 
 export const socialMutedClass = "text-[13px] text-muted-foreground";
 export const socialRowClass = "flex items-center gap-2.5";

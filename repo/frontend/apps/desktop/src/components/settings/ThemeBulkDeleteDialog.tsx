@@ -1,12 +1,12 @@
 import { Button } from "@scopify/ui/shadcn/components/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogHeader,
+  AcrylicDialogTitle,
+  AcrylicDialogDescription,
+  AcrylicDialogFooter,
+} from "@/components/shared/AcrylicDialog";
 import { useAppearanceBackground } from "@/hooks/settings/useAppearanceBackground";
 import { useAppearanceStore } from "@/store/module/appearance";
 import { useTranslation } from "react-i18next";
@@ -25,17 +25,19 @@ export function ThemeBulkDeleteDialog({ themes, onClose, onConfirm }: ThemeBulkD
   const dailyCount = daily.filter((id) => ids.has(id)).length;
   const slotCount = slots.filter((slot) => ids.has(slot.themeId)).length;
   return (
-    <Dialog
+    <AcrylicDialog
       open
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("appearance.bulk.confirmTitle", { count: themes.length })}</DialogTitle>
-          <DialogDescription>{t("appearance.bulk.confirmHint")}</DialogDescription>
-        </DialogHeader>
+      <AcrylicDialogContent>
+        <AcrylicDialogHeader>
+          <AcrylicDialogTitle>
+            {t("appearance.bulk.confirmTitle", { count: themes.length })}
+          </AcrylicDialogTitle>
+          <AcrylicDialogDescription>{t("appearance.bulk.confirmHint")}</AcrylicDialogDescription>
+        </AcrylicDialogHeader>
         <ul className="max-h-48 space-y-2 overflow-y-auto rounded-md border border-border p-3">
           {themes.map((theme) => (
             <li key={theme.id} className="flex min-w-0 items-center gap-3 text-sm">
@@ -63,15 +65,15 @@ export function ThemeBulkDeleteDialog({ themes, onClose, onConfirm }: ThemeBulkD
           {dailyCount > 0 && <p>{t("appearance.bulk.daily", { count: dailyCount })}</p>}
           {slotCount > 0 && <p>{t("appearance.bulk.slots", { count: slotCount })}</p>}
         </div>
-        <DialogFooter>
+        <AcrylicDialogFooter>
           <Button variant="outline" onClick={onClose}>
             {t("appearance.theme.cancel")}
           </Button>
           <Button variant="destructive" disabled={!themes.length} onClick={onConfirm}>
             {t("appearance.bulk.delete", { count: themes.length })}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </AcrylicDialogFooter>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }

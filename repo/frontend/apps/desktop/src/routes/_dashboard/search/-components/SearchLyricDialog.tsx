@@ -2,10 +2,10 @@ import { Music2, Pause, Play } from "lucide-react";
 import Link from "@/components/shared/AppLink";
 import { Button } from "@scopify/ui/shadcn/components/button";
 import {
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArtistInlineLinks } from "@/components/shared/ArtistInlineLinks";
 import { SongVipBadge } from "@/components/shared/SongVipBadge";
@@ -26,7 +26,7 @@ export function SearchLyricDialog({
 }: SearchLyricDialogProps) {
   const { t } = useTranslation();
   return (
-    <DialogContent className="border-surface-border flex h-[min(42rem,85dvh)] max-h-[85dvh] flex-col gap-0 overflow-hidden rounded-2xl bg-surface p-0 text-content sm:max-w-4xl md:flex-row">
+    <AcrylicDialogContent className="flex h-[min(42rem,85dvh)] max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 text-content sm:max-w-4xl md:flex-row">
       <aside className="border-surface-border flex shrink-0 flex-col gap-5 border-b bg-surface-elevated/40 p-6 md:w-72 md:border-r md:border-b-0 md:p-8">
         <div className="hidden aspect-square items-center justify-center overflow-hidden rounded-xl bg-surface-overlay shadow-xl md:flex">
           {song.al.picUrl ? (
@@ -40,10 +40,10 @@ export function SearchLyricDialog({
           )}
         </div>
         <div className="min-w-0 pr-6 md:pr-0">
-          <DialogTitle className="text-xl leading-relaxed">{song.name}</DialogTitle>
-          <DialogDescription className="sr-only">
+          <AcrylicDialogTitle className="text-xl leading-relaxed">{song.name}</AcrylicDialogTitle>
+          <AcrylicDialogDescription className="sr-only">
             {t("search.lyrics.viewFull")} · {song.name}
-          </DialogDescription>
+          </AcrylicDialogDescription>
           <div className="mt-2 text-sm text-content-muted">
             <ArtistInlineLinks
               artists={song.ar}
@@ -83,6 +83,6 @@ export function SearchLyricDialog({
           <SearchLyricSnippet item={item} highlightKeyword={highlightKeyword} full />
         </section>
       </ScrollArea>
-    </DialogContent>
+    </AcrylicDialogContent>
   );
 }

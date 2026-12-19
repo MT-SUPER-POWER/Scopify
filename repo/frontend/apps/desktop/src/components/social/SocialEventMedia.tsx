@@ -1,11 +1,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { useTranslation } from "react-i18next";
 
 import type { SocialEventProps } from "@/types/social/components";
@@ -65,19 +65,19 @@ export function SocialEventMedia({ event }: SocialEventProps) {
           </button>
         ))}
       </div>
-      <Dialog
+      <AcrylicDialog
         open={selected !== undefined}
         onOpenChange={(open) => {
           if (!open) setSelected(undefined);
         }}
       >
-        <DialogContent className={cn(socialDialogClass, "sm:max-w-4xl")}>
-          <DialogTitle className="sr-only">
+        <AcrylicDialogContent className={cn(socialDialogClass, "sm:max-w-4xl")}>
+          <AcrylicDialogTitle className="sr-only">
             {t("social.picture", { index: (selected ?? 0) + 1 })}
-          </DialogTitle>
-          <DialogDescription className="sr-only">
+          </AcrylicDialogTitle>
+          <AcrylicDialogDescription className="sr-only">
             {event.title || event.text || t("social.unknownPost")}
-          </DialogDescription>
+          </AcrylicDialogDescription>
           {selected !== undefined && (
             <>
               <img
@@ -113,8 +113,8 @@ export function SocialEventMedia({ event }: SocialEventProps) {
               )}
             </>
           )}
-        </DialogContent>
-      </Dialog>
+        </AcrylicDialogContent>
+      </AcrylicDialog>
     </>
   );
 }

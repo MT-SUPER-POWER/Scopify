@@ -2,12 +2,12 @@ import { LoaderCircle, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { LoginVerificationDialogProps } from "@/types/auth/login";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogHeader,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { SmsLoginForm } from "./SmsLoginForm";
 
 export function LoginVerificationDialog({
@@ -30,7 +30,7 @@ export function LoginVerificationDialog({
   };
 
   return (
-    <Dialog
+    <AcrylicDialog
       open={verification !== null}
       onOpenChange={(open) => {
         if (!open) {
@@ -38,20 +38,20 @@ export function LoginVerificationDialog({
         }
       }}
     >
-      <DialogContent
-        className="w-100 max-w-[92vw] rounded-2xl border border-content/10 bg-surface-elevated p-6 shadow-panel"
+      <AcrylicDialogContent
+        className="w-100 max-w-[92vw] p-6"
         onPointerDownOutside={(event) => event.preventDefault()}
       >
-        <DialogHeader className="space-y-1.5 text-center">
-          <DialogTitle className="text-base font-semibold text-content">
+        <AcrylicDialogHeader className="space-y-1.5 text-center">
+          <AcrylicDialogTitle className="text-base font-semibold text-content">
             {stage === "sms"
               ? t("login.page.secondaryVerificationTitle")
               : t("login.page.securityVerification")}
-          </DialogTitle>
-          <DialogDescription className="text-xs text-content-subtle">
+          </AcrylicDialogTitle>
+          <AcrylicDialogDescription className="text-xs text-content-subtle">
             {descriptions[stage]}
-          </DialogDescription>
-        </DialogHeader>
+          </AcrylicDialogDescription>
+        </AcrylicDialogHeader>
 
         {smsSession && (
           <div hidden={stage !== "sms"}>
@@ -118,7 +118,7 @@ export function LoginVerificationDialog({
               : t("login.page.cancelVerification")}
           </button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }

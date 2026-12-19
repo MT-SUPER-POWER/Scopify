@@ -13,11 +13,11 @@ import { useTranslation } from "react-i18next";
 
 import type { EditUserProfileDialogProps } from "@/types/social/components";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 
 export function EditUserProfileDialog({
   open,
@@ -47,15 +47,19 @@ export function EditUserProfileDialog({
   if (!open) return null;
 
   return (
-    <Dialog
+    <AcrylicDialog
       open={open}
       onOpenChange={(value) => {
         if (!value && !saving) onCancel();
       }}
     >
-      <DialogContent className="rounded-xl bg-surface-overlay p-6 text-content sm:max-w-md">
-        <DialogTitle className="text-xl font-bold">{t("profile.edit.title")}</DialogTitle>
-        <DialogDescription className="sr-only">{t("profile.edit.signature")}</DialogDescription>
+      <AcrylicDialogContent className="p-6 text-content sm:max-w-md">
+        <AcrylicDialogTitle className="text-xl font-bold">
+          {t("profile.edit.title")}
+        </AcrylicDialogTitle>
+        <AcrylicDialogDescription className="sr-only">
+          {t("profile.edit.signature")}
+        </AcrylicDialogDescription>
         <div className="mt-5 flex flex-col gap-4">
           <label className="flex flex-col gap-2 text-xs font-semibold text-content-muted">
             {t("profile.edit.nickname")}
@@ -115,7 +119,7 @@ export function EditUserProfileDialog({
             {saving ? t("common.action.saving") : t("common.action.save")}
           </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }

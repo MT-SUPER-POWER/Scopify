@@ -1,11 +1,11 @@
 import { Music2, Search } from "lucide-react";
 import { useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSocialResourceSearch } from "@/hooks/social/useSocialQueries";
 import { useSocialPickerPlaylists } from "@/hooks/social/useSocialPickerPlaylists";
@@ -49,20 +49,22 @@ export function SocialResourcePicker({ open, onClose, onSelect }: SocialResource
             cover: playlist.coverImgUrl,
           }));
   return (
-    <Dialog
+    <AcrylicDialog
       open={open}
       onOpenChange={(value) => {
         if (!value) onClose();
       }}
     >
-      <DialogContent
+      <AcrylicDialogContent
         className={cn(
           socialDialogClass,
           "grid-cols-[minmax(0,1fr)] gap-3.5 overflow-hidden sm:max-w-xl",
         )}
       >
-        <DialogTitle>{t("social.chooseMusic")}</DialogTitle>
-        <DialogDescription className="sr-only">{t("social.searchMusic")}</DialogDescription>
+        <AcrylicDialogTitle>{t("social.chooseMusic")}</AcrylicDialogTitle>
+        <AcrylicDialogDescription className="sr-only">
+          {t("social.searchMusic")}
+        </AcrylicDialogDescription>
         <form
           className={cn(
             socialSearchClass,
@@ -162,7 +164,7 @@ export function SocialResourcePicker({ open, onClose, onSelect }: SocialResource
             </ScrollArea>
           </SocialState>
         )}
-      </DialogContent>
-    </Dialog>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }

@@ -1,11 +1,11 @@
 import { RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { useSocialAccount, useSocialMessages } from "@/hooks/social/useSocialQueries";
 import { useSocialSendMessage } from "@/hooks/social/useSocialConversation";
 import { uniqueById } from "@/lib/social/normalize";
@@ -52,18 +52,20 @@ export function SocialMessageDialog({ user, open, onClose }: SocialMessageDialog
     }
   }
   return (
-    <Dialog
+    <AcrylicDialog
       open={open}
       onOpenChange={(value) => {
         if (!value && !send.isPending) onClose();
       }}
     >
-      <DialogContent className={cn(socialDialogClass, "sm:max-w-xl")}>
-        <DialogTitle className={socialRowClass}>
+      <AcrylicDialogContent className={cn(socialDialogClass, "sm:max-w-xl")}>
+        <AcrylicDialogTitle className={socialRowClass}>
           <SocialAvatar user={user} size="small" linked={false} />
           {user.name}
-        </DialogTitle>
-        <DialogDescription className="sr-only">{t("social.message")}</DialogDescription>
+        </AcrylicDialogTitle>
+        <AcrylicDialogDescription className="sr-only">
+          {t("social.message")}
+        </AcrylicDialogDescription>
         <div className={socialBetweenClass}>
           <span className={socialMutedClass}>{t("social.message")}</span>
           <button
@@ -154,7 +156,7 @@ export function SocialMessageDialog({ user, open, onClose }: SocialMessageDialog
             </button>
           </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }

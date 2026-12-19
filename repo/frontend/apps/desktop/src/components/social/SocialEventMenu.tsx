@@ -1,11 +1,11 @@
 import { MoreHorizontal, Share, Trash2 } from "lucide-react";
 import { useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,15 +52,15 @@ export function SocialEventMenu({ event, pending, onDelete }: SocialEventMenuPro
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      <Dialog
+      <AcrylicDialog
         open={deleting}
         onOpenChange={(value) => {
           if (!pending) setDeleting(value);
         }}
       >
-        <DialogContent className={socialDialogClass}>
-          <DialogTitle>{t("social.deleteTitle")}</DialogTitle>
-          <DialogDescription>{t("social.deleteHint")}</DialogDescription>
+        <AcrylicDialogContent className={socialDialogClass}>
+          <AcrylicDialogTitle>{t("social.deleteTitle")}</AcrylicDialogTitle>
+          <AcrylicDialogDescription>{t("social.deleteHint")}</AcrylicDialogDescription>
           <div className={cn(socialRowClass, "justify-end")}>
             <button
               type="button"
@@ -79,8 +79,8 @@ export function SocialEventMenu({ event, pending, onDelete }: SocialEventMenuPro
               {t("social.delete")}
             </button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </AcrylicDialogContent>
+      </AcrylicDialog>
     </>
   );
 }

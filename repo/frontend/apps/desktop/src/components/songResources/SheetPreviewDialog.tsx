@@ -1,11 +1,11 @@
 import { FileMusic, LockKeyhole } from "lucide-react";
 import { Button } from "@scopify/ui/shadcn/components/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { QueryBoundary } from "@/components/shared/QueryBoundary";
 import { QueryPending } from "@/components/shared/QueryPending";
@@ -25,21 +25,21 @@ export function SheetPreviewDialog({ sheet, onClose }: SheetPreviewDialogProps) 
   const { t } = useTranslation();
   const { userId, isAuthenticated } = useAuth();
   return (
-    <Dialog
+    <AcrylicDialog
       open={Boolean(sheet)}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="flex h-[85dvh] flex-col overflow-hidden p-0 sm:max-w-4xl">
+      <AcrylicDialogContent className="flex h-[85dvh] flex-col overflow-hidden p-0 sm:max-w-4xl">
         <header className="shrink-0 border-b border-border px-6 py-5 pr-12">
-          <DialogTitle>{sheet?.name || t("songResources.preview")}</DialogTitle>
-          <DialogDescription className="mt-2">
+          <AcrylicDialogTitle>{sheet?.name || t("songResources.preview")}</AcrylicDialogTitle>
+          <AcrylicDialogDescription className="mt-2">
             {t("songResources.preview")}
             {sheet?.totalPageSize
               ? ` · ${t("songResources.pages", { count: sheet.totalPageSize })}`
               : ""}
-          </DialogDescription>
+          </AcrylicDialogDescription>
         </header>
         <ScrollArea
           className="min-h-0 flex-1"
@@ -56,8 +56,8 @@ export function SheetPreviewDialog({ sheet, onClose }: SheetPreviewDialogProps) 
             ) : null}
           </div>
         </ScrollArea>
-      </DialogContent>
-    </Dialog>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }
 function SheetPreviewContent({ sheet }: SheetPreviewContentProps) {

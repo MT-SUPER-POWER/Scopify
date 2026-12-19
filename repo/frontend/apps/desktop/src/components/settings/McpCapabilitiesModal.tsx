@@ -1,3 +1,4 @@
+import { acrylicVariants } from "@scopify/ui/scopify/components/acrylic";
 import {
   Activity,
   CheckCheck,
@@ -176,7 +177,7 @@ export function McpCapabilitiesModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-120 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-120 flex items-center justify-center bg-acrylic-scrim p-4 backdrop-blur-sm"
           onMouseDown={onClose}
         >
           <motion.div
@@ -184,7 +185,7 @@ export function McpCapabilitiesModal({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="relative scrollbar-thin h-[min(78dvh,720px)] max-h-[calc(100dvh-2rem)] w-full max-w-[806px] [scrollbar-gutter:stable] overflow-y-auto rounded-2xl border border-border bg-surface-overlay px-5 pt-[18px] pb-10 text-content shadow-floating sm:px-18"
+            className={`${acrylicVariants({ elevation: "modal", radius: "panel" })} relative scrollbar-thin h-[min(78dvh,720px)] max-h-[calc(100dvh-2rem)] w-full max-w-[806px] [scrollbar-gutter:stable] overflow-y-auto px-5 pt-[18px] pb-10 sm:px-18`}
             onMouseDown={(event) => event.stopPropagation()}
           >
             <header>

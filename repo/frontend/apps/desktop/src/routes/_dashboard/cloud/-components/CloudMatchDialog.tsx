@@ -1,13 +1,13 @@
 import { LoaderCircle, Search } from "lucide-react";
 import { Button } from "@scopify/ui/shadcn/components/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogFooter,
+  AcrylicDialogHeader,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { Input } from "@scopify/ui/shadcn/components/input";
 import { QueryFailure } from "@/components/shared/QueryFailure";
 import { CLOUD_SONG_FALLBACK_COVER } from "@/constants/cloud";
@@ -33,19 +33,19 @@ export function CloudMatchDialog({ busy, onClose, onConfirm, song }: CloudMatchD
   } = useCloudMatchSearch(song);
 
   return (
-    <Dialog
+    <AcrylicDialog
       open={song !== null}
       onOpenChange={(open) => {
         if (!open && !busy) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-lg" showCloseButton={!busy}>
-        <DialogHeader>
-          <DialogTitle>{t("library.cloud.match")}</DialogTitle>
-          <DialogDescription>
+      <AcrylicDialogContent className="sm:max-w-lg" showCloseButton={!busy}>
+        <AcrylicDialogHeader>
+          <AcrylicDialogTitle>{t("library.cloud.match")}</AcrylicDialogTitle>
+          <AcrylicDialogDescription>
             {t("library.cloud.matchHint", { name: song?.name ?? "" })}
-          </DialogDescription>
-        </DialogHeader>
+          </AcrylicDialogDescription>
+        </AcrylicDialogHeader>
         <form
           className="flex gap-2"
           onSubmit={(event) => {
@@ -110,7 +110,7 @@ export function CloudMatchDialog({ busy, onClose, onConfirm, song }: CloudMatchD
             </button>
           ))}
         </div>
-        <DialogFooter>
+        <AcrylicDialogFooter>
           <Button variant="ghost" disabled={busy} onClick={onClose}>
             {t("common.action.cancel")}
           </Button>
@@ -120,8 +120,8 @@ export function CloudMatchDialog({ busy, onClose, onConfirm, song }: CloudMatchD
           >
             {t("library.cloud.matchConfirm")}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </AcrylicDialogFooter>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }

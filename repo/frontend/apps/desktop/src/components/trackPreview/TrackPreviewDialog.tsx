@@ -8,11 +8,11 @@ import { useTranslation } from "react-i18next";
 
 import type { TrackPreviewDialogProps } from "@/types/player/trackPreviewComponents";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 
 /** 滚轮翻页的最小间隔，防止触控板一次滑动连翻好几首。 */
 const WHEEL_LOCK_MS = 700;
@@ -67,8 +67,8 @@ export function TrackPreviewDialog({
   if (!song) return null;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
+    <AcrylicDialog open={open} onOpenChange={onOpenChange}>
+      <AcrylicDialogContent
         showCloseButton={false}
         onWheel={(event) => {
           if (Math.abs(event.deltaY) < 20) return;
@@ -77,10 +77,12 @@ export function TrackPreviewDialog({
           wheelLockedAtRef.current = now;
           go(event.deltaY > 0 ? 1 : -1);
         }}
-        className="grid h-[min(780px,90vh)] w-[min(1240px,94vw)] max-w-none grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_72px] gap-8 overflow-hidden rounded-2xl border-border bg-surface-overlay p-8 text-content sm:max-w-none"
+        className="grid h-[min(780px,90vh)] w-[min(1240px,94vw)] max-w-none grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_72px] gap-8 overflow-hidden p-8 text-content sm:max-w-none"
       >
-        <DialogTitle className="sr-only">{title}</DialogTitle>
-        <DialogDescription className="sr-only">{t("trackPreview.description")}</DialogDescription>
+        <AcrylicDialogTitle className="sr-only">{title}</AcrylicDialogTitle>
+        <AcrylicDialogDescription className="sr-only">
+          {t("trackPreview.description")}
+        </AcrylicDialogDescription>
 
         <TrackPreviewDetails
           song={song}
@@ -126,7 +128,7 @@ export function TrackPreviewDialog({
           hasPrevious={index > 0}
           hasNext={index < tracks.length - 1}
         />
-      </DialogContent>
-    </Dialog>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }

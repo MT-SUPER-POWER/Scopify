@@ -1,9 +1,9 @@
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@scopify/ui/shadcn/components/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useTranslation } from "react-i18next";
@@ -20,13 +20,13 @@ export function SongResourcesDialog({
 }: SongResourcesDialogProps) {
   const { t } = useTranslation();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85dvh] flex-col gap-5 overflow-hidden sm:max-w-2xl">
+    <AcrylicDialog open={open} onOpenChange={onOpenChange}>
+      <AcrylicDialogContent className="flex max-h-[85dvh] flex-col gap-5 overflow-hidden sm:max-w-2xl">
         <header className="pr-6">
-          <DialogTitle className="text-xl leading-7">{song.name}</DialogTitle>
-          <DialogDescription className="mt-2">
+          <AcrylicDialogTitle className="text-xl leading-7">{song.name}</AcrylicDialogTitle>
+          <AcrylicDialogDescription className="mt-2">
             {song.ar.map((artist) => artist.name).join(" / ")}
-          </DialogDescription>
+          </AcrylicDialogDescription>
         </header>
         <Tabs
           key={`${song.id}:${initialTab}`}
@@ -49,7 +49,7 @@ export function SongResourcesDialog({
             </TabsContent>
           </ScrollArea>
         </Tabs>
-      </DialogContent>
-    </Dialog>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }

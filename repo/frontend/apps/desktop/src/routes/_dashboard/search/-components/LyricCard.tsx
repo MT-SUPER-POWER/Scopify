@@ -7,7 +7,7 @@ import {
   CardFooter,
   CardTitle,
 } from "@scopify/ui/shadcn/components/card";
-import { Dialog, DialogTrigger } from "@scopify/ui/shadcn/components/dialog";
+import { AcrylicDialog, AcrylicDialogTrigger } from "@/components/shared/AcrylicDialog";
 import { SongContextMenu } from "@/components/shared/SongContextMenu";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
 import { songToSongDetail } from "@/lib/search/lyricSearch";
@@ -31,7 +31,7 @@ export const LyricCard = memo(function LyricCard({
   const activeIsPlaying = isCurrent && isPlaying;
 
   return (
-    <Dialog>
+    <AcrylicDialog>
       <SongContextMenu
         song={song}
         isActive={isCurrent}
@@ -39,7 +39,7 @@ export const LyricCard = memo(function LyricCard({
         onPlay={() => onPlay(song)}
       >
         <Card className="group relative min-w-0 gap-0 overflow-hidden rounded-xl border-border/60 bg-card py-0 shadow-none transition-colors hover:border-border hover:bg-accent/30">
-          <DialogTrigger asChild>
+          <AcrylicDialogTrigger asChild>
             <button
               type="button"
               aria-label={`${song.name} · ${t("search.lyrics.viewFull")}`}
@@ -74,7 +74,7 @@ export const LyricCard = memo(function LyricCard({
                 </span>
               </CardFooter>
             </button>
-          </DialogTrigger>
+          </AcrylicDialogTrigger>
           <button
             type="button"
             onClick={() => onPlay(song)}
@@ -98,6 +98,6 @@ export const LyricCard = memo(function LyricCard({
         isPlaying={activeIsPlaying}
         onPlay={onPlay}
       />
-    </Dialog>
+    </AcrylicDialog>
   );
 });

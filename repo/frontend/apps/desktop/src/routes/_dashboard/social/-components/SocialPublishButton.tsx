@@ -2,11 +2,11 @@ import { Plus } from "lucide-react";
 import { useRouter, useSearchParams } from "@/lib/router/navigation";
 import { useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { useRequireLoginAction } from "@/hooks/auth/useRequireLoginAction";
 import { useTranslation } from "react-i18next";
 
@@ -44,16 +44,16 @@ export function SocialPublishButton() {
         <Plus aria-hidden="true" className="size-4 text-primary" />
         <span className="@max-[360px]:hidden">{t("social.publishPost")}</span>
       </button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className={cn(socialDialogClass, "sm:max-w-2xl")}>
-          <DialogTitle>{t("social.publish")}</DialogTitle>
-          {/* 保留 DialogDescription 默认 text-sm 的行高，只改字号与颜色 */}
-          <DialogDescription className={cn(socialMutedClass, "leading-[calc(1.25/0.875)]")}>
+      <AcrylicDialog open={open} onOpenChange={setOpen}>
+        <AcrylicDialogContent className={cn(socialDialogClass, "sm:max-w-2xl")}>
+          <AcrylicDialogTitle>{t("social.publish")}</AcrylicDialogTitle>
+          {/* 保留 AcrylicDialogDescription 默认 text-sm 的行高，只改字号与颜色 */}
+          <AcrylicDialogDescription className={cn(socialMutedClass, "leading-[calc(1.25/0.875)]")}>
             {t("social.publishTarget")}
-          </DialogDescription>
+          </AcrylicDialogDescription>
           <SocialComposer onDone={handleDone} />
-        </DialogContent>
-      </Dialog>
+        </AcrylicDialogContent>
+      </AcrylicDialog>
     </>
   );
 }

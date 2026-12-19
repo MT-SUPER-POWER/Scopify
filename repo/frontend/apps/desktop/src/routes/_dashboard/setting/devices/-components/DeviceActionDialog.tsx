@@ -2,13 +2,13 @@ import { Button } from "@scopify/ui/shadcn/components/button";
 import { Input } from "@scopify/ui/shadcn/components/input";
 import { Label } from "@scopify/ui/shadcn/components/label";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogHeader,
+  AcrylicDialogTitle,
+  AcrylicDialogDescription,
+  AcrylicDialogFooter,
+} from "@/components/shared/AcrylicDialog";
 import { useDeviceActionForm } from "@/hooks/devices/useDeviceActionForm";
 import { useTranslation } from "react-i18next";
 
@@ -19,23 +19,25 @@ export function DeviceActionDialog(props: DeviceActionDialogProps) {
   const { t } = useTranslation();
   const rename = action?.type === "rename";
   return (
-    <Dialog
+    <AcrylicDialog
       open={action !== null}
       onOpenChange={(open) => {
         if (!open && !form.pending) onClose();
       }}
     >
-      <DialogContent showCloseButton={!form.pending}>
-        <DialogHeader>
-          <DialogTitle>{t(rename ? "devices.rename" : "devices.signOut")}</DialogTitle>
-          <DialogDescription>
+      <AcrylicDialogContent showCloseButton={!form.pending}>
+        <AcrylicDialogHeader>
+          <AcrylicDialogTitle>
+            {t(rename ? "devices.rename" : "devices.signOut")}
+          </AcrylicDialogTitle>
+          <AcrylicDialogDescription>
             {rename
               ? t("devices.renameHint")
               : t(action?.device.current ? "devices.kickoffCurrentHint" : "devices.kickoffHint", {
                   name: action?.device.name ?? "",
                 })}
-          </DialogDescription>
-        </DialogHeader>
+          </AcrylicDialogDescription>
+        </AcrylicDialogHeader>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -93,7 +95,7 @@ export function DeviceActionDialog(props: DeviceActionDialogProps) {
               {form.error}
             </p>
           )}
-          <DialogFooter>
+          <AcrylicDialogFooter>
             <Button type="button" variant="ghost" disabled={form.pending} onClick={onClose}>
               {t("devices.cancel")}
             </Button>
@@ -110,9 +112,9 @@ export function DeviceActionDialog(props: DeviceActionDialogProps) {
                     : "devices.confirmSignOut",
               )}
             </Button>
-          </DialogFooter>
+          </AcrylicDialogFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }

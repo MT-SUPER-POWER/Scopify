@@ -1,11 +1,11 @@
 import { Heart, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { useSocialAccount, useSocialComments } from "@/hooks/social/useSocialQueries";
 import { useSocialCommentActions, useSocialCommentWriter } from "@/hooks/social/useSocialComments";
 import { useRequireLoginAction } from "@/hooks/auth/useRequireLoginAction";
@@ -105,15 +105,15 @@ function CommentRow({ event, comment, onReply }: SocialCommentRowProps) {
           )}
         </div>
       </div>
-      <Dialog
+      <AcrylicDialog
         open={deleting}
         onOpenChange={(value) => {
           if (!actions.remove.isPending) setDeleting(value);
         }}
       >
-        <DialogContent className={socialDialogClass}>
-          <DialogTitle>{t("social.deleteComment")}</DialogTitle>
-          <DialogDescription>{t("social.deleteCommentHint")}</DialogDescription>
+        <AcrylicDialogContent className={socialDialogClass}>
+          <AcrylicDialogTitle>{t("social.deleteComment")}</AcrylicDialogTitle>
+          <AcrylicDialogDescription>{t("social.deleteCommentHint")}</AcrylicDialogDescription>
           <div className={cn(socialRowClass, "justify-end")}>
             <button
               type="button"
@@ -134,8 +134,8 @@ function CommentRow({ event, comment, onReply }: SocialCommentRowProps) {
               {t("social.delete")}
             </button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </AcrylicDialogContent>
+      </AcrylicDialog>
     </div>
   );
 }

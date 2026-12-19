@@ -2,11 +2,11 @@ import { Heart, MessageCircle, Repeat2, Share } from "lucide-react";
 import Link from "@/components/shared/AppLink";
 import { useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { useSocialShare } from "@/hooks/social/useSocialShare";
 import { useRequireLoginAction } from "@/hooks/auth/useRequireLoginAction";
 import { eventHref } from "@/lib/social/normalize";
@@ -78,15 +78,15 @@ export function SocialEventActions({ event, detail, liking, onLike }: SocialEven
           <Share />
         </button>
       </div>
-      <Dialog open={forward} onOpenChange={setForward}>
-        <DialogContent className={cn(socialDialogClass, "sm:max-w-2xl")}>
-          <DialogTitle>{t("social.forward")}</DialogTitle>
-          <DialogDescription className="sr-only">
+      <AcrylicDialog open={forward} onOpenChange={setForward}>
+        <AcrylicDialogContent className={cn(socialDialogClass, "sm:max-w-2xl")}>
+          <AcrylicDialogTitle>{t("social.forward")}</AcrylicDialogTitle>
+          <AcrylicDialogDescription className="sr-only">
             {t("social.forwardPlaceholder")}
-          </DialogDescription>
+          </AcrylicDialogDescription>
           <SocialComposer forwarded={event} onDone={() => setForward(false)} />
-        </DialogContent>
-      </Dialog>
+        </AcrylicDialogContent>
+      </AcrylicDialog>
     </>
   );
 }

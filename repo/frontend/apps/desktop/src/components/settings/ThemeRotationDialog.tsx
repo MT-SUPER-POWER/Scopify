@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Button } from "@scopify/ui/shadcn/components/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogContent,
+  AcrylicDialogHeader,
+  AcrylicDialogTitle,
+  AcrylicDialogDescription,
+  AcrylicDialogFooter,
+} from "@/components/shared/AcrylicDialog";
 import { useThemeOptions } from "@/hooks/settings/useThemeOptions";
 import { isValidThemeSchedule } from "@/lib/settings/appearance";
 import { useAppearanceStore } from "@/store/module/appearance";
@@ -33,23 +33,23 @@ export function ThemeRotationDialog({ mode, onClose }: ThemeRotationDialogProps)
     onClose();
   };
   return (
-    <Dialog
+    <AcrylicDialog
       open
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>
+      <AcrylicDialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+        <AcrylicDialogHeader>
+          <AcrylicDialogTitle>
             {t(
               mode === "schedule" ? "appearance.rotation.title" : "appearance.rotation.dailyTitle",
             )}
-          </DialogTitle>
-          <DialogDescription>
+          </AcrylicDialogTitle>
+          <AcrylicDialogDescription>
             {t(mode === "schedule" ? "appearance.rotation.hint" : "appearance.rotation.dailyHint")}
-          </DialogDescription>
-        </DialogHeader>
+          </AcrylicDialogDescription>
+        </AcrylicDialogHeader>
         {mode === "schedule" ? (
           <ThemeScheduleEditor slots={slots} options={options} onChange={setSlots} />
         ) : (
@@ -91,15 +91,15 @@ export function ThemeRotationDialog({ mode, onClose }: ThemeRotationDialogProps)
             {t("appearance.rotation.error")}
           </p>
         )}
-        <DialogFooter>
+        <AcrylicDialogFooter>
           <Button variant="ghost" onClick={onClose}>
             {t("appearance.theme.cancel")}
           </Button>
           <Button disabled={!valid} onClick={save}>
             {t("appearance.rotation.apply")}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </AcrylicDialogFooter>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }

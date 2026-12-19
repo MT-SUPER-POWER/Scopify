@@ -1,12 +1,13 @@
 import { ChevronLeft, ChevronRight, Heart, MessageCircle, Repeat2, Share2, X } from "lucide-react";
 import { useRef, useState } from "react";
+import { Acrylic } from "@scopify/ui/scopify/components/acrylic";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogClose,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { useSocialEventActions } from "@/hooks/social/useSocialActions";
 import { useSocialCommentActions, useSocialCommentWriter } from "@/hooks/social/useSocialComments";
 import { useSocialPostModal } from "@/hooks/social/useSocialPostModal";
@@ -57,7 +58,7 @@ import {
  * 浮层内分隔线比页面稍淡（foreground/9）。
  */
 const postModalClass =
-  "group/post-modal block h-[min(860px,calc(100dvh-48px))] w-[min(1200px,calc(100vw-128px))] max-w-none border-0 bg-transparent p-0 text-foreground shadow-none data-[media=false]:w-[min(560px,calc(100vw-128px))] sm:max-w-none max-[900px]:w-[calc(100vw-32px)] max-[900px]:data-[media=false]:w-[calc(100vw-32px)] [&_a]:no-underline [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-45 [&_:is(button,a,input):focus-visible]:outline-2 [&_:is(button,a,input):focus-visible]:outline-offset-2 [&_:is(button,a,input):focus-visible]:outline-primary";
+  "group/post-modal block h-[min(860px,calc(100dvh-48px))] w-[min(1200px,calc(100vw-128px))] max-w-none border-0 bg-transparent p-0 text-foreground shadow-none backdrop-blur-none backdrop-saturate-100 data-[media=false]:w-[min(560px,calc(100vw-128px))] sm:max-w-none max-[900px]:w-[calc(100vw-32px)] max-[900px]:data-[media=false]:w-[calc(100vw-32px)] [&_a]:no-underline [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-45 [&_:is(button,a,input):focus-visible]:outline-2 [&_:is(button,a,input):focus-visible]:outline-offset-2 [&_:is(button,a,input):focus-visible]:outline-primary";
 /** 正文区：正文不留上下外边距，附带的资源卡片与引用框统一上间距。 */
 const postCaptionClass =
   "border-b border-foreground/9 pb-5 [&_[data-slot=social-post-text]]:m-0 [&_[data-slot=social-post-text]]:text-[15px] [&_[data-slot=social-post-text]]:leading-[1.75] [&_[data-slot=social-resource]]:mt-3.5 [&_[data-slot=social-resource]]:mb-0";
@@ -80,28 +81,34 @@ export function SocialPostModal() {
   const query = useSocialEvent(target ?? { id: "", uid: "" });
   const event = target ? query.data : undefined;
   return (
-    <Dialog
+    <AcrylicDialog
       open={!!target}
       onOpenChange={(open) => {
         if (!open) close();
       }}
     >
-      <DialogContent
+      <AcrylicDialogContent
         showCloseButton={false}
+        elevation="none"
+        radius="none"
         className={postModalClass}
         data-media={event ? hasMedia(event) : true}
       >
-        <DialogTitle className="sr-only">{t("social.detail")}</DialogTitle>
-        <DialogDescription className="sr-only">
+        <AcrylicDialogTitle className="sr-only">{t("social.detail")}</AcrylicDialogTitle>
+        <AcrylicDialogDescription className="sr-only">
           {event?.title || event?.text || t("social.detail")}
-        </DialogDescription>
-        <DialogClose
+        </AcrylicDialogDescription>
+        <AcrylicDialogClose
           className="absolute top-0 -left-14 inline-flex size-10 items-center justify-center rounded-full bg-card/80 text-foreground transition-[background-color] duration-200 ease-[ease] hover:bg-card max-[900px]:top-2.5 max-[900px]:left-2.5 max-[900px]:z-1 [&_svg]:size-5"
           aria-label={t("social.close")}
         >
           <X />
-        </DialogClose>
-        <div className="flex size-full overflow-hidden rounded-[20px] bg-card max-[900px]:flex-col">
+        </AcrylicDialogClose>
+        <Acrylic
+          elevation="modal"
+          radius="panel"
+          className="flex size-full overflow-hidden max-[900px]:flex-col"
+        >
           {event ? (
             <SocialPostView key={event.id} event={event} onDeleted={close} />
           ) : (
@@ -114,9 +121,9 @@ export function SocialPostModal() {
               />
             </div>
           )}
-        </div>
-      </DialogContent>
-    </Dialog>
+        </Acrylic>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }
 
@@ -337,15 +344,15 @@ function SocialPostView({ event, onDeleted }: SocialPostViewProps) {
         </footer>
       </section>
 
-      <Dialog open={forwarding} onOpenChange={setForwarding}>
-        <DialogContent className={cn(socialDialogClass, "sm:max-w-2xl")}>
-          <DialogTitle>{t("social.forward")}</DialogTitle>
-          <DialogDescription className="sr-only">
+      <AcrylicDialog open={forwarding} onOpenChange={setForwarding}>
+        <AcrylicDialogContent className={cn(socialDialogClass, "sm:max-w-2xl")}>
+          <AcrylicDialogTitle>{t("social.forward")}</AcrylicDialogTitle>
+          <AcrylicDialogDescription className="sr-only">
             {t("social.forwardPlaceholder")}
-          </DialogDescription>
+          </AcrylicDialogDescription>
           <SocialComposer forwarded={event} onDone={() => setForwarding(false)} />
-        </DialogContent>
-      </Dialog>
+        </AcrylicDialogContent>
+      </AcrylicDialog>
     </>
   );
 }

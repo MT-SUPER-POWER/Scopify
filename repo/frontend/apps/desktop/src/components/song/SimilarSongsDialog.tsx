@@ -1,13 +1,13 @@
 import { LoaderCircle, X } from "lucide-react";
 import { Button } from "@scopify/ui/shadcn/components/button";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
+  AcrylicDialog,
+  AcrylicDialogClose,
+  AcrylicDialogContent,
+  AcrylicDialogDescription,
+  AcrylicDialogHeader,
+  AcrylicDialogTitle,
+} from "@/components/shared/AcrylicDialog";
 import { SimilarSongRow } from "@/components/song/SimilarSongRow";
 import { useSimilarSongs } from "@/hooks/song/useSimilarSongs";
 import { useTranslation } from "react-i18next";
@@ -19,18 +19,18 @@ export function SimilarSongsDialog({ song, open, onOpenChange }: SimilarSongsDia
   const query = useSimilarSongs(song.id, open);
   const songs = query.data ?? [];
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
+    <AcrylicDialog open={open} onOpenChange={onOpenChange}>
+      <AcrylicDialogContent
         showCloseButton={false}
         className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl"
       >
-        <DialogHeader className="shrink-0 border-b p-5 pr-12 text-left">
-          <DialogTitle>{t("song.similar.action")}</DialogTitle>
-          <DialogDescription>
+        <AcrylicDialogHeader className="shrink-0 border-b p-5 pr-12 text-left">
+          <AcrylicDialogTitle>{t("song.similar.action")}</AcrylicDialogTitle>
+          <AcrylicDialogDescription>
             {t("song.similar.description", { name: song.name })}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogClose asChild>
+          </AcrylicDialogDescription>
+        </AcrylicDialogHeader>
+        <AcrylicDialogClose asChild>
           <Button
             variant="ghost"
             size="icon"
@@ -39,7 +39,7 @@ export function SimilarSongsDialog({ song, open, onOpenChange }: SimilarSongsDia
           >
             <X className="size-4" />
           </Button>
-        </DialogClose>
+        </AcrylicDialogClose>
         <div
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
           aria-busy={query.isFetching}
@@ -85,7 +85,7 @@ export function SimilarSongsDialog({ song, open, onOpenChange }: SimilarSongsDia
             {t("song.similar.count", { count: songs.length })}
           </p>
         )}
-      </DialogContent>
-    </Dialog>
+      </AcrylicDialogContent>
+    </AcrylicDialog>
   );
 }
