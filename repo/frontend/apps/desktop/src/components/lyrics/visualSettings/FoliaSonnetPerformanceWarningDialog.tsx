@@ -45,24 +45,18 @@ export function FoliaSonnetPerformanceWarningDialog({
                 <h2 id="folia-sonnet-warning-title" className="text-lg font-semibold">
                   {t("folia.options.sonnetPerformanceWarningTitle")}
                 </h2>
-                <p
-                  className={`text-sm leading-6 ${isDaylight ? "text-zinc-600" : "text-zinc-300"}`}
-                >
+                <p className="text-sm leading-6 text-[color:var(--st-t2)]">
                   {t("folia.options.sonnetPerformanceWarningDescription")}
                 </p>
               </div>
             </div>
 
-            <label
-              className={`mt-5 flex cursor-pointer items-center gap-3 rounded-2xl border p-3 text-sm ${
-                isDaylight ? "border-black/8 bg-black/3" : "border-white/10 bg-white/5"
-              }`}
-            >
+            <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-card)] p-3 text-sm">
               <input
                 type="checkbox"
                 checked={dontShowAgain}
                 onChange={(event) => onDontShowAgainChange(event.currentTarget.checked)}
-                className="size-4 accent-current"
+                className="size-4 accent-[var(--st-accent)]"
               />
               <span>{t("folia.options.sonnetPerformanceWarningDontShowAgain")}</span>
             </label>
@@ -71,22 +65,14 @@ export function FoliaSonnetPerformanceWarningDialog({
               <button
                 type="button"
                 onClick={onClose}
-                className={`rounded-full border px-5 py-2.5 text-sm font-medium transition-colors ${
-                  isDaylight
-                    ? "border-zinc-200 bg-zinc-100 hover:bg-zinc-200"
-                    : "border-white/10 bg-white/5 hover:bg-white/10"
-                }`}
+                className="rounded-full border border-[var(--st-line2)] bg-[var(--st-fill)] px-5 py-2.5 text-sm font-medium text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill2)]"
               >
                 {t("folia.ui.cancel")}
               </button>
               <button
                 type="button"
                 onClick={onConfirm}
-                className={`rounded-full px-5 py-2.5 text-sm font-medium transition-colors ${
-                  isDaylight
-                    ? "bg-zinc-900 text-white hover:bg-zinc-800"
-                    : "bg-white text-zinc-900 hover:bg-zinc-100"
-                }`}
+                className="rounded-full bg-[var(--st-accent)] px-5 py-2.5 text-sm font-medium text-[color:var(--st-on-accent)] transition-[filter] hover:brightness-110"
               >
                 {t("folia.ui.apply")}
               </button>

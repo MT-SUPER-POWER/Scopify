@@ -203,14 +203,17 @@ export function FoliaVideoExportDialog({ isOpen, onClose, theme }: FoliaVideoExp
           header={
             <header className="flex items-start justify-between gap-4 px-5 pt-5 pb-4">
               <div className="flex gap-3">
-                <Film size={18} style={{ color: theme.accentColor }} />
+                <Film size={18} className="text-[color:var(--st-accent)]" />
                 <div>
                   <h2 className="text-sm font-semibold">{t("folia.videoExport.title")}</h2>
-                  <p className="mt-1 text-xs opacity-50">{t("folia.videoExport.description")}</p>
+                  <p className="mt-1 text-xs text-[color:var(--st-t2)]">
+                    {t("folia.videoExport.description")}
+                  </p>
                 </div>
               </div>
               <button
                 aria-label={t("audioEqualizer.close")}
+                className="flex size-8 items-center justify-center rounded-lg text-[color:var(--st-t2)] transition-colors hover:bg-[var(--st-fill)] hover:text-[color:var(--st-t1)] disabled:opacity-35"
                 disabled={status === "recording"}
                 onClick={onClose}
                 type="button"
@@ -225,13 +228,12 @@ export function FoliaVideoExportDialog({ isOpen, onClose, theme }: FoliaVideoExp
               {PRESETS.map((preset) => (
                 <button
                   key={preset.id}
-                  className="rounded-xl border px-2 py-3 text-xs"
-                  onClick={() => setPresetId(preset.id)}
-                  style={
+                  className={`rounded-xl border px-2 py-3 text-xs transition-colors ${
                     presetId === preset.id
-                      ? { borderColor: theme.accentColor, color: theme.accentColor }
-                      : undefined
-                  }
+                      ? "border-[var(--st-accent)] bg-[var(--st-fill2)] font-medium text-[color:var(--st-accent)]"
+                      : "border-[var(--st-line)] bg-[var(--st-card)] text-[color:var(--st-t2)] hover:border-[var(--st-line2)] hover:bg-[var(--st-fill)] hover:text-[color:var(--st-t1)]"
+                  }`}
+                  onClick={() => setPresetId(preset.id)}
                   type="button"
                 >
                   {preset.width} x {preset.height}
@@ -241,14 +243,13 @@ export function FoliaVideoExportDialog({ isOpen, onClose, theme }: FoliaVideoExp
             <div className="mt-3 grid grid-cols-2 gap-2">
               {(["current", "from-start"] as const).map((mode) => (
                 <button
-                  className="rounded-xl border px-3 py-2 text-xs"
+                  className={`rounded-xl border px-3 py-2 text-xs transition-colors ${
+                    startMode === mode
+                      ? "border-[var(--st-accent)] bg-[var(--st-fill2)] font-medium text-[color:var(--st-accent)]"
+                      : "border-[var(--st-line)] bg-[var(--st-card)] text-[color:var(--st-t2)] hover:border-[var(--st-line2)] hover:bg-[var(--st-fill)] hover:text-[color:var(--st-t1)]"
+                  }`}
                   key={mode}
                   onClick={() => setStartMode(mode)}
-                  style={
-                    startMode === mode
-                      ? { borderColor: theme.accentColor, color: theme.accentColor }
-                      : undefined
-                  }
                   type="button"
                 >
                   {t(`folia.videoExport.${mode === "current" ? "fromCurrent" : "fromStart"}`)}
@@ -256,7 +257,7 @@ export function FoliaVideoExportDialog({ isOpen, onClose, theme }: FoliaVideoExp
               ))}
             </div>
             <div className="mt-5 flex items-center justify-between gap-3">
-              <span className="text-xs opacity-55">
+              <span className="text-xs text-[color:var(--st-t2)]">
                 {status === "recording"
                   ? `${t("folia.videoExport.recording")} ${elapsed.toFixed(1)}s`
                   : message || t("folia.videoExport.ready")}
@@ -264,7 +265,7 @@ export function FoliaVideoExportDialog({ isOpen, onClose, theme }: FoliaVideoExp
               {status === "recording" ? (
                 <span className="flex gap-2">
                   <button
-                    className="rounded-full border border-current/15 px-3 py-2 text-xs"
+                    className="rounded-full border border-[var(--st-line2)] bg-transparent px-3 py-2 text-xs text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill)]"
                     onClick={() => {
                       cancelledRef.current = true;
                       recorderRef.current?.stop();
@@ -274,9 +275,8 @@ export function FoliaVideoExportDialog({ isOpen, onClose, theme }: FoliaVideoExp
                     {t("folia.videoExport.cancel")}
                   </button>
                   <button
-                    className="flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white"
+                    className="flex items-center gap-2 rounded-full bg-[#d9465f] px-4 py-2 text-xs font-semibold text-white transition-[filter] hover:brightness-110"
                     onClick={() => recorderRef.current?.stop()}
-                    style={{ backgroundColor: "#d9465f" }}
                     type="button"
                   >
                     <CircleStop size={14} />
@@ -285,10 +285,9 @@ export function FoliaVideoExportDialog({ isOpen, onClose, theme }: FoliaVideoExp
                 </span>
               ) : (
                 <button
-                  className="flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold"
+                  className="flex items-center gap-2 rounded-full bg-[var(--st-accent)] px-4 py-2 text-xs font-semibold text-[color:var(--st-on-accent)] transition-[filter] hover:brightness-110 disabled:opacity-40"
                   disabled={status === "preparing" || status === "finalizing"}
                   onClick={() => void startExport()}
-                  style={{ backgroundColor: theme.accentColor, color: theme.backgroundColor }}
                   type="button"
                 >
                   <Download size={14} />

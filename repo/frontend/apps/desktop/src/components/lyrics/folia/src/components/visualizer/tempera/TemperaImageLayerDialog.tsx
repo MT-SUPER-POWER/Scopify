@@ -52,7 +52,7 @@ const BUSY_LABEL_KEYS = {
 } as const;
 
 const actionClass =
-  "inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs transition-colors hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent";
+  "inline-flex items-center gap-1.5 rounded-full border border-[var(--st-line2)] px-3 py-1.5 text-xs text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill)] disabled:opacity-35 disabled:hover:bg-transparent";
 
 interface ChipProps {
   label: string;
@@ -67,9 +67,10 @@ const Chip: React.FC<ChipProps> = ({ label, active, onClick }) => (
     aria-pressed={active}
     className="rounded-full border px-3 py-1.5 text-xs transition-colors"
     style={{
-      borderColor: active ? "var(--text-primary)" : "rgba(255,255,255,0.15)",
-      color: "var(--text-primary)",
-      opacity: active ? 1 : 0.55,
+      borderColor: active ? "var(--st-t1)" : "var(--st-line2)",
+      backgroundColor: active ? "var(--st-fill2)" : "transparent",
+      color: "var(--st-t1)",
+      opacity: active ? 1 : 0.72,
     }}
   >
     {label}
@@ -153,8 +154,7 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
           type="button"
           disabled={images.length === 0 || busy !== "idle"}
           onClick={onClearAll}
-          className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-xs transition-colors hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent"
-          style={{ color: "var(--text-primary)" }}
+          className={actionClass}
         >
           <Trash2 size={13} />
           {t("folia.options.temperaClearLayerImages")}
@@ -167,7 +167,6 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
             disabled={full || busy !== "idle"}
             onClick={() => fileInputRef.current?.click()}
             className={actionClass}
-            style={{ color: "var(--text-primary)" }}
           >
             <ImagePlus size={14} />
             {t("folia.options.temperaAddLayerImage") || "添加图片"}
@@ -185,7 +184,6 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
             disabled={images.length === 0 || busy !== "idle"}
             onClick={onExportPool}
             className={actionClass}
-            style={{ color: "var(--text-primary)" }}
           >
             <Download size={14} />
             {t("folia.options.temperaExportImages")}
@@ -194,13 +192,12 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
             {/* Busy takes the count's slot: a run started from a native picker outlives the
                 picker, and this slot never dims or moves. */}
             {busy === "idle" ? (
-              <span className="text-xs opacity-60" style={{ color: "var(--text-secondary)" }}>
+              <span className="text-xs text-[color:var(--st-t2)]">
                 {t("folia.options.temperaImagePoolCount", { count: images.length, max: maxImages })}
               </span>
             ) : (
               <span
-                className="inline-flex items-center gap-1.5 text-xs"
-                style={{ color: "var(--text-primary)" }}
+                className="inline-flex items-center gap-1.5 text-xs text-[color:var(--st-t1)]"
                 role="status"
               >
                 <Loader2 size={13} className="animate-spin" />
@@ -212,8 +209,7 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
               onClick={requestClose}
               disabled={writeLocked}
               title={waitTitle}
-              className="rounded-full border border-white/15 px-5 py-2 text-sm transition-colors hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent"
-              style={{ color: "var(--text-primary)" }}
+              className="rounded-full border border-[var(--st-line2)] bg-[var(--st-fill)] px-5 py-2 text-sm text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill2)] disabled:opacity-35 disabled:hover:bg-[var(--st-fill)]"
             >
               {t("folia.options.temperaLayerImageSave") || "保存"}
             </button>
@@ -230,14 +226,14 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
         onDrop={handleDrop}
         className="flex min-h-0 flex-col gap-4 rounded-2xl border border-dashed p-4 transition-colors"
         style={{
-          borderColor: dragging ? "var(--text-primary)" : "transparent",
-          backgroundColor: dragging ? "rgba(255,255,255,0.06)" : "transparent",
+          borderColor: dragging ? "var(--st-t1)" : "transparent",
+          backgroundColor: dragging ? "var(--st-fill)" : "transparent",
         }}
       >
-        <div className="max-h-[62vh] space-y-5 overflow-y-auto pr-1">
-          <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div className="st-scroll max-h-[62vh] space-y-5 overflow-y-auto pr-1">
+          <div className="space-y-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-card)] p-4">
             <div className="space-y-2">
-              <span className="text-sm" style={{ color: "var(--text-primary)" }}>
+              <span className="text-sm text-[color:var(--st-t1)]">
                 {t("folia.options.temperaLayerImageDepth") || "图层位置"}
               </span>
               <div className="flex flex-wrap gap-2">
@@ -268,10 +264,7 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
           </div>
 
           {images.length === 0 ? (
-            <p
-              className="py-6 text-center text-xs opacity-50"
-              style={{ color: "var(--text-secondary)" }}
-            >
+            <p className="py-6 text-center text-xs text-[color:var(--st-t2)]">
               {t("folia.options.temperaLayerImageEmpty") ||
                 "还没有图片。加入立绘、logo 或纹理后，每个分镜会随机取用。"}
             </p>
@@ -295,7 +288,7 @@ const TemperaImageLayerDialog: React.FC<TemperaImageLayerDialogProps> = ({
         {/* Stays below the scrolling list so it is on screen while a file is dragged in; hidden
             once the pool is full, when only a zip drop can still do anything. */}
         {!full && (
-          <p className="text-xs opacity-50" style={{ color: "var(--text-secondary)" }}>
+          <p className="text-xs text-[color:var(--st-t2)]">
             {t("folia.options.temperaLayerImageDropHint") || "也可以把文件拖到这里"}
           </p>
         )}

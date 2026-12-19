@@ -56,12 +56,14 @@ export function FoliaLyricMatchDialog({ isOpen, onClose, theme }: FoliaLyricMatc
         />
       </div>
 
-      <footer
-        className={`flex justify-end gap-3 border-t px-6 py-4 ${isDaylight ? "border-black/5" : "border-white/10"}`}
-      >
+      <footer className="flex justify-end gap-3 border-t border-[var(--st-line)] px-6 py-4">
         {match.override ? (
           <button
-            className={`mr-auto flex items-center gap-2 rounded-lg border px-5 py-2 text-sm text-red-400 transition-colors disabled:opacity-40 ${isDaylight ? "border-red-500/10 bg-red-500/5 hover:bg-red-500/10" : "border-red-500/20 bg-red-500/10 hover:bg-red-500/20"}`}
+            className={`mr-auto flex items-center gap-2 rounded-lg border px-5 py-2 text-sm transition-colors disabled:opacity-40 ${
+              isDaylight
+                ? "border-red-500/20 bg-red-500/8 text-red-600 hover:bg-red-500/14"
+                : "border-red-500/25 bg-red-500/12 text-red-400 hover:bg-red-500/20"
+            }`}
             disabled={match.isApplying}
             onClick={() => void match.restoreOriginalLyrics()}
             type="button"
@@ -73,14 +75,14 @@ export function FoliaLyricMatchDialog({ isOpen, onClose, theme }: FoliaLyricMatc
           <span />
         )}
         <button
-          className={`rounded-lg px-5 py-2 text-sm transition-colors ${isDaylight ? "bg-zinc-100/80 hover:bg-zinc-200" : "bg-white/5 hover:bg-white/10"}`}
+          className="rounded-lg border border-[var(--st-line2)] bg-[var(--st-fill)] px-5 py-2 text-sm text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill2)]"
           onClick={onClose}
           type="button"
         >
           {t("common.action.cancel")}
         </button>
         <button
-          className="flex items-center gap-2 rounded-lg bg-blue-500 px-5 py-2 text-sm text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-2 rounded-lg bg-[var(--st-accent)] px-5 py-2 text-sm font-medium text-[color:var(--st-on-accent)] transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
           disabled={!match.selectedCandidate || match.isApplying}
           onClick={() => void match.applyMatch().then((applied) => applied && onClose())}
           type="button"

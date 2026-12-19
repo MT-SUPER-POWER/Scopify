@@ -14,10 +14,10 @@ import { TemperaRangeControl } from "./TemperaSettingsControls";
 // Edits one image through the same seeded placement calculation used by the Pixi runtime.
 const CHECKER_BACKGROUND = {
   backgroundImage:
-    "linear-gradient(45deg, rgba(255,255,255,0.07) 25%, transparent 25%)," +
-    "linear-gradient(-45deg, rgba(255,255,255,0.07) 25%, transparent 25%)," +
-    "linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.07) 75%)," +
-    "linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.07) 75%)",
+    "linear-gradient(45deg, color-mix(in srgb, var(--st-t1) 7%, transparent) 25%, transparent 25%)," +
+    "linear-gradient(-45deg, color-mix(in srgb, var(--st-t1) 7%, transparent) 25%, transparent 25%)," +
+    "linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--st-t1) 7%, transparent) 75%)," +
+    "linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--st-t1) 7%, transparent) 75%)",
   backgroundSize: "14px 14px",
   backgroundPosition: "0 0, 0 7px, 7px -7px, -7px 0",
 };
@@ -51,9 +51,10 @@ const ModeButton: React.FC<ModeButtonProps> = ({ active, label, onClick }) => (
     aria-pressed={active}
     className="rounded-full border px-3 py-1.5 text-xs transition-colors"
     style={{
-      borderColor: active ? "var(--text-primary)" : "rgba(255,255,255,0.15)",
-      color: "var(--text-primary)",
-      opacity: active ? 1 : 0.55,
+      borderColor: active ? "var(--st-t1)" : "var(--st-line2)",
+      backgroundColor: active ? "var(--st-fill2)" : "transparent",
+      color: "var(--st-t1)",
+      opacity: active ? 1 : 0.72,
     }}
   >
     {label}
@@ -84,9 +85,9 @@ const TemperaImagePlacementEditor: React.FC<TemperaImagePlacementEditorProps> = 
   };
 
   return (
-    <div className="space-y-3 rounded-2xl border border-white/10 p-3">
+    <div className="space-y-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-card)] p-3">
       <div
-        className="relative w-full overflow-hidden rounded-xl border border-white/10"
+        className="relative w-full overflow-hidden rounded-xl border border-[var(--st-line)] bg-[var(--st-pv)]"
         style={{ ...CHECKER_BACKGROUND, aspectRatio: "16 / 9" }}
       >
         {thumbnail ? (
@@ -104,11 +105,7 @@ const TemperaImagePlacementEditor: React.FC<TemperaImagePlacementEditorProps> = 
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
-            <ImagePlus
-              size={18}
-              className="opacity-30"
-              style={{ color: "var(--text-secondary)" }}
-            />
+            <ImagePlus size={18} className="text-[color:var(--st-t3)]" />
           </div>
         )}
 
@@ -128,14 +125,14 @@ const TemperaImagePlacementEditor: React.FC<TemperaImagePlacementEditorProps> = 
                   aria-label={label}
                   aria-pressed={active}
                   title={label}
-                  className="group flex items-center justify-center border border-white/[0.06] transition-colors hover:bg-white/10"
+                  className="group flex items-center justify-center border border-[var(--st-line)] transition-colors hover:bg-[var(--st-fill)]"
                 >
                   <span
                     className="size-2.5 rounded-full border transition-all group-hover:scale-125"
                     style={{
-                      borderColor: active ? "var(--text-accent)" : "rgba(255,255,255,0.45)",
-                      backgroundColor: active ? "var(--text-accent)" : "rgba(0,0,0,0.2)",
-                      boxShadow: active ? "0 0 0 3px rgba(0,0,0,0.35)" : undefined,
+                      borderColor: active ? "var(--st-accent)" : "var(--st-t3)",
+                      backgroundColor: active ? "var(--st-accent)" : "var(--st-fill)",
+                      boxShadow: active ? "0 0 0 3px var(--st-fill2)" : undefined,
                     }}
                   />
                 </button>
@@ -147,22 +144,18 @@ const TemperaImagePlacementEditor: React.FC<TemperaImagePlacementEditorProps> = 
         <button
           type="button"
           onClick={() => onRemove(image.id)}
-          className="absolute top-2 right-2 z-20 rounded-full border border-white/15 bg-black/50 p-1.5 backdrop-blur-sm transition-colors hover:bg-black/70"
+          className="absolute top-2 right-2 z-20 rounded-full border border-[var(--st-line2)] bg-[var(--pn-glass)] p-1.5 text-[color:var(--st-t1)] backdrop-blur-md transition-colors hover:bg-[var(--st-fill2)]"
           aria-label={t("folia.options.temperaRemoveLayerImage")}
-          style={{ color: "var(--text-primary)" }}
         >
           <Trash2 size={13} />
         </button>
       </div>
 
       <div className="space-y-2">
-        <span
-          className="block text-xs leading-snug break-all opacity-70"
-          style={{ color: "var(--text-primary)" }}
-        >
+        <span className="block text-xs leading-snug break-all text-[color:var(--st-t1)]">
           {image.name}
         </span>
-        <p className="text-xs opacity-50" style={{ color: "var(--text-secondary)" }}>
+        <p className="text-xs text-[color:var(--st-t2)]">
           {t("folia.options.temperaLayerAlignGridHint")}
         </p>
         <div className="flex flex-wrap gap-1.5">

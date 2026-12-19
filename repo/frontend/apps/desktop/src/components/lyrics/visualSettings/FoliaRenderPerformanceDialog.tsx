@@ -75,7 +75,7 @@ export function FoliaRenderPerformanceDialog({
         {state.status === "running" && (
           <p
             role="status"
-            className="absolute top-3 right-3 rounded-lg bg-black/75 px-3 py-2 text-sm text-white"
+            className="absolute top-3 right-3 rounded-lg border border-[var(--st-line2)] bg-[var(--pn-glass)] px-3 py-2 text-sm text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-md"
           >
             {state.step !== undefined && state.total !== undefined
               ? t("folia.perfCheck.progress", { step: state.step, total: state.total })
@@ -90,7 +90,7 @@ export function FoliaRenderPerformanceDialog({
         {state.status === "complete" && (
           <table className="relative w-full min-w-120 text-left text-sm tabular-nums">
             <thead>
-              <tr className="border-b border-[var(--st-line)] [&>th]:px-4 [&>th]:py-3">
+              <tr className="border-b border-[var(--st-line)] text-[color:var(--st-t2)] [&>th]:px-4 [&>th]:py-3">
                 <th scope="col">{t("folia.options.lyricRenderScale")}</th>
                 <th scope="col">{t("folia.options.lyricRenderAntialias")}</th>
                 <th scope="col">{t("folia.perfCheck.averageFps")}</th>
@@ -123,12 +123,21 @@ export function FoliaRenderPerformanceDialog({
         )}
       </div>
       <div className="flex shrink-0 flex-wrap justify-end gap-2 px-5 py-4">
-        <Button variant="outline" onClick={onClose}>
+        <Button
+          variant="outline"
+          className="border-[var(--st-line2)] bg-transparent text-[color:var(--st-t2)] hover:bg-[var(--st-fill)] hover:text-[color:var(--st-t1)]"
+          onClick={onClose}
+        >
           {t(running ? "folia.ui.cancel" : "folia.ui.close")}
         </Button>
         {!running && (
           <Button
             variant={state.status === "complete" ? "outline" : "default"}
+            className={
+              state.status === "complete"
+                ? "border-[var(--st-line2)] bg-[var(--st-fill)] text-[color:var(--st-t1)] hover:bg-[var(--st-fill2)] hover:text-[color:var(--st-t1)]"
+                : "bg-[var(--st-accent)] text-[color:var(--st-on-accent)] hover:bg-[var(--st-accent)] hover:brightness-110"
+            }
             onClick={() => void start()}
           >
             {t(state.status === "idle" ? "folia.perfCheck.start" : "folia.perfCheck.retry")}
@@ -136,6 +145,7 @@ export function FoliaRenderPerformanceDialog({
         )}
         {state.status === "complete" && (
           <Button
+            className="bg-[var(--st-accent)] text-[color:var(--st-on-accent)] hover:bg-[var(--st-accent)] hover:brightness-110"
             onClick={() => {
               useLyricStageStore.getState().patchSettings({
                 lyricRenderQuality: state.report.recommended.quality,

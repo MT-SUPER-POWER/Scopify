@@ -28,8 +28,8 @@ export function FoliaFontPicker({ assets, onClose, target, theme }: FoliaFontPic
       colors={theme}
     >
       <div className="flex min-h-0 flex-col px-5 pb-5">
-        <div className="mb-3 flex items-center gap-2 rounded-xl bg-[var(--st-fill)] px-3">
-          <Search size={15} className="opacity-45" />
+        <div className="mb-3 flex items-center gap-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-fill)] px-3">
+          <Search size={15} className="text-[color:var(--st-t3)]" />
           <input
             type="search"
             value={model.query}
@@ -42,13 +42,15 @@ export function FoliaFontPicker({ assets, onClose, target, theme }: FoliaFontPic
         <ScrollArea className="min-h-0 flex-1 pr-1">
           <div className="space-y-1 pb-3">
             {!model.supportsSystemFonts ? (
-              <p className="px-3 py-8 text-center text-xs opacity-50">
+              <p className="px-3 py-8 text-center text-xs text-[color:var(--st-t2)]">
                 {t("folia.options.systemFontUnsupported")}
               </p>
             ) : model.isLoading ? (
-              <p className="px-3 py-8 text-center text-xs opacity-50">{t("folia.ui.loading")}</p>
+              <p className="px-3 py-8 text-center text-xs text-[color:var(--st-t2)]">
+                {t("folia.ui.loading")}
+              </p>
             ) : model.filteredFonts.length === 0 ? (
-              <p className="px-3 py-8 text-center text-xs opacity-50">
+              <p className="px-3 py-8 text-center text-xs text-[color:var(--st-t2)]">
                 {t("folia.options.systemFontEmpty")}
               </p>
             ) : (
@@ -57,12 +59,14 @@ export function FoliaFontPicker({ assets, onClose, target, theme }: FoliaFontPic
                   key={font.postscriptName || font.family}
                   type="button"
                   onClick={() => model.applyFontFamily(font.family)}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left hover:bg-[var(--st-fill)]"
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--st-fill)]"
                 >
                   <span className="truncate text-sm" style={{ fontFamily: font.family }}>
                     {font.family}
                   </span>
-                  <span className="ml-3 shrink-0 text-[10px] opacity-35">{font.style}</span>
+                  <span className="ml-3 shrink-0 text-[10px] text-[color:var(--st-t3)]">
+                    {font.style}
+                  </span>
                 </button>
               ))
             )}
@@ -73,7 +77,7 @@ export function FoliaFontPicker({ assets, onClose, target, theme }: FoliaFontPic
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="mt-4 flex h-10 items-center justify-center gap-2 rounded-xl bg-white text-sm font-medium text-black hover:bg-white/90"
+          className="mt-4 flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--st-accent)] text-sm font-medium text-[color:var(--st-on-accent)] transition-[filter] hover:brightness-110"
         >
           <Upload size={16} />
           {t("folia.options.uploadFont")}

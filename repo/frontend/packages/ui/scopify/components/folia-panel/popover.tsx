@@ -217,7 +217,7 @@ export function FoliaPopover({
         ...({ "--st-pop-shift": placed === "over" ? "4px" : "-4px" } as CSSProperties),
         outline: "none",
       }}
-      className={`st-pop st-scroll absolute z-30 flex flex-col overflow-y-auto overscroll-contain rounded-[10px] bg-[var(--st-menu)] text-[color:var(--st-t1)] shadow-[0_14px_36px_rgba(0,0,0,0.34),0_0_0_1px_var(--st-line2)] ${fill ? "" : "w-max max-w-[calc(100%-16px)]"}${className}`}
+      className={`st-pop st-scroll absolute z-30 flex flex-col overflow-y-auto overscroll-contain rounded-[10px] border border-[var(--st-line2)] bg-[var(--pn-glass)] text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-[40px] backdrop-saturate-[1.3] ${fill ? "" : "w-max max-w-[calc(100%-16px)]"} ${className}`}
     >
       {children}
     </div>,

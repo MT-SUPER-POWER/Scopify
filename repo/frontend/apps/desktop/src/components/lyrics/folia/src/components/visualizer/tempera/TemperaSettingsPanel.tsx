@@ -60,7 +60,7 @@ const TemperaSettingsPanel: React.FC<VisualizerSettingsPanelProps> = ({
 
   return (
     <div
-      className="space-y-4 rounded-[24px] border border-white/10 p-4"
+      className="space-y-4 rounded-[24px] border border-[var(--st-line)] p-4"
       style={{ backgroundColor: controlCardBg }}
     >
       <div className="space-y-1">

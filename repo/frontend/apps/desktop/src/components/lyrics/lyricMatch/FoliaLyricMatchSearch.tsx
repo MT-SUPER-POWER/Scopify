@@ -20,19 +20,12 @@ export function FoliaLyricMatchSearch({
   theme,
 }: FoliaLyricMatchSearchProps) {
   const { t } = useTranslation();
-  const borderClass = isDaylight ? "border-black/5" : "border-white/10";
-  const inputClass = isDaylight
-    ? "border-black/10 bg-black/5 focus-within:border-black/20 focus-within:bg-black/10"
-    : "border-white/10 bg-white/5 focus-within:border-white/20 focus-within:bg-white/10";
 
   return (
-    <section className={`flex min-h-0 flex-col border-b md:border-r md:border-b-0 ${borderClass}`}>
+    <section className="flex min-h-0 flex-col border-b border-[var(--st-line)] md:border-r md:border-b-0">
       <div className="shrink-0 p-4">
-        <div className={`mb-3.5 flex gap-4 border-b ${borderClass}`}>
-          <span
-            className="cursor-pointer border-b-2 px-1 pb-2 text-sm font-semibold text-blue-600"
-            style={{ borderColor: theme.accentColor }}
-          >
+        <div className="mb-3.5 flex gap-4 border-b border-[var(--st-line)]">
+          <span className="cursor-pointer border-b-2 border-[var(--st-accent)] px-1 pb-2 text-sm font-semibold text-[color:var(--st-accent)]">
             {t("lyrics.match.sourceNetease")}
           </span>
         </div>
@@ -44,20 +37,18 @@ export function FoliaLyricMatchSearch({
             onSearch(query);
           }}
         >
-          <div
-            className={`flex min-w-0 flex-1 items-center gap-3 rounded-2xl border px-4 py-3 ${inputClass}`}
-          >
-            <Search className="size-[18px] shrink-0 opacity-40" />
+          <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-[var(--st-line2)] bg-[var(--st-fill)] px-4 py-3 transition-colors focus-within:bg-[var(--st-fill2)]">
+            <Search className="size-[18px] shrink-0 text-[color:var(--st-t3)]" />
             <input
               aria-label={t("lyrics.match.search")}
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[color:var(--st-t3)]"
               onChange={(event) => setQuery(event.currentTarget.value)}
               placeholder={t("lyrics.match.searchPlaceholder")}
               value={query}
             />
           </div>
           <button
-            className="flex min-w-16 items-center justify-center rounded-2xl bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:opacity-50"
+            className="flex min-w-16 items-center justify-center rounded-2xl bg-[var(--st-accent)] px-4 text-sm font-medium text-[color:var(--st-on-accent)] transition-[filter] hover:brightness-110 disabled:opacity-45"
             disabled={isLoading || !query.trim()}
             type="submit"
           >
@@ -70,7 +61,7 @@ export function FoliaLyricMatchSearch({
         </form>
       </div>
 
-      <div className="scrollbar-thin min-h-0 flex-1 scrollbar-thumb-white/18 overflow-y-auto px-4 pb-4">
+      <div className="st-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         <div className="space-y-1.5">
           <FoliaLyricMatchResults
             candidates={candidates}

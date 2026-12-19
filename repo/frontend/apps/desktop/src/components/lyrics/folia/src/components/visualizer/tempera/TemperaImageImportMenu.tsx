@@ -18,13 +18,13 @@ interface TemperaImageImportMenuProps {
 }
 
 const itemClass =
-  "flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent";
+  "flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill)] disabled:opacity-35 disabled:hover:bg-transparent";
 
 const TemperaImageImportMenu: React.FC<TemperaImageImportMenuProps> = ({
   disabled,
   appendDisabled,
   poolSize,
-  isDaylight,
+  isDaylight: _isDaylight,
   t,
   onChoose,
 }) => {
@@ -81,8 +81,7 @@ const TemperaImageImportMenu: React.FC<TemperaImageImportMenuProps> = ({
         onClick={() => (isOpen ? close() : setIsMenuRequested(true))}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs transition-colors hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent"
-        style={{ color: "var(--text-primary)" }}
+        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--st-line2)] px-3 py-1.5 text-xs text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill)] disabled:opacity-35 disabled:hover:bg-transparent"
       >
         <Upload size={14} />
         {t("folia.options.temperaImportImages")}
@@ -92,11 +91,7 @@ const TemperaImageImportMenu: React.FC<TemperaImageImportMenuProps> = ({
       {isOpen && (
         <div
           role="menu"
-          className="absolute bottom-full left-0 z-30 mb-2 w-60 rounded-2xl border border-white/15 p-1.5 shadow-2xl backdrop-blur-xl"
-          style={{
-            color: "var(--text-primary)",
-            backgroundColor: isDaylight ? "rgba(255,255,255,0.98)" : "rgba(24,24,27,0.98)",
-          }}
+          className="absolute bottom-full left-0 z-30 mb-2 w-60 rounded-2xl border border-[var(--st-line2)] bg-[var(--pn-glass)] p-1.5 text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-[40px] backdrop-saturate-[1.3]"
         >
           {isConfirmingReplace ? (
             <div className="space-y-2 p-2">
@@ -111,7 +106,7 @@ const TemperaImageImportMenu: React.FC<TemperaImageImportMenuProps> = ({
                   type="button"
                   role="menuitem"
                   onClick={() => choose("replace")}
-                  className={`${itemClass} w-auto border border-white/20`}
+                  className={`${itemClass} w-auto border border-[var(--st-line2)]`}
                 >
                   {t("folia.options.temperaImportConfirmReplaceAction")}
                 </button>

@@ -66,7 +66,7 @@ export function FoliaGlobalLyricOffsetDialog({
             <header className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-3">
                 <button
-                  className="flex size-8 items-center justify-center rounded-lg hover:bg-[var(--st-fill)]"
+                  className="flex size-8 items-center justify-center rounded-lg text-[color:var(--st-t2)] transition-colors hover:bg-[var(--st-fill)] hover:text-[color:var(--st-t1)]"
                   onClick={onClose}
                   type="button"
                 >
@@ -74,11 +74,13 @@ export function FoliaGlobalLyricOffsetDialog({
                 </button>
                 <div>
                   <h2 className="text-lg font-semibold">{t("folia.offset.title")}</h2>
-                  <p className="mt-1 text-xs opacity-50">{t("folia.offset.subtitle")}</p>
+                  <p className="mt-1 text-xs text-[color:var(--st-t2)]">
+                    {t("folia.offset.subtitle")}
+                  </p>
                 </div>
               </div>
               <button
-                className="rounded-full border border-current/10 px-4 py-2 text-sm disabled:opacity-35"
+                className="rounded-full bg-[var(--st-accent)] px-4 py-2 text-sm font-medium text-[color:var(--st-on-accent)] transition-[filter] hover:brightness-110 disabled:bg-[var(--st-fill)] disabled:text-[color:var(--st-t3)] disabled:hover:brightness-100"
                 disabled={draft === applied}
                 onClick={() => {
                   patchSettings({ lyricOffsetMs: draft });
@@ -93,7 +95,7 @@ export function FoliaGlobalLyricOffsetDialog({
         >
           <div className="st-scroll min-h-0 overflow-y-auto">
             <div className="space-y-5 p-6">
-              <div className="flex min-h-32 flex-col items-center justify-center rounded-2xl border border-current/10 bg-current/[.025] px-5 text-center">
+              <div className="flex min-h-32 flex-col items-center justify-center rounded-2xl border border-[var(--st-line)] bg-[var(--st-pv)] px-5 text-center">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={current?.startTime ?? "empty"}
@@ -104,23 +106,23 @@ export function FoliaGlobalLyricOffsetDialog({
                     <div className="text-lg font-semibold">
                       {current?.fullText ?? t("folia.offset.waiting")}
                     </div>
-                    <div className="mt-2 text-xs opacity-45">
+                    <div className="mt-2 text-xs text-[color:var(--st-t2)]">
                       {current?.translation ?? next?.fullText ?? " "}
                     </div>
                   </motion.div>
                 </AnimatePresence>
               </div>
-              <div className="rounded-2xl border border-current/10 p-5">
+              <div className="rounded-2xl border border-[var(--st-line)] bg-[var(--st-card)] p-5">
                 <div className="text-center">
                   <span className="font-mono text-4xl font-semibold tabular-nums">
                     {draft > 0 ? `+${draft}` : draft}
                   </span>
-                  <span className="ml-1 text-sm opacity-45">ms</span>
+                  <span className="ml-1 text-sm text-[color:var(--st-t2)]">ms</span>
                 </div>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   {STEPS.map((step) => (
                     <button
-                      className="rounded-full border border-current/10 px-3 py-2 font-mono text-xs"
+                      className="rounded-full border border-[var(--st-line2)] bg-[var(--st-fill)] px-3 py-2 font-mono text-xs text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill2)]"
                       key={`minus-${step}`}
                       onClick={() => setDraft(clamp(draft - step))}
                       type="button"
@@ -130,7 +132,7 @@ export function FoliaGlobalLyricOffsetDialog({
                   ))}
                   <button
                     aria-label={t("folia.offset.reset")}
-                    className="flex size-9 items-center justify-center rounded-full border border-current/10"
+                    className="flex size-9 items-center justify-center rounded-full border border-[var(--st-line2)] bg-[var(--st-fill)] text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill2)] disabled:opacity-35"
                     disabled={draft === 0}
                     onClick={() => setDraft(0)}
                     type="button"
@@ -139,7 +141,7 @@ export function FoliaGlobalLyricOffsetDialog({
                   </button>
                   {[...STEPS].reverse().map((step) => (
                     <button
-                      className="rounded-full border border-current/10 px-3 py-2 font-mono text-xs"
+                      className="rounded-full border border-[var(--st-line2)] bg-[var(--st-fill)] px-3 py-2 font-mono text-xs text-[color:var(--st-t1)] transition-colors hover:bg-[var(--st-fill2)]"
                       key={`plus-${step}`}
                       onClick={() => setDraft(clamp(draft + step))}
                       type="button"
@@ -158,7 +160,7 @@ export function FoliaGlobalLyricOffsetDialog({
                     valueMs={draft}
                   />
                 </div>
-                <p className="mt-3 text-center text-xs opacity-45">
+                <p className="mt-3 text-center text-xs text-[color:var(--st-t2)]">
                   {draft === applied
                     ? t("folia.offset.applied")
                     : t("folia.offset.pending", { applied })}

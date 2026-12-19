@@ -53,21 +53,18 @@ const TemperaImageLayerControls: React.FC<TemperaImageLayerControlsProps> = ({
       <button
         type="button"
         onClick={pool.open}
-        className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 text-left transition-colors hover:bg-white/10"
+        className="flex w-full items-center gap-3 rounded-2xl border border-[var(--st-line)] bg-[var(--st-card)] p-3 text-left transition-colors hover:bg-[var(--st-fill)]"
       >
         {images.length === 0 ? (
-          <span
-            className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-dashed border-white/15"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            <ImagePlus size={16} className="opacity-60" />
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-dashed border-[var(--st-line2)] text-[color:var(--st-t2)]">
+            <ImagePlus size={16} />
           </span>
         ) : (
           <span className="flex shrink-0 -space-x-2">
             {images.slice(0, 4).map((image) => (
               <span
                 key={image.id}
-                className="size-12 overflow-hidden rounded-xl border border-white/15 bg-black/30"
+                className="size-12 overflow-hidden rounded-xl border border-[var(--st-line2)] bg-[var(--st-pv)]"
               >
                 {thumbnails.get(image.id) && (
                   <img
@@ -79,10 +76,7 @@ const TemperaImageLayerControls: React.FC<TemperaImageLayerControlsProps> = ({
               </span>
             ))}
             {images.length > 4 && (
-              <span
-                className="flex size-12 items-center justify-center rounded-xl border border-white/15 bg-black/50 text-xs"
-                style={{ color: "var(--text-secondary)" }}
-              >
+              <span className="flex size-12 items-center justify-center rounded-xl border border-[var(--st-line2)] bg-[var(--st-fill2)] text-xs text-[color:var(--st-t2)]">
                 +{images.length - 4}
               </span>
             )}
