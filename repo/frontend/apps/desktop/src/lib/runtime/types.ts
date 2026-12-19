@@ -21,9 +21,15 @@ import type {
   DiscordPresenceSnapshot,
   DiscordPresenceStatus,
   CacheCategory,
+  CacheDeleteItemRequest,
+  CacheListItemsRequest,
+  CacheListItemsResult,
   CacheMediaKind,
+  CacheRevealItemRequest,
   CacheScope,
+  CacheScopedPrefixEntry,
   CacheStaleLookupResult,
+  CacheSyncPrefixEntry,
   ClearDesktopCacheRequest,
   DesktopCacheStats,
   MotionCoverResolveResult,
@@ -88,6 +94,7 @@ export interface RuntimeCache {
   clearByKind(kind: CacheMediaKind): Promise<DesktopCacheStats>;
   clearSelected(request: ClearDesktopCacheRequest): Promise<DesktopCacheStats>;
   delete(key: string): Promise<void>;
+  deleteItem(request: CacheDeleteItemRequest): Promise<DesktopCacheStats | null>;
   deleteScoped(scope: CacheScope, key: string): Promise<void>;
   get<T = unknown>(key: string): Promise<T | null>;
   getPreferences(): Promise<CachePreferences>;
@@ -96,8 +103,14 @@ export interface RuntimeCache {
     scope: CacheScope,
     key: string,
   ): Promise<CacheStaleLookupResult<T> | null>;
+  listItems(request: CacheListItemsRequest): Promise<CacheListItemsResult | null>;
+  listScopedPrefix<T = unknown>(
+    scope: CacheScope,
+    prefix: string,
+  ): Promise<CacheScopedPrefixEntry<T>[]>;
   pickDirectory(): Promise<SwitchCacheRootResult | null>;
   resetDirectory(): Promise<SwitchCacheRootResult>;
+  revealItem(request: CacheRevealItemRequest): Promise<boolean>;
   openDirectory(): Promise<boolean>;
   savePreferences(preferences: CachePreferences): Promise<CachePreferences>;
   set<T = unknown>(key: string, value: T, ttlMs: number): Promise<void>;
@@ -108,6 +121,12 @@ export interface RuntimeCache {
     ttlMs: number,
     category?: CacheCategory,
   ): Promise<void>;
+  syncScopedPrefix(
+    scope: CacheScope,
+    prefix: string,
+    entries: readonly CacheSyncPrefixEntry[],
+    removeLegacyKeys?: readonly string[],
+  ): Promise<boolean>;
   stats(): Promise<PageCacheStats>;
   statsAll(): Promise<DesktopCacheStats>;
 }

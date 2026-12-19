@@ -1,10 +1,15 @@
 import type {
   CacheCategory,
   CacheCategoryStats,
+  CacheInspectItem,
   CacheKindSummary,
+  CacheListItemsResult,
+  CacheManagedCategoryId,
   CacheScope,
   CacheScopeStats,
+  CacheScopedPrefixEntry,
   CacheStaleLookupResult,
+  CacheSyncPrefixEntry,
   DesktopHostConfig,
   PageCacheCategory,
   PlaybackCacheCategory,
@@ -12,12 +17,16 @@ import type {
 import type { SqliteDb } from "./db";
 
 export const CACHE_CATEGORIES = {
-  page: ["album", "artist", "daily", "playlist", "search", "other"],
-  playback: ["play-url", "online-lyric", "other"],
+  page: ["home", "album", "artist", "daily", "playlist", "search", "library", "other"],
+  playback: ["play-url", "online-lyric", "automix-profile", "other"],
 } as const satisfies {
   page: readonly PageCacheCategory[];
   playback: readonly PlaybackCacheCategory[];
 };
+
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
 
 export function isCacheCategoryForScope(scope: CacheScope, value: unknown): value is CacheCategory {
   return CACHE_CATEGORIES[scope].some((category) => category === value);
@@ -74,6 +83,8 @@ export function createKvCacheStore({
     );
     CREATE INDEX IF NOT EXISTS idx_kv_cache_lru ON kv_cache(scope, last_accessed_at ASC);
     CREATE INDEX IF NOT EXISTS idx_kv_cache_category ON kv_cache(scope, category);
+    UPDATE kv_cache SET category = 'automix-profile'
+    WHERE scope = 'playback' AND category = 'other' AND cache_key LIKE 'automix-profile-v1:%';
   `);
 
   const lookup = db.prepare(`
@@ -95,6 +106,25 @@ export function createKvCacheStore({
   const remove = db.prepare("DELETE FROM kv_cache WHERE scope = ? AND cache_key = ?");
   const clearAll = db.prepare("DELETE FROM kv_cache WHERE scope = ?");
   const clearCategory = db.prepare("DELETE FROM kv_cache WHERE scope = ? AND category = ?");
+  const countCategory = db.prepare(
+    "SELECT COUNT(*) AS totalCount FROM kv_cache WHERE scope = ? AND category = ?",
+  );
+  const listCategory = db.prepare(`
+    SELECT cache_key, size_bytes, created_at, expires_at, last_accessed_at
+    FROM kv_cache
+    WHERE scope = ? AND category = ?
+    ORDER BY size_bytes DESC, last_accessed_at DESC, cache_key ASC
+    LIMIT ? OFFSET ?
+  `);
+  const listKeysByPrefix = db.prepare(`
+    SELECT cache_key FROM kv_cache
+    WHERE scope = ? AND cache_key LIKE ? ESCAPE '\\'
+  `);
+  const listFreshByPrefixStmt = db.prepare(`
+    SELECT cache_key, value_json FROM kv_cache
+    WHERE scope = ? AND cache_key LIKE ? ESCAPE '\\' AND expires_at > ?
+    ORDER BY last_accessed_at DESC
+  `);
   const totals = db.prepare(`
     SELECT COUNT(*) AS entryCount, COALESCE(SUM(size_bytes), 0) AS sizeBytes
     FROM kv_cache WHERE scope = ?
@@ -193,6 +223,116 @@ export function createKvCacheStore({
     },
     deleteScoped(scope: CacheScope, key: string) {
       remove.run(scope, key);
+    },
+    listByCategory(
+      scope: CacheScope,
+      category: CacheCategory,
+      offset: number,
+      limit: number,
+    ): CacheListItemsResult {
+      const categoryId = `${scope}:${category}` as CacheManagedCategoryId;
+      const { totalCount } = countCategory.get(scope, category) as { totalCount: number };
+      const timestamp = now();
+      const rows = listCategory.all(scope, category, limit, offset) as {
+        cache_key: string;
+        size_bytes: number;
+        created_at: number;
+        expires_at: number;
+        last_accessed_at: number;
+      }[];
+      const items: CacheInspectItem[] = rows.map((row) => ({
+        key: row.cache_key,
+        sizeBytes: row.size_bytes,
+        createdAt: row.created_at,
+        lastAccessedAt: row.last_accessed_at,
+        expiresAt: row.expires_at,
+        expired: row.expires_at <= timestamp,
+      }));
+      return {
+        categoryId,
+        items,
+        totalCount,
+        hasMore: offset + items.length < totalCount,
+      };
+    },
+    listFreshByPrefix<T = unknown>(scope: CacheScope, prefix: string): CacheScopedPrefixEntry<T>[] {
+      if (!getConfig()[scope].enabled || !prefix) return [];
+      const timestamp = now();
+      const pattern = `${escapeLike(prefix)}%`;
+      const rows = listFreshByPrefixStmt.all(scope, pattern, timestamp) as {
+        cache_key: string;
+        value_json: string;
+      }[];
+      const entries: CacheScopedPrefixEntry<T>[] = [];
+      for (const row of rows) {
+        try {
+          entries.push({ key: row.cache_key, value: JSON.parse(row.value_json) as T });
+        } catch {
+          remove.run(scope, row.cache_key);
+        }
+      }
+      return entries;
+    },
+    syncPrefix(
+      scope: CacheScope,
+      prefix: string,
+      entries: readonly CacheSyncPrefixEntry[],
+      removeLegacyKeys?: readonly string[],
+    ) {
+      const config = getConfig();
+      if (!config[scope].enabled || !prefix) return;
+      const pattern = `${escapeLike(prefix)}%`;
+      const timestamp = now();
+      const nextKeys = new Set<string>();
+      const prepared: {
+        key: string;
+        resolved: CacheCategory;
+        json: string;
+        size: number;
+        expiresAt: number;
+      }[] = [];
+
+      for (const entry of entries) {
+        if (!entry.key.startsWith(prefix)) continue;
+        if (!Number.isFinite(entry.ttlMs) || entry.ttlMs <= 0) continue;
+        const resolved = entry.category ?? "other";
+        if (!isCacheCategoryForScope(scope, resolved)) continue;
+        const json = JSON.stringify(entry.value);
+        if (json === undefined) continue;
+        nextKeys.add(entry.key);
+        prepared.push({
+          key: entry.key,
+          resolved,
+          json,
+          size: Buffer.byteLength(json, "utf8"),
+          expiresAt: timestamp + effectiveTtlMs(config, scope, resolved, entry.ttlMs),
+        });
+      }
+
+      db.transaction(() => {
+        const existing = listKeysByPrefix.all(scope, pattern) as { cache_key: string }[];
+        for (const row of existing) {
+          if (!nextKeys.has(row.cache_key)) remove.run(scope, row.cache_key);
+        }
+        if (removeLegacyKeys?.length) {
+          for (const legacyKey of removeLegacyKeys) {
+            if (typeof legacyKey === "string" && legacyKey) remove.run(scope, legacyKey);
+          }
+        }
+        for (const item of prepared) {
+          upsert.run(
+            scope,
+            item.key,
+            item.resolved,
+            item.json,
+            item.size,
+            timestamp,
+            item.expiresAt,
+            timestamp,
+          );
+        }
+        prune(scope, config, timestamp);
+      });
     },
     clearScope(scope: CacheScope, categories?: CacheCategory[]) {
       if (!categories) {

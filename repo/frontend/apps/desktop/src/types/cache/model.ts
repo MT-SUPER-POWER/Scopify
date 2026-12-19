@@ -7,14 +7,23 @@ import type {
 
 export type {
   CacheCategory,
+  CacheDeleteItemRequest,
+  CacheFileBucket,
+  CacheInspectItem,
+  CacheListItemsRequest,
+  CacheListItemsResult,
   CacheManagedCategoryId,
   CacheMediaKind,
   CacheRegistryEntryStat,
+  CacheRevealItemRequest,
   CacheScope,
   MotionCoverSource,
+  PageCacheCategory,
+  PlaybackCacheCategory,
   SwitchCacheRootResult,
 } from "@shared/contract";
 
+export type CacheDbGroupId = "page" | "playback";
 export type CacheStats = DesktopCacheStats;
 export type CacheClearRequest = ClearDesktopCacheRequest;
 export type CacheSelectionKey = CacheManagedCategoryId;

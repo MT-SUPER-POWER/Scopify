@@ -83,6 +83,12 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
         await bridge.deleteCache(scope, key);
       },
       statsAll: () => bridge.getCacheStats(),
+      listItems: (request) => bridge.listCacheItems(request),
+      deleteItem: (request) => bridge.deleteCacheItem(request),
+      revealItem: (request) => bridge.revealCacheItem(request),
+      listScopedPrefix: (scope, prefix) => bridge.listCacheByPrefix(scope, prefix),
+      syncScopedPrefix: (scope, prefix, entries, removeLegacyKeys) =>
+        bridge.syncCacheByPrefix(scope, prefix, entries, removeLegacyKeys),
       clearSelected: (request) => bridge.clearCache(request),
       clearByKind: (kind) => bridge.clearCacheByKind(kind),
       pickDirectory: async () => {

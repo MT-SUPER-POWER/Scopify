@@ -4,8 +4,11 @@ import { homedir } from "node:os";
 import { join, parse, relative, resolve } from "node:path";
 import type {
   CacheCategory,
+  CacheDeleteItemRequest,
   CacheFileBucket,
   CacheKindSummary,
+  CacheListItemsRequest,
+  CacheListItemsResult,
   CacheManagedCategoryId,
   CacheMediaKind,
   CacheRegistryEntryStat,
@@ -41,6 +44,8 @@ export interface CacheCategoryHandler {
   category?: CacheCategory;
   bucket?: CacheFileBucket;
   stats(scopes: Record<CacheScope, CacheScopeStats>): CacheKindSummary;
+  listItems?(offset: number, limit: number): CacheListItemsResult;
+  deleteItem?(key: string): void | Promise<void>;
   clear(): void | Promise<void>;
   /** 清理这些类别时一并执行本项的 clear，反向清理不联动。 */
   clearWith?: readonly CacheManagedCategoryId[];
@@ -151,6 +156,8 @@ export function createCacheHost(options: CacheHostOptions) {
             }
           );
         },
+        listItems: (offset, limit) => current().kv.listByCategory(scope, category, offset, limit),
+        deleteItem: (key) => current().kv.deleteScoped(scope, key),
         clear: () => current().kv.clearScope(scope, [category]),
       });
     }
@@ -164,6 +171,8 @@ export function createCacheHost(options: CacheHostOptions) {
         return join(rootDir, bucket);
       },
       stats: () => current().blobs.stats(bucket),
+      listItems: (offset, limit) => current().blobs.list(bucket, offset, limit),
+      deleteItem: (key) => current().blobs.invalidateByFilename(bucket, key),
       clear: () => current().blobs.clearBucket(bucket),
     });
   }
@@ -189,6 +198,26 @@ export function createCacheHost(options: CacheHostOptions) {
   function getPageStats(): PageCacheStats {
     const { dir, entryCount, sizeBytes } = current().kv.stats("page");
     return { dir, entryCount, sizeBytes };
+  }
+
+  function listItems(request: CacheListItemsRequest): CacheListItemsResult {
+    const handler = categoryHandlers.get(request.categoryId);
+    if (!handler?.listItems) {
+      return { categoryId: request.categoryId, items: [], totalCount: 0, hasMore: false };
+    }
+    const rawOffset = request.offset ?? 0;
+    const rawLimit = request.limit ?? 50;
+    const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.floor(rawOffset)) : 0;
+    const limit = Number.isFinite(rawLimit) ? Math.min(200, Math.max(1, Math.floor(rawLimit))) : 50;
+    return handler.listItems(offset, limit);
+  }
+
+  function deleteItem(request: CacheDeleteItemRequest) {
+    return exclusive(async () => {
+      const handler = categoryHandlers.get(request.categoryId);
+      if (handler?.deleteItem) await handler.deleteItem(request.key);
+      return getStats();
+    });
   }
 
   function clear(request: ClearDesktopCacheRequest) {
@@ -290,6 +319,8 @@ export function createCacheHost(options: CacheHostOptions) {
     hasCategory: (id: string) => categoryHandlers.has(id as CacheManagedCategoryId),
     getStats,
     getPageStats,
+    listItems,
+    deleteItem,
     clear,
     clearByKind: (kind: CacheMediaKind) => clear({ kind }),
     updateConfig(nextConfig: CacheHostConfig) {

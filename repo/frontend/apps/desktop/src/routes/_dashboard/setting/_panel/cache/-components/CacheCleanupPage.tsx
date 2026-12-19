@@ -5,14 +5,34 @@ import { toast } from "sonner";
 import { Button } from "@scopify/ui/shadcn/components/button";
 import { Skeleton } from "@scopify/ui/shadcn/components/skeleton";
 import { QueryBoundary } from "@/components/shared/QueryBoundary";
+import { CACHE_DB_GROUP_CATEGORIES } from "@/constants/cache";
 import { useCacheManagement } from "@/hooks/cache/useCacheManagement";
-import { openCacheDirectory } from "@/lib/cache/cacheManagement";
-import { getCacheKindSelectionState, hasCacheData } from "@/lib/cache/cacheSelection";
-import { formatCacheSize, getCacheCategoryLabels } from "@/lib/cache/presentation";
+import { openCacheDirectory, revealCacheItem } from "@/lib/cache/cacheManagement";
+import {
+  getCacheDbGroupSelectionState,
+  getCacheDbGroupSummary,
+  getCacheKindSelectionState,
+  hasCacheData,
+} from "@/lib/cache/cacheSelection";
+import {
+  formatCacheSize,
+  getCacheCategoryLabels,
+  getCacheDbGroupLabels,
+} from "@/lib/cache/presentation";
 import { cn } from "@/lib/utils";
-import type { CacheMediaKind } from "@/types/cache/model";
+import type {
+  CacheDbGroupId,
+  CacheFileBucket,
+  CacheInspectItem,
+  CacheManagedCategoryId,
+  CacheMediaKind,
+  CacheRegistryEntryStat,
+} from "@/types/cache/model";
+import { CacheCategoryRow } from "./CacheCategoryRow";
 import { CacheCheckbox } from "./CacheCheckbox";
 import { CacheCleanupConfirmDialog } from "./CacheCleanupConfirmDialog";
+
+const DB_GROUPS: readonly CacheDbGroupId[] = ["page", "playback"];
 
 export function CacheCleanupPage() {
   return (
@@ -26,6 +46,8 @@ function CacheCleanupContent() {
   const {
     clear,
     clearKind,
+    deleteItem,
+    deletingItem,
     error,
     isClearing,
     isLoading,
@@ -35,6 +57,7 @@ function CacheCleanupContent() {
     selection,
     stats,
     toggleCategory,
+    toggleDbGroup,
     toggleKind,
   } = useCacheManagement();
   const { t } = useTranslation();
@@ -43,16 +66,36 @@ function CacheCleanupContent() {
     file: true,
     db: true,
   });
+  const [expandedDbGroups, setExpandedDbGroups] = useState<Record<CacheDbGroupId, boolean>>({
+    page: true,
+    playback: true,
+  });
+  const [expandedCategories, setExpandedCategories] = useState<Set<CacheManagedCategoryId>>(
+    () => new Set(),
+  );
   const pendingKind = target === "selected" ? null : target;
   const busy = isLoading || isClearing;
   const hasSelection = hasCacheData(selection);
   const toggleExpand = (kind: CacheMediaKind) => {
     setExpandedKinds((prev) => ({ ...prev, [kind]: !prev[kind] }));
   };
+  const toggleDbGroupExpand = (group: CacheDbGroupId) => {
+    setExpandedDbGroups((prev) => ({ ...prev, [group]: !prev[group] }));
+  };
+  const toggleCategoryExpand = (id: CacheManagedCategoryId) => {
+    setExpandedCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
   const kindLabels = {
     file: t("settings.cache.kind.file.title"),
     db: t("settings.cache.kind.db.title"),
   };
+  const dbGroupLabels = getCacheDbGroupLabels(t);
   const categoryLabels = getCacheCategoryLabels(t);
 
   const confirmClear = async () => {
@@ -71,6 +114,41 @@ function CacheCleanupContent() {
       }),
     );
   };
+
+  const handleDeleteItem = async (categoryId: CacheManagedCategoryId, item: CacheInspectItem) => {
+    const ok = await deleteItem(categoryId, item.key);
+    if (!ok) {
+      toast.error(t("settings.cache.items.deleteFailed"));
+      return;
+    }
+    toast.success(
+      t("settings.cache.items.deleteSuccess", {
+        size: formatCacheSize(item.sizeBytes),
+      }),
+    );
+  };
+
+  const handleRevealItem = async (categoryId: CacheFileBucket, key: string) => {
+    await revealCacheItem({ categoryId, key });
+  };
+
+  const renderCategoryRow = (entry: CacheRegistryEntryStat) => (
+    <CacheCategoryRow
+      key={entry.id}
+      entry={entry}
+      label={categoryLabels[entry.id]}
+      checked={selectedCategories.has(entry.id)}
+      busy={busy}
+      deletingKey={deletingItem?.categoryId === entry.id ? deletingItem.key : null}
+      isExpanded={expandedCategories.has(entry.id)}
+      onToggleExpand={toggleCategoryExpand}
+      onCheckedChange={toggleCategory}
+      onDeleteItem={(item) => void handleDeleteItem(entry.id, item)}
+      onRevealItem={(key) => {
+        if (entry.bucket) void handleRevealItem(entry.bucket, key);
+      }}
+    />
+  );
 
   return (
     <div className="flex flex-col pb-10 md:pb-12">
@@ -118,11 +196,14 @@ function CacheCleanupContent() {
           (["file", "db"] as const).map((kind) => {
             const summary = stats.byKind[kind];
             const entries = stats.entries.filter((entry) => entry.kind === kind);
+            const entryById = new Map(entries.map((entry) => [entry.id, entry]));
             const state = getCacheKindSelectionState(kind, selectedCategories, entries);
             const disabled = busy || !hasCacheData(summary);
             const isExpanded = expandedKinds[kind];
             const panelId = `cache-kind-panel-${kind}`;
             const FolderIcon = isExpanded ? FolderOpen : Folder;
+            const standaloneEntry = kind === "db" ? entryById.get("motion-cover-map") : undefined;
+
             return (
               <section key={kind} className="border-b border-border pb-5 last:border-b-0">
                 <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
@@ -182,30 +263,93 @@ function CacheCleanupContent() {
                     ? t("settings.cache.kind.file.description")
                     : t("settings.cache.kind.db.description")}
                 </p>
+
                 {isExpanded ? (
-                  <div id={panelId} className="mt-3 divide-y divide-border/60 pl-8.5">
-                    {entries.map((entry) => (
-                      <div key={entry.id} className="flex items-center justify-between gap-6 py-3">
-                        <div className="min-w-0 flex-1">
-                          <CacheCheckbox
-                            checked={selectedCategories.has(entry.id)}
-                            disabled={busy || !hasCacheData(entry)}
-                            label={categoryLabels[entry.id]}
-                            onCheckedChange={(checked) => toggleCategory(entry.id, checked)}
-                          />
-                          <code className="mt-1 block pl-7 font-mono text-xs break-all text-muted-foreground select-text">
-                            {entry.location}
-                          </code>
-                        </div>
-                        <p className="shrink-0 text-right text-sm text-muted-foreground tabular-nums">
-                          {t("settings.cache.cleanup.categorySummary", {
-                            count: entry.entryCount,
-                            size: formatCacheSize(entry.sizeBytes),
-                          })}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                  kind === "file" ? (
+                    <div id={panelId} className="mt-3 divide-y divide-border/60 pl-8.5">
+                      {entries.map(renderCategoryRow)}
+                    </div>
+                  ) : (
+                    <div id={panelId} className="mt-3 divide-y divide-border/60 pl-8.5">
+                      {DB_GROUPS.map((group) => {
+                        const groupSummary = getCacheDbGroupSummary(group, entries);
+                        const groupState = getCacheDbGroupSelectionState(
+                          group,
+                          selectedCategories,
+                          entries,
+                        );
+                        const groupExpanded = expandedDbGroups[group];
+                        const groupHasData = hasCacheData(groupSummary);
+                        const groupPanelId = `cache-db-group-${group}`;
+                        const GroupFolderIcon = groupExpanded ? FolderOpen : Folder;
+                        const groupEntries = CACHE_DB_GROUP_CATEGORIES[group]
+                          .map((id) => entryById.get(id))
+                          .filter((entry): entry is CacheRegistryEntryStat => Boolean(entry));
+
+                        return (
+                          <div key={group} className="py-1.5">
+                            <div className="flex min-h-11 items-center justify-between gap-4 py-2">
+                              <div className="flex min-w-0 flex-1 items-center gap-2">
+                                <button
+                                  type="button"
+                                  aria-expanded={groupExpanded}
+                                  aria-controls={groupPanelId}
+                                  aria-label={t("settings.cache.items.toggleExpand", {
+                                    name: dbGroupLabels[group],
+                                  })}
+                                  onClick={() => toggleDbGroupExpand(group)}
+                                  className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                                >
+                                  <ChevronRight
+                                    className={cn(
+                                      "size-4 transition-transform duration-150",
+                                      groupExpanded && "rotate-90",
+                                    )}
+                                  />
+                                </button>
+                                <GroupFolderIcon
+                                  className={cn(
+                                    "size-4 shrink-0 text-muted-foreground",
+                                    !groupHasData && "opacity-45",
+                                  )}
+                                  aria-hidden="true"
+                                />
+                                <CacheCheckbox
+                                  checked={groupState.checked}
+                                  indeterminate={groupState.indeterminate}
+                                  disabled={busy || !groupHasData}
+                                  label={dbGroupLabels[group]}
+                                  labelClassName="font-semibold"
+                                  onCheckedChange={(checked) => toggleDbGroup(group, checked)}
+                                />
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => toggleDbGroupExpand(group)}
+                                className="shrink-0 cursor-pointer text-right text-sm text-muted-foreground tabular-nums transition-colors hover:text-foreground"
+                              >
+                                {t("settings.cache.cleanup.kindSummary", {
+                                  count: groupSummary.entryCount,
+                                  size: formatCacheSize(groupSummary.sizeBytes),
+                                })}
+                              </button>
+                            </div>
+                            {groupExpanded ? (
+                              <div
+                                id={groupPanelId}
+                                className="ml-3 divide-y divide-border/50 border-l border-border/50 pl-5"
+                              >
+                                {groupEntries.map(renderCategoryRow)}
+                              </div>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                      {standaloneEntry ? (
+                        <div className="py-1.5">{renderCategoryRow(standaloneEntry)}</div>
+                      ) : null}
+                    </div>
+                  )
                 ) : null}
               </section>
             );

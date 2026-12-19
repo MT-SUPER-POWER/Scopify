@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { CacheListItemsResult } from "@shared/contract/cache";
 import type { MotionCoverTrackQuery } from "@shared/contract/motionCover";
 import type { SqliteDb } from "../cache/db";
 
@@ -36,6 +37,8 @@ export interface MotionCoverCacheHost {
     kind: "db";
     location: string;
     stats(): { entryCount: number; sizeBytes: number };
+    listItems?(offset: number, limit: number): CacheListItemsResult;
+    deleteItem?(key: string): void | Promise<void>;
     clear(): void | Promise<void>;
   }): void;
 }
@@ -107,6 +110,15 @@ function prepareStatements(db: SqliteDb) {
     stats: db.prepare(`SELECT COUNT(*) AS entryCount,
       COALESCE(SUM(length(CAST(lookup_key || COALESCE(video_url, '') ||
         COALESCE(storefront, '') AS BLOB))), 0) AS sizeBytes FROM motion_cover_map`),
+    count: db.prepare("SELECT COUNT(*) AS totalCount FROM motion_cover_map"),
+    list: db.prepare(`SELECT lookup_key AS lookupKey, video_url AS videoUrl, storefront,
+      matched_at AS matchedAt,
+      length(CAST(lookup_key || COALESCE(video_url, '') ||
+        COALESCE(storefront, '') AS BLOB)) AS sizeBytes
+      FROM motion_cover_map
+      ORDER BY matched_at DESC, lookup_key ASC
+      LIMIT ? OFFSET ?`),
+    deleteOne: db.prepare("DELETE FROM motion_cover_map WHERE lookup_key = ?"),
     clear: db.prepare("DELETE FROM motion_cover_map"),
   };
 }
@@ -129,6 +141,31 @@ export function createMotionCoverMapCache(host: MotionCoverCacheHost) {
     kind: "db",
     location: "motion_cover_map",
     stats: () => statements().stats.get() as { entryCount: number; sizeBytes: number },
+    listItems(offset: number, limit: number): CacheListItemsResult {
+      const { totalCount } = statements().count.get() as { totalCount: number };
+      const rows = statements().list.all(limit, offset) as {
+        lookupKey: string;
+        videoUrl: string | null;
+        storefront: string | null;
+        matchedAt: number;
+        sizeBytes: number;
+      }[];
+      const items = rows.map((row) => ({
+        key: row.lookupKey,
+        sizeBytes: row.sizeBytes,
+        createdAt: row.matchedAt,
+        meta: row.videoUrl ? (row.storefront ? `matched:${row.storefront}` : "matched") : "missed",
+      }));
+      return {
+        categoryId: "motion-cover-map",
+        items,
+        totalCount,
+        hasMore: offset + items.length < totalCount,
+      };
+    },
+    deleteItem(key: string) {
+      statements().deleteOne.run(key);
+    },
     clear() {
       statements().clear.run();
     },

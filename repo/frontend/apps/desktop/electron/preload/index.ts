@@ -265,6 +265,13 @@ const electronAPI: DesktopBridge = {
     ipcRenderer.invoke("cache:set-scoped", scope, key, value, ttlMs, category),
   deleteCache: (scope, key) => ipcRenderer.invoke("cache:delete-scoped", scope, key),
   getCacheStats: () => ipcRenderer.invoke("cache:get-all-stats"),
+  listCacheItems: (request) => ipcRenderer.invoke("cache:list-items", request),
+  deleteCacheItem: (request) => ipcRenderer.invoke("cache:delete-item", request),
+  revealCacheItem: (request) => ipcRenderer.invoke("cache:reveal-item", request),
+  listCacheByPrefix: (scope, prefix) =>
+    ipcRenderer.invoke("cache:list-scoped-prefix", scope, prefix),
+  syncCacheByPrefix: (scope, prefix, entries, removeLegacyKeys) =>
+    ipcRenderer.invoke("cache:sync-scoped-prefix", scope, prefix, entries, removeLegacyKeys),
   clearCache: (request) => ipcRenderer.invoke("cache:clear-selected", request),
   clearCacheByKind: (kind) => ipcRenderer.invoke("cache:clear-by-kind", kind),
   pickCacheDirectory: () => ipcRenderer.invoke("cache:pick-dir"),

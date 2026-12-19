@@ -1,13 +1,20 @@
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { app, dialog, ipcMain, shell, type BrowserWindow } from "electron";
 import type {
+  CacheDeleteItemRequest,
+  CacheListItemsRequest,
+  CacheManagedCategoryId,
   CacheMediaKind,
+  CacheRevealItemRequest,
   CacheScope,
+  CacheSyncPrefixEntry,
   ClearDesktopCacheRequest,
   DesktopHostConfig,
   SwitchCacheRootResult,
 } from "@shared/contract";
+import { isCacheFileBucket } from "@main/service/cache/blobStore";
 import type { CacheHost } from "@main/service/cache/host";
 import { isCacheCategoryForScope } from "@main/service/cache/kvStore";
 import { isMainRenderer } from "./sender";
@@ -22,6 +29,63 @@ function isCacheScope(value: unknown): value is CacheScope {
 
 function isCacheKind(value: unknown): value is CacheMediaKind {
   return value === "db" || value === "file";
+}
+
+function isListItemsRequest(value: unknown, host: CacheHost): value is CacheListItemsRequest {
+  if (!value || typeof value !== "object") return false;
+  if (!("categoryId" in value) || typeof value.categoryId !== "string") return false;
+  if (!host.hasCategory(value.categoryId)) return false;
+  if ("offset" in value && value.offset !== undefined) {
+    if (typeof value.offset !== "number" || !Number.isFinite(value.offset)) return false;
+  }
+  if ("limit" in value && value.limit !== undefined) {
+    if (typeof value.limit !== "number" || !Number.isFinite(value.limit)) return false;
+  }
+  return true;
+}
+
+function isDeleteItemRequest(value: unknown, host: CacheHost): value is CacheDeleteItemRequest {
+  if (!value || typeof value !== "object") return false;
+  return (
+    "categoryId" in value &&
+    typeof value.categoryId === "string" &&
+    host.hasCategory(value.categoryId) &&
+    "key" in value &&
+    typeof value.key === "string" &&
+    value.key.length > 0
+  );
+}
+
+function isRevealItemRequest(value: unknown): value is CacheRevealItemRequest {
+  if (!value || typeof value !== "object") return false;
+  return (
+    "categoryId" in value &&
+    typeof value.categoryId === "string" &&
+    isCacheFileBucket(value.categoryId) &&
+    "key" in value &&
+    typeof value.key === "string" &&
+    value.key.length > 0
+  );
+}
+
+function isSyncPrefixEntries(
+  value: unknown,
+  scope: CacheScope,
+  prefix: string,
+): value is CacheSyncPrefixEntry[] {
+  if (!Array.isArray(value)) return false;
+  return value.every((item) => {
+    if (!item || typeof item !== "object") return false;
+    const entry = item as Record<string, unknown>;
+    if (typeof entry.key !== "string" || !entry.key.startsWith(prefix)) return false;
+    if (typeof entry.ttlMs !== "number" || !Number.isFinite(entry.ttlMs) || entry.ttlMs <= 0) {
+      return false;
+    }
+    if (entry.category !== undefined && !isCacheCategoryForScope(scope, entry.category)) {
+      return false;
+    }
+    return true;
+  });
 }
 
 function isClearCacheRequest(value: unknown, host: CacheHost): value is ClearDesktopCacheRequest {
@@ -110,6 +174,45 @@ export function registerCacheIpc(
   handle("cache:set-scoped", false, set);
   handle("cache:delete-scoped", false, remove);
   handle("cache:get-all-stats", null, cacheHost.getStats);
+  handle("cache:list-items", null, (request) => {
+    if (!isListItemsRequest(request, cacheHost)) return null;
+    return cacheHost.listItems(request);
+  });
+  handle("cache:delete-item", null, (request) => {
+    if (!isDeleteItemRequest(request, cacheHost)) return null;
+    return cacheHost.deleteItem({
+      categoryId: request.categoryId as CacheManagedCategoryId,
+      key: request.key,
+    });
+  });
+  handle("cache:reveal-item", false, (request) => {
+    if (!isRevealItemRequest(request)) return false;
+    try {
+      const filePath = cacheHost.blobs.getPath(request.categoryId, request.key);
+      if (!existsSync(filePath)) return false;
+      shell.showItemInFolder(filePath);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  handle("cache:list-scoped-prefix", null, (scope, prefix) => {
+    if (!isCacheScope(scope) || typeof prefix !== "string" || !prefix) return [];
+    return cacheHost.kv.listFreshByPrefix(scope, prefix);
+  });
+  handle("cache:sync-scoped-prefix", false, (scope, prefix, entries, removeLegacyKeys) => {
+    if (!isCacheScope(scope) || typeof prefix !== "string" || !prefix) return false;
+    if (!isSyncPrefixEntries(entries, scope, prefix)) return false;
+    if (
+      removeLegacyKeys !== undefined &&
+      (!Array.isArray(removeLegacyKeys) ||
+        !removeLegacyKeys.every((item) => typeof item === "string"))
+    ) {
+      return false;
+    }
+    cacheHost.kv.syncPrefix(scope, prefix, entries, removeLegacyKeys);
+    return true;
+  });
   handle("cache:clear-selected", null, (request) => {
     if (!isClearCacheRequest(request, cacheHost)) return null;
     return cacheHost.clear(request);

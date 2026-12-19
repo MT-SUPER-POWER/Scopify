@@ -74,7 +74,7 @@ export async function setCachedLyric(songId: number, lyric: LyricSource): Promis
 export async function clearPlaybackCache(): Promise<{ entryCount: number }> {
   const before = await runtime.cache.statsAll();
   await runtime.cache.clearSelected({
-    categories: ["play-url", "online-lyric", "other"],
+    categories: ["play-url", "online-lyric", "automix-profile", "other"],
     scope: "playback",
   });
   return { entryCount: before.playback.entryCount };

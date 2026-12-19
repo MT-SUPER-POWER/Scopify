@@ -37,9 +37,15 @@ import type { PlaybackTransportPayload, PlaybackTransportRole } from "./playback
 import type { McpClientConfiguration, McpConnectionTestResult, McpStatus } from "./mcp";
 import type {
   CacheCategory,
+  CacheDeleteItemRequest,
+  CacheListItemsRequest,
+  CacheListItemsResult,
   CacheMediaKind,
+  CacheRevealItemRequest,
   CacheScope,
+  CacheScopedPrefixEntry,
   CacheStaleLookupResult,
+  CacheSyncPrefixEntry,
   ClearDesktopCacheRequest,
   DesktopCacheStats,
   SwitchCacheRootResult,
@@ -53,7 +59,7 @@ import type {
 } from "./aiModels";
 import type { UserLyricOverrideRecord, UserLyricSourceSelection } from "./userData";
 
-export const DESKTOP_BRIDGE_PROTOCOL_VERSION = 29;
+export const DESKTOP_BRIDGE_PROTOCOL_VERSION = 30;
 
 export interface DesktopVideoExportSource {
   id: string;
@@ -218,6 +224,19 @@ export interface DesktopBridge<TLyrics = unknown> {
     key: string,
   ): Promise<CacheStaleLookupResult<T> | null>;
   getCacheStats(): Promise<DesktopCacheStats>;
+  listCacheItems(request: CacheListItemsRequest): Promise<CacheListItemsResult | null>;
+  deleteCacheItem(request: CacheDeleteItemRequest): Promise<DesktopCacheStats | null>;
+  revealCacheItem(request: CacheRevealItemRequest): Promise<boolean>;
+  listCacheByPrefix<T = unknown>(
+    scope: CacheScope,
+    prefix: string,
+  ): Promise<CacheScopedPrefixEntry<T>[]>;
+  syncCacheByPrefix(
+    scope: CacheScope,
+    prefix: string,
+    entries: readonly CacheSyncPrefixEntry[],
+    removeLegacyKeys?: readonly string[],
+  ): Promise<boolean>;
   pickCacheDirectory(): Promise<SwitchCacheRootResult | null>;
   resetCacheDirectory(): Promise<SwitchCacheRootResult>;
   openCacheDirectory(): Promise<boolean>;

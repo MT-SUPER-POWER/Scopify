@@ -1,5 +1,6 @@
-import { CACHE_KIND_CATEGORIES } from "@/constants/cache";
+import { CACHE_DB_GROUP_CATEGORIES, CACHE_KIND_CATEGORIES } from "@/constants/cache";
 import type {
+  CacheDbGroupId,
   CacheManagedCategoryId,
   CacheMediaKind,
   CacheRegistryEntryStat,
@@ -31,18 +32,57 @@ export function getCacheKindIds(kind: CacheMediaKind, entries?: readonly CacheRe
     .map((entry) => entry.id);
 }
 
+export function getCacheCategoriesSelectionState(
+  ids: readonly CacheManagedCategoryId[],
+  selectedIds: ReadonlySet<CacheManagedCategoryId>,
+) {
+  const selectedCount = ids.filter((id) => selectedIds.has(id)).length;
+  return {
+    checked: ids.length > 0 && selectedCount === ids.length,
+    indeterminate: selectedCount > 0 && selectedCount < ids.length,
+  };
+}
+
+export function getCacheDbGroupIds(
+  group: CacheDbGroupId,
+  entries?: readonly CacheRegistryEntryStat[],
+) {
+  const groupIds = CACHE_DB_GROUP_CATEGORIES[group];
+  if (!entries) return groupIds;
+  const idSet = new Set<CacheManagedCategoryId>(groupIds);
+  return entries
+    .filter((entry) => idSet.has(entry.id) && hasCacheData(entry))
+    .map((entry) => entry.id);
+}
+
+export function getCacheDbGroupSelectionState(
+  group: CacheDbGroupId,
+  selectedIds: ReadonlySet<CacheManagedCategoryId>,
+  entries?: readonly CacheRegistryEntryStat[],
+) {
+  return getCacheCategoriesSelectionState(getCacheDbGroupIds(group, entries), selectedIds);
+}
+
+export function getCacheDbGroupSummary(
+  group: CacheDbGroupId,
+  entries: readonly CacheRegistryEntryStat[],
+): CacheSelectionSummary {
+  const idSet = new Set<CacheManagedCategoryId>(CACHE_DB_GROUP_CATEGORIES[group]);
+  const summary = { entryCount: 0, sizeBytes: 0 };
+  for (const entry of entries) {
+    if (!idSet.has(entry.id)) continue;
+    summary.entryCount += entry.entryCount;
+    summary.sizeBytes += entry.sizeBytes;
+  }
+  return summary;
+}
+
 export function getCacheKindSelectionState(
   kind: CacheMediaKind,
   selectedIds: ReadonlySet<CacheManagedCategoryId>,
   entries?: readonly CacheRegistryEntryStat[],
 ) {
-  const ids = getCacheKindIds(kind, entries);
-  const selectedCount = ids.filter((id) => selectedIds.has(id)).length;
-
-  return {
-    checked: ids.length > 0 && selectedCount === ids.length,
-    indeterminate: selectedCount > 0 && selectedCount < ids.length,
-  };
+  return getCacheCategoriesSelectionState(getCacheKindIds(kind, entries), selectedIds);
 }
 
 // The host also clears matching records when removing cover files, but not vice versa.

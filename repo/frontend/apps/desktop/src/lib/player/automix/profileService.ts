@@ -91,7 +91,13 @@ const readStored = async (track: TrackSource): Promise<TrackProfile | null> => {
 
 const saveStored = async (key: string, profile: TrackProfile): Promise<void> => {
   try {
-    await runtime.cache.setScoped("playback", storageKey(key), profile, PROFILE_TTL_MS, "other");
+    await runtime.cache.setScoped(
+      "playback",
+      storageKey(key),
+      profile,
+      PROFILE_TTL_MS,
+      "automix-profile",
+    );
   } catch (error) {
     console.warn("[Automix] could not store a profile", error);
   }

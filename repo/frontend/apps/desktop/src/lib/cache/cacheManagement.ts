@@ -1,8 +1,12 @@
 import { runtime } from "@/lib/runtime";
 import type {
   CacheClearRequest,
+  CacheDeleteItemRequest,
+  CacheListItemsRequest,
+  CacheListItemsResult,
   CacheMediaKind,
   CachePreferences,
+  CacheRevealItemRequest,
   CacheStats,
   SwitchCacheRootResult,
 } from "@/types/cache/model";
@@ -21,6 +25,20 @@ export function clearCache(request: CacheClearRequest): Promise<CacheStats> {
 
 export function clearCacheByKind(kind: CacheMediaKind): Promise<CacheStats> {
   return runtime.cache.clearByKind(kind);
+}
+
+export function listCacheItems(
+  request: CacheListItemsRequest,
+): Promise<CacheListItemsResult | null> {
+  return runtime.cache.listItems(request);
+}
+
+export function deleteCacheItem(request: CacheDeleteItemRequest): Promise<CacheStats | null> {
+  return runtime.cache.deleteItem(request);
+}
+
+export function revealCacheItem(request: CacheRevealItemRequest): Promise<boolean> {
+  return runtime.cache.revealItem(request);
 }
 
 export function pickCacheDirectory(): Promise<SwitchCacheRootResult | null> {

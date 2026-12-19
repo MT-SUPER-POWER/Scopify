@@ -5,7 +5,12 @@ import { join, resolve, sep } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeWebStream } from "node:stream/web";
-import type { CacheFileBucket, CacheKindSummary } from "@shared/contract";
+import type {
+  CacheFileBucket,
+  CacheInspectItem,
+  CacheKindSummary,
+  CacheListItemsResult,
+} from "@shared/contract";
 import type { SqliteDb } from "./db";
 
 export const CACHE_FILE_BUCKETS = ["motion-covers", "songs", "covers"] as const;
@@ -213,6 +218,13 @@ export function createBlobCacheStore({
     SELECT COUNT(*) AS entryCount, COALESCE(SUM(size_bytes), 0) AS sizeBytes
     FROM media_blobs WHERE bucket = ?
   `);
+  const listRows = db.prepare(`
+    SELECT filename, size_bytes, mime, cached_at, last_used_at
+    FROM media_blobs
+    WHERE bucket = ?
+    ORDER BY size_bytes DESC, last_used_at DESC, filename ASC
+    LIMIT ? OFFSET ?
+  `);
 
   const inFlight = new Map<string, Download>();
   const pinnedFilenames = new Set<string>();
@@ -243,6 +255,31 @@ export function createBlobCacheStore({
   function stats(bucket: CacheFileBucket) {
     const { entryCount, sizeBytes } = totals.get(bucket) as CacheKindSummary;
     return { entryCount, sizeBytes, dir: bucketDir(rootDir, bucket) };
+  }
+
+  function list(bucket: CacheFileBucket, offset: number, limit: number): CacheListItemsResult {
+    const { entryCount: totalCount } = totals.get(bucket) as CacheKindSummary;
+    const rows = listRows.all(bucket, limit, offset) as {
+      filename: string;
+      size_bytes: number;
+      mime: string | null;
+      cached_at: number;
+      last_used_at: number;
+    }[];
+    const items: CacheInspectItem[] = rows.map((row) => ({
+      key: row.filename,
+      sizeBytes: row.size_bytes,
+      createdAt: row.cached_at,
+      lastAccessedAt: row.last_used_at,
+      meta: row.mime ?? undefined,
+      revealable: true,
+    }));
+    return {
+      categoryId: bucket,
+      items,
+      totalCount,
+      hasMore: offset + items.length < totalCount,
+    };
   }
 
   function get(bucket: CacheFileBucket, blobKey: string) {
@@ -431,6 +468,7 @@ export function createBlobCacheStore({
     get,
     getPath,
     putFromStream,
+    list,
     stats,
     pin(bucket: CacheFileBucket, filename: string) {
       pinnedFilenames.add(getPath(bucket, filename));

@@ -8,6 +8,7 @@ import {
   ipcMain,
   net,
   protocol,
+  shell,
   type BrowserWindow,
   type IpcMainInvokeEvent,
 } from "electron";
@@ -32,6 +33,7 @@ vi.mock("electron", () => ({
   ipcMain: { handle: vi.fn() },
   net: { fetch: vi.fn() },
   protocol: { registerSchemesAsPrivileged: vi.fn() },
+  shell: { openPath: vi.fn(), showItemInFolder: vi.fn() },
 }));
 
 const MB = 1024 * 1024;
@@ -423,7 +425,7 @@ describe("CacheHost", () => {
       db: { entryCount: 3, sizeBytes: 12 },
       file: { entryCount: 1, sizeBytes: 3 },
     });
-    expect(stats.entries).toHaveLength(13);
+    expect(stats.entries).toHaveLength(16);
     expect(stats.entries.find((entry) => entry.id === bucket)).toMatchObject({
       location: join(root, bucket),
       bucket,
@@ -513,7 +515,7 @@ describe("cache IPC", () => {
     const event = { sender: { id: 1 } } as IpcMainInvokeEvent;
     const foreign = { sender: { id: 2 } } as IpcMainInvokeEvent;
     const invoke = (channel: string, ...args: unknown[]) => channels.get(channel)!(event, ...args);
-    expect(channels.size).toBe(14);
+    expect(channels.size).toBe(20);
     for (const handler of channels.values()) {
       expect(await handler(foreign, "x", true, 1)).toBeFalsy();
     }
@@ -547,5 +549,78 @@ describe("cache IPC", () => {
     expect(onRootSwitched).toHaveBeenCalledWith(target);
     expect(await invoke("cache:reset-dir")).toEqual({ ok: true, dir: root });
     expect(onRootSwitched).toHaveBeenLastCalledWith(root);
+
+    // Inspect and single-item delete across KV, file buckets and reveal path validation.
+    expect(invoke("cache:set-scoped", "page", 'tq:["home"]', { ok: true }, 10, "home")).toBe(true);
+    expect(invoke("cache:set-scoped", "page", 'tq:["big"]', "x".repeat(20), 10, "home")).toBe(true);
+    const listedPage = invoke("cache:list-items", { categoryId: "page:home", offset: 0, limit: 1 });
+    expect(listedPage).toMatchObject({
+      categoryId: "page:home",
+      totalCount: 2,
+      hasMore: true,
+    });
+    expect(listedPage.items[0].key).toBe('tq:["big"]');
+    expect(invoke("cache:list-items", { categoryId: "unknown" })).toBeNull();
+    expect(invoke("cache:reveal-item", { categoryId: "motion-covers", key: "../cache.db" })).toBe(
+      false,
+    );
+    expect(shell.showItemInFolder).not.toHaveBeenCalled();
+
+    const afterDelete = await invoke("cache:delete-item", {
+      categoryId: "page:home",
+      key: 'tq:["big"]',
+    });
+    expect(afterDelete.page.entryCount).toBe(1);
+
+    // Prefix list and atomic sync.
+    expect(
+      invoke("cache:sync-scoped-prefix", "page", "tq:", [
+        { key: 'tq:["a"]', value: { n: 1 }, ttlMs: 1000, category: "album" },
+        { key: "other:bad", value: { n: 2 }, ttlMs: 1000, category: "album" },
+      ]),
+    ).toBe(false);
+    expect(
+      invoke(
+        "cache:sync-scoped-prefix",
+        "page",
+        "tq:",
+        [{ key: 'tq:["a"]', value: { n: 1 }, ttlMs: 1000, category: "album" }],
+        ["tanstack-query"],
+      ),
+    ).toBe(true);
+    expect(invoke("cache:list-scoped-prefix", "page", "tq:")).toEqual([
+      { key: 'tq:["a"]', value: { n: 1 } },
+    ]);
+  });
+
+  it("migrates legacy automix profiles and lists/deletes items by category and bucket", async () => {
+    host
+      .getDb()
+      .prepare(
+        `
+      INSERT INTO kv_cache (scope, cache_key, category, value_json, size_bytes, created_at, expires_at, last_accessed_at)
+      VALUES ('playback', 'automix-profile-v1:track-1', 'other', '{}', 2, 0, 100000, 0)
+    `,
+      )
+      .run();
+    const reopened = createCacheHost({ config, defaultDir: root, now: () => time });
+    try {
+      expect(
+        reopened.getStats().entries.find((e) => e.id === "playback:automix-profile"),
+      ).toMatchObject({ entryCount: 1, sizeBytes: 2 });
+      expect(reopened.listItems({ categoryId: "playback:automix-profile" })).toMatchObject({
+        totalCount: 1,
+        hasMore: false,
+      });
+      await put("video-a");
+      expect(reopened.listItems({ categoryId: bucket })).toMatchObject({
+        totalCount: 1,
+        items: [expect.objectContaining({ key: "video-a.mp4", revealable: true })],
+      });
+      const statsAfter = await reopened.deleteItem({ categoryId: bucket, key: "video-a.mp4" });
+      expect(statsAfter.byKind.file.entryCount).toBe(0);
+    } finally {
+      await reopened.dispose();
+    }
   });
 });
