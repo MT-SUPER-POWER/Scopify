@@ -2,6 +2,51 @@
 
 > 根据 commit 自动生成，请勿手动编辑；推送版本 tag 后由 CI 更新。v2.0.3 及更早版本见[历史更新记录](archive/CHANGELOG-legacy.md)。
 
+## v5.1.0 — 2026-12-19
+
+### 新增
+
+- 新增实验性磨砂新版界面、氛围光引擎与暖白亮色层级 ([62b97a8d](https://github.com/MT-SUPER-POWER/Scopify/commit/62b97a8d76cee6c1e8f2283681af832dada2ba89))
+- 重构关于我页面配色、技术栈分组与常玩游戏展柜 ([545f22b5](https://github.com/MT-SUPER-POWER/Scopify/commit/545f22b56189b1f161fe33286d01b4f054e210b0))
+- 业务与社交功能弹窗统一升级为 AcrylicDialog 磨砂材质 ([74d2fd75](https://github.com/MT-SUPER-POWER/Scopify/commit/74d2fd751135d4e2729c07328fbcaee7f80d77cd))
+- 全站确认弹窗统一收口至 AcrylicAlertDialog 磨砂材质 ([f2d7ce66](https://github.com/MT-SUPER-POWER/Scopify/commit/f2d7ce66a73b200ee34bfa2791dc664593bee7f5))
+- 播放栏与全局浮层升级为 Acrylic 磨砂玻璃与弧形指针 ([867d2f28](https://github.com/MT-SUPER-POWER/Scopify/commit/867d2f28309d50b3d8083e5127e741feeb183dad))
+- 全局下拉菜单、右键菜单与选择框升级为 Acrylic 磨砂材质 ([eb5bd324](https://github.com/MT-SUPER-POWER/Scopify/commit/eb5bd324e1aa98c38a0964b4517445c74121d0d7))
+- 新增 AcrylicButton 基础原语并补齐磨砂浮层与弹窗复合组件 ([dd8e103b](https://github.com/MT-SUPER-POWER/Scopify/commit/dd8e103b76e044b4df1e65c2a0abb3ef4fda0287))
+- 命令工作区 Folia 设置补齐弹窗直达与全局设置分页入口 ([30454ab8](https://github.com/MT-SUPER-POWER/Scopify/commit/30454ab8266d19f1a4da61c22fb096d03cba663e))
+- 命令工作区与全局搜索面板升级为 Acrylic 磨砂玻璃材质 ([b9f72c51](https://github.com/MT-SUPER-POWER/Scopify/commit/b9f72c51088153cfe46ac1d14909f1639752c8ef))
+- Folia 剩余弹窗与浮层升级为 Acrylic 磨砂玻璃材质 ([00e233b9](https://github.com/MT-SUPER-POWER/Scopify/commit/00e233b91cc28b94340105c13672a9fb7d7cb1c8))
+- Folia 主题库与工作室窗口升级为 Acrylic 磨砂玻璃材质 ([c4b597b6](https://github.com/MT-SUPER-POWER/Scopify/commit/c4b597b6c02976e50e5afd53c9a6214695245cb2))
+- 提取主题驱动的 Acrylic 磨砂玻璃根材质原语 ([9a09c2ff](https://github.com/MT-SUPER-POWER/Scopify/commit/9a09c2ff4ccadfd4eb2fef354b5ac40edc93f603))
+- 支持多级树形缓存管理与条目级明细清理 ([b29f84cd](https://github.com/MT-SUPER-POWER/Scopify/commit/b29f84cde2ad1875b7dc267bfd77bba128fcdc0d))
+- 新增毛玻璃智能过渡控制面板并优化模型管理与音效弹窗 ([5c254947](https://github.com/MT-SUPER-POWER/Scopify/commit/5c2549470442b5a780ccef74d689b9a314720ef5))
+- 增强锁定态解锁按钮的视觉质感与悬停解锁反馈 ([1e88526f](https://github.com/MT-SUPER-POWER/Scopify/commit/1e88526f2b87ac6bedbf99ea66861a891e218968))
+- 拆分智能过渡与本地 AI 模型二级页，优化清理缓存与确认弹窗体验 ([a4acf9ad](https://github.com/MT-SUPER-POWER/Scopify/commit/a4acf9adb177a7b3b0596cd9cef666b03786b873))
+- 接入私人 FM 喜欢反馈并完善反作弊文档 ([47946a7f](https://github.com/MT-SUPER-POWER/Scopify/commit/47946a7fc792e1eaffb22091a8d58991a258d626))
+- 实验性设置新增智能过渡、分轨调音台与本地 AI 模型管理 ([97a42390](https://github.com/MT-SUPER-POWER/Scopify/commit/97a42390d60693a83db1f9a21f57b746bdf580db))
+- 智能过渡接入播放运行时，双音频槽位与按需分轨调音台 ([c2e71746](https://github.com/MT-SUPER-POWER/Scopify/commit/c2e7174682b868d9a6b1208da8698634b6377618))
+- 新增 Automix 与本地 AI 模型状态仓库 ([619e6b19](https://github.com/MT-SUPER-POWER/Scopify/commit/619e6b190af5ce4c344c6afec9ff8969be208255))
+- 移植 Automix 智能过渡核心（拍点分析、音轨分离与过渡规划） ([f921dd46](https://github.com/MT-SUPER-POWER/Scopify/commit/f921dd46c8d3251cf16fe70e70e248da598128c2))
+- 本地 AI 模型改为按需下载并由主进程托管 ([479ca669](https://github.com/MT-SUPER-POWER/Scopify/commit/479ca6694efd37061bec4c4c8c4a5c48ea7aa850))
+- 在实验性设置中按需开启影厅 ([1b2c4f16](https://github.com/MT-SUPER-POWER/Scopify/commit/1b2c4f162932e0822c101d219d9d8a83bcacc66b))
+
+### 修复
+
+- 微调暖奶白色阶、还原柔和顶栏并修复命令面板打钩对齐 ([59a3995a](https://github.com/MT-SUPER-POWER/Scopify/commit/59a3995a9d0cb007688c2f2433f631380515e82a))
+- 优化浅色主题明度层级与顶栏卡片视觉表现 ([09c9b0fc](https://github.com/MT-SUPER-POWER/Scopify/commit/09c9b0fc1e2607258b16b07420942e7b8da134c8))
+- 窄窗口下自动隐藏点赞与评论胶囊避免与播控区重叠 ([b70c8de7](https://github.com/MT-SUPER-POWER/Scopify/commit/b70c8de753648bfb7e15d41ab1a513e7aef7067b))
+- 修正锁定图标方向并优化悬停扩散动效与单色图标对称性 ([d574f04f](https://github.com/MT-SUPER-POWER/Scopify/commit/d574f04fe914a62c5d4fff00aadad13fc43ffe7d))
+- 统一本地 AI 模型保存路径的展示样式 ([45e09b37](https://github.com/MT-SUPER-POWER/Scopify/commit/45e09b373eba5e80f154bd6ecbc96df7d8b72ce2))
+- 修复 macOS 切换桌面空间或全屏时桌面小歌词不跟随的问题 ([7f0b750e](https://github.com/MT-SUPER-POWER/Scopify/commit/7f0b750e9d18b719c44e8f873f69c8619f522d0b))
+- 模型文件校验不再跟随符号链接 ([8273ba59](https://github.com/MT-SUPER-POWER/Scopify/commit/8273ba59c17fa4dfb99966768d1adcbb483cb795))
+- 无歌词时按当前歌词样式显示歌名 ([a6183d24](https://github.com/MT-SUPER-POWER/Scopify/commit/a6183d24393779560196feb68d7d673560bebc68))
+- 在 macOS 禁用灵动岛并隐藏不支持的桌面功能 ([6808ef60](https://github.com/MT-SUPER-POWER/Scopify/commit/6808ef608b1310a20ee13efc3cbcb00ffb6e5345))
+- 缩小 macOS 菜单栏短歌词和歌名与图标的间距 ([d2fcf4cb](https://github.com/MT-SUPER-POWER/Scopify/commit/d2fcf4cb99483746344be8b302ba593aea8dc6a5))
+
+### 优化
+
+- 将默认播放进度刷新率调整为推荐的 60 帧 ([b146dd60](https://github.com/MT-SUPER-POWER/Scopify/commit/b146dd60a035e67344c42e5ca0e818fd3f4aad1c))
+
 ## v5.0.1 — 2026-12-18
 
 ### 新增
