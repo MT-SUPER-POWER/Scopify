@@ -24,7 +24,7 @@ import { useTranslation } from "react-i18next";
 import type { DesktopLyricHeaderProps } from "@/types/desktop/lyric";
 
 const BUTTON_CLASS =
-  "flex size-8 shrink-0 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white active:bg-white/30 disabled:opacity-50 aria-pressed:bg-white/25";
+  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white active:bg-white/30 disabled:opacity-50";
 
 /**
  * 桌面歌词顶栏：左侧品牌标识与歌曲信息、中间播放控制、右侧设置与锁定。
@@ -110,7 +110,7 @@ export function DesktopLyricHeader({ hovered, locked }: DesktopLyricHeaderProps)
             aria-pressed={showTranslation}
             title={t("subtitlePreview.translation")}
             onClick={() => updateLyricsPreview({ showTranslation: !showTranslation })}
-            className={BUTTON_CLASS}
+            className={cn(BUTTON_CLASS, "aria-pressed:bg-white/25")}
           >
             <Languages className="size-4" />
           </button>
@@ -136,12 +136,20 @@ export function DesktopLyricHeader({ hovered, locked }: DesktopLyricHeaderProps)
           onClick={() => void control.configure({ locked: !locked })}
           className={cn(
             BUTTON_CLASS,
-            "size-9 transition-opacity duration-200 group-focus-within/lyric:opacity-100 aria-pressed:bg-transparent",
+            "group/lock relative size-9 transition-[opacity,transform,background-color,border-color,box-shadow] duration-200 group-focus-within/lyric:opacity-100 motion-reduce:transition-none",
             hovered ? "opacity-100" : "opacity-0",
-            locked && "drop-shadow-[0_1px_2px_rgb(0_0_0/60%)] hover:bg-black/40",
+            locked &&
+              "rounded-full border border-white/20 bg-zinc-900/75 shadow-[0_2px_10px_rgb(0_0_0/45%)] backdrop-blur-md hover:scale-105 hover:border-white/55 hover:bg-zinc-700/85 hover:shadow-[0_4px_16px_rgb(0_0_0/50%)] hover:ring-2 hover:ring-white/20 active:scale-95 active:bg-zinc-600/90 motion-reduce:hover:scale-100 motion-reduce:active:scale-100",
           )}
         >
-          {locked ? <Lock className="size-5" /> : <LockOpen className="size-5" />}
+          {locked ? (
+            <>
+              <Lock className="size-[18px] transition-[opacity,transform] duration-200 group-hover/lock:scale-75 group-hover/lock:-rotate-12 group-hover/lock:opacity-0 group-focus-visible/lock:scale-75 group-focus-visible/lock:-rotate-12 group-focus-visible/lock:opacity-0 motion-reduce:transition-none" />
+              <LockOpen className="absolute size-[18px] scale-75 rotate-12 opacity-0 transition-[opacity,transform] duration-200 group-hover/lock:scale-100 group-hover/lock:rotate-0 group-hover/lock:opacity-100 group-focus-visible/lock:scale-100 group-focus-visible/lock:rotate-0 group-focus-visible/lock:opacity-100 motion-reduce:transition-none" />
+            </>
+          ) : (
+            <LockOpen className="size-[18px]" />
+          )}
         </button>
         <div className={section}>
           <button
