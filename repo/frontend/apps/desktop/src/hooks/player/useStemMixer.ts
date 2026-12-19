@@ -20,7 +20,13 @@ export function useStemMixer(
 
   useEffect(() => {
     const { block: current, setBlock } = useStemMixerStore.getState();
-    const gate = !switchedOn ? null : automixRunning ? "automix" : modelReady ? null : "modelMissing";
+    const gate = !switchedOn
+      ? null
+      : automixRunning
+        ? "automix"
+        : modelReady
+          ? null
+          : "modelMissing";
     if (gate) setBlock(gate);
     else if (current === "automix" || current === "modelMissing") setBlock(null);
   }, [automixRunning, modelReady, switchedOn]);
@@ -31,7 +37,8 @@ export function useStemMixer(
       setPhase("off");
       return;
     }
-    if ((block && block !== "automix" && block !== "modelMissing") || !hasStemMixerPlatform()) return;
+    if ((block && block !== "automix" && block !== "modelMissing") || !hasStemMixerPlatform())
+      return;
     setPhase("waiting");
     const lifetime = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;

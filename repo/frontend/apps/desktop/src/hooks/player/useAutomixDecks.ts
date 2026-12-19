@@ -88,6 +88,8 @@ function trackSource(track: PlayerTrack, url: string | null): TrackSource {
 interface UseAutomixDecksOptions {
   audioEngine: HtmlAudioEngineAdapter | null;
   decks: AudioDeckRefs;
+  /** Updates the logical active audio element owned by the media runtime provider. */
+  onActiveDeckElementChange?: (element: HTMLAudioElement) => void;
   /** A deck finished a whole track in a blend (the blended equivalent of `ended`). */
   onDeckPlayedOut?: (track: PlayerTrack, source: string | null) => void;
   runtime: AudioVisualizerRuntime;
@@ -96,6 +98,7 @@ interface UseAutomixDecksOptions {
 export function useAutomixDecks({
   audioEngine,
   decks,
+  onActiveDeckElementChange,
   onDeckPlayedOut,
   runtime,
 }: UseAutomixDecksOptions): { autoplayHold: boolean } {
@@ -126,6 +129,8 @@ export function useAutomixDecks({
   settingsRef.current = { mode, crossfadeMaxSec, performance: performanceMode };
   const runnableRef = useRef(runnable);
   runnableRef.current = runnable;
+  const activeDeckElementChangeRef = useRef(onActiveDeckElementChange);
+  activeDeckElementChangeRef.current = onActiveDeckElementChange;
   const playedOutRef = useRef(onDeckPlayedOut);
   playedOutRef.current = onDeckPlayedOut;
 
@@ -148,7 +153,7 @@ export function useAutomixDecks({
       onActiveDeckChange: (deck) => {
         const element = elementOf(deck);
         if (!element) return;
-        decks.active.current = element;
+        activeDeckElementChangeRef.current?.(element);
         engineRef.current?.setActiveAudio(element);
         deckTrackRef.current[deck] = usePlayerStore.getState().currentTrack;
       },
@@ -202,7 +207,8 @@ export function useAutomixDecks({
         if (element.paused && element.readyState >= 2) void element.play().catch(() => {});
         return;
       }
-      if (attempts < STALL_ATTEMPTS) stallTimerRef.current = window.setTimeout(check, STALL_RETRY_MS);
+      if (attempts < STALL_ATTEMPTS)
+        stallTimerRef.current = window.setTimeout(check, STALL_RETRY_MS);
     };
     stallTimerRef.current = window.setTimeout(check, STALL_GRACE_MS);
   }
@@ -333,8 +339,7 @@ export function useAutomixDecks({
     const timer = window.setInterval(() => {
       const context = runtime.contextRef.current;
       if (!context) return;
-      const sounding =
-        usePlayerStore.getState().isPlaying || session.getPhase() !== "idle";
+      const sounding = usePlayerStore.getState().isPlaying || session.getPhase() !== "idle";
       if (!sounding) return;
       const now = context.currentTime;
       for (const deck of ["A", "B"] as const) runtime.chainsRef.current[deck]?.analyser.tick(now);
@@ -360,15 +365,22 @@ export function useAutomixDecks({
       ...(next ? [stemWindowKey(playerTrackKey(next), "head")] : []),
     ]);
     let cancelled = false;
-    const stillCurrent = () => !cancelled && usePlayerStore.getState().currentTrack === currentTrack;
+    const stillCurrent = () =>
+      !cancelled && usePlayerStore.getState().currentTrack === currentTrack;
     void ensureTrackProfile({ track: current, name: currentTrack.title });
     const separate = canSeparateStems() && htdemucsReady;
     if (separate) {
-      void ensureStems({ track: current, role: "tail", name: currentTrack.title, stillWanted: stillCurrent });
+      void ensureStems({
+        track: current,
+        role: "tail",
+        name: currentTrack.title,
+        stillWanted: stillCurrent,
+      });
     }
     if (next) {
       void resolveNextTrackSource().then((resolved) => {
-        if (cancelled || !resolved || playerTrackKey(resolved.track) !== playerTrackKey(next)) return;
+        if (cancelled || !resolved || playerTrackKey(resolved.track) !== playerTrackKey(next))
+          return;
         const source = trackSource(resolved.track, resolved.url);
         void ensureTrackProfile({ track: source, name: resolved.track.title });
         if (separate) {
@@ -384,7 +396,16 @@ export function useAutomixDecks({
     return () => {
       cancelled = true;
     };
-  }, [currentSongUrl, currentTrack, htdemucsReady, isPlaying, mode, queueIndex, repeatMode, runnable]);
+  }, [
+    currentSongUrl,
+    currentTrack,
+    htdemucsReady,
+    isPlaying,
+    mode,
+    queueIndex,
+    repeatMode,
+    runnable,
+  ]);
 
   useEffect(
     () => () => {

@@ -40,7 +40,11 @@ const preferences = createStore<Pick<StemMixerStore, "experimentEnabled" | "enab
     {
       name: "scopify-stem-mixer",
       merge: (persisted, state) => {
-        const saved = persisted as { experimentEnabled?: unknown; enabled?: unknown; gains?: unknown } | null;
+        const saved = persisted as {
+          experimentEnabled?: unknown;
+          enabled?: unknown;
+          gains?: unknown;
+        } | null;
         const gains = saved?.gains;
         const experimentEnabled = saved?.experimentEnabled === true;
         return {

@@ -207,7 +207,10 @@ async function prepareApplication() {
     openPath: (path) => shell.openPath(path),
     log: (message, error) => coreLog.warn(message, error),
   });
-  protocol.handle(AI_MODELS_SCHEME, createAiModelsProtocolHandler(() => aiModelsDir));
+  protocol.handle(
+    AI_MODELS_SCHEME,
+    createAiModelsProtocolHandler(() => aiModelsDir),
+  );
   void aiModels.scan().catch((error) => coreLog.warn("[ai-models] initial scan failed", error));
   motionCoverService = createMotionCoverService({
     cacheHost,

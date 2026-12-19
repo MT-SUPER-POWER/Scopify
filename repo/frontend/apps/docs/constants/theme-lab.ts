@@ -94,6 +94,14 @@ export const SCOPIFY_THEME_TOKENS = [
   token("--scopify-elevation-panel", "面板阴影", "阴影", "scopify", "shadow"),
   token("--scopify-elevation-floating", "浮层阴影", "阴影", "scopify", "shadow"),
   token("--scopify-elevation-brand", "品牌阴影", "阴影", "scopify", "shadow"),
+  token("--scopify-acrylic-surface", "磨砂表面", "磨砂", "scopify"),
+  token("--scopify-acrylic-surface-muted", "磨砂弱化表面", "磨砂", "scopify"),
+  token("--scopify-acrylic-foreground", "磨砂前景", "磨砂", "scopify"),
+  token("--scopify-acrylic-muted-foreground", "磨砂次弱前景", "磨砂", "scopify"),
+  token("--scopify-acrylic-border", "磨砂边框", "磨砂", "scopify"),
+  token("--scopify-acrylic-scrim", "磨砂压暗", "磨砂", "scopify"),
+  token("--scopify-acrylic-shadow", "磨砂阴影", "磨砂", "scopify", "shadow"),
+  token("--scopify-acrylic-shadow-subtle", "磨砂弱阴影", "磨砂", "scopify", "shadow"),
 ] as const satisfies readonly ThemeTokenDefinition[];
 
 export const THEME_SOURCE_IDS = {

@@ -670,7 +670,9 @@ export const usePlayerStore = create<PlayerStore>()(
 );
 
 /** The track a natural end would play next; null for repeat-one, the end of the queue or an unpredictable shuffle wrap. */
-export function peekNextPlayerTrack(state: PlayerStore = usePlayerStore.getState()): PlayerTrack | null {
+export function peekNextPlayerTrack(
+  state: PlayerStore = usePlayerStore.getState(),
+): PlayerTrack | null {
   return playbackQueue.peekNextTrack(createPlayerQueueSnapshot(state), {
     currentTrack: state.currentTrack,
   });

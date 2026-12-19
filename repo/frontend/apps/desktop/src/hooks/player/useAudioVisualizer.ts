@@ -51,6 +51,10 @@ export interface AudioVisualizerRuntime {
 
 const DECK_IDS: readonly AutomixDeckId[] = ["A", "B"];
 
+function getActiveDeck(decks: AudioDeckRefs): AutomixDeckId {
+  return decks.active.current === decks.B.current ? "B" : "A";
+}
+
 /**
  * Folia media analyser bridge. Both decks share one graph: deck chain -> mixNode -> EQ ->
  * post effects -> analyser -> destination. With a single deck playing this is the old graph plus
@@ -63,12 +67,11 @@ export function useAudioVisualizer(decks: AudioDeckRefs): AudioVisualizerRuntime
   const contextRef = useRef<AudioContext | null>(null);
   const mixNodeRef = useRef<GainNode | null>(null);
   const chainsRef = useRef<Partial<Record<AutomixDeckId, AutomixDeckChain>>>({});
-  const activeDeckOf = (): AutomixDeckId => (decks.active.current === decks.B.current ? "B" : "A");
   // The stem mixer follows whichever deck is the logical player when it connects.
   const stemMixerGraphRef = useMemo<MutableRefObject<StemMixerAudioGraph | null>>(
     () => ({
       get current() {
-        const chain = chainsRef.current[activeDeckOf()];
+        const chain = chainsRef.current[getActiveDeck(decks)];
         return chain ? { source: chain.source, replayGain: chain.replayGain } : null;
       },
       set current(_value) {},
@@ -118,11 +121,10 @@ export function useAudioVisualizer(decks: AudioDeckRefs): AudioVisualizerRuntime
           usePlayerStore.getState().currentReplayGain,
           usePlayerStore.getState().replayGainMode,
         );
-        const active = activeDeckOf();
+        const active = getActiveDeck(decks);
         for (const [id, element] of elements) {
           // createMediaElementSource may only run once per element: the chain is the cache.
-          const chain =
-            chainsRef.current[id] ?? connectAutomixDeck(context, element!, mixNode);
+          const chain = chainsRef.current[id] ?? connectAutomixDeck(context, element!, mixNode);
           chain.replayGain.gain.value = id === active ? ratio : 1;
           chainsRef.current[id] = chain;
         }
@@ -211,13 +213,12 @@ export function useAudioVisualizer(decks: AudioDeckRefs): AudioVisualizerRuntime
 
   useEffect(() => {
     const context = contextRef.current;
-    const gainNode = chainsRef.current[activeDeckOf()]?.replayGain;
+    const gainNode = chainsRef.current[getActiveDeck(decks)]?.replayGain;
     if (!context || !gainNode) return;
     const ratio = resolveReplayGainRatio(currentReplayGain, replayGainMode);
     gainNode.gain.cancelScheduledValues(context.currentTime);
     gainNode.gain.setTargetAtTime(ratio, context.currentTime, 0.02);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentReplayGain, replayGainMode]);
+  }, [currentReplayGain, decks, replayGainMode]);
 
   return { chainsRef, contextRef, mixNodeRef };
 }

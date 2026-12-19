@@ -84,9 +84,15 @@ describe("isAutomixRunnable", () => {
   };
   it("needs both models for automix mode but none for crossfade", () => {
     expect(isAutomixRunnable(base)).toBe(true);
-    expect(isAutomixRunnable({ ...base, modelsReady: { beatThis: true, htdemucs: false } })).toBe(false);
+    expect(isAutomixRunnable({ ...base, modelsReady: { beatThis: true, htdemucs: false } })).toBe(
+      false,
+    );
     expect(
-      isAutomixRunnable({ ...base, mode: "crossfade", modelsReady: { beatThis: false, htdemucs: false } }),
+      isAutomixRunnable({
+        ...base,
+        mode: "crossfade",
+        modelsReady: { beatThis: false, htdemucs: false },
+      }),
     ).toBe(true);
   });
   it("yields to the stem mixer and to the switches", () => {
@@ -100,7 +106,10 @@ describe("isAiModelReady / toAutomixLines", () => {
   it("reads readiness from the snapshot", () => {
     const snapshot = {
       directory: "/m",
-      entries: [{ id: "beat_this", state: "ready" }, { id: "htdemucs", state: "downloading" }],
+      entries: [
+        { id: "beat_this", state: "ready" },
+        { id: "htdemucs", state: "downloading" },
+      ],
     };
     expect(isAiModelReady(snapshot as never, "beat_this")).toBe(true);
     expect(isAiModelReady(snapshot as never, "htdemucs")).toBe(false);
@@ -118,7 +127,9 @@ describe("peekNextTrack", () => {
     (tracks) => [...tracks].reverse(),
     (track) => track,
   );
-  const snapshot = (over: Partial<PlaybackQueueSnapshot<string>> = {}): PlaybackQueueSnapshot<string> => ({
+  const snapshot = (
+    over: Partial<PlaybackQueueSnapshot<string>> = {},
+  ): PlaybackQueueSnapshot<string> => ({
     historyIndex: 0,
     historyStack: [0],
     isShuffle: false,

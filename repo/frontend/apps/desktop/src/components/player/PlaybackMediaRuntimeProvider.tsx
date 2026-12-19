@@ -27,12 +27,20 @@ export function PlaybackMediaRuntimeProvider({ children }: PlaybackMediaRuntimeP
     deckARef.current = element;
     if (element && !audioRef.current) audioRef.current = element;
   }, []);
+  const handleActiveDeckElementChange = useCallback((element: HTMLAudioElement) => {
+    audioRef.current = element;
+  }, []);
   const selectedOutputDeviceId = useAudioOutputStore((state) => state.selectedDeviceId);
   const audioEngine = useHtmlAudioEngineAdapter(audioRef);
   const source = usePlaybackMediaSource(audioEngine);
   usePlaybackMediaEvents(source, audioEngine);
   const visualizer = useAudioVisualizer(decks);
-  const { autoplayHold } = useAutomixDecks({ audioEngine, decks, runtime: visualizer });
+  const { autoplayHold } = useAutomixDecks({
+    audioEngine,
+    decks,
+    onActiveDeckElementChange: handleActiveDeckElementChange,
+    runtime: visualizer,
+  });
 
   useEffect(() => initAiModelsStore(), []);
 

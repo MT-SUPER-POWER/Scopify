@@ -1,4 +1,8 @@
-import { AUTOMIX_HTDEMUCS_MODEL_URL, AUTOMIX_MODEL_MAX_BYTES, AUTOMIX_MODEL_TIMEOUT_MS } from "@/constants/automix";
+import {
+  AUTOMIX_HTDEMUCS_MODEL_URL,
+  AUTOMIX_MODEL_MAX_BYTES,
+  AUTOMIX_MODEL_TIMEOUT_MS,
+} from "@/constants/automix";
 import type { StemWorkerReply, StemWorkerRequest } from "@/types/audio/stemMixer";
 
 import { createFrameClock, sliceMsForFrame } from "./folia/gpuSlices";

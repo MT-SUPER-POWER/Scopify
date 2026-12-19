@@ -47,14 +47,20 @@ export const useAutomixStore = create<AutomixStore>()(
         else releaseAnalysisGpu();
       },
       setMode: (mode) => set({ mode: mode === "crossfade" ? "crossfade" : "automix" }),
-      setCrossfadeMaxSec: (seconds) =>
-        set({ crossfadeMaxSec: clampCrossfadeSeconds(seconds) }),
+      setCrossfadeMaxSec: (seconds) => set({ crossfadeMaxSec: clampCrossfadeSeconds(seconds) }),
       setPerformance: (performance) => set({ performance }),
       setTransitionAnimation: (transitionAnimation) => set({ transitionAnimation }),
     }),
     {
       name: "scopify-automix",
-      partialize: ({ experimentEnabled, enabled, mode, crossfadeMaxSec, performance, transitionAnimation }) => ({
+      partialize: ({
+        experimentEnabled,
+        enabled,
+        mode,
+        crossfadeMaxSec,
+        performance,
+        transitionAnimation,
+      }) => ({
         experimentEnabled,
         enabled,
         mode,
