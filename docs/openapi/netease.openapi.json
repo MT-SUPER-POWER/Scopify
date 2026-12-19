@@ -3970,12 +3970,12 @@
         }
       }
     },
-    "/personal_fm": {
+    "/radio/fm/personal": {
       "get": {
         "tags": ["推荐与榜单"],
         "operationId": "neteaseGetPersonalFm",
         "summary": "获取私人 FM 歌曲",
-        "description": "获取默认模式下的下一批私人 FM 推荐歌曲。",
+        "description": "获取默认模式下的下一批私人 FM 推荐歌曲。服务端在 `routeAliases` 中暂时保留旧路径 `/personal_fm` 兼容别名。",
         "security": [
           {
             "MusicCookieQuery": []
@@ -3998,12 +3998,12 @@
         }
       }
     },
-    "/personal/fm/mode": {
+    "/radio/fm/personal/mode": {
       "get": {
         "tags": ["推荐与榜单"],
         "operationId": "neteaseGetPersonalFmByMode",
         "summary": "按模式获取私人漫游歌曲",
-        "description": "按指定漫游模式（如默认、熟悉、探索、场景等）及可选子模式获取推荐歌曲。",
+        "description": "按指定漫游模式（如默认、熟悉、探索、场景等）及可选子模式获取推荐歌曲。服务端在 `routeAliases` 中暂时保留旧路径 `/personal/fm/mode` 兼容别名。",
         "security": [
           {
             "MusicCookieQuery": []
@@ -4046,12 +4046,12 @@
         }
       }
     },
-    "/fm_trash": {
+    "/radio/fm/trash": {
       "get": {
         "tags": ["推荐与榜单"],
         "operationId": "neteaseTrashPersonalFmSong",
         "summary": "私人 FM 垃圾桶（不再推荐）",
-        "description": "将当前私人 FM 歌曲移入垃圾桶以优化后续推荐。",
+        "description": "将当前私人 FM 歌曲移入垃圾桶以优化后续推荐。服务端在 `routeAliases` 中暂时保留旧路径 `/fm_trash` 兼容别名。",
         "security": [
           {
             "MusicCookieQuery": []

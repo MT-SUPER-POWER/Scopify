@@ -144,20 +144,6 @@ async function startEmbeddedBackend(
   port: number,
   options: BackendControllerOptions,
 ): Promise<{ server: Server; port: number }> {
-  const fs = nodeRequire("node:fs");
-  const path = nodeRequire("node:path");
-  const os = nodeRequire("node:os");
-
-  const tmpPath = os.tmpdir();
-  const tokenFile = path.resolve(tmpPath, "anonymous_token");
-  if (!fs.existsSync(tokenFile)) {
-    try {
-      fs.writeFileSync(tokenFile, "", "utf-8");
-    } catch {
-      // Ignore
-    }
-  }
-
   try {
     const generateConfig = nodeRequire(resolveNcmEntryPath("generateConfig"));
     if (typeof generateConfig === "function") {

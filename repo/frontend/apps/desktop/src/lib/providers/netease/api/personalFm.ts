@@ -7,21 +7,21 @@ import type {
 
 export function getPersonalFm() {
   return request.get<NeteasePersonalFmDto>(
-    "/personal_fm",
+    "/radio/fm/personal",
     requestConfig({ requiresMusicSession: true }),
   );
 }
 
 export function getPersonalFmByMode(params: NeteasePersonalFmModeParams) {
   return request.get<NeteasePersonalFmDto>(
-    "/personal/fm/mode",
+    "/radio/fm/personal/mode",
     requestConfig({ params, requiresMusicSession: true }),
   );
 }
 
 export function trashPersonalFmSong(id: number | string) {
   return request.get<NeteasePersonalFmTrashDto>(
-    "/fm_trash",
+    "/radio/fm/trash",
     requestConfig({
       expectedBusinessCodes: [200],
       params: { id },

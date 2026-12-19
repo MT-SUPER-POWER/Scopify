@@ -67,7 +67,7 @@ export interface NeteaseToplistsDto {
   artistToplist?: unknown;
 }
 
-/** `/personal_fm` and `/personal/fm/mode`. */
+/** `/radio/fm/personal` and `/radio/fm/personal/mode`. */
 export interface NeteasePersonalFmDto {
   code: number;
   data?: RawSongDetail[];
