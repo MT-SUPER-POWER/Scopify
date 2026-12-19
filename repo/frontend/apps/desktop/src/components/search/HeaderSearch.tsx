@@ -10,13 +10,21 @@ import { buildSearchUrl } from "@/lib/search/searchCategory";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
+import { selectIsAcrylicActive, useAcrylicUiStore } from "@/store/module/acrylicUi";
 import { useSearchStore } from "@/store/module/search";
 import type { SearchRecentEntry } from "@/types/search/model";
 import { HighlightText, SuggestTag } from "./SearchHelper";
 
-const NAV_BTN =
-  "bg-black/[0.045] backdrop-blur-xl backdrop-saturate-[1.35] ring-1 ring-inset ring-black/[0.06] hover:bg-black/[0.075] hover:ring-black/[0.10] [[data-acrylic-shell=true]_&]:bg-white/42 [[data-acrylic-shell=true]_&]:hover:bg-white/60 dark:bg-white/[0.06] dark:ring-white/[0.08] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.07)] dark:hover:bg-white/[0.11] dark:hover:ring-white/[0.12] dark:[[data-acrylic-shell=true]_&]:bg-white/[0.07] dark:[[data-acrylic-shell=true]_&]:hover:bg-white/[0.12]";
-const GLASS = cn(
+const CLASSIC_NAV_BTN =
+  "bg-background shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.07] hover:ring-black/[0.13] dark:bg-surface-sunken/80 dark:shadow-none dark:ring-0 dark:hover:bg-surface-elevated";
+const ACRYLIC_NAV_BTN =
+  "bg-white/42 backdrop-blur-xl backdrop-saturate-[1.35] ring-1 ring-inset ring-black/[0.06] hover:bg-white/60 hover:ring-black/[0.10] dark:bg-white/[0.07] dark:ring-white/[0.08] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.07)] dark:hover:bg-white/[0.12] dark:hover:ring-white/[0.12]";
+const CLASSIC_GLASS = cn(
+  "bg-surface-overlay/90 backdrop-blur-2xl",
+  "border border-border",
+  "shadow-floating",
+);
+const ACRYLIC_GLASS = cn(
   acrylicVariants({ elevation: "floating", radius: "none" }),
   "border border-acrylic-border",
 );
@@ -25,7 +33,15 @@ const GLASS = cn(
 
 export default function HeaderSearch() {
   const { t } = useTranslation();
+  const isAcrylic = useAcrylicUiStore(selectIsAcrylicActive);
   const smartRouter = useSmartRouter();
+  const navBtnClass = isAcrylic ? ACRYLIC_NAV_BTN : CLASSIC_NAV_BTN;
+  const glassClass = isAcrylic ? ACRYLIC_GLASS : CLASSIC_GLASS;
+  const itemHoverClass = isAcrylic ? "hover:bg-content/[0.07]" : "hover:bg-accent";
+  const itemSelectedClass = isAcrylic ? "bg-content/[0.07]" : "bg-accent";
+  const kbdClass = isAcrylic
+    ? "border-acrylic-border bg-content/[0.06]"
+    : "border-border bg-surface-elevated";
   const provider = useActiveProvider();
   const intervalRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -204,10 +220,12 @@ export default function HeaderSearch() {
       <div
         className={cn(
           "group relative flex h-11 items-center gap-3 px-5 transition-all duration-200",
-          !focused && !dropdownVisible && `${NAV_BTN} rounded-full border border-transparent`,
-          (focused || dropdownVisible) && GLASS,
+          !focused && !dropdownVisible && `${navBtnClass} rounded-full border border-transparent`,
+          (focused || dropdownVisible) && glassClass,
           dropdownVisible
-            ? "rounded-t-2xl rounded-b-none border-b border-acrylic-border"
+            ? isAcrylic
+              ? "rounded-t-2xl rounded-b-none border-b border-acrylic-border"
+              : "rounded-t-2xl rounded-b-none border-b border-border"
             : focused && "rounded-full",
         )}
       >
@@ -253,7 +271,12 @@ export default function HeaderSearch() {
             <X className="size-3.5 text-content-subtle hover:text-content" />
           </button>
         ) : (
-          <div className="hidden shrink-0 items-center gap-1 rounded-md border border-acrylic-border bg-content/[0.06] px-1.5 py-0.5 text-[10px] font-bold text-content-subtle lg:flex">
+          <div
+            className={cn(
+              "hidden shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold text-content-subtle lg:flex",
+              kbdClass,
+            )}
+          >
             <span>{isMac ? "⌘" : "Ctrl"}</span>
             <span>K</span>
           </div>
@@ -271,7 +294,7 @@ export default function HeaderSearch() {
             style={{ transformOrigin: "top" }}
             className={cn(
               "absolute inset-x-0 top-full z-50 overflow-hidden",
-              GLASS,
+              glassClass,
               "space-y-1 rounded-t-none rounded-b-2xl border-t-0 p-2",
             )}
           >
@@ -304,8 +327,9 @@ export default function HeaderSearch() {
                       onMouseEnter={() => setSelectedIndex(i)}
                       onMouseLeave={() => setSelectedIndex(-1)}
                       className={cn(
-                        "group/item relative flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-content/[0.07]",
-                        selectedIndex === i && "bg-content/[0.07]",
+                        "group/item relative flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 transition-colors",
+                        itemHoverClass,
+                        selectedIndex === i && itemSelectedClass,
                       )}
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -313,7 +337,12 @@ export default function HeaderSearch() {
                         <span className="truncate text-sm text-content-muted">{item.keyword}</span>
                       </div>
                       {filter ? (
-                        <kbd className="ml-auto rounded-md border border-acrylic-border bg-content/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-content-muted transition-opacity group-hover/item:opacity-0">
+                        <kbd
+                          className={cn(
+                            "ml-auto rounded-md border px-1.5 py-0.5 font-mono text-[11px] text-content-muted transition-opacity group-hover/item:opacity-0",
+                            kbdClass,
+                          )}
+                        >
                           {filter.token}
                         </kbd>
                       ) : null}
@@ -360,8 +389,9 @@ export default function HeaderSearch() {
                     onMouseEnter={() => setSelectedIndex(i)}
                     onMouseLeave={() => setSelectedIndex(-1)}
                     className={cn(
-                      "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-content/[0.07]",
-                      selectedIndex === i && "bg-content/[0.07]",
+                      "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 transition-colors",
+                      itemHoverClass,
+                      selectedIndex === i && itemSelectedClass,
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">

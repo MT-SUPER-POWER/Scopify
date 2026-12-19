@@ -46,7 +46,7 @@ export function NowPlayingPanel() {
               ? "bg-linear-to-b from-black/50 to-transparent"
               : acrylicEnabled
                 ? "bg-[color-mix(in_srgb,var(--card)_82%,transparent)] backdrop-blur-[var(--scopify-shell-panel-blur,22px)] backdrop-saturate-[1.15]"
-                : "bg-surface-raised/95 shadow-sm backdrop-blur-md dark:bg-surface-sunken/95"),
+                : "bg-sidebar/95 shadow-sm backdrop-blur-md dark:bg-surface-sunken/95"),
         )}
       >
         <NowPlayingPanelTabs view={view} overlay={isOverlay} />
@@ -112,7 +112,7 @@ export function NowPlayingPanel() {
   return (
     <aside
       aria-label={t("nowPlaying.title")}
-      className="relative flex size-full min-h-0 min-w-70 flex-col overflow-hidden rounded-lg bg-surface-raised dark:bg-surface-sunken"
+      className="relative flex size-full min-h-0 min-w-70 flex-col overflow-hidden rounded-lg border border-border bg-sidebar shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:border-transparent dark:bg-surface-sunken dark:shadow-none"
     >
       {panelBody}
     </aside>

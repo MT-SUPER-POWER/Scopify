@@ -149,7 +149,9 @@ function DashboardShell({ children }: { children: ReactNode }) {
         }
         className={cn(
           "flex h-screen flex-1 flex-col gap-2 overflow-hidden p-2 font-sans text-content",
-          acrylicEnabled ? "relative isolate bg-transparent" : "bg-surface",
+          acrylicEnabled
+            ? "relative isolate bg-transparent"
+            : "bg-surface-elevated dark:bg-surface",
         )}
       >
         {acrylicEnabled ? <DashboardAmbientBackdrop /> : null}
@@ -195,9 +197,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
               collapsedSize={SIDEBAR_COLLAPSED_WIDTH}
               onResize={() => setIsCollapsed(sidebarPanelRef.current?.isCollapsed() ?? false)}
               className={
-                acrylicEnabled
-                  ? "overflow-hidden rounded-xl"
-                  : "overflow-hidden rounded-lg bg-surface-sunken"
+                acrylicEnabled ? "overflow-hidden rounded-xl" : "overflow-hidden rounded-lg"
               }
             >
               <Sidebar />
@@ -296,7 +296,10 @@ function DashboardMain({ className, children }: { className: string; children: R
   return (
     <div
       data-dashboard-main
-      className={cn("group/main relative overflow-hidden rounded-lg bg-surface-raised", className)}
+      className={cn(
+        "group/main relative overflow-hidden rounded-lg border border-border bg-surface-raised shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:border-transparent dark:shadow-none",
+        className,
+      )}
     >
       {inner}
     </div>

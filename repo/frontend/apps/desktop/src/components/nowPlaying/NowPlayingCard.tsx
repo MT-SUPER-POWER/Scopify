@@ -6,7 +6,7 @@ export function NowPlayingCard({ title, action, children, className }: NowPlayin
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-lg bg-surface-raised [[data-acrylic-shell=true]_&]:rounded-xl [[data-acrylic-shell=true]_&]:bg-content/[0.035]",
+        "overflow-hidden rounded-lg border border-border/80 bg-surface-raised dark:border-transparent [[data-acrylic-shell=true]_&]:rounded-xl [[data-acrylic-shell=true]_&]:border-transparent [[data-acrylic-shell=true]_&]:bg-content/[0.035]",
         className,
       )}
     >

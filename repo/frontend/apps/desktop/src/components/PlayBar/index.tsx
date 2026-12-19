@@ -35,7 +35,7 @@ export const PlayerBar = ({
     <div
       className={cn(
         "z-20 flex h-17 w-full items-center justify-between transition-all duration-300 ease-linear lg:h-20",
-        bgClass ?? "bg-surface",
+        bgClass ?? "bg-surface-elevated dark:bg-surface",
         className,
       )}
       style={style}

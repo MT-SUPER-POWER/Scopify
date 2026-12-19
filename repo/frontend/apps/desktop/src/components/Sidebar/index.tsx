@@ -41,7 +41,7 @@ function SidebarImpl() {
       className={
         acrylicEnabled
           ? "@container/sidebar flex size-full min-h-0 flex-col bg-transparent"
-          : "@container/sidebar flex size-full min-h-0 flex-col bg-surface"
+          : "@container/sidebar flex size-full min-h-0 flex-col bg-transparent"
       }
     >
       {acrylicEnabled ? (
@@ -53,7 +53,7 @@ function SidebarImpl() {
           {inner}
         </Acrylic>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md bg-sidebar">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-sidebar shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:border-transparent dark:shadow-none">
           {inner}
         </div>
       )}

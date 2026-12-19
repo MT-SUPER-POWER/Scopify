@@ -14,13 +14,13 @@ const MockAvatar = () => {
   if (!account.isLoggedIn)
     // Logged out: the active platform's mark stands in for the avatar.
     return (
-      <div className="acrylic-header-btn flex size-10 items-center justify-center rounded-full bg-black/[0.035] transition-transform hover:scale-105 dark:bg-surface-sunken/80">
+      <div className="acrylic-header-btn flex size-10 items-center justify-center rounded-full bg-background shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 ring-black/[0.07] transition-transform hover:scale-105 dark:bg-surface-sunken/80 dark:shadow-none dark:ring-0">
         <ProviderLogo provider={account.provider} className="size-8" />
       </div>
     );
 
   return (
-    <div className="acrylic-header-btn flex size-10 items-center justify-center rounded-full border-[3px] border-border bg-black/[0.04] text-content transition-transform hover:scale-105 hover:border-content dark:bg-surface-sunken">
+    <div className="acrylic-header-btn flex size-10 items-center justify-center rounded-full border-[3px] border-border bg-background text-content shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-transform hover:scale-105 hover:border-content dark:bg-surface-sunken dark:shadow-none">
       <div className="flex size-full items-center justify-center overflow-hidden rounded-full bg-brand">
         {imgSrc ? (
           <Image

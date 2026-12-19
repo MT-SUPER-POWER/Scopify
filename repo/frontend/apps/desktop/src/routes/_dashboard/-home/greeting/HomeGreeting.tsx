@@ -108,7 +108,7 @@ export function HomeGreeting() {
                       `/playlist/?id=${encodeURIComponent(item.ref.id)}&isRecommend=true`,
                     )
                   }
-                  className="group acrylic-shortcut-card acrylic-shortcut-card-interactive relative flex cursor-pointer items-center overflow-hidden rounded-md bg-content/10 pr-4 transition-colors hover:bg-content/20 [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200"
+                  className="group acrylic-shortcut-card acrylic-shortcut-card-interactive relative flex cursor-pointer items-center overflow-hidden rounded-md border border-border/80 bg-surface-elevated/75 pr-4 transition-colors hover:border-border hover:bg-surface-sunken dark:border-transparent dark:bg-content/10 dark:hover:bg-content/20 [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:border-transparent [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200"
                 >
                   {item.coverUrl ? (
                     <Image
@@ -116,7 +116,7 @@ export function HomeGreeting() {
                       height={80}
                       src={item.coverUrl}
                       alt={t("playlist.form.coverAlt")}
-                      className="z-10 aspect-square h-full w-auto shrink-0 object-cover shadow-calendar [[data-acrylic-shell=true]_&]:shadow-none"
+                      className="z-10 aspect-square h-full w-auto shrink-0 border-r border-black/[0.06] object-cover dark:border-r-0 dark:shadow-calendar [[data-acrylic-shell=true]_&]:border-r-0 [[data-acrylic-shell=true]_&]:shadow-none"
                     />
                   ) : (
                     <div className="z-10 aspect-square h-full shrink-0 bg-surface-sunken" />
