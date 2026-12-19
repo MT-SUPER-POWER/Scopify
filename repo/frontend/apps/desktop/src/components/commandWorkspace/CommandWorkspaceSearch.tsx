@@ -67,7 +67,7 @@ export function CommandWorkspaceSearch(props: CommandWorkspaceSearchProps) {
         placeholder={`搜索${categoryHint}`}
         query={query}
       />
-      <div className="mx-5 h-px bg-content/8" />
+      <div className="mx-5 h-px bg-acrylic-border" />
       <ScrollArea
         className="h-[min(52vh,32rem)]"
         viewportClassName="[&>div]:!block [&>div]:!min-w-0 [&>div]:!w-full"
@@ -102,8 +102,8 @@ export function CommandWorkspaceSearch(props: CommandWorkspaceSearchProps) {
           />
         )}
       </ScrollArea>
-      <footer className="flex items-center gap-2 border-t border-border bg-content/3 px-5 py-3 text-xs text-content-muted">
-        <CornerDownLeft className="size-3.5 text-content-muted" />
+      <footer className="flex items-center gap-2 border-t border-acrylic-border bg-acrylic-muted px-5 py-3 text-xs text-acrylic-muted-foreground">
+        <CornerDownLeft className="size-3.5 text-acrylic-muted-foreground" />
         {opensSearchPage ? "Enter 查看搜索结果" : "Enter 播放歌曲 / 查看详情"}
         {!opensSearchPage ? <span className="ml-auto">+ 加入队列</span> : null}
       </footer>

@@ -45,7 +45,7 @@ export function CommandWorkspaceQueryInput({
         <button
           type="button"
           onClick={() => onFilterChange(null)}
-          className="flex shrink-0 items-center gap-1 rounded-md border border-border bg-content/10 px-2 py-1 text-xs font-semibold text-content"
+          className="flex shrink-0 items-center gap-1 rounded-md border border-acrylic-border bg-acrylic-muted px-2 py-1 text-xs font-semibold text-content"
         >
           {filter.token}
           <X className="size-3" />
@@ -58,7 +58,7 @@ export function CommandWorkspaceQueryInput({
         onChange={(event) => onQueryChange(event.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={isPickerOpen ? "选择搜索分类" : placeholder}
-        className="min-w-0 flex-1 border-none bg-transparent text-base font-medium text-content outline-none placeholder:text-content/40"
+        className="min-w-0 flex-1 border-none bg-transparent text-base font-medium text-content outline-none placeholder:text-acrylic-muted-foreground"
       />
       {query ? (
         <button

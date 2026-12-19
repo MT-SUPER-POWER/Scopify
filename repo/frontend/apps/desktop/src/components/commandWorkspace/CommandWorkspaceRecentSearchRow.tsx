@@ -27,7 +27,7 @@ export function CommandWorkspaceRecentSearchRow({
         {item.keyword}
       </button>
       {filter ? (
-        <kbd className="ml-auto rounded-md border border-border bg-content/8 px-1.5 py-0.5 font-mono text-[11px] text-content-muted transition-opacity group-hover:opacity-0">
+        <kbd className="ml-auto rounded-md border border-acrylic-border bg-acrylic-muted px-1.5 py-0.5 font-mono text-[11px] text-acrylic-muted-foreground transition-opacity group-hover:opacity-0">
           {filter.token}
         </kbd>
       ) : null}

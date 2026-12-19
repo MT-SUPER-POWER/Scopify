@@ -25,10 +25,10 @@ export function CommandWorkspaceAddToPlaylist({ onClose }: CommandWorkspaceNowPl
 
   return (
     <div className="text-content">
-      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+      <header className="flex items-center justify-between gap-3 border-b border-acrylic-border px-4 py-3">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold">{t("contextMenu.addToPlaylist")}</h2>
-          <p className="truncate text-xs text-content-muted">{track.title}</p>
+          <p className="truncate text-xs text-acrylic-muted-foreground">{track.title}</p>
         </div>
         <button
           type="button"

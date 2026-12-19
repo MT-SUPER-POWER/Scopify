@@ -65,7 +65,7 @@ export function FoliaCommandList({
                   <span
                     className={cn(
                       "size-4 rounded-full transition-transform",
-                      active ? "translate-x-4 bg-surface-overlay" : "bg-content/60",
+                      active ? "translate-x-4 bg-surface" : "bg-content/60",
                     )}
                   />
                 </span>

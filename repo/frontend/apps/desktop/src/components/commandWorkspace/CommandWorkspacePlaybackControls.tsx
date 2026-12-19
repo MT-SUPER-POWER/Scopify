@@ -47,7 +47,7 @@ export function CommandWorkspacePlaybackControls() {
       <button
         type="button"
         onClick={() => void commands.toggle()}
-        className="flex size-12 items-center justify-center rounded-full bg-content text-surface shadow-lg shadow-black/30 transition-all hover:scale-105 hover:bg-content/85 active:scale-95 sm:size-13"
+        className="flex size-12 items-center justify-center rounded-full bg-content text-surface shadow-acrylic-subtle transition-all hover:scale-105 hover:bg-content/85 active:scale-95 sm:size-13"
         title={isPlaying ? "暂停" : "播放"}
         aria-label={isPlaying ? "暂停" : "播放"}
       >
@@ -92,7 +92,7 @@ export function CommandWorkspacePlaybackControls() {
         className={cn(
           "rounded-full p-2 transition-colors",
           projection.liked
-            ? "text-red-500 hover:text-red-400"
+            ? "text-danger hover:text-danger/85"
             : "text-content-muted hover:text-content",
         )}
         title={projection.liked ? "取消喜欢" : "喜欢"}

@@ -22,7 +22,7 @@ export function CommandWorkspacePersonalFm({ onBack, onClose }: CommandWorkspace
     >
       {model.showQueue ? (
         <>
-          <header className="flex items-center gap-3 border-b border-border p-4 text-sm text-content">
+          <header className="flex items-center gap-3 border-b border-acrylic-border p-4 text-sm text-content">
             <button
               autoFocus
               type="button"
@@ -75,7 +75,7 @@ export function CommandWorkspacePersonalFm({ onBack, onClose }: CommandWorkspace
                 </span>
               </header>
               {model.showHelp ? (
-                <p className="rounded-lg bg-content/5 p-3 text-xs leading-6 text-content-muted">
+                <p className="rounded-lg border border-acrylic-border bg-acrylic-muted p-3 text-xs leading-6 text-acrylic-muted-foreground">
                   可搜索模式、场景、曲风和语种；↑↓ 选择，Enter 应用，Esc 返回。正在播放私人 FM
                   时，切换会重新生成歌曲；其他播放来源下仅保存偏好，点击「开始私人 FM」后播放。
                 </p>
@@ -90,7 +90,7 @@ export function CommandWorkspacePersonalFm({ onBack, onClose }: CommandWorkspace
               {model.error ? (
                 <div
                   role="alert"
-                  className="flex items-center justify-between gap-3 text-xs text-red-300"
+                  className="flex items-center justify-between gap-3 text-xs text-danger"
                 >
                   <span>{model.error}</span>
                   <button

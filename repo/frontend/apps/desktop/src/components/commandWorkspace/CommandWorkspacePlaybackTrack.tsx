@@ -29,7 +29,7 @@ export function CommandWorkspacePlaybackTrack({ onClose }: CommandWorkspaceNowPl
     onClose?.();
   };
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-border bg-content/3 p-3.5 backdrop-blur-md">
+    <div className="flex items-center gap-4 rounded-xl border border-acrylic-border bg-acrylic-muted p-3.5">
       {/* 高清封面 */}
       <button
         type="button"
@@ -49,11 +49,11 @@ export function CommandWorkspacePlaybackTrack({ onClose }: CommandWorkspaceNowPl
             <Music className="size-8" />
           </div>
         )}
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="absolute inset-0 flex items-center justify-center bg-media-overlay text-overlay-foreground opacity-0 transition-opacity group-hover:opacity-100">
           {isPlaying ? (
-            <Pause className="size-6 fill-white text-white" />
+            <Pause className="size-6 fill-current" />
           ) : (
-            <Play className="size-6 translate-x-0.5 fill-white text-white" />
+            <Play className="size-6 translate-x-0.5 fill-current" />
           )}
         </div>
       </button>
@@ -66,7 +66,7 @@ export function CommandWorkspacePlaybackTrack({ onClose }: CommandWorkspaceNowPl
               "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase",
               isPlaying
                 ? "border border-brand/30 bg-brand/15 text-brand"
-                : "border border-border/60 bg-surface-elevated/60 text-content-muted",
+                : "border border-acrylic-border bg-content/8 text-content-muted",
             )}
           >
             {isPlaying ? (

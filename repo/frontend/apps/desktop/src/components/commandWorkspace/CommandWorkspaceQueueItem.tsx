@@ -74,11 +74,11 @@ export function CommandWorkspaceQueueItem({
             <Music className="size-4" />
           </div>
         )}
-        <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="absolute inset-0 flex items-center justify-center bg-media-overlay text-overlay-foreground opacity-0 transition-opacity group-hover:opacity-100">
           {isCurrentPlaying ? (
-            <Pause className="size-4 fill-white text-white" />
+            <Pause className="size-4 fill-current" />
           ) : (
-            <Play className="size-4 translate-x-0.5 fill-white text-white" />
+            <Play className="size-4 translate-x-0.5 fill-current" />
           )}
         </div>
       </button>

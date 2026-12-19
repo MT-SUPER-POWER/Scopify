@@ -19,7 +19,7 @@ export function CommandWorkspaceTheme(props: CommandWorkspaceThemeProps) {
 
   return (
     <>
-      <div className="flex items-center gap-3 border-b border-border px-5 py-3.5">
+      <div className="flex items-center gap-3 border-b border-acrylic-border px-5 py-3.5">
         <Search className="size-4 shrink-0 text-content-muted" />
         <input
           ref={inputRef}
@@ -28,7 +28,7 @@ export function CommandWorkspaceTheme(props: CommandWorkspaceThemeProps) {
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="搜索外观模式、头图或主题配色…"
-          className="min-w-0 flex-1 border-none bg-transparent text-sm font-medium text-content outline-none placeholder:text-content/40"
+          className="min-w-0 flex-1 border-none bg-transparent text-sm font-medium text-content outline-none placeholder:text-acrylic-muted-foreground"
         />
       </div>
 
@@ -67,7 +67,7 @@ export function CommandWorkspaceTheme(props: CommandWorkspaceThemeProps) {
                   ) : item.colors ? (
                     <span
                       aria-hidden
-                      className="size-7 shrink-0 rounded-md border border-border/80 shadow-xs"
+                      className="size-7 shrink-0 rounded-md border border-acrylic-border shadow-xs"
                       style={{
                         background: `linear-gradient(135deg, ${item.colors.top}, ${item.colors.bottom})`,
                       }}

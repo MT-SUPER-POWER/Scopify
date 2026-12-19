@@ -48,7 +48,7 @@ export function CommandWorkspaceFolia({
         }
       }}
     >
-      <div className="flex items-center gap-2 border-b border-border p-4">
+      <div className="flex items-center gap-2 border-b border-acrylic-border p-4">
         <button
           type="button"
           onClick={back}
@@ -61,7 +61,7 @@ export function CommandWorkspaceFolia({
         <button
           type="button"
           onClick={back}
-          className="flex shrink-0 items-center gap-1 rounded-md bg-content/10 px-2 py-1 text-xs text-content"
+          className="flex shrink-0 items-center gap-1 rounded-md border border-acrylic-border bg-acrylic-muted px-2 py-1 text-xs text-content"
           aria-label={`返回上一级：${current?.label}`}
         >
           {current?.label}
@@ -98,7 +98,7 @@ export function CommandWorkspaceFolia({
               if (entry) selectEntry(entry);
             }
           }}
-          className="min-w-0 flex-1 bg-transparent text-sm text-content outline-none placeholder:text-content-muted"
+          className="min-w-0 flex-1 bg-transparent text-sm text-content outline-none placeholder:text-acrylic-muted-foreground"
         />
         <button
           type="button"
@@ -146,7 +146,7 @@ export function CommandWorkspaceFolia({
           ) : null}
         </div>
       </ScrollArea>
-      <footer className="border-t border-border px-5 py-3 text-xs text-content-muted">
+      <footer className="border-t border-acrylic-border bg-acrylic-muted px-5 py-3 text-xs text-acrylic-muted-foreground">
         ↑↓ 选择 · Enter 执行 · Esc 返回上一级
       </footer>
     </div>

@@ -6,10 +6,14 @@ import { useFoliaSettingsStore } from "@/store/module/foliaSettings";
 import type { CommandWorkspaceNowPlayingProps } from "@/types/commandWorkspace/model";
 
 const studioSettingsColors = {
-  "--st-card": "var(--surface)",
-  "--st-fill": "var(--surface-elevated)",
-  "--st-line": "var(--border)",
-  "--st-t2": "var(--content-muted)",
+  "--st-card": "var(--scopify-acrylic-surface-muted)",
+  "--st-fill": "color-mix(in srgb, var(--foreground) 7%, transparent)",
+  "--st-line": "var(--scopify-acrylic-border)",
+  "--st-t2": "var(--scopify-acrylic-muted-foreground)",
+  "--st-accent": "var(--primary)",
+  "--st-on-accent": "var(--primary-foreground)",
+  "--st-track": "color-mix(in srgb, var(--foreground) 17%, transparent)",
+  "--st-knob": "var(--scopify-overlay-foreground)",
   "--text-accent": "var(--primary)",
 } as CSSProperties;
 

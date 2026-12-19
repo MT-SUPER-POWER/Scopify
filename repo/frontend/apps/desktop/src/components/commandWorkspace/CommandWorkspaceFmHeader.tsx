@@ -14,13 +14,13 @@ export function CommandWorkspaceFmHeader({
 }: CommandWorkspaceFmHeaderProps) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-2 border-b border-border p-4 sm:gap-3">
+    <div className="flex items-center gap-2 border-b border-acrylic-border p-4 sm:gap-3">
       <Search className="size-4 shrink-0 text-content-muted" />
       <button
         type="button"
         onClick={onBack}
         aria-label="返回上一级"
-        className="flex shrink-0 items-center gap-1 rounded-full border border-border bg-content/5 px-2 py-0.5 text-xs text-content"
+        className="flex shrink-0 items-center gap-1 rounded-full border border-acrylic-border bg-acrylic-muted px-2 py-0.5 text-xs text-content"
       >
         {t("personalFm.settings.title")}
         <X className="size-3" />
@@ -32,7 +32,7 @@ export function CommandWorkspaceFmHeader({
         onKeyDown={onKeyDown}
         placeholder="输入以筛选模式和场景"
         aria-label="筛选私人 FM 模式和场景"
-        className="min-w-0 flex-1 bg-transparent text-sm text-content outline-none placeholder:text-content-muted"
+        className="min-w-0 flex-1 bg-transparent text-sm text-content outline-none placeholder:text-acrylic-muted-foreground"
       />
       <button
         type="button"

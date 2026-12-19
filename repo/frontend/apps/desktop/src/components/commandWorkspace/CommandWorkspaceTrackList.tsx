@@ -41,7 +41,7 @@ export function CommandWorkspaceTrackList({
           <button
             type="button"
             onClick={() => onPlay(0)}
-            className="flex shrink-0 items-center gap-1.5 rounded-md bg-content px-3 py-1.5 text-xs font-semibold text-surface hover:bg-zinc-200"
+            className="flex shrink-0 items-center gap-1.5 rounded-md bg-content px-3 py-1.5 text-xs font-semibold text-surface transition-colors hover:bg-content/85"
           >
             <Play className="size-3.5 fill-current" />
             播放全部

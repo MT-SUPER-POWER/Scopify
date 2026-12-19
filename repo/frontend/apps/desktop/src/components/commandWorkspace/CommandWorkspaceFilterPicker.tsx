@@ -1,3 +1,4 @@
+import { Acrylic } from "@scopify/ui/scopify/components/acrylic";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AtSign } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -9,7 +10,11 @@ export function CommandWorkspaceFilterPicker({
   selectedIndex,
 }: CommandWorkspaceFilterPickerProps) {
   return (
-    <div className="absolute inset-x-5 top-full z-10 overflow-hidden rounded-xl border border-border bg-surface-overlay/95 py-1 shadow-2xl backdrop-blur-xl">
+    <Acrylic
+      elevation="floating"
+      radius="lg"
+      className="absolute inset-x-5 top-full z-10 overflow-hidden py-1"
+    >
       <div className="flex items-center gap-2 px-3 py-2 text-xs text-content-muted">
         <AtSign className="size-3.5" />
         选择搜索分类
@@ -36,6 +41,6 @@ export function CommandWorkspaceFilterPicker({
           </button>
         ))}
       </ScrollArea>
-    </div>
+    </Acrylic>
   );
 }

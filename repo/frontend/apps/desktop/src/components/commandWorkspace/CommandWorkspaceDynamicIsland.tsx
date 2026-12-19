@@ -16,7 +16,7 @@ export function CommandWorkspaceDynamicIsland() {
     "alwaysOnTop",
   ] as const;
   const selectClassName =
-    "rounded-md border border-border bg-surface-raised px-3 py-2 text-sm text-content outline-none [color-scheme:dark] focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-50";
+    "rounded-md border border-acrylic-border bg-acrylic-muted px-3 py-2 text-sm text-content outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-50";
 
   return (
     <>
@@ -38,7 +38,7 @@ export function CommandWorkspaceDynamicIsland() {
               {toggles.map((key) => (
                 <div
                   key={key}
-                  className="flex items-center justify-between gap-6 border-b border-border py-3"
+                  className="flex items-center justify-between gap-6 border-b border-acrylic-border py-3"
                 >
                   <div className="min-w-0">
                     <span id={`island-${key}`} className="block text-sm font-medium text-content">
@@ -72,7 +72,7 @@ export function CommandWorkspaceDynamicIsland() {
                   </button>
                 </div>
               ))}
-              <label className="flex items-center justify-between gap-6 border-b border-border py-3">
+              <label className="flex items-center justify-between gap-6 border-b border-acrylic-border py-3">
                 <span className="text-sm font-medium text-content">
                   {t("dynamicIsland.transition.label")}
                 </span>
@@ -106,13 +106,13 @@ export function CommandWorkspaceDynamicIsland() {
             </fieldset>
           )}
           {error ? (
-            <p role="alert" className="py-2 text-xs text-red-300">
+            <p role="alert" className="py-2 text-xs text-danger">
               {error}
             </p>
           ) : null}
         </div>
       </ScrollArea>
-      <footer className="border-t border-border px-5 py-3 text-xs text-content-muted">
+      <footer className="border-t border-acrylic-border bg-acrylic-muted px-5 py-3 text-xs text-acrylic-muted-foreground">
         Tab 切换选项 · 空格切换开关 · Esc 返回
       </footer>
     </>

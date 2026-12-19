@@ -1,3 +1,4 @@
+import { Acrylic } from "@scopify/ui/scopify/components/acrylic";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { CommandWorkspaceCommand } from "@/components/commandWorkspace/CommandWorkspaceCommand";
@@ -61,7 +62,7 @@ function CommandWorkspaceSession({ initialQuery, launch, onClose }: CommandWorks
     ? `inset(max(0px, calc(100% - ${frame.height}px)) max(0px, calc((100% - ${frame.width}px) / 2)) 0px max(0px, calc((100% - ${frame.width}px) / 2)) round 999px)`
     : undefined;
   const panelOpen =
-    "inset(max(0px, calc(0% - 0px)) max(0px, calc((0% - 0px) / 2)) 0px max(0px, calc((0% - 0px) / 2)) round 16px)";
+    "inset(max(0px, calc(0% - 0px)) max(0px, calc((0% - 0px) / 2)) 0px max(0px, calc((0% - 0px) / 2)) round 20px)";
 
   return (
     <>
@@ -70,7 +71,7 @@ function CommandWorkspaceSession({ initialQuery, launch, onClose }: CommandWorks
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.18 }}
-        className={cn("fixed inset-0", previewMode ? "z-150" : "z-240 bg-overlay backdrop-blur-md")}
+        className={cn("fixed inset-0", previewMode ? "z-150" : "z-240 bg-acrylic-scrim")}
         onMouseDown={onClose}
       />
       <motion.section
@@ -91,7 +92,7 @@ function CommandWorkspaceSession({ initialQuery, launch, onClose }: CommandWorks
         role="dialog"
         aria-modal="true"
       >
-        <div className="overflow-hidden rounded-2xl border border-border bg-surface-overlay/95 shadow-floating backdrop-blur-2xl">
+        <Acrylic elevation="modal" radius="panel" className="overflow-hidden">
           {mode === "direct" ? (
             <CommandWorkspaceDirectSearch
               initialQuery={initialQuery}
@@ -106,7 +107,7 @@ function CommandWorkspaceSession({ initialQuery, launch, onClose }: CommandWorks
               setPage={setPage}
             />
           )}
-        </div>
+        </Acrylic>
       </motion.section>
     </>
   );

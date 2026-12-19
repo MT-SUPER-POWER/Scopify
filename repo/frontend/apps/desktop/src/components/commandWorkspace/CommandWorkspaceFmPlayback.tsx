@@ -12,7 +12,7 @@ export function CommandWorkspaceFmPlayback({
   const footerButton =
     "flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-brand/70 px-2 py-2 text-xs text-content transition-colors hover:bg-brand/10 disabled:opacity-35 disabled:cursor-not-allowed";
   return (
-    <footer className="flex gap-2 border-t border-border px-4 py-3">
+    <footer className="flex gap-2 border-t border-acrylic-border bg-acrylic-muted px-4 py-3">
       <button
         type="button"
         disabled={!playback.canControl || isLoading}

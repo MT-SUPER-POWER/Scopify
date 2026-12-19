@@ -89,7 +89,7 @@ export function CommandWorkspaceCommand({
   return (
     <>
       {page !== "root" ? (
-        <header className="flex items-center gap-3 border-b border-border px-5 py-3">
+        <header className="flex items-center gap-3 border-b border-acrylic-border px-5 py-3">
           <button
             type="button"
             autoFocus={page === "dynamic-island"}

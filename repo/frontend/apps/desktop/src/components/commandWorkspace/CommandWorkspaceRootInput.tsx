@@ -24,7 +24,7 @@ export function CommandWorkspaceRootInput({
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKeyDown}
         placeholder="搜索命令"
-        className="min-w-0 flex-1 border-none bg-transparent text-base font-medium text-content outline-none placeholder:text-content/40"
+        className="min-w-0 flex-1 border-none bg-transparent text-base font-medium text-content outline-none placeholder:text-acrylic-muted-foreground"
       />
     </div>
   );

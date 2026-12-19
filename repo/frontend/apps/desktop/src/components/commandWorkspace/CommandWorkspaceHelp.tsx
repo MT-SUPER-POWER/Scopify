@@ -14,8 +14,8 @@ export function CommandWorkspaceHelp({ page }: CommandWorkspaceHelpProps) {
             : "Esc 返回，Ctrl+Home 回到命令根目录。";
 
   return (
-    <div className="flex items-start gap-2 border-t border-border bg-content/5 px-5 py-3 text-xs text-content-muted">
-      <CircleHelp className="mt-0.5 size-3.5 shrink-0 text-content-muted" />
+    <div className="flex items-start gap-2 border-t border-acrylic-border bg-acrylic-muted px-5 py-3 text-xs text-acrylic-muted-foreground">
+      <CircleHelp className="mt-0.5 size-3.5 shrink-0 text-acrylic-muted-foreground" />
       {details}
     </div>
   );

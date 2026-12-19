@@ -53,7 +53,7 @@ export function CommandWorkspaceRootList({
               <ChevronRight className="size-4 shrink-0 text-content-muted" />
             ) : null}
             {item.binding ? (
-              <kbd className="shrink-0 rounded-md border border-border bg-content/8 px-2 py-1 font-mono text-xs leading-none text-content shadow-sm">
+              <kbd className="shrink-0 rounded-md border border-acrylic-border bg-acrylic-muted px-2 py-1 font-mono text-xs leading-none text-content">
                 {getShortcutBindingLabel(item.binding)}
               </kbd>
             ) : null}

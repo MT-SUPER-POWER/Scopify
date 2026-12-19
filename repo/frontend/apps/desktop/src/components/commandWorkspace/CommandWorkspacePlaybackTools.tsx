@@ -18,7 +18,7 @@ export function CommandWorkspacePlaybackTools({ onClose }: CommandWorkspaceNowPl
     } else void commands.setVolume(lastNonZeroVolume || 100);
   };
   return (
-    <div className="flex items-center justify-between border-t border-border px-1 pt-3">
+    <div className="flex items-center justify-between border-t border-acrylic-border px-1 pt-3">
       {/* 音量控制 */}
       <div className="flex items-center gap-2">
         <button

@@ -100,7 +100,7 @@ export function CommandWorkspaceSettings({
 
   return (
     <>
-      <div className="flex items-center gap-3 border-b border-border px-5 py-3.5">
+      <div className="flex items-center gap-3 border-b border-acrylic-border px-5 py-3.5">
         <Search className="size-4 shrink-0 text-content-muted" />
         <input
           autoFocus
@@ -127,7 +127,7 @@ export function CommandWorkspaceSettings({
             }
           }}
           placeholder="搜索语言、外观、刷新率或更多设置…"
-          className="min-w-0 flex-1 border-none bg-transparent text-sm font-medium text-content outline-none placeholder:text-content/40"
+          className="min-w-0 flex-1 border-none bg-transparent text-sm font-medium text-content outline-none placeholder:text-acrylic-muted-foreground"
         />
       </div>
       <ScrollArea
@@ -168,7 +168,7 @@ export function CommandWorkspaceSettings({
                 </span>
                 {item.active ? <Check aria-label="当前选择" className="size-4 shrink-0" /> : null}
                 {bindingLabel ? (
-                  <kbd className="shrink-0 rounded-md border border-border bg-content/8 px-2 py-1 font-mono text-xs leading-none text-content shadow-sm">
+                  <kbd className="shrink-0 rounded-md border border-acrylic-border bg-acrylic-muted px-2 py-1 font-mono text-xs leading-none text-content">
                     {bindingLabel}
                   </kbd>
                 ) : null}

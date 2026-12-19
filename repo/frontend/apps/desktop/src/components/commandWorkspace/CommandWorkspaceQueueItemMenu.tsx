@@ -33,7 +33,7 @@ export function CommandWorkspaceQueueItemMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-36 border-border bg-surface-raised/95 text-content backdrop-blur-xl"
+        className="w-36 rounded-xl border-acrylic-border bg-acrylic text-acrylic-foreground shadow-acrylic-subtle backdrop-blur-[40px] backdrop-saturate-[1.3]"
       >
         <DropdownMenuItem onClick={() => onRemove(index)} variant="destructive">
           <Trash2 className="size-4" />
