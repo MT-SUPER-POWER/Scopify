@@ -163,15 +163,16 @@ export function AiModelsManagerSection() {
         </div>
       }
     >
-      <div className="mb-6 flex flex-col gap-1">
+      <div className="mb-6 flex flex-col gap-2">
         <span className="text-sm text-muted-foreground">
           {t("settings.experimental.models.directory")}
         </span>
         <div className="flex items-center gap-2">
-          <code className="min-w-0 flex-1 text-sm break-all text-foreground">
+          <code className="block min-w-0 flex-1 rounded border border-input bg-surface-sunken px-3 py-2 text-left text-xs font-medium break-all text-foreground">
             {snapshot?.directory ?? "…"}
           </code>
           <SettingButton
+            className="shrink-0"
             disabled={!snapshot}
             aria-label={t("settings.experimental.models.copyPath")}
             title={t("settings.experimental.models.copyPath")}
