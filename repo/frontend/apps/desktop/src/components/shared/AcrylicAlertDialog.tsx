@@ -2,6 +2,7 @@ import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import type * as React from "react";
 
 import { Acrylic } from "@scopify/ui/scopify/components/acrylic";
+import { AcrylicButton } from "@scopify/ui/scopify/components/acrylic-button";
 import { Button } from "@scopify/ui/shadcn/components/button";
 import { cn } from "@/lib/utils";
 
@@ -158,6 +159,17 @@ function AcrylicAlertDialogCancel({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Cancel> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+  if (variant === "outline") {
+    return (
+      <AcrylicButton size={size} asChild>
+        <AlertDialogPrimitive.Cancel
+          data-slot="acrylic-alert-dialog-cancel"
+          className={cn(className)}
+          {...props}
+        />
+      </AcrylicButton>
+    );
+  }
   return (
     <Button variant={variant} size={size} asChild>
       <AlertDialogPrimitive.Cancel
