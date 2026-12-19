@@ -158,6 +158,13 @@ export const usePersonalFmStore = create<PersonalFmStore>()(
         }
         await usePlayerStore.getState().playNext(source);
       },
+      appendFeedbackTracks: (tracks) => {
+        if (tracks.length === 0) return;
+        const currentPlayer = usePlayerStore.getState();
+        if (!isPersonalFmPlaybackSource(currentPlayer.playlistId)) return;
+        const nextSongs = selectNewPersonalFmQueueItems(currentPlayer.queue, [...tracks]);
+        if (nextSongs.length > 0) currentPlayer.appendQueueItems(nextSongs);
+      },
       removeDislikedTrack: async (track) => {
         const findIndex = (queue: readonly PlayerTrack[]) => {
           const exact = queue.indexOf(track);

@@ -2,10 +2,13 @@ import type { MusicProvider, MusicResourceRef } from "@scopify/music-domain/iden
 import type { QueryClient, UseMutationOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { isPersonalFmPlaybackSource } from "@/constants/personalFm";
 import { clearPageCache } from "@/lib/cache/pageCache";
 import { getMusicProvider } from "@/lib/providers";
 import { musicQueryKeys } from "@/lib/query/queryKeys";
 import { reportActionFailure } from "@/lib/web/errorTracking";
+import { usePersonalFmStore } from "@/store/module/personalFm";
+import { usePlayerStore } from "@/store/module/player";
 import { useUserStore } from "@/store/module/user";
 import type { SongLikeMutationVariables } from "@/types/playlist/api";
 import type {
@@ -127,6 +130,32 @@ export function createSongLikeMutationOptions(
       const track = trackOf(variables);
       if (!variables.silentToast) {
         toast.success(variables.like ? messages.liked : messages.unliked);
+      }
+      // Best-effort Personal FM stream feedback when liking/unliking a song inside the active FM queue.
+      const player = usePlayerStore.getState();
+      if (
+        isPersonalFmPlaybackSource(player.playlistId) &&
+        player.queue.some(
+          (item) => item.ref.provider === track.provider && item.ref.id === track.id,
+        )
+      ) {
+        const provider = getMusicProvider(track.provider);
+        if (provider.sendPersonalFmFeedback) {
+          const revision = player.playbackSessionRevision;
+          void provider
+            .sendPersonalFmFeedback(track, variables.like)
+            .then((freshTracks) => {
+              if (usePlayerStore.getState().playbackSessionRevision !== revision) return;
+              usePersonalFmStore.getState().appendFeedbackTracks(freshTracks);
+            })
+            .catch((error: unknown) => {
+              reportActionFailure("personal-fm.feedback", error, {
+                like: variables.like,
+                provider: track.provider,
+                songId: track.id,
+              });
+            });
+        }
       }
       // The library list is backed by the user-playlists query. Clear the lower page
       // cache first, then force both active and inactive library consumers to

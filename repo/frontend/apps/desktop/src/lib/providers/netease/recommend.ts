@@ -13,6 +13,7 @@ import { getPersonalizedNewSongs } from "@/lib/providers/netease/api/music";
 import {
   getPersonalFm,
   getPersonalFmByMode,
+  sendRadioLikeV1,
   trashPersonalFmSong,
 } from "@/lib/providers/netease/api/personalFm";
 import {
@@ -68,6 +69,16 @@ export const neteaseRecommendSource: MusicRecommendSource = {
 
   async dislikePersonalFmTrack(track) {
     await trashPersonalFmSong(track.id);
+  },
+
+  async sendPersonalFmFeedback(track, like) {
+    const response = (await sendRadioLikeV1({ id: track.id, like })).data;
+    const rawSongs = Array.isArray(response.songs)
+      ? response.songs
+      : Array.isArray(response.data)
+        ? response.data
+        : [];
+    return adaptNeteaseRecommendedSongs(rawSongs);
   },
 
   async getFeaturedPlaylists(limit) {

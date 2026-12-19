@@ -55,7 +55,7 @@ pnpm dev
 daily_signin.js → /daily_signin
 ```
 
-注：原 `fm_trash.js`、`personal_fm.js` 已随上游重构为 `radio_fm_trash.js`（`/radio/fm/trash`）和 `radio_fm_personal.js`（`/radio/fm/personal`），旧路径目前仅通过 `server.js` 中的 `routeAliases` 保留兼容。
+注：原 `fm_trash.js`、`personal_fm.js` 已随上游重构为 `radio_fm_trash.js`（`/radio/fm/trash`）和 `radio_fm_personal.js`（`/radio/fm/personal`），桌面端与 OpenAPI 已全部切换为新路径。
 
 新增接口不要复用这些特例名称。若确实需要修改特殊路由，必须同时检查 `server.js` 的 special 映射和已有客户端调用。
 

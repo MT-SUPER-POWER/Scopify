@@ -3975,7 +3975,7 @@
         "tags": ["推荐与榜单"],
         "operationId": "neteaseGetPersonalFm",
         "summary": "获取私人 FM 歌曲",
-        "description": "获取默认模式下的下一批私人 FM 推荐歌曲。服务端在 `routeAliases` 中暂时保留旧路径 `/personal_fm` 兼容别名。",
+        "description": "获取默认模式下的下一批私人 FM 推荐歌曲。",
         "security": [
           {
             "MusicCookieQuery": []
@@ -4003,7 +4003,7 @@
         "tags": ["推荐与榜单"],
         "operationId": "neteaseGetPersonalFmByMode",
         "summary": "按模式获取私人漫游歌曲",
-        "description": "按指定漫游模式（如默认、熟悉、探索、场景等）及可选子模式获取推荐歌曲。服务端在 `routeAliases` 中暂时保留旧路径 `/personal/fm/mode` 兼容别名。",
+        "description": "按指定漫游模式（如默认、熟悉、探索、场景等）及可选子模式获取推荐歌曲。",
         "security": [
           {
             "MusicCookieQuery": []
@@ -4051,7 +4051,7 @@
         "tags": ["推荐与榜单"],
         "operationId": "neteaseTrashPersonalFmSong",
         "summary": "私人 FM 垃圾桶（不再推荐）",
-        "description": "将当前私人 FM 歌曲移入垃圾桶以优化后续推荐。服务端在 `routeAliases` 中暂时保留旧路径 `/fm_trash` 兼容别名。",
+        "description": "将当前私人 FM 歌曲移入垃圾桶以优化后续推荐。",
         "security": [
           {
             "MusicCookieQuery": []
@@ -4085,6 +4085,92 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiCodeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/radio/like/v1": {
+      "get": {
+        "tags": ["推荐与榜单"],
+        "operationId": "neteaseRadioLikeV1",
+        "summary": "私人 FM 喜欢/不喜欢反馈",
+        "description": "对应后端 `module/radio_like_v1.js`（`POST /api/v1/radio/like`，`xeapi`）。用于向私人 FM 推荐流反馈喜欢或不喜欢（与全局歌曲红心 `/like` 和永久移入垃圾桶 `/radio/fm/trash` 区分），服务端可能返回新的 `songs` 列表用于调优后续推荐。",
+        "security": [
+          {
+            "MusicCookieQuery": []
+          },
+          {
+            "MusicCookieHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "歌曲 ID",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "like",
+            "in": "query",
+            "required": false,
+            "description": "是否喜欢（默认 `true`；传 `false` / `0` 表示不喜欢）",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "alg",
+            "in": "query",
+            "required": false,
+            "description": "推荐算法标识（默认 `itembased`）",
+            "schema": {
+              "type": "string",
+              "default": "itembased"
+            }
+          },
+          {
+            "name": "time",
+            "in": "query",
+            "required": false,
+            "description": "播放时长（秒，默认 `3`）",
+            "schema": {
+              "type": "string",
+              "default": "3"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "description": "来源标识（默认 `userfm`）",
+            "schema": {
+              "type": "string",
+              "default": "userfm"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NeteaseRadioLikeV1Dto"
                 }
               }
             }
@@ -9086,6 +9172,68 @@
           }
         }
       }
+    },
+    "/register/checktoken/web": {
+      "get": {
+        "tags": ["系统与健康检查"],
+        "operationId": "neteaseRegisterCheckTokenWeb",
+        "summary": "生成 Web 易盾 checkToken（r=1）",
+        "description": "对应 `module/register_checktoken_web.js`。`d` 在进程内缓存 20 小时，每次请求动态签名返回 `checkToken`（服务端已排除响应缓存）。",
+        "parameters": [
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "description": "传 `1` / `true` 时强制重新注册设备标识 `d`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/register/checktoken/android": {
+      "get": {
+        "tags": ["系统与健康检查"],
+        "operationId": "neteaseRegisterCheckTokenAndroid",
+        "summary": "生成 Android 易盾 checkToken（r=5）",
+        "description": "对应 `module/register_checktoken_android.js`。`dt` 在进程内缓存 20 小时，每次请求动态签名返回 `checkToken`（服务端已排除响应缓存）。",
+        "parameters": [
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "description": "传 `1` / `true` 时强制重新注册设备标识 `dt`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -12213,6 +12361,76 @@
             "type": "object",
             "nullable": true,
             "additionalProperties": true
+          }
+        }
+      },
+      "CheckTokenResponse": {
+        "type": "object",
+        "required": ["code", "r", "checkToken"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "r": {
+            "type": "integer",
+            "description": "令牌类型：`1` 为 web，`5` 为 android",
+            "example": 5
+          },
+          "d": {
+            "type": "string",
+            "description": "Web 端设备标识（仅 `r=1` 返回）"
+          },
+          "dt": {
+            "type": "string",
+            "description": "Android 端设备标识（仅 `r=5` 返回）"
+          },
+          "checkToken": {
+            "type": "string",
+            "description": "动态签名的易盾 checkToken"
+          }
+        }
+      },
+      "NeteaseRadioLikeV1Dto": {
+        "type": "object",
+        "required": ["code"],
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 200
+          },
+          "playlistId": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "songs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "msg": {
+            "type": "string",
+            "nullable": true
           }
         }
       },

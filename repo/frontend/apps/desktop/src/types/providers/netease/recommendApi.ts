@@ -84,3 +84,21 @@ export interface NeteasePersonalFmTrashDto {
   code: number;
   message?: string;
 }
+
+/** `/radio/like/v1`: FM-specific like/unlike feedback (distinct from `/like`). */
+export interface NeteaseRadioLikeV1Params {
+  id: number | string;
+  like: boolean;
+  alg?: string;
+  time?: number | string;
+  source?: string;
+}
+
+export interface NeteaseRadioLikeV1Dto {
+  code: number;
+  data?: RawSongDetail[];
+  songs?: RawSongDetail[];
+  playlistId?: number | string;
+  message?: string;
+  msg?: string;
+}

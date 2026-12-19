@@ -185,6 +185,17 @@ describe("personal FM page session", () => {
     expect(requests).toBe(2);
   });
 
+  it("appends only new FM feedback tracks while Personal FM is active", async () => {
+    await fm.getState().ensureReady();
+    fm.getState().appendFeedbackTracks([song(2), song(4), song(5)]);
+    expect(fm.getState().tracks.map((track) => track.ref.id)).toEqual(["1", "2", "3", "4", "5"]);
+
+    const otherQueue = [song(99)];
+    player.setState({ playlistId: "other", queue: otherQueue });
+    fm.getState().appendFeedbackTracks([song(6)]);
+    expect(player.getState().queue).toBe(otherQueue);
+  });
+
   it("does not enter an empty session after failure, and preserves an existing list on refresh failure", async () => {
     fetchSongs = async () => {
       throw new Error("offline");

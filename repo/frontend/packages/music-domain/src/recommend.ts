@@ -92,6 +92,11 @@ export interface MusicRecommendSource {
   getDailyHistoryDates?(options?: MusicRecommendReadOptions): Promise<string[]>;
   /** Tells the platform the account does not want this FM song (`recommend.fm.dislike`). */
   dislikePersonalFmTrack?(track: MusicResourceRef<"track">): Promise<void>;
+  /**
+   * Sends FM-specific like/unlike feedback (distinct from global `track.like` and permanent
+   * `dislikePersonalFmTrack`). Returns any fresh tracks the platform appends to tune the stream.
+   */
+  sendPersonalFmFeedback?(track: MusicResourceRef<"track">, like: boolean): Promise<MusicTrack[]>;
   /** Playlists anyone gets, with no account needed. */
   getFeaturedPlaylists?(
     limit: number,
