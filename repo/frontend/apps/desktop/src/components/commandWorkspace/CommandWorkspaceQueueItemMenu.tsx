@@ -31,10 +31,7 @@ export function CommandWorkspaceQueueItemMenu({
           <MoreHorizontal className="size-4" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-36 rounded-xl border-acrylic-border bg-acrylic text-acrylic-foreground shadow-acrylic-subtle backdrop-blur-[40px] backdrop-saturate-[1.3]"
-      >
+      <DropdownMenuContent align="end" className="w-36">
         <DropdownMenuItem onClick={() => onRemove(index)} variant="destructive">
           <Trash2 className="size-4" />
           <span>从队列移除</span>

@@ -88,7 +88,7 @@ export function ProfileMenu({ children }: ProfileMenuProps) {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
-          className="w-90 max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto rounded-2xl border border-content/10 bg-surface-overlay bg-[radial-gradient(ellipse_at_top_right,rgba(119,118,75,0.16),transparent_55%)] p-0 text-content shadow-floating"
+          className="w-90 max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto rounded-[20px] bg-[radial-gradient(ellipse_at_top_right,rgba(119,118,75,0.16),transparent_55%)] p-0 text-content"
           align="end"
           side="bottom"
           sideOffset={8}
@@ -96,13 +96,13 @@ export function ProfileMenu({ children }: ProfileMenuProps) {
           {isLoggedIn && (
             <>
               <ProfileMenuIdentity isLoggedIn={isLoggedIn} />
-              <DropdownMenuSeparator className="mx-6 my-0 bg-content/10" />
+              <DropdownMenuSeparator className="mx-6 my-0 bg-acrylic-border" />
             </>
           )}
           <ProfileMenuAccounts />
           {isLoggedIn && hasVip && (
             <>
-              <DropdownMenuSeparator className="mx-6 my-0 bg-content/10" />
+              <DropdownMenuSeparator className="mx-6 my-0 bg-acrylic-border" />
               <VipSignMenuCard
                 actionLabel={
                   hasSignedToday ? t("profile.menu.viewMonthlySign") : t("profile.menu.signIn")
@@ -116,7 +116,7 @@ export function ProfileMenu({ children }: ProfileMenuProps) {
               />
             </>
           )}
-          <DropdownMenuSeparator className="mx-6 my-0 bg-content/10" />
+          <DropdownMenuSeparator className="mx-6 my-0 bg-acrylic-border" />
           <ProfileMenuNavigation isLoggedIn={isLoggedIn} />
         </DropdownMenuContent>
       </DropdownMenu>
