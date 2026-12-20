@@ -2,6 +2,13 @@
 
 > 根据 commit 自动生成，请勿手动编辑；推送版本 tag 后由 CI 更新。v2.0.3 及更早版本见[历史更新记录](archive/CHANGELOG-legacy.md)。
 
+## v5.1.1 — 2026-12-20
+
+### 修复
+
+- 修复进入歌词界面后顶部部分区域无法拖动窗口的问题 ([b901d57d](https://github.com/MT-SUPER-POWER/Scopify/commit/b901d57d8f6090ce197560c8c1365e9dc38f780a))
+- 话语歌词按中日英文自然停顿拆分，难以对齐时共享译文 ([fad3cd92](https://github.com/MT-SUPER-POWER/Scopify/commit/fad3cd92bcd46fe666bd40014173ea105e429454))
+
 ## v5.1.0 — 2026-12-19
 
 ### 新增
