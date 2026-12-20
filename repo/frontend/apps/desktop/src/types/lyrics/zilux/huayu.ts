@@ -1,5 +1,14 @@
 import type { Theme } from "@/components/lyrics/folia/src/types";
-import type { ZiluxSongInput } from "@/types/lyrics/zilux/song";
+import type { ZiluxLineTiming, ZiluxSongInput } from "@/types/lyrics/zilux/song";
+
+export interface HuayuPiece extends ZiluxLineTiming {
+  /** Shown only while this message is the newest one in its subtitle group. */
+  liveTranslation?: string;
+}
+
+export interface HuayuSong extends ZiluxSongInput {
+  lines: readonly HuayuPiece[];
+}
 
 export type HuayuSideMode = "random" | "alternate" | "left" | "right";
 export type HuayuBubbleStyle = "auto" | "jelly" | "cream" | "ink";

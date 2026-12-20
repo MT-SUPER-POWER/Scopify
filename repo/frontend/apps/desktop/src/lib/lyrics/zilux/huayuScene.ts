@@ -2,6 +2,7 @@ import type { Theme } from "@/components/lyrics/folia/src/types";
 import { resolveThemeFontStack } from "@/components/lyrics/folia/src/utils/fontStacks";
 import { extractCoverColorsFromUrl } from "@/lib/lyrics/zilux/coverColors";
 import { drawMessageMotif, lineMotifs } from "@/lib/lyrics/zilux/huayuMessageMotifs";
+import { splitHuayuLine } from "@/lib/lyrics/zilux/huayuSplit";
 import { buildHuayuShapeSequence, normalizeHuayuTuning } from "@/lib/lyrics/zilux/huayuTuning";
 import type {
   BubbleLayout,
@@ -9,17 +10,19 @@ import type {
   Entry,
   Glyph,
   HuayuEnter,
+  HuayuPiece,
   HuayuSceneHandle,
   HuayuSceneOptions,
   HuayuShape,
   HuayuSideMode,
+  HuayuSong,
   HuayuTuning,
   LaidRow,
   Palette,
   Site,
   SkinId,
 } from "@/types/lyrics/zilux/huayu";
-import type { ZiluxLineTiming, ZiluxSongInput, ZiluxWordTiming } from "@/types/lyrics/zilux/song";
+import type { ZiluxLineTiming, ZiluxSongInput } from "@/types/lyrics/zilux/song";
 
 const FADE_TOP_RATIO = 0.14;
 const DEFAULT_FONT_STACK = '"PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
@@ -220,7 +223,7 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
   let lastPlaying = false;
 
   let rawSong: ZiluxSongInput | null = null;
-  let song: ZiluxSongInput | null = null;
+  let song: HuayuSong | null = null;
   let songKey = "";
   let pieceOwner: number[] = [];
   let sides: Site[] = [];
@@ -273,10 +276,13 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
   let lastAnchorX = 0;
   let lastAnchorY = 0;
 
-  let spanKey = "";
   let spanTops: number[] = [0];
   let layoutKey = "";
   const layoutCache = new Map<number, BubbleLayout>();
+  const clearLayouts = (): void => {
+    layoutCache.clear();
+    spanTops = [0];
+  };
 
   let skinId: SkinId = "jelly";
   let shapeSequence: HuayuShape[] = [];
@@ -557,10 +563,13 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
     return -1;
   };
 
-  const layoutOf = (index: number): BubbleLayout => {
-    const cached = layoutCache.get(index);
-    if (cached) return cached;
+  const layoutOf = (index: number, active = false): BubbleLayout => {
     const line = song?.lines[index];
+    // Only permanent rows count towards the vertical position of later messages.
+    const live = active && cfg.showTranslation && line?.liveTranslation;
+    const key = live ? -index - 1 : index;
+    const cached = layoutCache.get(key);
+    if (cached) return cached;
     const empty: BubbleLayout = {
       rows: [],
       translationRows: [],
@@ -577,7 +586,7 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
       quoteH: 0,
     };
     if (!ctx || !line) {
-      layoutCache.set(index, empty);
+      layoutCache.set(key, empty);
       return empty;
     }
 
@@ -591,7 +600,7 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
 
     const transSize = empty.transSize;
     let translationRows: LaidRow[] = [];
-    const translation = line.translation?.trim();
+    const translation = live || line.translation?.trim();
     if (translation && cfg.showTranslation) {
       ctx.font = fontOf(transSize, 500);
       const glyph: Glyph = {
@@ -659,16 +668,11 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
       quoteText,
       quoteH,
     };
-    layoutCache.set(index, layout);
+    layoutCache.set(key, layout);
     return layout;
   };
 
   const canvasTopOf = (index: number): number => {
-    const key = layoutKeyOf();
-    if (key !== spanKey) {
-      spanKey = key;
-      spanTops = [0];
-    }
     for (let i = spanTops.length - 1; i < index; i += 1) {
       spanTops.push((spanTops[i] ?? 0) + layoutOf(i).height + gap);
     }
@@ -1391,7 +1395,7 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
   const splitKeyOf = (): string =>
     `${cfg.splitWords}|${Math.round(cfg.splitChars)}|${Math.round(cfg.splitChance * 100)}`;
 
-  const splitSong = (input: ZiluxSongInput | null): ZiluxSongInput | null => {
+  const splitSong = (input: ZiluxSongInput | null): HuayuSong | null => {
     pieceOwner = [];
     if (!input) return null;
     if (!cfg.splitWords) {
@@ -1400,7 +1404,7 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
     }
     const limit = Math.max(4, Math.round(cfg.splitChars));
     const offset = input.lyricOffsetMs ?? 0;
-    const lines: ZiluxLineTiming[] = [];
+    const lines: HuayuPiece[] = [];
     input.lines.forEach((line, lineIndex) => {
       const chars = Array.from(line.text).filter((char) => !/\s/.test(char)).length;
       const drawn = splitDraw(input.trackKey ?? "", lineIndex) < clamp01(cfg.splitChance);
@@ -1409,35 +1413,10 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
         pieceOwner.push(lineIndex);
         return;
       }
-      let bucket: ZiluxWordTiming[] = [];
-      let count = 0;
-      let firstPiece = true;
-      const flush = (): void => {
-        if (bucket.length === 0) return;
-        const head = bucket[0]!;
-        const tail = bucket[bucket.length - 1]!;
-        lines.push({
-          timeMs: Math.max(0, head.startMs - offset),
-          durationMs: Math.max(600, tail.endMs - head.startMs),
-          text: bucket
-            .map((word) => (word.spaceBefore ? " " : "") + word.text)
-            .join("")
-            .trim(),
-          translation: firstPiece ? line.translation : "",
-          words: bucket,
-        });
+      for (const piece of splitHuayuLine(line, limit, offset)) {
+        lines.push(piece);
         pieceOwner.push(lineIndex);
-        firstPiece = false;
-        bucket = [];
-        count = 0;
-      };
-      for (const word of line.words) {
-        const size = Math.max(1, Array.from(word.text).length);
-        if (count > 0 && count + size > limit) flush();
-        bucket.push(word);
-        count += size;
       }
-      flush();
     });
     return { ...input, lines };
   };
@@ -1489,6 +1468,7 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
         kept.set(entry.index, entry);
       } else if (!staticMode && entry.phase > 0.01) {
         entry.retiring = true;
+        entry.layout = layoutOf(entry.index);
         next.push(entry);
       }
     }
@@ -1499,13 +1479,13 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
       if (existing) {
         existing.retiring = false;
         existing.site = site;
-        existing.layout = layoutOf(i);
+        existing.layout = layoutOf(i, i === newest);
         if (staticMode) existing.phase = 1;
         next.push(existing);
         continue;
       }
       const isNewest = i === newest;
-      const layout = layoutOf(i);
+      const layout = layoutOf(i, isNewest);
       next.push({
         index: i,
         site,
@@ -1604,7 +1584,7 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
     canvas.style.height = `${viewHeight}px`;
     metrics();
     layoutKey = layoutKeyOf();
-    layoutCache.clear();
+    clearLayouts();
     for (const entry of entries) entry.layout = layoutOf(entry.index);
   };
 
@@ -1678,14 +1658,14 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
       splitKey = splitKeyOf();
       song = splitSong(rawSong);
       sides = buildSides(song);
-      layoutCache.clear();
+      clearLayouts();
       resetStream();
     }
     if (sidesMode !== cfg.sideMode) sides = buildSides(song);
     const stamp = layoutKeyOf();
     if (stamp !== layoutKey) {
       layoutKey = stamp;
-      layoutCache.clear();
+      clearLayouts();
       for (const entry of entries) entry.layout = layoutOf(entry.index);
     }
 
@@ -1899,12 +1879,12 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
       song = splitSong(input);
       if (nextKey === songKey) {
         sides = buildSides(song);
-        layoutCache.clear();
+        clearLayouts();
         return;
       }
       songKey = nextKey;
       sides = buildSides(song);
-      layoutCache.clear();
+      clearLayouts();
       loadCoverAccent(input, nextKey);
       resetStream();
       if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1914,7 +1894,7 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
       theme = next;
       palette = buildPalette(theme);
       fontFamily = resolveThemeFontStack(next) || DEFAULT_FONT_STACK;
-      layoutCache.clear();
+      clearLayouts();
       for (const entry of entries) entry.layout = layoutOf(entry.index);
     },
 
@@ -1974,7 +1954,7 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
       bgCache = null;
       bgCacheKey = "";
       avatarImages.clear();
-      layoutCache.clear();
+      clearLayouts();
       sides = [];
       entries = [];
       root.remove();

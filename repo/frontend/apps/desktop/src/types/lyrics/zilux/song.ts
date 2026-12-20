@@ -1,4 +1,4 @@
-import type { Line, SubtitleContentMode } from "@/components/lyrics/folia/src/types";
+import type { Line, LyricSyllable, SubtitleContentMode } from "@/components/lyrics/folia/src/types";
 
 /** Timing for a single lyric word or token in milliseconds. */
 export interface ZiluxWordTiming {
@@ -14,6 +14,7 @@ export interface ZiluxLineTiming {
   text: string;
   timeMs: number;
   translation: string;
+  subtitleSyllables?: readonly LyricSyllable[];
   words: readonly ZiluxWordTiming[];
 }
 

@@ -1,6 +1,7 @@
 import type { Line } from "@/components/lyrics/folia/src/types";
 import {
   resolveLyricAlternateText,
+  resolveSingleTrackSubtitleMode,
   resolveSubtitleContentMode,
 } from "@/components/lyrics/folia/src/utils/lyrics/alternateText";
 import type {
@@ -87,7 +88,9 @@ function adaptWords(line: Line, timeMs: number, durationMs: number): ZiluxWordTi
     if (matchIndex > searchPos) {
       const gap = fullText.slice(searchPos, matchIndex);
       if (/\s/.test(gap)) spaceBefore = true;
-    } else if (result.length > 0) {
+    } else if (matchIndex < 0 && result.length > 0) {
+      // Adjacent matches in fullText can be syllables of one word. Infer a
+      // missing separator only when the source text cannot locate this token.
       if (/^\s/.test(rawText)) {
         spaceBefore = true;
       } else {
@@ -144,7 +147,9 @@ export function adaptFoliaLinesToZiluxSong(params: AdaptFoliaSongParams): ZiluxS
 
   const resolvedSubtitleMode = hideTranslationSubtitle
     ? "none"
-    : resolveSubtitleContentMode(subtitleContentMode, showSubtitleTranslation);
+    : resolveSingleTrackSubtitleMode(
+        resolveSubtitleContentMode(subtitleContentMode, showSubtitleTranslation),
+      );
 
   const adaptedLines: ZiluxLineTiming[] = [];
   let maxEndMs = 0;
@@ -175,6 +180,11 @@ export function adaptFoliaLinesToZiluxSong(params: AdaptFoliaSongParams): ZiluxS
       durationMs,
       text,
       translation,
+      subtitleSyllables: translation
+        ? line.alternateTexts?.find(
+            (track) => track.role === resolvedSubtitleMode && track.text.trim() === translation,
+          )?.syllables
+        : undefined,
       words: adaptWords(line, startMs, durationMs),
     });
   }
