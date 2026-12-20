@@ -160,8 +160,6 @@ function DashboardShell({ children }: { children: ReactNode }) {
         <WhatsNewModal />
         <AutomixTransitionOverlay />
         <FoliaVisualizerPrewarm />
-        <LyricStageMount />
-        <FoliaSettingsMount />
         {isQueueWallOpen && <PlaybackQueueWall />}
         <AnimatePresence>
           {isScratchpadWorkspaceOpen && <ScratchpadWorkspace key="scratchpad" />}
@@ -241,6 +239,11 @@ function DashboardShell({ children }: { children: ReactNode }) {
         >
           <PlayerBar bgClass={acrylicEnabled ? "bg-transparent" : undefined} />
         </footer>
+
+        {/* Electron 按 DOM 顺序合并窗口拖拽区。歌词舞台要排在顶栏之后，
+            否则被遮住的搜索框和导航按钮仍会从舞台顶部扣掉可拖拽区域。 */}
+        <LyricStageMount />
+        <FoliaSettingsMount />
       </div>
     </PlaybackMediaRuntimeProvider>
   );

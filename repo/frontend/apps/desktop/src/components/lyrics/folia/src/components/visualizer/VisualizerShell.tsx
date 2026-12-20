@@ -104,6 +104,7 @@ const VisualizerShell = forwardRef<HTMLDivElement, VisualizerShellProps>(
         {resolvedOnBack && (
           <motion.button
             type="button"
+            data-no-window-drag
             aria-label={t("folia.ui.backToHome")}
             initial={false}
             animate={{
