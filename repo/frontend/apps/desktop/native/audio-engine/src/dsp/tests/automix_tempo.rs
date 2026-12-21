@@ -58,3 +58,30 @@ fn leaving_automix_flushes_pending_source_before_normal_playback() {
     assert_eq!(&output[output.len() - normal.len()..], normal.as_slice());
     assert!(tempo.is_bypass());
 }
+
+#[test]
+fn mix_glide_and_ramp_back_return_smoothly_to_bypass() {
+    let sample_rate = 48_000_u32;
+    let mut tempo = StretchProcessor::new(2, sample_rate);
+    tempo.arm_automix_glide(1.0, 1.05, 0.5);
+    let chunk = vec![0.1_f32; 2048];
+    let mut output = Vec::new();
+    let mut consumed = 0_u64;
+    for _ in 0..25 {
+        consumed += tempo.process(&chunk, &mut output);
+    }
+    assert!(tempo.automix_rate() > 1.02);
+
+    tempo.arm_automix_ramp_back(tempo.automix_rate() as f64, 0.5);
+    assert!(tempo.is_ramp_back_active());
+    for _ in 0..30 {
+        consumed += tempo.process(&chunk, &mut output);
+    }
+    assert!(!tempo.is_ramp_back_active());
+    // 排空后下一块恢复为精确直通
+    let normal = vec![0.25_f32; 2048];
+    consumed += tempo.process(&normal, &mut output);
+    assert_eq!(consumed, (55 * 2048 + 2048) as u64);
+    assert_eq!(&output[output.len() - normal.len()..], normal.as_slice());
+    assert!(tempo.is_bypass());
+}

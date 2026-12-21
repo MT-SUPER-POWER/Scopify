@@ -715,3 +715,188 @@ fn gapless_queued_midframe_preserves_stereo_sample_continuity() {
     assert!(signals.completed.load(Ordering::Acquire));
     assert_eq!(source.next(), None);
 }
+
+#[test]
+fn transition_form_parses_all_seven_forms_and_rejects_unknown() {
+    for (label, expected) in [
+        ("crossfade", TransitionForm::Crossfade),
+        ("gapless", TransitionForm::Gapless),
+        ("play-out", TransitionForm::PlayOut),
+        ("beat-blend", TransitionForm::BeatBlend),
+        ("filter-blend", TransitionForm::FilterBlend),
+        ("filter-beats", TransitionForm::FilterBeats),
+        ("reverb-tail", TransitionForm::ReverbTail),
+    ] {
+        assert_eq!(TransitionForm::parse(label).unwrap(), expected);
+    }
+    assert!(TransitionForm::parse("demucs-magic").is_err());
+}
+
+#[test]
+fn filter_blend_sweeps_stereo_decks_smoothly_without_nan() {
+    use crate::dsp::sweep_filter::{SweepFilterMode, SweepFilterSpec};
+    use std::f32::consts::TAU;
+
+    let sr = 48_000_u32;
+    let make_sine = |freq: f32, frames: usize| -> Arc<Shared> {
+        let shared = Shared::new(sr, 2);
+        let mut samples = Vec::with_capacity(frames * 2);
+        for i in 0..frames {
+            let v = (TAU * freq * i as f32 / sr as f32).sin() * 0.4;
+            samples.push(v);
+            samples.push(v);
+        }
+        shared.push_output(AudioChunk {
+            normalization_gain: 1.0,
+            stem_samples: None,
+            player_samples: samples,
+            fft_samples: Vec::new(),
+            source_sample_count: (frames * 2) as u64,
+        });
+        shared.mark_output_eof();
+        shared
+    };
+
+    let first = make_sine(100.0, 24_000);
+    let second = make_sine(4_000.0, 24_000);
+    let mut source = TransitionSource::new(first, Arc::new(FftAnalyzer::new()));
+    let control = source.control();
+    let signals = control
+        .queue(
+            second,
+            TransitionPlan {
+                auto_start_sample: Some(0),
+                fade_samples: 16_000 * 2,
+                form: TransitionForm::FilterBlend,
+                out_filter: Some(SweepFilterSpec {
+                    mode: SweepFilterMode::HighPass,
+                    start_hz: 20.0,
+                    end_hz: 2_000.0,
+                    q: std::f32::consts::FRAC_1_SQRT_2,
+                }),
+                in_filter: Some(SweepFilterSpec {
+                    mode: SweepFilterMode::LowPass,
+                    start_hz: 300.0,
+                    end_hz: 16_000.0,
+                    q: std::f32::consts::FRAC_1_SQRT_2,
+                }),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    source.begin_callback();
+    let out: Vec<f32> = (0..18_000 * 2).map(|_| source.next().unwrap()).collect();
+    assert!(signals.completed.load(Ordering::Acquire));
+    assert!(out.iter().all(|s| s.is_finite() && s.abs() <= 1.0));
+    // 早期几乎只有 100 Hz，晚期切到 4 kHz 并稳定在 0.4 振幅左右
+    let tail_peak = out[17_000 * 2..]
+        .iter()
+        .fold(0.0_f32, |acc, s| acc.max(s.abs()));
+    assert!(tail_peak > 0.35 && tail_peak < 0.45, "tail_peak={tail_peak}");
+    control.drain_retired();
+}
+
+#[test]
+fn reverb_tail_rings_out_and_retires_buffers_cleanly() {
+    let sr = 48_000_u32;
+    let first_shared = Shared::new(sr, 2);
+    let mut first_samples = vec![0.0_f32; 20_000 * 2];
+    for i in 0..2000 {
+        let v = (std::f32::consts::TAU * 440.0 * i as f32 / sr as f32).sin() * 0.6;
+        first_samples[i * 2] = v;
+        first_samples[i * 2 + 1] = v;
+    }
+    first_shared.push_output(AudioChunk {
+        normalization_gain: 1.0,
+        stem_samples: None,
+        player_samples: first_samples,
+        fft_samples: Vec::new(),
+        source_sample_count: 20_000 * 2,
+    });
+    first_shared.mark_output_eof();
+    let first_weak = Arc::downgrade(&first_shared);
+
+    let second_shared = Shared::new(sr, 2);
+    second_shared.push_output(AudioChunk {
+        normalization_gain: 1.0,
+        stem_samples: None,
+        player_samples: vec![0.0_f32; 20_000 * 2],
+        fft_samples: Vec::new(),
+        source_sample_count: 20_000 * 2,
+    });
+    second_shared.mark_output_eof();
+
+    let mut source = TransitionSource::new(first_shared, Arc::new(FftAnalyzer::new()));
+    let control = source.control();
+    let signals = control
+        .queue(
+            second_shared,
+            TransitionPlan {
+                auto_start_sample: Some(0),
+                fade_samples: 18_000 * 2,
+                form: TransitionForm::ReverbTail,
+                reverb_tail: Some(crate::dsp::fdn_reverb::ReverbTailSpec {
+                    decay_seconds: 1.5,
+                    damping: 0.4,
+                    wet_level: 0.8,
+                    send_cutoff: 0.3,
+                }),
+                mix_glide: Some(crate::dsp::mix_glide::MixGlideCurve::new(
+                    1.0, 1.02, 0.98, 1.0, 0.0,
+                )),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    source.begin_callback();
+    let output: Vec<f32> = (0..19_000 * 2).map(|_| source.next().unwrap()).collect();
+    assert!(signals.completed.load(Ordering::Acquire));
+    assert!(output.iter().all(|s| s.is_finite() && s.abs() <= 1.0));
+    // 干声早已归零的中后段仍应有 FDN 混响尾音能量
+    let tail_energy: f64 = output[6_000 * 2..14_000 * 2]
+        .iter()
+        .map(|s| f64::from(*s * *s))
+        .sum();
+    assert!(tail_energy > 1.0, "expected FDN tail energy, got {tail_energy}");
+    // 回收前旧源仍被 retired 队列持有，drain_retired 后释放
+    assert!(first_weak.upgrade().is_some());
+    control.drain_retired();
+    assert!(first_weak.upgrade().is_none());
+}
+
+#[test]
+fn cancelling_filter_and_reverb_transition_restores_clean_outgoing() {
+    let first = stereo_buffered(vec![0.3; 1_000]);
+    let second = stereo_buffered(vec![0.7; 1_000]);
+    let mut source = TransitionSource::new(first, Arc::new(FftAnalyzer::new()));
+    let control = source.control();
+    let signals = control
+        .queue(
+            second,
+            TransitionPlan {
+                auto_start_sample: Some(0),
+                fade_samples: 600,
+                form: TransitionForm::ReverbTail,
+                out_filter: Some(crate::dsp::sweep_filter::SweepFilterSpec {
+                    mode: crate::dsp::sweep_filter::SweepFilterMode::HighPass,
+                    start_hz: 50.0,
+                    end_hz: 400.0,
+                    q: std::f32::consts::FRAC_1_SQRT_2,
+                }),
+                reverb_tail: Some(crate::dsp::fdn_reverb::ReverbTailSpec::default()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    source.begin_callback();
+    for _ in 0..200 {
+        assert!(source.next().unwrap().is_finite());
+    }
+    control.cancel();
+    for _ in 0..160 {
+        assert!(source.next().unwrap().is_finite());
+    }
+    assert!(signals.cancelled.load(Ordering::Acquire));
+    assert!(!signals.completed.load(Ordering::Acquire));
+    assert!((source.next().unwrap() - 0.3).abs() < 1e-4);
+}

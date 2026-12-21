@@ -10,6 +10,7 @@
 //!   此时 `effective_transpose = 12·log2(speed)`，UI 上 pitch 滑块 disable
 
 use super::automix_tempo::AutoMixStretch;
+use super::mix_glide::{ActiveMixGlide, RampBackState};
 use signalsmith_stretch::Stretch;
 
 /// "约等于零"的浮点比较阈值。
@@ -30,6 +31,8 @@ pub(crate) struct StretchProcessor {
     /// 当前已下发到 stretch 的有效 transpose（用于减少冗余的 set 调用）
     applied_transpose: f32,
     automix: Option<AutoMixStretch>,
+    mix_glide: Option<ActiveMixGlide>,
+    ramp_back: Option<RampBackState>,
     frame_fraction: f64,
 }
 
@@ -49,6 +52,8 @@ impl StretchProcessor {
             pitch_sync: true,
             applied_transpose: 0.0,
             automix: None,
+            mix_glide: None,
+            ramp_back: None,
             frame_fraction: 0.0,
         }
     }
@@ -63,6 +68,8 @@ impl StretchProcessor {
         self.sample_rate = sample_rate;
         self.channels = channels;
         self.automix = None;
+        self.mix_glide = None;
+        self.ramp_back = None;
         self.frame_fraction = 0.0;
         self.stretch = Stretch::preset_default(u32::from(channels), sample_rate);
         // 新内核 transpose 归零，强制按当前参数重新下发
@@ -90,6 +97,8 @@ impl StretchProcessor {
     /// 设置独立的 AutoMix 倍率，恢复时先排空自动变速流
     /// @param rate - 自动对拍倍率，1 表示退出自动变速
     pub(crate) fn set_automix_rate(&mut self, rate: f32) {
+        self.mix_glide = None;
+        self.ramp_back = None;
         if (rate - 1.0).abs() < FLOAT_EQ_EPS {
             if let Some(automix) = &mut self.automix {
                 automix.finishing = true;
@@ -99,10 +108,89 @@ impl StretchProcessor {
         }
     }
 
+    /// 配置过渡期平滑 `MixGlide` 变速曲线（不重新预热，按帧平滑推进倍率）
+    pub(crate) fn arm_automix_glide(
+        &mut self,
+        start_rate: f64,
+        end_rate: f64,
+        duration_seconds: f64,
+    ) {
+        self.ramp_back = None;
+        let start_clamped = if start_rate.is_finite() {
+            start_rate.clamp(0.92, 1.08)
+        } else {
+            1.0
+        };
+        let end_clamped = if end_rate.is_finite() {
+            end_rate.clamp(0.92, 1.08)
+        } else {
+            1.0
+        };
+        if (start_clamped - 1.0).abs() < f64::from(FLOAT_EQ_EPS)
+            && (end_clamped - 1.0).abs() < f64::from(FLOAT_EQ_EPS)
+        {
+            self.set_automix_rate(1.0);
+            return;
+        }
+        self.mix_glide = Some(ActiveMixGlide::new(
+            start_clamped,
+            end_clamped,
+            duration_seconds,
+            self.sample_rate,
+        ));
+        match &mut self.automix {
+            Some(automix) if !automix.finishing => automix.set_rate(start_clamped),
+            _ => {
+                self.automix = Some(AutoMixStretch::new(
+                    self.channels,
+                    self.sample_rate,
+                    start_clamped as f32,
+                ));
+            }
+        }
+    }
+
+    /// 交接完成后启动 `RampBack`，让新曲从临时倍率平滑回归 `1.0×`
+    pub(crate) fn arm_automix_ramp_back(&mut self, start_rate: f64, duration_seconds: f64) {
+        self.mix_glide = None;
+        let ramp = RampBackState::new(start_rate, duration_seconds, self.sample_rate);
+        if !ramp.is_active() {
+            self.ramp_back = None;
+            if let Some(automix) = &mut self.automix {
+                automix.finishing = true;
+            }
+            return;
+        }
+        self.ramp_back = Some(ramp);
+        let init_rate = if start_rate.is_finite() {
+            start_rate.clamp(0.92, 1.08)
+        } else {
+            1.0
+        };
+        match &mut self.automix {
+            Some(automix) if !automix.finishing => automix.set_rate(init_rate),
+            _ => {
+                self.automix = Some(AutoMixStretch::new(
+                    self.channels,
+                    self.sample_rate,
+                    init_rate as f32,
+                ));
+            }
+        }
+    }
+
+    /// 供测试与状态诊断查询是否正在执行 `RampBack`
+    #[allow(dead_code)]
+    pub(crate) fn is_ramp_back_active(&self) -> bool {
+        self.ramp_back.as_ref().is_some_and(RampBackState::is_active)
+    }
+
     /// 在正常 EOF 时排出自动变速器持有的尾音
     /// @param output - 尾音写入的复用缓冲
     /// @returns 尾音覆盖的源交错采样数
     pub(crate) fn flush_automix(&mut self, output: &mut Vec<f32>) -> u64 {
+        self.mix_glide = None;
+        self.ramp_back = None;
         self.automix
             .take()
             .map(|mut automix| automix.flush(output))
@@ -171,6 +259,8 @@ impl StretchProcessor {
     pub(crate) fn reset(&mut self) {
         self.stretch.reset();
         self.automix = None;
+        self.mix_glide = None;
+        self.ramp_back = None;
         self.frame_fraction = 0.0;
     }
 
@@ -183,6 +273,28 @@ impl StretchProcessor {
             return 0;
         }
         let mut prefix = 0;
+        let input_frames = (input.len() / self.channels.max(1) as usize) as u64;
+        if let Some(glide) = &mut self.mix_glide {
+            let next_rate = glide.advance_frames(input_frames);
+            if let Some(automix) = &mut self.automix {
+                if !automix.finishing {
+                    automix.set_rate(next_rate);
+                }
+            }
+        } else if let Some(ramp) = &mut self.ramp_back {
+            let next_rate = ramp.advance_frames(input_frames);
+            let finished = !ramp.is_active();
+            if let Some(automix) = &mut self.automix {
+                if finished {
+                    automix.finishing = true;
+                } else {
+                    automix.set_rate(next_rate);
+                }
+            }
+            if finished {
+                self.ramp_back = None;
+            }
+        }
         if let Some(automix) = &mut self.automix {
             if !automix.finishing {
                 return automix.process(input, output);

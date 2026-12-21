@@ -15,6 +15,7 @@ fn transition_updates_both_dsp_slots_and_releases_them_on_stop() {
         shared: Arc::clone(&shared),
         equalizer: Arc::clone(&equalizer),
         tempo: Arc::clone(&tempo),
+        ramp_back: None,
     });
     player.set_speed(1.5);
     player.set_pitch(2);
@@ -115,6 +116,7 @@ fn cancelling_armed_transition_releases_installed_stems_for_that_generation() {
         shared: Shared::new(44_100, 2),
         equalizer: Arc::new(Mutex::new(Equalizer::new(44_100, 2))),
         tempo: Arc::new(Mutex::new(StretchProcessor::new(2, 44_100))),
+        ramp_back: None,
     });
     let segment = |start| crate::decoder::vocal_balance::VocalSegment {
         start,

@@ -1,5 +1,57 @@
 use napi_derive::napi;
 
+/// 单路双声道 Biquad 扫频配置
+#[napi(object)]
+#[derive(Clone, Debug)]
+pub struct JsFilterSweepLeg {
+    /// 滤波类型："hpf" | "lpf"
+    pub mode: String,
+    /// 起始截止频率（Hz，范围 [20, 22050]）
+    pub start_hz: f64,
+    /// 结束截止频率（Hz，范围 [20, 22050]）
+    pub end_hz: f64,
+    /// 可选 Q 值（默认 Butterworth 0.7071，范围 [0.5, 4.0]）
+    pub q: Option<f64>,
+}
+
+/// 过渡期双轨 Biquad 扫频配置（用于 filter-blend / filter-beats / filter-cut）
+#[napi(object)]
+#[derive(Clone, Debug)]
+pub struct JsFilterSweepSpec {
+    pub outgoing: Option<JsFilterSweepLeg>,
+    pub incoming: Option<JsFilterSweepLeg>,
+}
+
+/// 16 通道 FDN 混响尾音配置（用于 reverb-tail）
+#[napi(object)]
+#[derive(Clone, Copy, Debug)]
+pub struct JsReverbTailSpec {
+    /// RT60 衰减时间（秒，范围 [0.1, 12.0]）
+    pub decay_seconds: f64,
+    /// 高频阻尼系数（范围 [0.0, 0.9]）
+    pub damping: f64,
+    /// 峰值湿声比例（范围 [0.0, 1.0]）
+    pub wet_level: f64,
+    /// 可选干声送入停止点（归一化进度，范围 [0.1, 1.0]）
+    pub send_cutoff: Option<f64>,
+}
+
+/// 过渡期双轨 MixGlide 变速与交接后 RampBack 配置
+#[napi(object)]
+#[derive(Clone, Copy, Debug)]
+pub struct JsMixGlideSpec {
+    /// 旧曲起始倍率（省略时回退 outgoingRate）
+    pub outgoing_start_rate: Option<f64>,
+    /// 旧曲结束倍率（范围 [0.92, 1.08]）
+    pub outgoing_end_rate: f64,
+    /// 新曲起始倍率（范围 [0.92, 1.08]）
+    pub incoming_start_rate: f64,
+    /// 新曲交接点倍率（省略时默认 1.0）
+    pub incoming_end_rate: Option<f64>,
+    /// 交接后新曲平滑回归 1.0× 的时长（秒，范围 [0.0, 12.0]）
+    pub ramp_back_seconds: f64,
+}
+
 /// 由主进程根据模型分析结果提交的自动混音计划
 #[napi(object)]
 pub struct JsAutoMixPlan {
@@ -9,6 +61,14 @@ pub struct JsAutoMixPlan {
     pub outgoing_rate: f64,
     pub level_ratio: f64,
     pub envelopes: Vec<JsAutoMixEnvelope>,
+    /// 可选过渡形态："beat-blend" | "filter-blend" | "filter-beats" | "play-out" | "reverb-tail" | "gapless" | "crossfade"
+    pub form: Option<String>,
+    /// 可选双声道 Biquad 扫频配置
+    pub filter_sweep: Option<JsFilterSweepSpec>,
+    /// 可选 16 通道 FDN 混响尾音配置
+    pub reverb_tail: Option<JsReverbTailSpec>,
+    /// 可选双轨 MixGlide 变速与 RampBack 配置
+    pub glide: Option<JsMixGlideSpec>,
 }
 
 /// 相对于混音起点的单个声部交接区间

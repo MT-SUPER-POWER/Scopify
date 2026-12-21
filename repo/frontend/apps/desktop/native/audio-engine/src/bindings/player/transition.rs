@@ -79,20 +79,65 @@ impl AudioPlayer {
                         gapless.unwrap_or(false),
                         next_end_seconds,
                         current_end_seconds,
-                        automix.map(|plan| crate::player::AutoMixSettings {
-                            out_start: plan.out_start_seconds,
-                            in_start: plan.in_start_seconds,
-                            duration: plan.duration_seconds,
-                            rate: plan.outgoing_rate as f32,
-                            level_ratio: plan.level_ratio as f32,
-                            envelopes: plan
-                                .envelopes
-                                .iter()
-                                .map(|span| MixEnvelope {
-                                    start: (span.start_seconds / plan.duration_seconds) as f32,
-                                    end: (span.end_seconds / plan.duration_seconds) as f32,
-                                })
-                                .collect(),
+                        automix.map(|plan| {
+                            let inv_dur = if plan.duration_seconds.is_finite()
+                                && plan.duration_seconds > 0.0
+                            {
+                                1.0 / plan.duration_seconds
+                            } else {
+                                f64::NAN
+                            };
+                            crate::player::AutoMixSettings {
+                                out_start: plan.out_start_seconds,
+                                in_start: plan.in_start_seconds,
+                                duration: plan.duration_seconds,
+                                rate: plan.outgoing_rate as f32,
+                                level_ratio: plan.level_ratio as f32,
+                                envelopes: plan
+                                    .envelopes
+                                    .iter()
+                                    .map(|span| MixEnvelope {
+                                        start: (span.start_seconds * inv_dur) as f32,
+                                        end: (span.end_seconds * inv_dur) as f32,
+                                    })
+                                    .collect(),
+                                form: plan.form,
+                                filter_sweep: plan.filter_sweep.map(|sweep| {
+                                    crate::player::FilterSweepSettings {
+                                        outgoing: sweep.outgoing.map(|leg| {
+                                            crate::player::FilterSweepLegSettings {
+                                                mode: leg.mode,
+                                                start_hz: leg.start_hz,
+                                                end_hz: leg.end_hz,
+                                                q: leg.q,
+                                            }
+                                        }),
+                                        incoming: sweep.incoming.map(|leg| {
+                                            crate::player::FilterSweepLegSettings {
+                                                mode: leg.mode,
+                                                start_hz: leg.start_hz,
+                                                end_hz: leg.end_hz,
+                                                q: leg.q,
+                                            }
+                                        }),
+                                    }
+                                }),
+                                reverb_tail: plan.reverb_tail.map(|reverb| {
+                                    crate::player::ReverbTailSettings {
+                                        decay_seconds: reverb.decay_seconds,
+                                        damping: reverb.damping,
+                                        wet_level: reverb.wet_level,
+                                        send_cutoff: reverb.send_cutoff,
+                                    }
+                                }),
+                                glide: plan.glide.map(|glide| crate::player::MixGlideSettings {
+                                    outgoing_start_rate: glide.outgoing_start_rate,
+                                    outgoing_end_rate: glide.outgoing_end_rate,
+                                    incoming_start_rate: glide.incoming_start_rate,
+                                    incoming_end_rate: glide.incoming_end_rate,
+                                    ramp_back_seconds: glide.ramp_back_seconds,
+                                }),
+                            }
                         }),
                     )
                     .into_napi()?;

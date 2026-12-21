@@ -22,7 +22,10 @@ pub(crate) mod preload;
 mod transition;
 mod vocal;
 
-pub use crossfade::AutoMixSettings;
+pub use crossfade::{
+    AutoMixSettings, FilterSweepLegSettings, FilterSweepSettings, MixGlideSettings,
+    ReverbTailSettings,
+};
 #[cfg(test)]
 use events::playback_completion_event;
 pub use events::{EventEmitter, PlayerEvent, PlayerState};

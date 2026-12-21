@@ -7,7 +7,10 @@ use crossbeam_queue::ArrayQueue;
 
 use super::buffer::Shared;
 use super::source::DecoderSampleReader;
+use crate::dsp::fdn_reverb::{FdnReverb, ReverbTailSpec};
 use crate::dsp::fft::FftAnalyzer;
+use crate::dsp::mix_glide::MixGlideCurve;
+use crate::dsp::sweep_filter::{SweepFilter, SweepFilterSpec};
 use crate::dsp::transition_mix::{level_curve, stem_gains, KickSplit};
 
 pub const TRANSITION_DECISION_QUIET: u8 = 1;
@@ -39,6 +42,35 @@ fn soft_ceiling(sample: f32) -> f32 {
     (0.95 + 0.05 * (1.0 - (-(level - 0.95) / 0.05).exp())).copysign(sample)
 }
 
+/// 过渡形态标签，仅用于实时回调分支选择，避免字符串比较和堆分配
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TransitionForm {
+    #[default]
+    Crossfade,
+    Gapless,
+    PlayOut,
+    BeatBlend,
+    FilterBlend,
+    FilterBeats,
+    ReverbTail,
+}
+
+impl TransitionForm {
+    /// 在控制线程校验并解析契约形态名
+    pub fn parse(label: &str) -> Result<Self> {
+        match label {
+            "crossfade" => Ok(Self::Crossfade),
+            "gapless" => Ok(Self::Gapless),
+            "play-out" => Ok(Self::PlayOut),
+            "beat-blend" => Ok(Self::BeatBlend),
+            "filter-blend" => Ok(Self::FilterBlend),
+            "filter-beats" => Ok(Self::FilterBeats),
+            "reverb-tail" => Ok(Self::ReverbTail),
+            other => Err(anyhow!("未知的过渡形态: {other}")),
+        }
+    }
+}
+
 /// 待提交到输出回调的过渡命令，所有内存均在控制线程分配
 struct TransitionCommand {
     next: Box<DecoderSampleReader>,
@@ -57,6 +89,11 @@ struct TransitionCommand {
     envelopes: Option<[MixEnvelope; 8]>,
     kick: KickSplit,
     gapless: bool,
+    form: TransitionForm,
+    out_filter: Option<SweepFilter>,
+    in_filter: Option<SweepFilter>,
+    reverb_tail: Option<FdnReverb>,
+    mix_glide: Option<MixGlideCurve>,
 }
 
 pub struct TransitionSignals {
@@ -95,6 +132,16 @@ pub struct TransitionPlan {
     pub envelopes: Option<[MixEnvelope; 8]>,
     /// 接续点为源音频终点
     pub gapless: bool,
+    /// 可选过渡形态（默认 Crossfade）
+    pub form: TransitionForm,
+    /// 可选旧曲 Biquad 扫频规格
+    pub out_filter: Option<SweepFilterSpec>,
+    /// 可选新曲 Biquad 扫频规格
+    pub in_filter: Option<SweepFilterSpec>,
+    /// 可选 16 通道 FDN 混响尾音规格
+    pub reverb_tail: Option<ReverbTailSpec>,
+    /// 可选双轨 MixGlide 变速元数据
+    pub mix_glide: Option<MixGlideCurve>,
 }
 
 struct ActiveTransition {
@@ -114,11 +161,16 @@ struct ActiveTransition {
     cancelling: u64,
     cancel_gains: [[f32; 5]; 2],
     cancel_levels: [f32; 2],
+    reverb_in_frame: [f32; 2],
+    reverb_out_frame: [f32; 2],
+    reverb_send_gain: f32,
+    reverb_wet_gain: f32,
 }
 
 struct RetiredSource {
     _reader: Box<DecoderSampleReader>,
     _intro_frame: Vec<f32>,
+    _reverb_tail: Option<FdnReverb>,
 }
 
 /// 控制线程向同一条输出流提交下一曲，并回收退役的读取器
@@ -150,9 +202,20 @@ impl TransitionControl {
         let cancelled = Arc::new(AtomicBool::new(false));
         self.cancel_requested.store(false, Ordering::Release);
         self.set_speed_ratio(1.0);
+        let sample_rate = shared.sample_rate();
+        let channels = shared.channels() as usize;
+        let out_filter = plan
+            .out_filter
+            .map(|spec| SweepFilter::new(sample_rate, spec));
+        let in_filter = plan
+            .in_filter
+            .map(|spec| SweepFilter::new(sample_rate, spec));
+        let reverb_tail = plan
+            .reverb_tail
+            .map(|spec| FdnReverb::new(sample_rate, spec));
         let command = TransitionCommand {
-            intro_frame: vec![0.0; shared.channels() as usize],
-            kick: KickSplit::new(shared.sample_rate(), shared.channels() as usize),
+            intro_frame: vec![0.0; channels],
+            kick: KickSplit::new(sample_rate, channels),
             next: Box::new(DecoderSampleReader::new(shared)),
             earliest_sample: plan.earliest_sample,
             latest_sample: plan.latest_sample,
@@ -167,6 +230,11 @@ impl TransitionControl {
             level_ratio: plan.level_ratio.unwrap_or(1.0),
             envelopes: plan.envelopes,
             gapless: plan.gapless,
+            form: plan.form,
+            out_filter,
+            in_filter,
+            reverb_tail,
+            mix_glide: plan.mix_glide,
         };
         self.commands
             .push(command)
@@ -267,6 +335,7 @@ impl TransitionSource {
         let _ = self.control.retired.push(RetiredSource {
             _reader: old,
             _intro_frame: transition.command.intro_frame,
+            _reverb_tail: transition.command.reverb_tail,
         });
         transition.command.completed.store(true, Ordering::Release);
     }
@@ -279,6 +348,7 @@ impl TransitionSource {
         let _ = self.control.retired.push(RetiredSource {
             _reader: transition.command.next,
             _intro_frame: transition.command.intro_frame,
+            _reverb_tail: transition.command.reverb_tail,
         });
         transition.command.cancelled.store(true, Ordering::Release);
     }
@@ -317,6 +387,10 @@ impl TransitionSource {
                     cancelling: 0,
                     cancel_gains: [[1.0; 5], [0.0; 5]],
                     cancel_levels: [1.0; 2],
+                    reverb_in_frame: [0.0; 2],
+                    reverb_out_frame: [0.0; 2],
+                    reverb_send_gain: 0.0,
+                    reverb_wet_gain: 0.0,
                 };
                 next.command.next.begin_callback();
                 self.transition = Some(next);
@@ -445,12 +519,14 @@ impl TransitionSource {
             transition.command.decision.store(reason, Ordering::Release);
             transition.command.started.store(true, Ordering::Release);
         }
+        let mut cancel_progress = None;
         if cancel_requested {
             if transition.cancelling == 0 {
                 transition.cancel_gains = transition.gains;
                 transition.cancel_levels = transition.levels;
             }
             let progress = (transition.cancelling as f32 / self.cancel_samples as f32).min(1.0);
+            cancel_progress = Some(progress);
             for side in 0..2 {
                 transition.levels[side] = transition.cancel_levels[side]
                     + (1.0 - transition.cancel_levels[side]) * progress;
@@ -470,9 +546,59 @@ impl TransitionSource {
             }
             // 人声包络不能连带改变已选伴奏的电平曲线
             transition.levels = level_curve(transition.command.level_ratio, progress);
+            if let Some(filter) = &mut transition.command.out_filter {
+                filter.update_progress(progress);
+            }
+            if let Some(filter) = &mut transition.command.in_filter {
+                filter.update_progress(progress);
+            }
+            if let Some(reverb) = &transition.command.reverb_tail {
+                transition.reverb_send_gain = reverb.send_gain(progress);
+                transition.reverb_wet_gain = reverb.wet_gain(progress);
+            }
         }
-        let mut mixed = sample * transition.gains[0][3] * transition.levels[0]
-            + b * transition.gains[1][3] * transition.levels[1];
+        let channel = ((transition.elapsed - 1) % self.channels) as usize;
+        let sample_a = if let Some(filter) = &mut transition.command.out_filter {
+            let filtered = filter.process_sample(channel, sample);
+            if let Some(cp) = cancel_progress {
+                filtered * (1.0 - cp) + sample * cp
+            } else {
+                filtered
+            }
+        } else {
+            sample
+        };
+        let sample_b = if let Some(filter) = &mut transition.command.in_filter {
+            filter.process_sample(channel, b)
+        } else {
+            b
+        };
+        let mut mixed = sample_a * transition.gains[0][3] * transition.levels[0]
+            + sample_b * transition.gains[1][3] * transition.levels[1];
+        if let Some(reverb) = &mut transition.command.reverb_tail {
+            let cancel_scale = cancel_progress.map_or(1.0, |cp| 1.0 - cp);
+            let send = sample_a * transition.levels[0] * transition.reverb_send_gain * cancel_scale;
+            let wet_scale = transition.reverb_wet_gain * cancel_scale;
+            let wet_sample = if self.channels == 1 {
+                let (wl, wr) = reverb.process_wet_frame(send, send);
+                0.5 * (wl + wr) * wet_scale
+            } else if channel == 0 {
+                transition.reverb_in_frame[0] = send;
+                transition.reverb_out_frame[0] * wet_scale
+            } else if channel == 1 {
+                transition.reverb_in_frame[1] = send;
+                let out = transition.reverb_out_frame[1] * wet_scale;
+                let (wl, wr) = reverb
+                    .process_wet_frame(transition.reverb_in_frame[0], transition.reverb_in_frame[1]);
+                transition.reverb_out_frame = [wl, wr];
+                out
+            } else {
+                0.0
+            };
+            if wet_sample.is_finite() {
+                mixed += wet_sample;
+            }
+        }
         if transition.command.envelopes.is_some() {
             for index in 0..3 {
                 mixed += stems_a[index]
@@ -482,11 +608,13 @@ impl TransitionSource {
                     * (transition.gains[1][index] - transition.gains[1][3])
                     * transition.levels[1];
             }
-            let channel = ((transition.elapsed - 1) % self.channels) as usize;
             mixed += transition.command.kick.low(stems_b[0], channel)
                 * (transition.gains[1][4] - transition.gains[1][0])
                 * transition.levels[1];
         }
+        // 保持 MixGlide 元数据字段在编译期活跃（实际保音调变速在后台 DSP 线程完成）
+        let _ = transition.command.form;
+        let _ = transition.command.mix_glide;
         if cancel_requested {
             if transition.cancelling >= self.cancel_samples
                 && transition.cancelling % self.channels == 0

@@ -38,6 +38,13 @@ impl AutoMixStretch {
         }
     }
 
+    /// 在不重新预热的前提下平滑更新自动变速倍率（用于 MixGlide / RampBack）
+    pub(super) fn set_rate(&mut self, rate: f64) {
+        if rate.is_finite() {
+            self.rate = rate.clamp(0.92, 1.08);
+        }
+    }
+
     /// 先使用真实前视样本预热，再丢弃算法预卷，输出对应的真实源采样计数
     /// @param input - 均衡器处理后的交错采样
     /// @param output - 接收有效变速音频的复用缓冲
