@@ -74,7 +74,7 @@ sudo xattr -rd com.apple.quarantine /Applications/Scopify.app
 9. Framer-Motion: 动画框架
 10. TanStack-Virtual: 虚拟列表
 11. WebGL: 歌词舞台可视化
-12. i18next + x18n: 多语言运行时与翻译管理（[国际化文档](./docs/i18n.md)）
+12. i18next +x18n: 多语言运行时与翻译管理（[国际化文档](./docs/i18n.md)）
 
 ### 代码结构
 
@@ -108,6 +108,7 @@ repo/
 4. [Rhine](https://github.com/LBEILC/RhineLabUI)
 5. [QQ Music API](https://github.com/yakult-green-tea/qq-music-api)
 6. [Zilux2](https://github.com/KaFuuChino2006/Zilux2)
+7. [Hyplayer](https://github.com/HyPlayer/HyPlayer)
 
 ### 参考文档
 
