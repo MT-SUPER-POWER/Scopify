@@ -251,7 +251,7 @@ jobs:
             app=mac-universal/Scopify.app/Contents
             lipo "$app/MacOS/Scopify" -verify_arch x86_64
             lipo "$app/MacOS/Scopify" -verify_arch arm64
-            for module in media-ctrl wallpaper-helper; do
+            for module in audio-engine media-ctrl wallpaper-helper; do
               binary="$app/Resources/native/$module/scopify-$module.darwin"
               lipo "$binary-x64.node" -verify_arch x86_64
               lipo "$binary-arm64.node" -verify_arch arm64

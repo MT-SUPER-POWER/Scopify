@@ -202,6 +202,7 @@ export function locateAutoMixWorker(options?: {
     options?.resourcesPath ??
     (typeof process.resourcesPath === "string" ? process.resourcesPath : undefined);
   if (resourcesPath) {
+    candidates.push(join(resourcesPath, "native", "automix-worker", exe));
     candidates.push(join(resourcesPath, "native", exe));
     candidates.push(join(resourcesPath, "automix-worker", exe));
     candidates.push(join(resourcesPath, exe));

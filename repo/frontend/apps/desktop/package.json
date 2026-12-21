@@ -33,6 +33,8 @@
     "wallpaper:verify": "bun scripts/native/verify-wallpaper.ts",
     "audio:build": "bun scripts/native/audio-engine.ts",
     "audio:build:all": "bun scripts/native/audio-engine.ts --all-arch",
+    "automix-worker:build": "bun scripts/native/automix-worker.ts",
+    "automix-worker:build:all": "bun scripts/native/automix-worker.ts --all-arch",
     "media:build": "bun scripts/native/media-ctrl.ts",
     "media:build:all": "bun scripts/native/media-ctrl.ts --all-arch",
     "taskbar:build": "bun scripts/native/taskbar-lyric.ts",

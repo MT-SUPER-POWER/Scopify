@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import { basename, resolve } from "node:path";
@@ -77,22 +78,40 @@ const config = {
       resolve(resources, backend.to),
       Arch[arch],
     );
-    // Optional P2.5 AutoMix ONNX subprocess: copy only when prebuilt so default packaging stays intact.
+    // Optional P2.5 AutoMix ONNX subprocess: copy (or lipo-merge on macOS Universal) when prebuilt.
     const workerExe = electronPlatformName === "win32" ? "automix-worker.exe" : "automix-worker";
     const workerRoot = resolve(packager.projectDir, "native", "automix-worker", "target");
-    const targetTriple =
-      electronPlatformName === "darwin"
-        ? `${arch === Arch.arm64 ? "aarch64" : "x86_64"}-apple-darwin`
-        : `${arch === Arch.arm64 ? "aarch64" : "x86_64"}-pc-windows-msvc`;
-    const workerCandidates = [
-      resolve(workerRoot, targetTriple, "release", workerExe),
-      resolve(workerRoot, "release", workerExe),
-    ];
-    const workerSource = workerCandidates.find((candidate) => existsSync(candidate));
-    if (workerSource) {
-      const workerDestination = resolve(resources, "native", "automix-worker");
+    const workerDestination = resolve(resources, "native", "automix-worker");
+    const arm64MacWorker = resolve(workerRoot, "aarch64-apple-darwin", "release", workerExe);
+    const x64MacWorker = resolve(workerRoot, "x86_64-apple-darwin", "release", workerExe);
+    if (
+      electronPlatformName === "darwin" &&
+      arch === Arch.universal &&
+      existsSync(arm64MacWorker) &&
+      existsSync(x64MacWorker)
+    ) {
       await mkdir(workerDestination, { recursive: true });
-      await copyFile(workerSource, resolve(workerDestination, workerExe));
+      execFileSync("lipo", [
+        "-create",
+        arm64MacWorker,
+        x64MacWorker,
+        "-output",
+        resolve(workerDestination, workerExe),
+      ]);
+    } else {
+      const targetTriple =
+        electronPlatformName === "darwin"
+          ? `${arch === Arch.arm64 ? "aarch64" : "x86_64"}-apple-darwin`
+          : `${arch === Arch.arm64 ? "aarch64" : "x86_64"}-pc-windows-msvc`;
+      const workerCandidates = [
+        resolve(workerRoot, targetTriple, "release", workerExe),
+        resolve(workerRoot, "release", workerExe),
+      ];
+      const workerSource = workerCandidates.find((candidate) => existsSync(candidate));
+      if (workerSource) {
+        await mkdir(workerDestination, { recursive: true });
+        await copyFile(workerSource, resolve(workerDestination, workerExe));
+      }
     }
     if (electronPlatformName !== "darwin") return;
     const architectures = arch === Arch.universal ? ["arm64", "x64"] : [Arch[arch]];

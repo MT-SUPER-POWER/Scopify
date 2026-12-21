@@ -321,9 +321,23 @@ describe("optionalWorker", () => {
       const worker = locateAutoMixWorker({
         resourcesPath: tempDir,
         platform: "darwin",
+        exists: (p) => p === join(tempDir, "native", "automix-worker", "automix-worker"),
+      });
+      expect(worker).toBe(join(tempDir, "native", "automix-worker", "automix-worker"));
+
+      const winWorker = locateAutoMixWorker({
+        resourcesPath: tempDir,
+        platform: "win32",
+        exists: (p) => p === join(tempDir, "native", "automix-worker", "automix-worker.exe"),
+      });
+      expect(winWorker).toBe(join(tempDir, "native", "automix-worker", "automix-worker.exe"));
+
+      const legacyWorker = locateAutoMixWorker({
+        resourcesPath: tempDir,
+        platform: "darwin",
         exists: (p) => p === join(tempDir, "native", "automix-worker"),
       });
-      expect(worker).toBe(join(tempDir, "native", "automix-worker"));
+      expect(legacyWorker).toBe(join(tempDir, "native", "automix-worker"));
 
       const ortFromModels = locateOrtLibrary(
         makeFakeAiModels({

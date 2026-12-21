@@ -34,6 +34,7 @@ runs:
         path: |
           repo/frontend/apps/desktop/native/*/*.node
           repo/frontend/apps/desktop/native/*/index.d.ts
+          repo/frontend/apps/desktop/native/automix-worker/target/*/release/automix-worker*
 
     - name: Verify restored native modules
       if: steps.cache.outputs.cache-hit == 'true'
@@ -41,7 +42,19 @@ runs:
       shell: bash
       working-directory: repo/frontend/apps/desktop
       run: |
-        if test -s native/media-ctrl/index.d.ts && bun scripts/native/build.ts --all-arch --verify-only; then
+        set -euo pipefail
+        if [[ "$RUNNER_OS" == "Windows" ]]; then
+          worker_ok() {
+            test -s native/automix-worker/target/x86_64-pc-windows-msvc/release/automix-worker.exe && \
+            test -s native/automix-worker/target/aarch64-pc-windows-msvc/release/automix-worker.exe
+          }
+        else
+          worker_ok() {
+            test -s native/automix-worker/target/aarch64-apple-darwin/release/automix-worker && \
+            test -s native/automix-worker/target/x86_64-apple-darwin/release/automix-worker
+          }
+        fi
+        if test -s native/media-ctrl/index.d.ts && test -s native/audio-engine/index.d.ts && bun scripts/native/build.ts --all-arch --verify-only && worker_ok; then
           echo "valid=true" >> "$GITHUB_OUTPUT"
         else
           echo "::warning::Native cache failed verification. Rebuilding both architectures."
@@ -56,13 +69,15 @@ runs:
         set -euo pipefail
         tasks=()
         if [[ "$VERIFIED" != true ]]; then
-          tasks+=(wallpaper:build:all media:build:all)
           case "$RUNNER_OS" in
             Windows)
               rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
-              tasks+=(audio:build:all taskbar:build:all)
+              tasks+=(audio:build:all automix-worker:build:all wallpaper:build:all media:build:all taskbar:build:all)
               ;;
-            macOS) rustup target add aarch64-apple-darwin x86_64-apple-darwin ;;
+            macOS)
+              rustup target add aarch64-apple-darwin x86_64-apple-darwin
+              tasks+=(audio:build:all automix-worker:build:all wallpaper:build:all media:build:all)
+              ;;
             *) exit 1 ;;
           esac
         fi
