@@ -503,6 +503,7 @@ impl TransitionSource {
                 .command
                 .decision
                 .store(TRANSITION_DECISION_SOURCE_END, Ordering::Release);
+            transition.command.started.store(true, Ordering::Release);
             self.finish_transition();
             return Some(b);
         }

@@ -572,8 +572,12 @@ fn gapless_concatenates_at_source_end_without_gain_change() {
         .all(|sample| (*sample - 0.6).abs() < 1e-5));
     assert!(output[500..540].iter().all(|sample| sample.abs() < 1e-5));
     assert!((output[540] - 0.5).abs() < 1e-5);
+    assert!(signals.started.load(Ordering::Acquire));
     assert!(signals.completed.load(Ordering::Acquire));
-    assert_eq!(signals.decision.load(Ordering::Acquire), 3);
+    assert_eq!(
+        signals.decision.load(Ordering::Acquire),
+        TRANSITION_DECISION_SOURCE_END
+    );
 }
 
 /// 元数据高估剩余时间时，接续仍以实际 PCM 终点为准

@@ -26,6 +26,27 @@ pub async fn export_auto_mix_window(
     .map_err(|error| napi::Error::from_reason(error.to_string()))?
 }
 
+/// 后台导出单声道小端 FP32 PCM 文件，供可选 ONNX 子进程读取（无需在子进程中内置 FFmpeg）
+/// @param source - 本地或完整缓存音源
+/// @param targetSampleRate - 目标采样率，自动限制在 `[8000, 48000]`
+/// @param maxSeconds - 最大导出秒数
+/// @param target - 任务内的 PCM 输出路径
+/// @returns 实际写入的单声道采样点数
+#[napi]
+pub async fn export_mono_pcm(
+    source: String,
+    target_sample_rate: u32,
+    max_seconds: f64,
+    target: String,
+) -> Result<u32> {
+    tokio::task::spawn_blocking(move || {
+        crate::analysis::export_mono_pcm(&source, target_sample_rate, max_seconds, &target)
+            .into_napi()
+    })
+    .await
+    .map_err(|error| napi::Error::from_reason(error.to_string()))?
+}
+
 #[napi(object)]
 pub struct JsAutoMixFeatures {
     pub start_seconds: f64,

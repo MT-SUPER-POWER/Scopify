@@ -8,11 +8,20 @@ interface NativeModuleDefinition {
   enabled: boolean;
 }
 
+const includeAutomixWorker =
+  process.argv.includes("--with-automix-worker") ||
+  process.env.SCOPIFY_BUILD_AUTOMIX_WORKER === "1";
+
 const modules: NativeModuleDefinition[] = [
   {
     name: "audio-engine",
     script: "scripts/native/audio-engine.ts",
     enabled: process.platform === "win32" || process.platform === "darwin",
+  },
+  {
+    name: "automix-worker",
+    script: "scripts/native/automix-worker.ts",
+    enabled: includeAutomixWorker,
   },
   {
     name: "taskbar-lyric",
@@ -32,7 +41,7 @@ const modules: NativeModuleDefinition[] = [
 ];
 
 const desktopRoot = join(import.meta.dir, "..", "..");
-const forwardArgs = process.argv.slice(2);
+const forwardArgs = process.argv.slice(2).filter((arg) => arg !== "--with-automix-worker");
 
 console.log(`[build:native] Platform: ${process.platform}, Arch: ${process.arch}`);
 

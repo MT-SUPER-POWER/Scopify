@@ -338,6 +338,104 @@ pub(crate) fn export_stem_window(
     Ok((window.pcm.len() / 2) as u32)
 }
 
+/// 解码本地或完整缓存音源，下混为单声道并重采样为小端 FP32 PCM 文件，供轻量 ONNX 子进程读取
+/// @param source - 本地或完整缓存的音频路径
+/// @param target_sample_rate - 目标采样率，将被限制在 `[8000, 48000]`
+/// @param max_seconds - 最大导出秒数（必须为有限正数）
+/// @param target - 临时输出文件路径
+/// @returns 实际写入的单声道采样点数
+pub(crate) fn export_mono_pcm(
+    source: &str,
+    target_sample_rate: u32,
+    max_seconds: f64,
+    target: &str,
+) -> Result<u32> {
+    ensure!(
+        !source.contains("://"),
+        "单声道 PCM 导出需要本地或已完成缓存的音源"
+    );
+    ensure!(
+        max_seconds.is_finite() && max_seconds > 0.0,
+        "无效的最大导出时长"
+    );
+    let sample_rate = target_sample_rate.clamp(8_000, 48_000) as usize;
+    let max_samples = (max_seconds * sample_rate as f64)
+        .round()
+        .clamp(1.0, u32::MAX as f64) as usize;
+
+    let mut reader =
+        AudioReader::new(crate::decoder::input::AudioInput::new(File::open(source)?)?)?;
+    let duration = reader
+        .duration()
+        .map(|value| value.as_secs_f64())
+        .unwrap_or(0.0);
+    let mut converter = reader.build_resampler(
+        ResampleOptions::new()
+            .sample_rate(sample_rate as i32)
+            .channels(2)
+            .format::<f32>(),
+    )?;
+    let mut writer = std::io::BufWriter::new(File::create(target)?);
+    let mut written: usize = 0;
+    let mut decoded_until = 0.0;
+    let stop_at = if duration > 0.0 {
+        duration.min(max_seconds)
+    } else {
+        max_seconds
+    };
+
+    loop {
+        if written >= max_samples {
+            break;
+        }
+        let frame = match reader.receive_frame() {
+            Ok(Some(frame)) => frame,
+            Ok(None) | Err(AudioError::Eof) => break,
+            Err(AudioError::FFmpeg(AVERROR_INVALIDDATA, _))
+                if written > 0 && decoded_until >= stop_at - 0.1 =>
+            {
+                break
+            }
+            Err(error) => return Err(error.into()),
+        };
+        let position = frame
+            .pts()
+            .map(|time| time.as_secs_f64())
+            .unwrap_or(decoded_until);
+        decoded_until = position + frame.duration().as_secs_f64();
+        converter.process::<f32>(Some(&frame))?;
+        for pair in converter.output_as::<f32>().as_chunks::<2>().0 {
+            ensure!(
+                pair[0].is_finite() && pair[1].is_finite(),
+                "音源含无效采样"
+            );
+            let mono = (pair[0] + pair[1]) * 0.5;
+            writer.write_all(&mono.to_le_bytes())?;
+            written += 1;
+            if written >= max_samples {
+                break;
+            }
+        }
+    }
+    if written < max_samples && converter.flush().is_ok() {
+        for pair in converter.output_as::<f32>().as_chunks::<2>().0 {
+            if written >= max_samples {
+                break;
+            }
+            ensure!(
+                pair[0].is_finite() && pair[1].is_finite(),
+                "音源含无效采样"
+            );
+            let mono = (pair[0] + pair[1]) * 0.5;
+            writer.write_all(&mono.to_le_bytes())?;
+            written += 1;
+        }
+    }
+    writer.flush()?;
+    ensure!(written > 0, "可导出的音频样本不足");
+    Ok(written as u32)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -400,5 +498,67 @@ mod tests {
             .sum::<f32>();
         assert!(shifted < 0.2, "半音偏移不应被视为同一组音级: {shifted}");
         assert!(octave > 0.98, "八度关系不应改变音级证据: {octave}");
+    }
+
+    #[test]
+    fn export_mono_pcm_downmixes_resamples_and_caps_duration() {
+        let dir = std::env::temp_dir();
+        let pid = std::process::id();
+        let wav_path = dir.join(format!("scopify_test_mono_{pid}.wav"));
+        let pcm_path = dir.join(format!("scopify_test_mono_{pid}.f32"));
+
+        // Write a 1.0s 44100 Hz stereo 16-bit PCM WAV (L=0.5, R=0.1 -> mono=0.3)
+        let sr: u32 = 44_100;
+        let channels: u16 = 2;
+        let frames = sr as usize;
+        let data_bytes = (frames * channels as usize * 2) as u32;
+        let mut wav = Vec::with_capacity(44 + data_bytes as usize);
+        wav.extend_from_slice(b"RIFF");
+        wav.extend_from_slice(&(36 + data_bytes).to_le_bytes());
+        wav.extend_from_slice(b"WAVEfmt ");
+        wav.extend_from_slice(&16_u32.to_le_bytes());
+        wav.extend_from_slice(&1_u16.to_le_bytes());
+        wav.extend_from_slice(&channels.to_le_bytes());
+        wav.extend_from_slice(&sr.to_le_bytes());
+        wav.extend_from_slice(&(sr * channels as u32 * 2).to_le_bytes());
+        wav.extend_from_slice(&(channels * 2).to_le_bytes());
+        wav.extend_from_slice(&16_u16.to_le_bytes());
+        wav.extend_from_slice(b"data");
+        wav.extend_from_slice(&data_bytes.to_le_bytes());
+        let left = (0.5_f32 * i16::MAX as f32) as i16;
+        let right = (0.1_f32 * i16::MAX as f32) as i16;
+        for _ in 0..frames {
+            wav.extend_from_slice(&left.to_le_bytes());
+            wav.extend_from_slice(&right.to_le_bytes());
+        }
+        std::fs::write(&wav_path, &wav).unwrap();
+
+        let exported = export_mono_pcm(
+            wav_path.to_str().unwrap(),
+            22_050,
+            0.5,
+            pcm_path.to_str().unwrap(),
+        );
+        let bytes = std::fs::read(&pcm_path).ok();
+        let _ = std::fs::remove_file(&wav_path);
+        let _ = std::fs::remove_file(&pcm_path);
+
+        let count = exported.unwrap();
+        assert_eq!(count, 11_025);
+        let bytes = bytes.unwrap();
+        assert_eq!(bytes.len(), count as usize * 4);
+        let samples: Vec<f32> = bytes
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|b| f32::from_le_bytes(*b))
+            .collect();
+        assert!(samples.iter().all(|s| s.is_finite()));
+        // Skip brief resampler warm-up at the edges and verify downmixed DC level (~0.3)
+        let mid = samples[samples.len() / 2];
+        assert!((mid - 0.3).abs() < 0.02, "mid={mid}");
+
+        // Remote URLs must be rejected
+        assert!(export_mono_pcm("https://example.com/a.mp3", 22_050, 1.0, "/tmp/unused").is_err());
     }
 }

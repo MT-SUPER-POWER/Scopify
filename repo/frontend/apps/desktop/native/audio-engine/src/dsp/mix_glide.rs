@@ -97,6 +97,7 @@ impl MixGlideCurve {
     }
 
     /// 过渡进度 `progress ∈ [0, 1]` 时旧曲目标倍率
+    #[cfg(test)]
     #[inline]
     pub fn outgoing_rate_at(&self, progress: f64) -> f64 {
         lerp(
@@ -107,6 +108,7 @@ impl MixGlideCurve {
     }
 
     /// 过渡进度 `progress ∈ [0, 1]` 时新曲目标倍率
+    #[cfg(test)]
     #[inline]
     pub fn incoming_rate_at(&self, progress: f64) -> f64 {
         lerp(

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { copyFile, mkdir } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 import { Arch, type Configuration } from "electron-builder";
@@ -76,6 +77,23 @@ const config = {
       resolve(resources, backend.to),
       Arch[arch],
     );
+    // Optional P2.5 AutoMix ONNX subprocess: copy only when prebuilt so default packaging stays intact.
+    const workerExe = electronPlatformName === "win32" ? "automix-worker.exe" : "automix-worker";
+    const workerRoot = resolve(packager.projectDir, "native", "automix-worker", "target");
+    const targetTriple =
+      electronPlatformName === "darwin"
+        ? `${arch === Arch.arm64 ? "aarch64" : "x86_64"}-apple-darwin`
+        : `${arch === Arch.arm64 ? "aarch64" : "x86_64"}-pc-windows-msvc`;
+    const workerCandidates = [
+      resolve(workerRoot, targetTriple, "release", workerExe),
+      resolve(workerRoot, "release", workerExe),
+    ];
+    const workerSource = workerCandidates.find((candidate) => existsSync(candidate));
+    if (workerSource) {
+      const workerDestination = resolve(resources, "native", "automix-worker");
+      await mkdir(workerDestination, { recursive: true });
+      await copyFile(workerSource, resolve(workerDestination, workerExe));
+    }
     if (electronPlatformName !== "darwin") return;
     const architectures = arch === Arch.universal ? ["arm64", "x64"] : [Arch[arch]];
     for (const module of ["audio-engine", "media-ctrl", "wallpaper-helper"]) {
