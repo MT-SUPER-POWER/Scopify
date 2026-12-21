@@ -1359,6 +1359,13 @@ export interface AudioBands {
 export * from "./components/visualizer/machi/types";
 export * from "./components/visualizer/nebbia/types";
 export type { MetaphorTuning } from "@/types/lyrics/folia/metaphor";
+export type {
+  TuneCharacter,
+  TuneScene,
+  TuneSceneChoice,
+  TuneTuning,
+} from "@/types/lyrics/folia/tune";
+export { DEFAULT_TUNE_TUNING } from "@/lib/lyrics/tuneTuning";
 
 // Zilux2-derived visualizers (huayu, room, poem, wenflash) keep their types in types/lyrics/zilux and defaults in lib/lyrics/zilux.
 export type { HuayuTuning } from "@/types/lyrics/zilux/huayu";

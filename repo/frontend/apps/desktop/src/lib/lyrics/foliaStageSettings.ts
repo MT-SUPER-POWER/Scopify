@@ -31,6 +31,7 @@ import {
 } from "@/components/lyrics/folia/src/utils/lyricRenderQuality";
 import { normalizeMachiTuning } from "@/components/lyrics/folia/src/components/visualizer/machi/machiTuning";
 import { DEFAULT_METAPHOR_TUNING, normalizeMetaphorTuning } from "@/lib/lyrics/metaphorTuning";
+import { DEFAULT_TUNE_TUNING, normalizeTuneTuning } from "@/lib/lyrics/tuneTuning";
 import { normalizePrismaTuning } from "@/lib/lyrics/prisma/tuning";
 import { DEFAULT_PRISMA_TUNING } from "@/types/lyrics/prisma/model";
 import { normalizeNebbiaTuning } from "@/components/lyrics/folia/src/components/visualizer/nebbia/nebbiaTuning";
@@ -209,6 +210,7 @@ const STRING_ENUMS = {
     "still",
     "tempera",
     "tilt",
+    "tune",
     "wenflash",
   ],
   subtitleContentMode: ["translation", "romanization", "both", "none"],
@@ -295,6 +297,7 @@ export function createDefaultFoliaStageSettings(): FoliaStageSettings {
       sonnet: structuredClone(DEFAULT_SONNET_TUNING),
       tempera: structuredClone(DEFAULT_TEMPERA_TUNING),
       tilt: structuredClone(DEFAULT_TILT_TUNING),
+      tune: structuredClone(DEFAULT_TUNE_TUNING),
       wenflash: structuredClone(DEFAULT_WENFLASH_TUNING),
     },
     visualizerOpacity: 1,
@@ -418,6 +421,10 @@ function normalizeAgainstSchema<T>(candidate: unknown, schema: T, path: string):
 
   if (path === "tunings.metaphor") {
     return (candidate === undefined ? schema : normalizeMetaphorTuning(candidate)) as T;
+  }
+
+  if (path === "tunings.tune") {
+    return (candidate === undefined ? schema : normalizeTuneTuning(candidate)) as T;
   }
 
   if (path === "tunings.prisma") {

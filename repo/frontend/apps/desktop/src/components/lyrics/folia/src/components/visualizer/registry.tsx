@@ -20,6 +20,7 @@ import stillEntry from "./still/entry";
 import prismaEntry from "./prisma/entry";
 import temperaEntry from "./tempera/entry";
 import tiltEntry from "./tilt/entry";
+import tuneEntry from "./tune/entry";
 import wenflashEntry from "./wenflash/entry";
 import archiveEntry from "./archive/entry";
 
@@ -54,6 +55,7 @@ const visualizerEntryModules: Record<string, VisualizerEntryModule> = {
   "./still/entry.tsx": { default: stillEntry },
   "./tempera/entry.tsx": { default: temperaEntry },
   "./tilt/entry.tsx": { default: tiltEntry },
+  "./tune/entry.tsx": { default: tuneEntry },
   "./wenflash/entry.tsx": { default: wenflashEntry },
 };
 

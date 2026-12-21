@@ -1,4 +1,5 @@
 import { DEFAULT_METAPHOR_TUNING } from "@/lib/lyrics/metaphorTuning";
+import { DEFAULT_TUNE_TUNING } from "@/lib/lyrics/tuneTuning";
 import { useMemo } from "react";
 
 import { DEFAULT_PRISMA_TUNING } from "@/types/lyrics/prisma/model";
@@ -193,6 +194,7 @@ export function useFoliaStageSettingsPanel(
     roomTuning: settings.tunings.room ?? DEFAULT_ROOM_TUNING,
     sonnetTuning: settings.tunings.sonnet ?? DEFAULT_SONNET_TUNING,
     temperaTuning: settings.tunings.tempera ?? DEFAULT_TEMPERA_TUNING,
+    tuneTuning: settings.tunings.tune ?? DEFAULT_TUNE_TUNING,
     wenflashTuning: settings.tunings.wenflash ?? DEFAULT_WENFLASH_TUNING,
     onCadenzaTuningChange: (patch: Partial<typeof DEFAULT_CADENZA_TUNING>) =>
       settings.patchTuning("cadenza", patch),
@@ -240,6 +242,8 @@ export function useFoliaStageSettingsPanel(
       settings.patchTuning("sonnet", patch),
     onTemperaTuningChange: (patch: Partial<typeof DEFAULT_TEMPERA_TUNING>) =>
       settings.patchTuning("tempera", patch),
+    onTuneTuningChange: (patch: Partial<typeof DEFAULT_TUNE_TUNING>) =>
+      settings.patchTuning("tune", patch),
     onWenflashTuningChange: (patch: Partial<typeof DEFAULT_WENFLASH_TUNING>) =>
       settings.patchTuning("wenflash", patch),
     onResetCommonSettings: () =>

@@ -21,5 +21,6 @@ export const FOLIA_VISUALIZER_DESCRIPTIONS: Record<LyricVisualizerMode, string> 
   prisma: "每句歌词碎成粒子随气流飞散，又在唱到时聚成下一句",
   room: "纵深空间与隧道地毯，歌词词云随镜头推进掠过",
   poem: "绸光流动背景与轻弧线长镜头，连续交接每句诗行",
+  tune: "字符画场景与漂浮像素歌词，小角色随音乐与歌词互动",
   wenflash: "逐字快闪、镂空描边与镜头撞击，打造高张力动态排版演出",
 };

@@ -41,6 +41,8 @@ interface VisualizerHarmonyOverlayProps {
   subtitleFontScale?: number;
 }
 
+export const HARMONY_TOP_PX = 76;
+
 const EMPTY_HARMONY_SNAPSHOT: HarmonySnapshot = { signature: "", lines: [] };
 
 interface HarmonyTextPart {
@@ -229,7 +231,7 @@ const VisualizerHarmonyOverlay: React.FC<VisualizerHarmonyOverlayProps> = ({
   }, [currentTime, updateSnapshot]);
 
   useMotionValueEvent(currentTime, "change", updateSnapshot);
-  const harmonyTopPx = 76;
+  const harmonyTopPx = HARMONY_TOP_PX;
 
   return (
     <AnimatePresence>

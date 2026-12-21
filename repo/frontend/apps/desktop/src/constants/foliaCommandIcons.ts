@@ -26,6 +26,7 @@ import {
   PiStorefront,
   PiCloudRain,
   PiLightning,
+  PiTerminalWindow,
 } from "react-icons/pi";
 import type { IconType } from "react-icons";
 import type { LyricVisualizerMode } from "@/types/lyrics/model";
@@ -51,6 +52,7 @@ export const FOLIA_VISUALIZER_ICONS: Record<LyricVisualizerMode, IconType> = {
   prisma: PiSparkle,
   room: PiCube,
   poem: PiWaveform,
+  tune: PiTerminalWindow,
   wenflash: PiLightning,
 };
 

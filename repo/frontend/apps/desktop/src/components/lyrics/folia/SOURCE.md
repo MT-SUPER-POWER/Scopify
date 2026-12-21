@@ -116,6 +116,13 @@ Selected upstream presentation updates are reviewed and recorded separately from
 
 - `3b91924f` (Folia v0.8.0) — selectively syncs `ab852b02` (Monet title outer `drop-shadow` so `line-clamp-2` no longer clips soft edges), `33b831a8` (daylight lights-off wall darkening on Lattice and Grid), `e16cf2ed`..`97beabc3` (RadioWall card two-phase back-reveal, cover unveil, 3D flip, and front focus settle), and `64feb29b` / `1d764aff` (progress bar chorus-start tick marker, source-attributed `chorusOrigin`, and `progressBarChorusMarker` toggle).
 
+- `9eb512e24` (Folia v0.8.4 `tune` / 调谐) — adds the PixiJS ASCII-scene + floating pixel-lyric + interactive pixel-character visualizer under `components/visualizer/tune/`, including the Fusion Pixel 10px bitmap subset (`src/public/folia/tune/fusion-pixel-10px.fpx`, OFL licenses under `src/public/folia/tune/licenses/`, attribution in `NOTICE.md`) and OKLab/OKLCH color helpers (`utils/oklab.ts` and OKLCH exports in `utils/themeColorMath.ts`). Local adaptations:
+  - Font asset is fetched from `/folia/tune/fusion-pixel-10px.fpx` instead of a Vite `?url` import, and dev hook checks use `process.env.NODE_ENV === "development"` so `@scopify/docs` (Next.js) compiles desktop renderer source cleanly.
+  - Tunings live in `src/types/lyrics/folia/tune.ts` and `src/lib/lyrics/tuneTuning.ts`; `tune/tuning.ts` re-exports them under upstream names for the pure modules while exporting Scopify's `defineVisualizerTuning` adapter as default.
+  - Folia's `beat_this` smart-beat integration is omitted because Scopify does not have it; `pace()` passes `beats: null`, `heard: now`, `lift: 1` and relies on `mood.ts`'s built-in bass-onset beat estimate.
+  - Pixi initializes directly on `app.init({ preference: "webgl", ... })` via Scopify's `lib/lyrics/folia/loadPixi.ts` (checking `app.renderer.type !== pixi.RendererType.WEBGL`) without upstream's Pixi 8.21-only `makePixiContext`.
+  - `TuneSettingsPanel.tsx` uses Scopify's `panelRows` controls (`PanelFrame`, `Group`, `Row`, `Segmented`, `PictureGrid`, `ToggleRow`) and `entry.tsx` uses `FoliaQuickChip` for character and scene cycling. `VisualizerHarmonyOverlay.tsx` exports `HARMONY_TOP_PX` for `reserveTop` calculation.
+
 The copied source remains licensed under AGPL-3.0. See [LICENSE](./LICENSE). Scopify is also distributed under AGPL-3.0.
 
 ## Included

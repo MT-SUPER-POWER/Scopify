@@ -54,6 +54,8 @@ export function FoliaVisualizerQuickControl({
     onRoomTuningChange: (patch) => settings.patchTuning("room", patch),
     poemTuning: settings.tunings.poem,
     onPoemTuningChange: (patch) => settings.patchTuning("poem", patch),
+    tuneTuning: settings.tunings.tune,
+    onTuneTuningChange: (patch) => settings.patchTuning("tune", patch),
     wenflashTuning: settings.tunings.wenflash,
     onWenflashTuningChange: (patch) => settings.patchTuning("wenflash", patch),
     onClosePanel,

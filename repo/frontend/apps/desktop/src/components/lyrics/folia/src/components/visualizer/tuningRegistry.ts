@@ -16,6 +16,7 @@ import type {
   SonnetTuning,
   TemperaTuning,
   TiltTuning,
+  TuneTuning,
   VisualizerMode,
   WenflashTuning,
 } from "../../types";
@@ -41,6 +42,7 @@ import roomTuning from "./room/tuning";
 import sonnetTuning from "./sonnet/tuning";
 import temperaTuning from "./tempera/tuning";
 import tiltTuning from "./tilt/tuning";
+import tuneTuning from "./tune/tuning";
 import wenflashTuning from "./wenflash/tuning";
 
 // src/components/visualizer/tuningRegistry.ts
@@ -65,6 +67,7 @@ export interface VisualizerTuningMap {
   prisma: PrismaTuning;
   room: RoomTuning;
   poem: PoemTuning;
+  tune: TuneTuning;
   wenflash: WenflashTuning;
 }
 
@@ -115,6 +118,7 @@ const tuningModules: Record<string, VisualizerTuningModule> = {
   "./sonnet/tuning.ts": { default: sonnetTuning as VisualizerTuningAdapter },
   "./tempera/tuning.ts": { default: temperaTuning as VisualizerTuningAdapter },
   "./tilt/tuning.ts": { default: tiltTuning as VisualizerTuningAdapter },
+  "./tune/tuning.ts": { default: tuneTuning as VisualizerTuningAdapter },
   "./wenflash/tuning.ts": { default: wenflashTuning as VisualizerTuningAdapter },
 };
 const adapters = Object.values(tuningModules).map((module) => module.default);
