@@ -185,10 +185,10 @@ export function GeneralSettingsTab({
             </>
           ) : null}
         </SettingSection>
+        <AutoMixSettingsSection />
       </div>
       <div className="flex flex-col gap-10">
         <AudioDeviceSettingsSection />
-        <AutoMixSettingsSection />
         {process.env.NODE_ENV !== "production" && config.desktop ? (
           <SettingSection title={t("settings.section.frontend")}>
             <SettingRow
