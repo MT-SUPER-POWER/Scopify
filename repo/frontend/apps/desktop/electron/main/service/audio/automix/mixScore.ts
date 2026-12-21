@@ -519,8 +519,9 @@ function computeLevelRatio(outgoing: TrackAnalysis, incoming: TrackAnalysis): nu
   const outRms = outgoing.loudness.integratedRms;
   const inRms = incoming.loudness.integratedRms;
   if (outRms <= 1e-4 || inRms <= 1e-4) return 1;
+  // Matches Rust `transition_mix::level_curve`: ratio = incoming / outgoing.
   return round4(
-    clamp(outRms / inRms, AUTOMIX_ENGINE_BOUNDS.minLevelRatio, AUTOMIX_ENGINE_BOUNDS.maxLevelRatio),
+    clamp(inRms / outRms, AUTOMIX_ENGINE_BOUNDS.minLevelRatio, AUTOMIX_ENGINE_BOUNDS.maxLevelRatio),
   );
 }
 

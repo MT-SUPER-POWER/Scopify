@@ -347,4 +347,34 @@ describe("mixScore", () => {
       );
     }
   });
+
+  it("computes levelRatio as incoming / outgoing to match Rust level_curve", () => {
+    const quieterIncoming = planMixTransition({
+      outgoing: makeTrack({ trackKey: "loud-out", bpm: 124, integratedRms: 0.4 }),
+      incoming: makeTrack({ trackKey: "quiet-in", bpm: 124, integratedRms: 0.25 }),
+    });
+    assertPlanBounds(quieterIncoming);
+    expect(quieterIncoming.levelRatio).toBeLessThan(1.0);
+    expect(quieterIncoming.levelRatio).toBeCloseTo(0.625, 3);
+
+    const louderIncoming = planMixTransition({
+      outgoing: makeTrack({ trackKey: "quiet-out", bpm: 124, integratedRms: 0.25 }),
+      incoming: makeTrack({ trackKey: "loud-in", bpm: 124, integratedRms: 0.4 }),
+    });
+    assertPlanBounds(louderIncoming);
+    expect(louderIncoming.levelRatio).toBeGreaterThan(1.0);
+    expect(louderIncoming.levelRatio).toBeCloseTo(1.6, 3);
+
+    const clampedHigh = planMixTransition({
+      outgoing: makeTrack({ trackKey: "tiny-out", bpm: 124, integratedRms: 0.1 }),
+      incoming: makeTrack({ trackKey: "huge-in", bpm: 124, integratedRms: 0.5 }),
+    });
+    expect(clampedHigh.levelRatio).toBe(AUTOMIX_ENGINE_BOUNDS.maxLevelRatio);
+
+    const clampedLow = planMixTransition({
+      outgoing: makeTrack({ trackKey: "huge-out", bpm: 124, integratedRms: 0.5 }),
+      incoming: makeTrack({ trackKey: "tiny-in", bpm: 124, integratedRms: 0.1 }),
+    });
+    expect(clampedLow.levelRatio).toBe(AUTOMIX_ENGINE_BOUNDS.minLevelRatio);
+  });
 });
