@@ -123,7 +123,9 @@ flowchart TD
 
 ## 5. 分阶段实施路线
 
-### Phase 1 — 音频引擎解耦与独立交付（当前阶段）
+### Phase 1 — 音频引擎解耦与独立交付（已完成）
+
+已完成跨平台 Rust 原生音频引擎升级、主进程宿主与按需 FFT 直推接线，并将桌面端全面切换为唯一原生引擎（移除渲染层 HTML `<audio>` / Web Audio 播放链路及旧版 Automix / StemMixer 实现）。保留原有实施步骤记录如下：
 
 1. **P1.1 原生引擎升级**
    - 将 `repo/frontend/apps/desktop/native/audio-engine` 升级为跨平台 FFmpeg + CPAL / WASAPI / PipeWire 引擎（保留 AGPL-3.0 与原作者版权声明）。
@@ -139,9 +141,8 @@ flowchart TD
 
 ### Phase 2 — 接入新一代 AutoMix（纯切歌混音服务）
 
-- 在 Phase 1 已稳定的单输出流 `TransitionSource` 与 `signalsmith-stretch` 底座上，独立接入切歌自动混音服务。
-- 可优先引入 `SPlayer-Next` 的 `automix-worker`（独立 ONNX 推理子进程）与主进程规划器快速落地，同时保留在 `TransitionSource` 与规划层按需叠加 `HyPlayer` 思路（零模型纯 DSP 兜底、13 维乐理多候选评分、`FilterCut` / 16 路 FDN 混响尾音、双轨 Tempo Glide 滑速）的演进空间。
-- 完成后下线旧版依赖双 `<audio>` 的 Folia Automix 实现。
+- 在 Phase 1 已稳定的单输出流 `TransitionSource` 与 `signalsmith-stretch` 底座上，独立接入「零模型纯 DSP 兜底 + 独立 ONNX 推理子进程」双层切歌自动混音服务。
+- 完整架构设计、底座接口盘点、跨进程契约与 P2.1–P2.5 分阶段实施计划见 [原生 AutoMix 架构与分阶段设计](./automix.md)。
 
 ### Phase 3 — 独立音频特效与调音台迁入（非 AutoMix）
 
