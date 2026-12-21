@@ -193,6 +193,11 @@ export type NativeAudioTailAnalysisResult =
   | { status: "accepted"; tailEndMs: number | null }
   | { diagnostic: string; reason: string; status: "rejected" | "unavailable" };
 
+/** Internal Main-only PCM export result (never exposed over IPC to renderer). */
+export type NativeAudioPcmExportResult =
+  | { sampleCount: number; status: "accepted" }
+  | { diagnostic: string; reason: string; status: "rejected" | "unavailable" };
+
 export type NativeAudioEvent =
   | {
       snapshot: NativeAudioSnapshot;

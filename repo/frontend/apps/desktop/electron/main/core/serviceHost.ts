@@ -120,6 +120,7 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
         resolveCacheProtocolFilePath(url, () => options.cacheHost.getRootDir()),
     });
     autoMixService ??= createAutoMixService({
+      aiModels: options.aiModels,
       cacheHost: options.cacheHost,
       initialConfig: desktopConfig.automix,
       nativeAudioHost,

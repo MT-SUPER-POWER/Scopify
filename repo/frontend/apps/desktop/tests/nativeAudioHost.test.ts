@@ -611,4 +611,63 @@ describe("createNativeAudioHost", () => {
       expect(failed.diagnostic).not.toContain("https://cdn.example.com/x");
     }
   });
+
+  it("exposes Main-only exportMonoPcm and exportAutoMixWindow with local-only validation", async () => {
+    const exportMonoPcm = vi.fn(async () => 22_050);
+    const exportAutoMixWindow = vi.fn(async () => 44_100);
+    const loader: NativeModuleLoader = {
+      ...createFakeLoader(createFakePlayer().port),
+      loadAudioEngine: () => {
+        const fake = createFakePlayer();
+        const FakeAudioPlayer = function FakeAudioPlayer() {
+          return fake.port;
+        } as unknown as NativeAudioModulePort["AudioPlayer"];
+        return {
+          available: true,
+          modulePath: "/mock/scopify-audio-engine.node",
+          module: {
+            AudioPlayer: FakeAudioPlayer,
+            exportMonoPcm,
+            exportAutoMixWindow,
+          },
+        };
+      },
+    };
+    const host = createNativeAudioHost({ loader });
+
+    const remoteRejected = await host.exportMonoPcm(
+      { kind: "remote", url: "https://cdn.example.com/a.flac" },
+      22_050,
+      30,
+      "/tmp/out.f32",
+    );
+    expect(remoteRejected.status).toBe("rejected");
+
+    const badRate = await host.exportMonoPcm(
+      { kind: "file", path: "/music/a.flac" },
+      4_000,
+      30,
+      "/tmp/out.f32",
+    );
+    expect(badRate.status).toBe("rejected");
+
+    const monoOk = await host.exportMonoPcm(
+      { kind: "file", path: "/music/a.flac" },
+      22_050,
+      30,
+      "/tmp/out.f32",
+    );
+    expect(monoOk).toEqual({ status: "accepted", sampleCount: 22_050 });
+    expect(exportMonoPcm).toHaveBeenCalledWith("/music/a.flac", 22_050, 30, "/tmp/out.f32");
+
+    const winOk = await host.exportAutoMixWindow(
+      { kind: "file", path: "/music/a.flac" },
+      10,
+      40,
+      true,
+      "/tmp/win.f32",
+    );
+    expect(winOk).toEqual({ status: "accepted", sampleCount: 44_100 });
+    expect(exportAutoMixWindow).toHaveBeenCalledWith("/music/a.flac", 10, 40, true, "/tmp/win.f32");
+  });
 });

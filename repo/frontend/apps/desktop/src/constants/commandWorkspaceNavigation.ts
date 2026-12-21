@@ -178,7 +178,8 @@ export const COMMAND_WORKSPACE_NAVIGATION_TARGETS = [
     labelKey: "settings.experimental.models.title",
     path: "设置 › 实验性",
     summary: "查看、校验或清理本地 AI 模型文件",
-    keywords: "AI 模型 本地模型 htdemucs beat_this demucs 下载 校验 删除 models",
+    keywords:
+      "AI 模型 本地模型 onnx beat_this skey mdx_vocal automix 混音 节拍 调性 人声 下载 校验 删除 models",
   },
   {
     id: "go:/setting/cache",

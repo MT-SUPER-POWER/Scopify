@@ -184,6 +184,14 @@ function createFakeNativeAudioHost(options?: {
     })),
     cancelPrepared: vi.fn<NativeAudioHost["cancelPrepared"]>(ok),
     dispose: vi.fn<NativeAudioHost["dispose"]>(async () => {}),
+    exportAutoMixWindow: vi.fn<NativeAudioHost["exportAutoMixWindow"]>(async () => ({
+      status: "accepted" as const,
+      sampleCount: 44_100,
+    })),
+    exportMonoPcm: vi.fn<NativeAudioHost["exportMonoPcm"]>(async () => ({
+      status: "accepted" as const,
+      sampleCount: 22_050,
+    })),
     getAvailability: vi.fn<NativeAudioHost["getAvailability"]>(() => ({
       available: true,
       modulePath: "/mock/engine.node",
@@ -671,6 +679,60 @@ describe("createAutoMixService", () => {
 
     expect(service.getHistory()).toHaveLength(2);
     expect(service.getHistory().every((entry) => entry.form === "gapless")).toBe(true);
+    service.dispose();
+  });
+
+  it("enhances cached profiles via injected optionalWorker and persists upgraded fields", async () => {
+    const cache = createFakeCacheHost();
+    const native = createFakeNativeAudioHost({
+      featuresByPath: {
+        "/music/a.flac": createFakeFeatures({ durationSec: 30, bpm: 120 }),
+        "/music/b.flac": createFakeFeatures({ durationSec: 30, bpm: 120 }),
+      },
+    });
+    const enhance = vi.fn(async ({ analysis }: { analysis: TrackAnalysis }) => {
+      if (analysis.enhancers?.includes("skey")) {
+        return { analysis, applied: [], changed: false };
+      }
+      return {
+        analysis: {
+          ...analysis,
+          key: { ...analysis.key, pitchClass: "A" as const, mode: "minor" as const, camelot: "8A" },
+          uvrVocalCurve: {
+            frameMs: 100,
+            source: "uvr" as const,
+            values: new Array<number>(300).fill(0.25),
+          },
+          enhancers: ["skey", "mdx_vocal"] as const,
+          sources: { ...analysis.sources, key: "skey" as const, vocal: "uvr" as const },
+        },
+        applied: ["skey" as const, "mdx_vocal" as const],
+        changed: true,
+      };
+    });
+
+    const service = createAutoMixService({
+      cacheHost: cache.cacheHost,
+      nativeAudioHost: native.host,
+      optionalWorker: { enhance },
+      initialConfig: { mode: "automix" },
+    });
+
+    const res = await service.syncLookahead({
+      sessionId: "onnx-1",
+      current: { trackKey: "ncm:a", sourceUrl: "/music/a.flac", durationMs: 30_000 },
+      next: { trackKey: "ncm:b", sourceUrl: "/music/b.flac", durationMs: 30_000 },
+      positionMs: 10_000,
+      durationMs: 30_000,
+      isPlaying: true,
+    });
+
+    expect(res.status).toBe("armed");
+    expect(enhance).toHaveBeenCalledTimes(2);
+    const saved = cache.kvStore.get("playback:automix-profile:v1:ncm:a") as TrackAnalysis;
+    expect(saved.enhancers).toEqual(["skey", "mdx_vocal"]);
+    expect(saved.sources.vocal).toBe("uvr");
+    expect(saved.key.camelot).toBe("8A");
     service.dispose();
   });
 });

@@ -23,12 +23,14 @@ import type {
   NativeAudioMixGlideSpec,
   NativeAudioModulePort,
   NativeAudioOperationResult,
+  NativeAudioPcmExportResult,
   NativeAudioPhase,
   NativeAudioPlayerPort,
   NativeAudioPrepareNextRequest,
   NativeAudioPrepareResult,
   NativeAudioReverbTailSpec,
   NativeAudioSnapshot,
+  NativeAudioSource,
   NativeAudioStreamInfo,
   NativeAudioTailAnalysisResult,
   NativeAudioTransitionMode,
@@ -832,6 +834,142 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     }
   }
 
+  async function exportMonoPcm(
+    source: NativeAudioSource,
+    targetSampleRate: number,
+    maxSeconds: number,
+    targetPath: string,
+  ): Promise<NativeAudioPcmExportResult> {
+    if (
+      !Number.isFinite(targetSampleRate) ||
+      targetSampleRate < 8_000 ||
+      targetSampleRate > 48_000
+    ) {
+      return rejected(
+        "invalid-sample-rate",
+        "targetSampleRate must be finite and within [8000, 48000].",
+      );
+    }
+    if (!Number.isFinite(maxSeconds) || maxSeconds <= 0) {
+      return rejected("invalid-duration", "maxSeconds must be finite and positive.");
+    }
+    if (!targetPath || targetPath.includes("\0") || !isAbsolute(targetPath)) {
+      return rejected("invalid-target-path", "targetPath must be an absolute filesystem path.");
+    }
+    const status = getAvailability();
+    if (!status.available || !nativeModule) {
+      return {
+        diagnostic: status.available ? "Native audio module is unavailable." : status.diagnostic,
+        reason: status.available ? "module-unavailable" : status.reason,
+        status: "unavailable",
+      };
+    }
+    if (typeof nativeModule.exportMonoPcm !== "function") {
+      return {
+        diagnostic: "The loaded native audio module does not support exportMonoPcm.",
+        reason: "export-mono-pcm-unsupported",
+        status: "unavailable",
+      };
+    }
+    const resolvedSource = await resolveLocalOnlySource({
+      preparedId: "export-mono-pcm",
+      source,
+    });
+    if (!resolvedSource) {
+      return rejected("unsupported-source", "PCM export requires a local or cached audio file.");
+    }
+    try {
+      const count = await nativeModule.exportMonoPcm(
+        resolvedSource,
+        Math.round(targetSampleRate),
+        maxSeconds,
+        targetPath,
+      );
+      if (disposed) {
+        return {
+          diagnostic: "The native audio host was disposed during exportMonoPcm.",
+          reason: "disposed",
+          status: "unavailable",
+        };
+      }
+      return { status: "accepted", sampleCount: Number.isFinite(count) && count >= 0 ? count : 0 };
+    } catch (error) {
+      return rejected(
+        "export-mono-pcm-failed",
+        sanitizeDiagnostic(describeError(error), resolvedSource),
+      );
+    }
+  }
+
+  async function exportAutoMixWindow(
+    source: NativeAudioSource,
+    startSeconds: number,
+    endSeconds: number | null | undefined,
+    tail: boolean,
+    targetPath: string,
+  ): Promise<NativeAudioPcmExportResult> {
+    if (!Number.isFinite(startSeconds) || startSeconds < 0) {
+      return rejected("invalid-range", "startSeconds must be finite and non-negative.");
+    }
+    if (
+      endSeconds !== undefined &&
+      endSeconds !== null &&
+      (!Number.isFinite(endSeconds) || endSeconds <= startSeconds)
+    ) {
+      return rejected("invalid-range", "endSeconds must exceed startSeconds.");
+    }
+    if (!targetPath || targetPath.includes("\0") || !isAbsolute(targetPath)) {
+      return rejected("invalid-target-path", "targetPath must be an absolute filesystem path.");
+    }
+    const status = getAvailability();
+    if (!status.available || !nativeModule) {
+      return {
+        diagnostic: status.available ? "Native audio module is unavailable." : status.diagnostic,
+        reason: status.available ? "module-unavailable" : status.reason,
+        status: "unavailable",
+      };
+    }
+    if (typeof nativeModule.exportAutoMixWindow !== "function") {
+      return {
+        diagnostic: "The loaded native audio module does not support exportAutoMixWindow.",
+        reason: "export-window-unsupported",
+        status: "unavailable",
+      };
+    }
+    const resolvedSource = await resolveLocalOnlySource({
+      preparedId: "export-automix-window",
+      source,
+    });
+    if (!resolvedSource) {
+      return rejected("unsupported-source", "PCM export requires a local or cached audio file.");
+    }
+    try {
+      const frames = await nativeModule.exportAutoMixWindow(
+        resolvedSource,
+        startSeconds,
+        endSeconds ?? null,
+        Boolean(tail),
+        targetPath,
+      );
+      if (disposed) {
+        return {
+          diagnostic: "The native audio host was disposed during exportAutoMixWindow.",
+          reason: "disposed",
+          status: "unavailable",
+        };
+      }
+      return {
+        status: "accepted",
+        sampleCount: Number.isFinite(frames) && frames >= 0 ? frames : 0,
+      };
+    } catch (error) {
+      return rejected(
+        "export-automix-window-failed",
+        sanitizeDiagnostic(describeError(error), resolvedSource),
+      );
+    }
+  }
+
   async function analyzeTail(
     startMs: number,
     endMs: number,
@@ -1035,6 +1173,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     analyzeAutoMix,
     analyzeTail,
     cancelPrepared,
+    exportAutoMixWindow,
+    exportMonoPcm,
     getAvailability,
     getOutputDevices,
     getSnapshot() {

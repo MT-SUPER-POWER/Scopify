@@ -24,6 +24,7 @@ function ModelItem({
   const total = entry.totalBytes || entry.bytes;
   const percent = total > 0 ? Math.min(100, Math.round((entry.downloadedBytes / total) * 100)) : 0;
   const busy = entry.state === "downloading" || entry.state === "verifying";
+  const unsupported = entry.supported === false;
 
   return (
     <section>
@@ -36,7 +37,7 @@ function ModelItem({
             <SettingButton onClick={onCancel}>{t("common.action.cancel")}</SettingButton>
           ) : (
             <>
-              <SettingButton disabled={busy} onClick={onDownload}>
+              <SettingButton disabled={busy || unsupported} onClick={onDownload}>
                 {t(
                   entry.state === "ready"
                     ? "settings.experimental.models.redownload"
@@ -53,11 +54,19 @@ function ModelItem({
         </div>
       </div>
       <div className="flex flex-col gap-1.5">
+        <p className="text-sm text-muted-foreground">
+          {t(`settings.experimental.models.description.${entry.id}`)}
+        </p>
         <span className="font-mono text-xs break-all text-muted-foreground">
           {entry.file} · {formatMiB(entry.bytes)}
+          {entry.fileCount && entry.fileCount > 1
+            ? ` · ${t("settings.experimental.models.fileCount", { count: entry.fileCount })}`
+            : ""}
         </span>
         <span className="text-sm text-foreground">
-          {t(`settings.experimental.models.state.${entry.state}`)}
+          {unsupported
+            ? t("settings.experimental.models.state.unsupported")
+            : t(`settings.experimental.models.state.${entry.state}`)}
           {entry.state === "downloading" && entry.mirrorHost ? ` · ${entry.mirrorHost}` : ""}
         </span>
       </div>

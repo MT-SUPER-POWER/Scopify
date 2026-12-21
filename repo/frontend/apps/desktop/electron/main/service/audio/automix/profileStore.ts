@@ -9,12 +9,15 @@ import {
   AUTOMIX_ANALYSIS_SCHEMA_VERSION,
   AUTOMIX_DEFAULT_PROFILE_TTL_MS,
   AUTOMIX_PROFILE_KEY_PREFIX,
+  type AutoMixEnhancerId,
   type MixEnding,
   type TrackAnalysis,
 } from "@shared/contract/automix";
 import type { CacheHost } from "@main/service/cache/host";
 
 const VALID_ENDINGS = new Set<MixEnding>(["hard", "ring-out", "fade-out"]);
+const VALID_ENHANCERS = new Set<AutoMixEnhancerId>(["beat_this", "skey", "mdx_vocal"]);
+const VALID_VOCAL_SOURCES = new Set(["dsp", "lyric", "fused", "uvr"]);
 const CAMELOT_PATTERN = /^(?:[1-9]|1[0-2])[AB]$/;
 
 export type AutoMixProfileKv = Pick<CacheHost["kv"], "getScoped" | "setScoped" | "deleteScoped">;
@@ -35,6 +38,27 @@ export interface AutoMixProfileStore {
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
+}
+
+function isValidUvrVocalCurve(value: unknown): boolean {
+  if (isFiniteNumberArray(value)) return true;
+  if (!isRecord(value)) return false;
+  return (
+    isFiniteNumber(value.frameMs) &&
+    value.frameMs > 0 &&
+    typeof value.source === "string" &&
+    VALID_VOCAL_SOURCES.has(value.source) &&
+    isFiniteNumberArray(value.values)
+  );
+}
+
+function isValidEnhancers(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (entry) => typeof entry === "string" && VALID_ENHANCERS.has(entry as AutoMixEnhancerId),
+    )
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -88,7 +112,10 @@ export function isValidTrackAnalysis(
   if (!isFiniteNumberArray(value.onsetCurve)) return false;
   if (!isFiniteNumberArray(value.spectralCentroidNorm)) return false;
   if (!isFiniteNumberArray(value.dspVocalCurve)) return false;
-  if (value.uvrVocalCurve !== undefined && !isFiniteNumberArray(value.uvrVocalCurve)) {
+  if (value.uvrVocalCurve !== undefined && !isValidUvrVocalCurve(value.uvrVocalCurve)) {
+    return false;
+  }
+  if (value.enhancers !== undefined && !isValidEnhancers(value.enhancers)) {
     return false;
   }
 

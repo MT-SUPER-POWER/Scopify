@@ -8,9 +8,11 @@ import type {
   NativeAudioFftData,
   NativeAudioLoadRequest,
   NativeAudioOperationResult,
+  NativeAudioPcmExportResult,
   NativeAudioPrepareNextRequest,
   NativeAudioPrepareResult,
   NativeAudioSnapshot,
+  NativeAudioSource,
   NativeAudioStreamInfo,
   NativeAudioTailAnalysisResult,
   NativeAudioTransitionRequest,
@@ -36,6 +38,7 @@ export type {
   NativeAudioLoadRequest,
   NativeAudioMixGlideSpec,
   NativeAudioOperationResult,
+  NativeAudioPcmExportResult,
   NativeAudioPhase,
   NativeAudioPrepareNextRequest,
   NativeAudioPrepareResult,
@@ -58,6 +61,21 @@ export interface NativeAudioHost {
   analyzeTail(startMs: number, endMs: number): Promise<NativeAudioTailAnalysisResult>;
   cancelPrepared(preparedId: string): Promise<NativeAudioOperationResult>;
   dispose(): Promise<void>;
+  /** Internal Main-only stereo 44.1 kHz PCM export (never exposed over IPC). */
+  exportAutoMixWindow(
+    source: NativeAudioSource,
+    startSeconds: number,
+    endSeconds: number | null | undefined,
+    tail: boolean,
+    targetPath: string,
+  ): Promise<NativeAudioPcmExportResult>;
+  /** Internal Main-only mono PCM export (never exposed over IPC). */
+  exportMonoPcm(
+    source: NativeAudioSource,
+    targetSampleRate: number,
+    maxSeconds: number,
+    targetPath: string,
+  ): Promise<NativeAudioPcmExportResult>;
   getAvailability(): NativeAudioAvailability;
   getOutputDevices(): NativeAudioDevice[];
   getSnapshot(): NativeAudioSnapshot;
@@ -151,6 +169,19 @@ export interface NativeAudioModulePort {
     endSeconds?: number | null,
     tail?: boolean,
   ): Promise<unknown>;
+  exportAutoMixWindow?(
+    source: string,
+    startSeconds: number,
+    endSeconds: number | null | undefined,
+    tail: boolean,
+    target: string,
+  ): Promise<number>;
+  exportMonoPcm?(
+    source: string,
+    targetSampleRate: number,
+    maxSeconds: number,
+    target: string,
+  ): Promise<number>;
   initLogger?(logDir: string, isDev: boolean): void;
   setHttpProxy?(proxyUrl?: string | null): void;
 }

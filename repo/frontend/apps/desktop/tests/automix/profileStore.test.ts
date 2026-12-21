@@ -154,4 +154,23 @@ describe("profileStore", () => {
     now += 1;
     expect(store.get("ncm:ttl")).toBeNull();
   });
+
+  it("preserves optional enhancers and VocalActivityCurve payloads while rejecting invalid entries", () => {
+    const store = createAutoMixProfileStore({ cacheHost: host });
+    const enhanced = makeProfile("ncm:enhanced", {
+      enhancers: ["beat_this", "skey", "mdx_vocal"],
+      uvrVocalCurve: { frameMs: 100, source: "uvr", values: [0.1, 0.8, 0.2] },
+      sources: { rhythm: "beat-this", key: "skey", vocal: "uvr" },
+    });
+
+    expect(store.set("ncm:enhanced", enhanced)).toBe(true);
+    expect(store.get("ncm:enhanced")).toEqual(enhanced);
+    expect(
+      isValidTrackAnalysis(
+        makeProfile("ncm:bad", {
+          enhancers: ["htdemucs" as unknown as "skey"],
+        }),
+      ),
+    ).toBe(false);
+  });
 });

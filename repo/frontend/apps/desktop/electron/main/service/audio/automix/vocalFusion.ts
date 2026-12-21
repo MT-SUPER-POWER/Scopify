@@ -164,14 +164,17 @@ function resampleCurve(values: readonly number[], targetLength: number): number[
 export function fuseVocalActivity(options: VocalFusionOptions): VocalActivityCurve {
   const { analysis, lyrics, lyricEdgeSec = 0.25 } = options;
   const frameMs = analysis.frameMs > 0 ? analysis.frameMs : AUTOMIX_FRAME_MS;
+  const uvrValues = Array.isArray(analysis.uvrVocalCurve)
+    ? analysis.uvrVocalCurve
+    : analysis.uvrVocalCurve?.values;
   const frameCount = Math.max(
     analysis.dspVocalCurve.length,
     analysis.energyCurve.length,
-    analysis.uvrVocalCurve?.length ?? 0,
+    uvrValues?.length ?? 0,
     Math.ceil(Math.max(0, analysis.durationSec) / (frameMs / 1000)),
   );
 
-  const hasUvr = Array.isArray(analysis.uvrVocalCurve) && analysis.uvrVocalCurve.length > 0;
+  const hasUvr = Array.isArray(uvrValues) && uvrValues.length > 0;
   const filteredLyrics = lyrics ? filterLyricSpans(lyrics) : [];
   const hasLyrics = filteredLyrics.length > 0;
 
@@ -181,7 +184,7 @@ export function fuseVocalActivity(options: VocalFusionOptions): VocalActivityCur
   }
 
   const baseCurve = hasUvr
-    ? resampleCurve(analysis.uvrVocalCurve ?? [], frameCount)
+    ? resampleCurve(uvrValues ?? [], frameCount)
     : resampleCurve(analysis.dspVocalCurve, frameCount);
 
   if (!hasLyrics) {

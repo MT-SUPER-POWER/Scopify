@@ -160,6 +160,8 @@ export interface TrackLoudnessSummary {
   peakRms: number;
 }
 
+export type AutoMixEnhancerId = "beat_this" | "skey" | "mdx_vocal";
+
 export interface TrackAnalysisSources {
   rhythm: "dsp" | "beat-this";
   key: "dsp" | "skey";
@@ -198,7 +200,9 @@ export interface TrackAnalysis {
   /** 100 ms DSP vocal-band activity probability in [0, 1]. */
   dspVocalCurve: number[];
   /** Optional P2.5 UVR MDX-Net vocal activity curve in [0, 1] (timeline only, no stems). */
-  uvrVocalCurve?: number[];
+  uvrVocalCurve?: number[] | VocalActivityCurve;
+  /** Optional P2.5 ONNX enhancers already applied to this profile. */
+  enhancers?: readonly AutoMixEnhancerId[];
   sources: TrackAnalysisSources;
 }
 

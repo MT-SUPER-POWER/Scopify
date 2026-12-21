@@ -34,8 +34,10 @@ import type {
   NativeAudioMixGlideSpec,
   NativeAudioReverbTailSpec,
 } from "@/types/nativeAudio";
+import type { AiModelsService } from "@main/service/aiModels";
 import type { CacheHost } from "@main/service/cache/host";
 import { planMixTransition } from "./mixScore";
+import { createAutoMixOptionalWorker, type AutoMixOptionalWorker } from "./optionalWorker";
 import { createPreloadCache, type PreloadCache, type PreloadFetch } from "./preloadCache";
 import { createAutoMixProfileStore, type AutoMixProfileStore } from "./profileStore";
 import { analyzeTrack } from "./trackAnalysis";
@@ -65,6 +67,8 @@ const DEFAULT_AUTOMIX_CONFIG: AutoMixConfig = {
 export interface AutoMixServiceOptions {
   cacheHost: CacheHost;
   nativeAudioHost: NativeAudioHost;
+  aiModels?: AiModelsService;
+  optionalWorker?: AutoMixOptionalWorker;
   initialConfig?: Partial<AutoMixConfig>;
   preloadCache?: PreloadCache;
   profileStore?: AutoMixProfileStore;
@@ -262,6 +266,15 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
   const historyLimit = Math.max(1, Math.floor(options.historyLimit ?? DEFAULT_HISTORY_LIMIT));
   const now = options.now ?? (() => Date.now());
   const log = options.onLog ?? (() => {});
+  const optionalWorker =
+    options.optionalWorker ??
+    (options.aiModels
+      ? createAutoMixOptionalWorker({
+          aiModels: options.aiModels,
+          nativeAudioHost,
+          onLog: log,
+        })
+      : null);
 
   let config: AutoMixConfig = normalizeAutoMixConfig(DEFAULT_AUTOMIX_CONFIG, options.initialConfig);
   let disposed = false;
@@ -446,6 +459,33 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
     return { filePath, release };
   }
 
+  async function maybeEnhanceProfile(
+    trackKey: string,
+    analysis: TrackAnalysis,
+    localPath: string | null,
+    signal: AbortSignal,
+  ): Promise<TrackAnalysis> {
+    if (!optionalWorker || !localPath || signal.aborted) return analysis;
+    try {
+      const enhanced = await optionalWorker.enhance({
+        analysis,
+        localPath,
+        signal,
+      });
+      if (enhanced.changed && !signal.aborted) {
+        profileStore.set(trackKey, enhanced.analysis);
+        return enhanced.analysis;
+      }
+      return analysis;
+    } catch (error) {
+      log(
+        "warn",
+        `[automix] optional ONNX enhancement skipped: ${sanitizeAutoMixText(String(error)) ?? "unknown"}`,
+      );
+      return analysis;
+    }
+  }
+
   async function getOrAnalyzeTrack(
     descriptor: AutoMixTrackDescriptor,
     localPath: string | null,
@@ -455,7 +495,9 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
     if (!trackKey) return null;
 
     const cachedProfile = profileStore.get(trackKey);
-    if (cachedProfile) return cachedProfile;
+    if (cachedProfile) {
+      return maybeEnhanceProfile(trackKey, cachedProfile, localPath, signal);
+    }
 
     if (!localPath || signal.aborted) return null;
     const endSeconds =
@@ -489,7 +531,7 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
       analyzedAt: now(),
     });
     profileStore.set(trackKey, analysis);
-    return analysis;
+    return maybeEnhanceProfile(trackKey, analysis, localPath, signal);
   }
 
   function monitorTransition(

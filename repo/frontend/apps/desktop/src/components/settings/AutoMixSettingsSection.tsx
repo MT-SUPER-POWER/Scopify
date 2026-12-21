@@ -1,3 +1,4 @@
+import { Button } from "@scopify/ui/shadcn/components/button";
 import {
   Select,
   SelectContent,
@@ -6,8 +7,13 @@ import {
   SelectValue,
 } from "@scopify/ui/shadcn/components/select";
 import { Switch } from "@scopify/ui/shadcn/components/switch";
+import { ChevronRight } from "lucide-react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
+import Link from "@/components/shared/AppLink";
+import { summarizeAutoMixEnhancers } from "@/lib/settings/experimentalAudioLogic";
+import { useAiModelsStore } from "@/store/module/aiModels";
 import type { AutoMixMode, CrossfadePreference } from "@shared/contract/automix";
 import type {
   NativeAudioTransitionMode,
@@ -63,8 +69,21 @@ export function AutoMixSettingsSection() {
   const setMode = useAutoMixStore((state) => state.setMode);
   const setCrossfadePreference = useAutoMixStore((state) => state.setCrossfadePreference);
   const setAllowZeroModelFallback = useAutoMixStore((state) => state.setAllowZeroModelFallback);
+  const modelsSnapshot = useAiModelsStore((state) => state.snapshot);
+
+  useEffect(() => {
+    if (useAiModelsStore.getState().snapshot === null) void useAiModelsStore.getState().refresh();
+  }, []);
 
   const showCrossfadePreference = mode === "crossfade" || mode === "automix";
+  const enhancerSummary = summarizeAutoMixEnhancers(modelsSnapshot);
+  const enhancersSublabel =
+    enhancerSummary.readyCount > 0
+      ? t("audioSettings.automix.enhancersSummary", {
+          ready: enhancerSummary.readyCount,
+          total: enhancerSummary.totalCount,
+        })
+      : t("audioSettings.automix.enhancersEmpty");
 
   return (
     <SettingSection title={t("audioSettings.automix.title")}>
@@ -133,6 +152,19 @@ export function AutoMixSettingsSection() {
             checked={allowZeroModelFallback}
             onCheckedChange={setAllowZeroModelFallback}
           />
+        }
+      />
+
+      <SettingRow
+        label={t("audioSettings.automix.enhancersLabel")}
+        sublabel={enhancersSublabel}
+        control={
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/setting/ai-models">
+              {t("audioSettings.automix.enhancersManage")}
+              <ChevronRight />
+            </Link>
+          </Button>
         }
       />
 

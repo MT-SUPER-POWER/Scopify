@@ -156,6 +156,10 @@ export default interface Resources {
   audioSettings: {
     "automix.activeStatus": "当前过渡：{{mode}} · {{reason}}";
     "automix.activeStatusWithFade": "当前过渡：{{mode}} · {{reason}}（{{seconds}} 秒）";
+    "automix.enhancersEmpty": "未安装可选增强模型，当前使用纯 DSP 分析";
+    "automix.enhancersLabel": "可选 ONNX 增强模型";
+    "automix.enhancersManage": "管理模型";
+    "automix.enhancersSummary": "已就绪 {{ready}}/{{total}} 个增强模型（纯 DSP 仍可独立工作）";
     "automix.modeDescription": "控制歌曲结束时衔接下一曲的方式。默认纯 DSP 引擎开箱即用，无需下载 AI 模型。";
     "automix.modeLabel": "过渡模式";
     "automix.modes.automix.description": "基于节拍、调性、段落与人声避让智能规划过渡。";
@@ -2949,13 +2953,20 @@ export default interface Resources {
     "experimental.confirm.deleteTitle": "删除模型";
     "experimental.models.delete": "删除";
     "experimental.models.deleteAll": "删除全部模型";
+    "experimental.models.description.beat_this": "细化复杂节奏与弱起拍曲目的节拍和强拍网格，提升对拍过渡精度。";
+    "experimental.models.description.mdx_vocal": "仅离线提取人声活动时间线曲线以辅助避让双人声冲突，不进行实时分轨。";
+    "experimental.models.description.onnx_runtime": "运行可选 AutoMix 增强模型所需的动态链接库（按平台按需下载）。";
+    "experimental.models.description.skey": "轻量调性识别模型（约 320 KB），提升和声亲和度评分准确性。";
     "experimental.models.download": "下载";
     "experimental.models.entryEmpty": "尚未下载任何模型";
     "experimental.models.entryLabel": "管理模型文件";
     "experimental.models.entrySummary": "已就绪 {{ready}}/{{total}} 个，共 {{size}}";
+    "experimental.models.fileCount": "{{count}} 个文件";
     "experimental.models.manage": "管理模型";
     "experimental.models.name.beat_this": "Beat This! 节拍模型";
-    "experimental.models.name.htdemucs": "Demucs 分轨模型";
+    "experimental.models.name.mdx_vocal": "UVR MDX-Net 人声检测";
+    "experimental.models.name.onnx_runtime": "ONNX Runtime 运行库";
+    "experimental.models.name.skey": "S-KEY 调性模型";
     "experimental.models.openDirectory": "打开文件夹";
     "experimental.models.redownload": "重新下载";
     "experimental.models.rescan": "重新校验";
@@ -2964,6 +2975,7 @@ export default interface Resources {
     "experimental.models.state.error": "出错";
     "experimental.models.state.missing": "未下载";
     "experimental.models.state.ready": "已就绪";
+    "experimental.models.state.unsupported": "当前平台暂不支持";
     "experimental.models.state.verifying": "校验中";
     "experimental.models.title": "本地 AI 模型";
     "frontendHost.label": "监听地址";
