@@ -2,6 +2,12 @@
 
 > 根据 commit 自动生成，请勿手动编辑；推送版本 tag 后由 CI 更新。v2.0.3 及更早版本见[历史更新记录](archive/CHANGELOG-legacy.md)。
 
+## v5.2.0 — 2026-12-21
+
+### 新增
+
+- 新增「调谐」像素字符画歌词舞台 ([f555a674](https://github.com/MT-SUPER-POWER/Scopify/commit/f555a674f6d991ee0a1fe5dd001f2dd5a90d3f26))
+
 ## v5.1.1 — 2026-12-20
 
 ### 修复
