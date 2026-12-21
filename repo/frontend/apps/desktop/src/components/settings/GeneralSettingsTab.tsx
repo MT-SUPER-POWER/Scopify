@@ -20,6 +20,7 @@ import { APP_LOCALES, type AppLocale } from "@/types/settings/config";
 import type { GeneralSettingsTabProps } from "@/types/settings/components";
 import type { PlaybackProgressRefreshRate } from "@/types/core/performance";
 import { AudioDeviceSettingsSection } from "./AudioDeviceSettingsSection";
+import { AutoMixSettingsSection } from "./AutoMixSettingsSection";
 import { SettingInput, SettingPortInput, SettingRow, SettingSection, Toggle } from "./SettingsUI";
 
 export function GeneralSettingsTab({
@@ -187,6 +188,7 @@ export function GeneralSettingsTab({
       </div>
       <div className="flex flex-col gap-10">
         <AudioDeviceSettingsSection />
+        <AutoMixSettingsSection />
         {process.env.NODE_ENV !== "production" && config.desktop ? (
           <SettingSection title={t("settings.section.frontend")}>
             <SettingRow
