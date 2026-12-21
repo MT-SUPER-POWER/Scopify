@@ -14,8 +14,8 @@ import { useCacheCategoryItems } from "@/hooks/cache/useCacheCategoryItems";
 import { hasCacheData } from "@/lib/cache/cacheSelection";
 import { formatCacheItemPresentation, formatCacheSize } from "@/lib/cache/presentation";
 import { cn } from "@/lib/utils";
+import { SettingsTreeCheckbox } from "@/components/settings/SettingsTreeCheckbox";
 import type { CacheCategoryRowProps } from "@/types/cache/components";
-import { CacheCheckbox } from "./CacheCheckbox";
 
 export function CacheCategoryRow({
   entry,
@@ -71,7 +71,7 @@ export function CacheCategoryRow({
             className={cn("size-4 shrink-0 text-muted-foreground", !hasData && "opacity-45")}
             aria-hidden="true"
           />
-          <CacheCheckbox
+          <SettingsTreeCheckbox
             checked={checked}
             disabled={busy || !hasData}
             label={label}

@@ -306,6 +306,9 @@ export function createAiModelsService(options: AiModelsServiceOptions): AiModels
   const entries = new Map<AiModelId, MutableEntry>(
     manifest.map((item) => {
       const fileCount = item.archive ? item.archive.expectedFiles.length : item.files.length;
+      const files = item.archive
+        ? item.archive.expectedFiles.map((file) => ({ file }))
+        : item.files.map(({ file, bytes }) => ({ file, bytes }));
       return [
         item.id,
         {
@@ -320,6 +323,7 @@ export function createAiModelsService(options: AiModelsServiceOptions): AiModels
           filePath: null,
           url: item.url,
           fileCount,
+          files,
           supported: item.supported ?? true,
         },
       ];

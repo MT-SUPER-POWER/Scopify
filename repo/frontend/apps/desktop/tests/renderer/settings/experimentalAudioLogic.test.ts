@@ -3,10 +3,14 @@ import { describe, expect, it } from "vitest";
 import type { AiModelEntrySnapshot, AiModelId, AiModelsSnapshot } from "@shared/contract/aiModels";
 
 import {
+  AI_MODEL_GROUPS,
   ALL_MODEL_IDS,
   formatMiB,
+  getAiModelGroupSelectionState,
+  getAiModelGroupSummary,
   summarizeAutoMixEnhancers,
   summarizeInstalledModels,
+  summarizeSelectedAiModels,
 } from "@/lib/settings/experimentalAudioLogic";
 
 const BYTES: Record<AiModelId, number> = {
@@ -78,6 +82,96 @@ describe("experimentalAudioLogic", () => {
       readyCount: 2,
       totalCount: 3,
       runtimeReady: true,
+    });
+  });
+
+  it("groups models into runtime and automix sections", () => {
+    expect(AI_MODEL_GROUPS).toEqual([
+      { id: "runtime", modelIds: ["onnx_runtime"] },
+      { id: "automix", modelIds: ["beat_this", "skey", "mdx_vocal"] },
+    ]);
+  });
+
+  it("computes group summary and excludes busy/unsupported models from selection", () => {
+    const snap = snapshot(
+      entry({ id: "onnx_runtime", state: "ready", supported: true }),
+      entry({ id: "beat_this", state: "downloading", supported: true }),
+      entry({ id: "skey", state: "error", supported: true }),
+      entry({ id: "mdx_vocal", state: "missing", supported: true }),
+    );
+
+    expect(getAiModelGroupSummary("automix", snap)).toEqual({
+      readyCount: 0,
+      totalCount: 3,
+      installedBytes: 0,
+      totalBytes: BYTES.beat_this + BYTES.skey + BYTES.mdx_vocal,
+      downloadableIds: ["skey", "mdx_vocal"],
+      deletableIds: ["skey"],
+      selectableIds: ["skey", "mdx_vocal"],
+      busy: true,
+    });
+
+    const unsupportedSnap = snapshot(
+      entry({ id: "onnx_runtime", state: "missing", supported: false }),
+    );
+    expect(getAiModelGroupSummary("runtime", unsupportedSnap)).toEqual({
+      readyCount: 0,
+      totalCount: 1,
+      installedBytes: 0,
+      totalBytes: BYTES.onnx_runtime,
+      downloadableIds: [],
+      deletableIds: [],
+      selectableIds: [],
+      busy: false,
+    });
+    expect(
+      getAiModelGroupSelectionState("runtime", new Set(["onnx_runtime"]), unsupportedSnap),
+    ).toEqual({
+      checked: false,
+      indeterminate: false,
+    });
+  });
+
+  it("computes tri-state group selection accurately", () => {
+    const snap = snapshot(
+      entry({ id: "onnx_runtime", state: "ready" }),
+      entry({ id: "beat_this", state: "missing" }),
+      entry({ id: "skey", state: "verifying" }),
+      entry({ id: "mdx_vocal", state: "ready" }),
+    );
+
+    expect(getAiModelGroupSelectionState("automix", new Set(), snap)).toEqual({
+      checked: false,
+      indeterminate: false,
+    });
+    expect(getAiModelGroupSelectionState("automix", new Set(["beat_this"]), snap)).toEqual({
+      checked: false,
+      indeterminate: true,
+    });
+    expect(
+      getAiModelGroupSelectionState("automix", new Set(["beat_this", "mdx_vocal"]), snap),
+    ).toEqual({
+      checked: true,
+      indeterminate: false,
+    });
+  });
+
+  it("summarizes selected models for batch download and delete", () => {
+    const snap = snapshot(
+      entry({ id: "onnx_runtime", state: "ready" }),
+      entry({ id: "beat_this", state: "downloading" }),
+      entry({ id: "skey", state: "error" }),
+      entry({ id: "mdx_vocal", state: "missing" }),
+    );
+
+    expect(
+      summarizeSelectedAiModels(new Set(["onnx_runtime", "beat_this", "skey", "mdx_vocal"]), snap),
+    ).toEqual({
+      count: 3,
+      totalBytes: BYTES.onnx_runtime + BYTES.skey + BYTES.mdx_vocal,
+      downloadableIds: ["skey", "mdx_vocal"],
+      deletableIds: ["onnx_runtime", "skey"],
+      deletableBytes: BYTES.onnx_runtime + BYTES.skey,
     });
   });
 });

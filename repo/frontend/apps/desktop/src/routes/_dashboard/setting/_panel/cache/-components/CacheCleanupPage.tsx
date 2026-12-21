@@ -29,8 +29,8 @@ import type {
   CacheMediaKind,
   CacheRegistryEntryStat,
 } from "@/types/cache/model";
+import { SettingsTreeCheckbox } from "@/components/settings/SettingsTreeCheckbox";
 import { CacheCategoryRow } from "./CacheCategoryRow";
-import { CacheCheckbox } from "./CacheCheckbox";
 import { CacheCleanupConfirmDialog } from "./CacheCleanupConfirmDialog";
 
 const DB_GROUPS: readonly CacheDbGroupId[] = ["page", "playback"];
@@ -228,7 +228,7 @@ function CacheCleanupContent() {
                       className="size-4 shrink-0 text-muted-foreground"
                       aria-hidden="true"
                     />
-                    <CacheCheckbox
+                    <SettingsTreeCheckbox
                       checked={state.checked}
                       indeterminate={state.indeterminate}
                       disabled={disabled}
@@ -315,7 +315,7 @@ function CacheCleanupContent() {
                                   )}
                                   aria-hidden="true"
                                 />
-                                <CacheCheckbox
+                                <SettingsTreeCheckbox
                                   checked={groupState.checked}
                                   indeterminate={groupState.indeterminate}
                                   disabled={busy || !groupHasData}

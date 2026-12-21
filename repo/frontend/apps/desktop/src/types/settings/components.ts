@@ -1,3 +1,4 @@
+import type { AiModelEntrySnapshot, AiModelId } from "@shared/contract/aiModels";
 import type { ComponentType, ReactNode } from "react";
 import type { AppUpdateState } from "@/types/desktop/updater";
 import type {
@@ -227,6 +228,35 @@ export interface McpCapabilitiesModalProps {
 }
 
 export type McpGranularCapability = (typeof MCP_PLAYBACK_CAPABILITIES)[number];
+
+export interface SettingsTreeCheckboxProps {
+  checked: boolean;
+  disabled?: boolean;
+  indeterminate?: boolean;
+  label: string;
+  labelClassName?: string;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+export interface AiModelRowProps {
+  entry: AiModelEntrySnapshot;
+  checked: boolean;
+  isExpanded: boolean;
+  onToggleExpand: (id: AiModelId) => void;
+  onCheckedChange: (id: AiModelId, checked: boolean) => void;
+  onDownload: (id: AiModelId) => void;
+  onCancel: (id: AiModelId) => void;
+  onDelete: (id: AiModelId) => void;
+}
+
+export interface AiModelDeleteConfirmDialogProps {
+  open: boolean;
+  title: string;
+  description: string;
+  isDeleting: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
 
 export interface CapabilityItemDef {
   capability: McpGranularCapability;

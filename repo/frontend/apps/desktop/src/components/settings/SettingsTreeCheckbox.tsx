@@ -1,16 +1,16 @@
 import { useEffect, useId, useRef } from "react";
 import { Check, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { CacheCheckboxProps } from "@/types/cache/components";
+import type { SettingsTreeCheckboxProps } from "@/types/settings/components";
 
-export function CacheCheckbox({
+export function SettingsTreeCheckbox({
   checked,
   disabled = false,
   indeterminate = false,
   label,
   labelClassName,
   onCheckedChange,
-}: CacheCheckboxProps) {
+}: SettingsTreeCheckboxProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
 

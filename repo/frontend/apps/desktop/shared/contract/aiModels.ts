@@ -49,6 +49,13 @@ export interface AiModelDescriptor {
 
 export type AiModelState = "missing" | "downloading" | "ready" | "verifying" | "error";
 
+export interface AiModelEntryFile {
+  /** Flat basename inside the models directory (no path separators or absolute paths). */
+  file: string;
+  /** Expected file size in bytes when known from the manifest. */
+  bytes?: number;
+}
+
 export interface AiModelEntrySnapshot {
   id: AiModelId;
   file: string;
@@ -64,6 +71,8 @@ export interface AiModelEntrySnapshot {
   url: string;
   /** Number of component files belonging to this entry (for multi-file models). */
   fileCount?: number;
+  /** Safe flat basenames and optional sizes of constituent files. */
+  files?: readonly AiModelEntryFile[];
   /** False when this entry is unsupported on the current platform/OS. */
   supported?: boolean;
 }

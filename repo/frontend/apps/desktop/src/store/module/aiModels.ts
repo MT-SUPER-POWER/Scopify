@@ -12,6 +12,7 @@ interface AiModelsStore {
   downloadMany: (ids: readonly AiModelId[]) => Promise<boolean>;
   cancel: (id: AiModelId) => Promise<void>;
   remove: (id: AiModelId) => Promise<void>;
+  removeMany: (ids: readonly AiModelId[]) => Promise<void>;
   removeAll: () => Promise<void>;
   openDirectory: () => Promise<void>;
 }
@@ -45,6 +46,11 @@ export const useAiModelsStore = create<AiModelsStore>((set, get) => {
       set((state) =>
         state.snapshot ? { snapshot: { ...state.snapshot, entries: result.entries } } : state,
       );
+    },
+    removeMany: async (ids) => {
+      for (const id of ids) {
+        await get().remove(id);
+      }
     },
     removeAll: async () => {
       const result = await runtime.aiModels.removeAll();
