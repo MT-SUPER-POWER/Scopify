@@ -21,7 +21,7 @@ import {
   toNativeAutoMixPlan,
 } from "@main/service/audio/automix";
 
-function createFakeSnapshot(): NativeAudioSnapshot {
+function createFakeSnapshot(overrides?: Partial<NativeAudioSnapshot>): NativeAudioSnapshot {
   return {
     durationMs: 120_000,
     error: null,
@@ -31,6 +31,7 @@ function createFakeSnapshot(): NativeAudioSnapshot {
     playbackRate: 1,
     positionMs: 80_000,
     volume: 80,
+    ...overrides,
   };
 }
 
@@ -161,6 +162,7 @@ function createFakeCacheHost() {
 function createFakeNativeAudioHost(options?: {
   featuresByPath?: Record<string, NativeAudioAutoMixFeatures>;
   analyzeResult?: Awaited<ReturnType<NativeAudioHost["analyzeAutoMix"]>>;
+  snapshot?: Partial<NativeAudioSnapshot>;
   transitionImpl?: (request: NativeAudioTransitionRequest) => Promise<NativeAudioTransitionResult>;
 }) {
   const listeners = new Set<(event: NativeAudioEvent) => void>();
@@ -197,7 +199,7 @@ function createFakeNativeAudioHost(options?: {
       modulePath: "/mock/engine.node",
     })),
     getOutputDevices: vi.fn<NativeAudioHost["getOutputDevices"]>(() => []),
-    getSnapshot: vi.fn<NativeAudioHost["getSnapshot"]>(() => createFakeSnapshot()),
+    getSnapshot: vi.fn<NativeAudioHost["getSnapshot"]>(() => createFakeSnapshot(options?.snapshot)),
     getStreamInfo: vi.fn<NativeAudioHost["getStreamInfo"]>(() => null),
     load: vi.fn<NativeAudioHost["load"]>(ok),
     pause: vi.fn<NativeAudioHost["pause"]>(ok),
@@ -422,6 +424,7 @@ describe("createAutoMixService", () => {
   it("analyzes on profile cache miss, persists to kv_cache, and reuses cached profiles on repeat", async () => {
     const cache = createFakeCacheHost();
     const native = createFakeNativeAudioHost({
+      snapshot: { durationMs: 30_000, positionMs: 10_000 },
       featuresByPath: {
         "/music/a.flac": createFakeFeatures({ durationSec: 30, bpm: 120, ending: "ring-out" }),
         "/music/b.flac": createFakeFeatures({ durationSec: 30, bpm: 122, ending: "ring-out" }),
@@ -466,6 +469,7 @@ describe("createAutoMixService", () => {
     native.emit({
       type: "transition-changed",
       active: false,
+      completed: true,
       preparedId: first.preparedId ?? undefined,
       snapshot: createFakeSnapshot(),
     });
@@ -484,12 +488,24 @@ describe("createAutoMixService", () => {
     expect(second.status).toBe("armed");
     expect(native.analyzeCalls).toHaveLength(2);
 
+    // Cancelled transition (completed: false) must NOT record history.
+    native.emit({
+      type: "transition-changed",
+      active: false,
+      completed: false,
+      preparedId: second.preparedId ?? undefined,
+      snapshot: createFakeSnapshot(),
+    });
+    expect(service.getHistory()).toHaveLength(1);
+    expect(service.getStatus().stage).toBe("idle");
+
     service.dispose();
   });
 
   it("incorporates caller-supplied parsed lyric timing spans during planning", async () => {
     const cache = createFakeCacheHost();
     const native = createFakeNativeAudioHost({
+      snapshot: { durationMs: 30_000, positionMs: 8_000 },
       featuresByPath: {
         "/music/out.flac": createFakeFeatures({ durationSec: 30, bpm: 120, vocalBurstTail: false }),
         "/music/in.flac": createFakeFeatures({ durationSec: 30, bpm: 120, vocalBurstHead: false }),
@@ -685,6 +701,7 @@ describe("createAutoMixService", () => {
   it("enhances cached profiles via injected optionalWorker and persists upgraded fields", async () => {
     const cache = createFakeCacheHost();
     const native = createFakeNativeAudioHost({
+      snapshot: { durationMs: 30_000, positionMs: 10_000 },
       featuresByPath: {
         "/music/a.flac": createFakeFeatures({ durationSec: 30, bpm: 120 }),
         "/music/b.flac": createFakeFeatures({ durationSec: 30, bpm: 120 }),

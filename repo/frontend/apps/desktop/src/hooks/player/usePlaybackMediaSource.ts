@@ -57,10 +57,15 @@ export function usePlaybackMediaSource(
     if (sourceChangeMode === "adopt-transition") {
       // Native audio already switched to the prepared track on the live output stream;
       // align the adapter and revision guard without invoking nativeAudio.load().
+      const liveSample = audioEngine.getMediaSample();
       isMediaSourceLoadingRef.current = false;
       mediaSourceLoadRevisionRef.current = playbackLoadRevision;
       audioEngine.adoptTransitionSource(currentSongUrl, playbackLoadRevision, {
-        durationMs: currentTrack?.durationMs,
+        durationMs: liveSample.durationMs > 0 ? liveSample.durationMs : currentTrack?.durationMs,
+        positionMs:
+          Number.isFinite(liveSample.positionMs) && liveSample.positionMs >= 0
+            ? liveSample.positionMs
+            : 0,
       });
       void usePlayerStore.getState().fetchCurrentLyric();
       return;

@@ -306,7 +306,7 @@ describe("createNativeAudioHost", () => {
       null,
     );
 
-    // Emit transitionChanged start while transitionToPrepared is in flight.
+    // Emit transitionChanged start and premature pre-commit end while transitionToPrepared is in flight.
     fake.port.transitionToPrepared = vi.fn(async () => {
       fake.emit({
         type: "transitionChanged",
@@ -321,6 +321,15 @@ describe("createNativeAudioHost", () => {
         generation: 2,
         transitionActive: false,
       });
+      // Premature pre-commit active:false must be suppressed until commit completes.
+      expect(events.filter((event) => event.type === "transition-changed")).toHaveLength(1);
+      fake.port.getStatus = vi.fn(() => ({
+        duration: 210,
+        isFinished: false,
+        position: 1.25,
+        state: "playing",
+        volume: 1,
+      }));
       return { duration: 210, preparedPosition: 0.25 };
     });
 
@@ -342,6 +351,7 @@ describe("createNativeAudioHost", () => {
     expect(transitionEvents).toHaveLength(2);
     expect(transitionEvents[0]).toMatchObject({
       active: true,
+      completed: false,
       fadeSeconds: 3.6,
       mode: "crossfade",
       preparedId: "prep-1",
@@ -350,11 +360,57 @@ describe("createNativeAudioHost", () => {
     });
     expect(transitionEvents[1]).toMatchObject({
       active: false,
+      completed: true,
+      mode: "crossfade",
       preparedId: "prep-1",
+      snapshot: {
+        durationMs: 210_000,
+        phase: "playing",
+        positionMs: 1_250,
+      },
       type: "transition-changed",
     });
     expect(JSON.stringify(transitionEvents)).not.toContain("/secret/cache/songs/next-track.flac");
     expect(JSON.stringify(transitionEvents)).not.toContain("scopify-cache://");
+
+    // Cancelled transition emits active:false, completed:false once announced.
+    fake.port.transitionToPrepared = vi.fn(async () => {
+      fake.emit({
+        type: "transitionChanged",
+        generation: 3,
+        transitionActive: true,
+        transitionMode: "crossfade",
+        transitionReason: "deadline",
+        transitionFadeSeconds: 2.0,
+      });
+      fake.emit({
+        type: "transitionChanged",
+        generation: 3,
+        transitionActive: false,
+      });
+      return null;
+    });
+    const cancelledResult = await host.transitionToPrepared({
+      gapless: false,
+      preference: "balanced",
+      preparedId: "prep-cancel",
+      remainingMs: 3_000,
+      source: { kind: "remote", url: "scopify-cache://songs/next-track.flac" },
+    });
+    expect(cancelledResult.status).toBe("accepted");
+    if (cancelledResult.status === "accepted") {
+      expect(cancelledResult.completed).toBe(false);
+    }
+    const cancelEvents = events.filter(
+      (event) => event.type === "transition-changed" && event.preparedId === "prep-cancel",
+    );
+    expect(cancelEvents).toHaveLength(2);
+    expect(cancelEvents[1]).toMatchObject({
+      active: false,
+      completed: false,
+      preparedId: "prep-cancel",
+      type: "transition-changed",
+    });
 
     const tail = await host.analyzeTail(0, 180_000);
     expect(tail).toEqual({ status: "accepted", tailEndMs: 176_500 });

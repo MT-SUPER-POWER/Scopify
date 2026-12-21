@@ -398,7 +398,9 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
     }
 
     if (active.transitionActive || event.preparedId === active.preparedId) {
-      recordHistory(active);
+      if (event.completed === true) {
+        recordHistory(active);
+      }
       releaseOpLeases(active);
       if (pending === active) {
         pending = null;
@@ -625,6 +627,22 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
       });
   }
 
+  function resolveLiveTiming(request: AutoMixLookaheadRequest): {
+    positionMs: number;
+    remainingMs: number;
+  } {
+    const live = nativeAudioHost.getSnapshot();
+    const durationMs = live.durationMs > 0 ? live.durationMs : request.durationMs;
+    const positionMs =
+      live.durationMs > 0 && Number.isFinite(live.positionMs) && live.positionMs >= 0
+        ? live.positionMs
+        : request.positionMs;
+    return {
+      positionMs,
+      remainingMs: Math.max(0, durationMs - positionMs),
+    };
+  }
+
   async function armSimpleTransition(
     op: PendingOperation,
     args: {
@@ -637,6 +655,7 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
       nextEndMs?: number;
       startPositionMs: number;
       allowFallback: boolean;
+      getLiveRemainingMs?: () => number;
     },
   ): Promise<AutoMixSyncResult> {
     const prepResult = await nativeAudioHost.prepareNext({
@@ -695,10 +714,11 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
       trackKey: op.nextTrackKey,
     });
 
+    const liveRemainingMs = args.getLiveRemainingMs ? args.getLiveRemainingMs() : args.remainingMs;
     const transitionPromise = nativeAudioHost.transitionToPrepared({
       preparedId: op.preparedId,
       source: { kind: "file", path: args.nextFilePath },
-      remainingMs: args.remainingMs,
+      remainingMs: liveRemainingMs,
       preference: config.crossfadePreference,
       gapless: args.mode === "gapless",
       ...(args.currentEndMs !== undefined ? { currentEndMs: args.currentEndMs } : {}),
@@ -707,7 +727,7 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
 
     monitorTransition(op, transitionPromise, {
       nextFilePath: args.nextFilePath,
-      remainingMs: args.remainingMs,
+      remainingMs: liveRemainingMs,
       currentEndMs: args.currentEndMs,
       nextEndMs: args.nextEndMs,
       allowFallback: args.allowFallback,
@@ -932,11 +952,12 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
         stage: "armed",
         reason: config.mode === "gapless" ? "gapless-mode" : "crossfade-mode",
         nextFilePath: nextLocal.filePath,
-        remainingMs,
+        remainingMs: resolveLiveTiming(request).remainingMs,
         currentEndMs: request.current.endMs,
         nextEndMs: request.next.endMs,
         startPositionMs: 0,
         allowFallback: false,
+        getLiveRemainingMs: () => resolveLiveTiming(request).remainingMs,
       });
     }
 
@@ -1003,11 +1024,12 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
         stage: "fallback",
         reason: "analysis-unavailable-fallback-crossfade",
         nextFilePath: nextLocal.filePath,
-        remainingMs,
+        remainingMs: resolveLiveTiming(request).remainingMs,
         currentEndMs: request.current.endMs,
         nextEndMs: request.next.endMs,
         startPositionMs: 0,
         allowFallback: false,
+        getLiveRemainingMs: () => resolveLiveTiming(request).remainingMs,
       });
     }
 
@@ -1049,7 +1071,8 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
       sameAlbumGapless,
     });
 
-    const currentPosSec = request.positionMs / 1_000;
+    const liveBeforeArm = resolveLiveTiming(request);
+    const currentPosSec = liveBeforeArm.positionMs / 1_000;
     if (plan.outStartSec < currentPosSec + MIN_ARM_LEAD_SEC) {
       const fallbackMode = plan.form === "gapless" ? "gapless" : "crossfade";
       return armSimpleTransition(op, {
@@ -1057,11 +1080,12 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
         stage: "fallback",
         reason: `out-start-passed-fallback-${fallbackMode}`,
         nextFilePath: nextLocal.filePath,
-        remainingMs,
+        remainingMs: liveBeforeArm.remainingMs,
         currentEndMs: request.current.endMs,
         nextEndMs: request.next.endMs,
         startPositionMs: 0,
         allowFallback: false,
+        getLiveRemainingMs: () => resolveLiveTiming(request).remainingMs,
       });
     }
 
@@ -1116,10 +1140,11 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
       trackKey: nextTrackKey,
     });
 
+    const liveAfterPrep = resolveLiveTiming(request);
     const transitionPromise = nativeAudioHost.transitionToPrepared({
       preparedId: op.preparedId,
       source: { kind: "file", path: nextLocal.filePath },
-      remainingMs,
+      remainingMs: liveAfterPrep.remainingMs,
       preference: config.crossfadePreference,
       gapless: plan.form === "gapless",
       automix: nativePlan,
@@ -1129,7 +1154,7 @@ export function createAutoMixService(options: AutoMixServiceOptions): AutoMixSer
 
     monitorTransition(op, transitionPromise, {
       nextFilePath: nextLocal.filePath,
-      remainingMs,
+      remainingMs: liveAfterPrep.remainingMs,
       currentEndMs: request.current.endMs,
       nextEndMs: request.next.endMs,
       allowFallback: true,

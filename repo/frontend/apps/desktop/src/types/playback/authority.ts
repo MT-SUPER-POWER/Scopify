@@ -83,6 +83,7 @@ export interface PlaybackAuthorityOptions<TLyrics = unknown> {
 export interface PlaybackSessionStartOptions {
   causedByCommandId?: string;
   positionMs?: number;
+  preserveLiveMedia?: boolean;
   reason?: Extract<PlaybackTimelineDiscontinuityReason, "replay" | "resume" | "track-change">;
 }
 
@@ -118,6 +119,7 @@ export interface UsePlaybackAuthorityOptions<TLyrics = unknown> {
   identityFactory?: PlaybackAuthorityIdentityFactory;
   initialState: PlaybackSessionState<TLyrics>;
   audioEngine: PlaybackEngineAdapter | null;
+  preserveLiveMedia?: boolean;
   resumePositionMs?: number;
   scheduler?: PlaybackAuthorityScheduler;
   sessionKey: string;

@@ -115,6 +115,7 @@ export function PlaybackAuthorityProvider({
       rawLyric.yromalrc?.version ?? rawLyric.romalrc?.version ?? "",
     ].join(":");
   }, [currentTrack, rawLyric]);
+  const isAdoptTransition = sourceChangeMode === "adopt-transition";
   const initialState = useMemo<PlaybackSessionState<LyricData>>(
     () => ({
       canControl: currentTrack !== null,
@@ -122,11 +123,18 @@ export function PlaybackAuthorityProvider({
       liked,
       lyrics,
       lyricsVersion: lyricVersion,
-      phase: currentTrack === null ? "idle" : isPlayingIntent ? "loading" : "paused",
+      phase:
+        currentTrack === null
+          ? "idle"
+          : isPlayingIntent
+            ? isAdoptTransition
+              ? "playing"
+              : "loading"
+            : "paused",
       track,
       volume,
     }),
-    [currentTrack, isPlayingIntent, liked, lyricVersion, lyrics, track, volume],
+    [currentTrack, isAdoptTransition, isPlayingIntent, liked, lyricVersion, lyrics, track, volume],
   );
   const trackId = currentTrack ? playerTrackKey(currentTrack) : null;
   const sessionKey = `${playbackSessionRevision}:${trackId ?? "none"}`;
@@ -142,7 +150,12 @@ export function PlaybackAuthorityProvider({
     sessionIdentityRef.current = { key: sessionKey, reason, trackId };
   }
   const sessionReason = sessionIdentityRef.current.reason;
-  const resumePositionMs = sessionReason === "resume" ? useTimeStore.getState().currentTime : 0;
+  const resumePositionMs =
+    sessionReason === "resume"
+      ? useTimeStore.getState().currentTime
+      : isAdoptTransition
+        ? (audioEngine?.getMediaSample().positionMs ?? 0)
+        : 0;
   const scrobbleSession = useMemo(
     () =>
       currentTrack && neteaseSongId !== null
@@ -297,6 +310,7 @@ export function PlaybackAuthorityProvider({
     },
     clock: systemPlaybackClock,
     initialState,
+    preserveLiveMedia: isAdoptTransition,
     resumePositionMs,
     sessionKey,
     sessionReason,

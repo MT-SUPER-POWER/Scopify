@@ -211,15 +211,33 @@ export class PlaybackAuthority<TLyrics = unknown> {
     this.sessionId = this.identityFactory.createSessionId();
     this.timelineRevision = 0;
     this.state = cloneState(state);
-    this.options.media.pause();
-    this.options.media.setVolume(state.volume);
-    this.options.media.seek(positionMs);
-    const sample = this.sampleMedia();
-    this.state = {
-      ...this.state,
-      durationMs: isFiniteNonNegative(state.durationMs) ? state.durationMs : 0,
-      volume: sample.volume,
-    };
+    if (sessionOptions.preserveLiveMedia) {
+      // Native AutoMix/Crossfade already transitioned the live output stream onto the next
+      // track; pausing or seeking here would abort playback and snap back to track start.
+      this.options.media.setVolume(state.volume);
+      const sample = this.sampleMedia();
+      const reconciled = this.reconcileMediaState(this.state, sample);
+      this.state = {
+        ...reconciled,
+        durationMs:
+          sample.durationMs > 0
+            ? sample.durationMs
+            : isFiniteNonNegative(state.durationMs)
+              ? state.durationMs
+              : 0,
+        volume: sample.volume,
+      };
+    } else {
+      this.options.media.pause();
+      this.options.media.setVolume(state.volume);
+      this.options.media.seek(positionMs);
+      const sample = this.sampleMedia();
+      this.state = {
+        ...this.state,
+        durationMs: isFiniteNonNegative(state.durationMs) ? state.durationMs : 0,
+        volume: sample.volume,
+      };
+    }
     this.emitBootstrap(false);
 
     if (sessionOptions.reason) {

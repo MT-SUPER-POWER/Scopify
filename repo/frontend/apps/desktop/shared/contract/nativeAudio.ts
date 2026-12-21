@@ -217,6 +217,7 @@ export type NativeAudioEvent =
     }
   | {
       active: boolean;
+      completed?: boolean;
       fadeSeconds?: number;
       mode?: NativeAudioTransitionMode;
       preparedId?: string;

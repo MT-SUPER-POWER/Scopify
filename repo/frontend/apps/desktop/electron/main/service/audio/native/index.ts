@@ -110,6 +110,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
   let inFlightLoadRevision: number | null = null;
   let preparedId: string | null = null;
   let activeTransitionPreparedId: string | null = null;
+  let activeTransitionAnnounced = false;
+  let activeTransitionMode: NativeAudioTransitionMode | undefined;
   let snapshot: NativeAudioSnapshot = { ...INITIAL_SNAPSHOT };
   const listeners = new Set<(event: NativeAudioEvent) => void>();
   const fftListeners = new Set<(data: NativeAudioFftData) => void>();
@@ -347,6 +349,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     inFlightLoadRevision = null;
     preparedId = null;
     activeTransitionPreparedId = null;
+    activeTransitionAnnounced = false;
+    activeTransitionMode = undefined;
     try {
       active.player.stop();
       activeGeneration = Math.max(activeGeneration, safeGeneration(active.player));
@@ -657,7 +661,11 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     const active = requirePlayer();
     if (!active.ok) return active.result;
     if (preparedId === targetId) preparedId = null;
-    if (activeTransitionPreparedId === targetId) activeTransitionPreparedId = null;
+    if (activeTransitionPreparedId === targetId) {
+      activeTransitionPreparedId = null;
+      activeTransitionAnnounced = false;
+      activeTransitionMode = undefined;
+    }
     try {
       active.player.cancelPrepared?.(targetId);
       return accepted();
@@ -710,7 +718,14 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         ? request.currentEndMs / 1_000
         : null;
 
+    const inferredMode: NativeAudioTransitionMode = request.automix
+      ? "automix"
+      : request.gapless
+        ? "gapless"
+        : "crossfade";
     activeTransitionPreparedId = targetId;
+    activeTransitionAnnounced = false;
+    activeTransitionMode = inferredMode;
     try {
       const metadata = await active.player.transitionToPrepared(
         targetId,
@@ -729,8 +744,24 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
           status: "unavailable",
         };
       }
-      if (activeTransitionPreparedId === targetId) activeTransitionPreparedId = null;
+      const wasAnnounced = activeTransitionAnnounced;
+      const resolvedMode = activeTransitionMode ?? inferredMode;
+      if (activeTransitionPreparedId === targetId) {
+        activeTransitionPreparedId = null;
+        activeTransitionAnnounced = false;
+        activeTransitionMode = undefined;
+      }
       if (metadata === null || metadata === undefined) {
+        if (wasAnnounced) {
+          notify({
+            active: false,
+            completed: false,
+            ...(resolvedMode ? { mode: resolvedMode } : {}),
+            preparedId: targetId,
+            snapshot: cloneSnapshot(snapshot),
+            type: "transition-changed",
+          });
+        }
         return {
           completed: false,
           durationMs: 0,
@@ -750,6 +781,14 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         generation: activeGeneration,
         phase: "playing",
       };
+      notify({
+        active: false,
+        completed: true,
+        ...(resolvedMode ? { mode: resolvedMode } : {}),
+        preparedId: targetId,
+        snapshot: cloneSnapshot(snapshot),
+        type: "transition-changed",
+      });
       return {
         completed: true,
         durationMs,
@@ -758,8 +797,24 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         status: "accepted",
       };
     } catch (error) {
-      if (activeTransitionPreparedId === targetId) activeTransitionPreparedId = null;
+      const wasAnnounced = activeTransitionAnnounced;
+      const resolvedMode = activeTransitionMode ?? inferredMode;
+      if (activeTransitionPreparedId === targetId) {
+        activeTransitionPreparedId = null;
+        activeTransitionAnnounced = false;
+        activeTransitionMode = undefined;
+      }
       if (preparedId === targetId) preparedId = null;
+      if (wasAnnounced && !disposed) {
+        notify({
+          active: false,
+          completed: false,
+          ...(resolvedMode ? { mode: resolvedMode } : {}),
+          preparedId: targetId,
+          snapshot: cloneSnapshot(snapshot),
+          type: "transition-changed",
+        });
+      }
       return rejected(
         "transition-failed",
         sanitizeDiagnostic(describeError(error), resolvedSource),
@@ -1110,11 +1165,32 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
             ? raw.transitionFadeSeconds
             : undefined;
         const eventPreparedId = activeTransitionPreparedId ?? preparedId ?? undefined;
-        if (!active) {
-          activeTransitionPreparedId = null;
+        if (active) {
+          activeTransitionAnnounced = true;
+          if (mode) activeTransitionMode = mode;
+          notify({
+            active: true,
+            completed: false,
+            ...(fadeSeconds !== undefined ? { fadeSeconds } : {}),
+            ...(mode ? { mode } : {}),
+            ...(eventPreparedId ? { preparedId: eventPreparedId } : {}),
+            ...(reason ? { reason } : {}),
+            snapshot: cloneSnapshot(snapshot),
+            type: "transition-changed",
+          });
+          return;
         }
+        // Rust emits `transitionChanged(active: false)` before `commit_prepared_transition()`
+        // swaps the live source, duration, and decoder. Suppress that premature event here;
+        // `transitionToPrepared()` emits the authoritative post-commit event once resolved.
+        if (activeTransitionPreparedId !== null) {
+          return;
+        }
+        activeTransitionAnnounced = false;
+        activeTransitionMode = undefined;
         notify({
-          active,
+          active: false,
+          completed: false,
           ...(fadeSeconds !== undefined ? { fadeSeconds } : {}),
           ...(mode ? { mode } : {}),
           ...(eventPreparedId ? { preparedId: eventPreparedId } : {}),
@@ -1152,6 +1228,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       inFlightLoadRevision = null;
       preparedId = null;
       activeTransitionPreparedId = null;
+      activeTransitionAnnounced = false;
+      activeTransitionMode = undefined;
       const active = player;
       player = null;
       nativeModule = null;

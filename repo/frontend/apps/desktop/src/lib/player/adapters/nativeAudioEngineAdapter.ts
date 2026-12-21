@@ -321,7 +321,13 @@ class DefaultNativeAudioEngineAdapter implements PlaybackEngineAdapter {
 
   private handleNativeEvent(event: NativeAudioEvent): void {
     if (this.disposed) return;
-    if (event.type === "device-change" || event.type === "transition-changed") return;
+    if (event.type === "device-change") return;
+    if (event.type === "transition-changed") {
+      if (!event.active && event.completed === true) {
+        this.syncFromSnapshot(event.snapshot);
+      }
+      return;
+    }
 
     const { snapshot } = event;
     if (

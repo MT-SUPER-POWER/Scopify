@@ -39,7 +39,11 @@ export interface PlayTrackOptions {
 export type PlayQueueIndexOptions = PlayTrackOptions;
 
 export interface PlayerStore {
-  adoptTransitionTrack: (track: PlayerTrack, sourceUrl: string) => void;
+  adoptTransitionTrack: (
+    track: PlayerTrack,
+    sourceUrl: string,
+    metadata?: { durationMs?: number; positionMs?: number },
+  ) => void;
   appendQueueItems: (songs: PlayerTrack[]) => void;
   currentTrack: PlayerTrack | null;
   /** ReplayGain the platform reported with the current source; null when unknown. */

@@ -322,17 +322,35 @@ export function useAutoMixTransition({
       if (!active || (event.preparedId && event.preparedId !== active.preparedId)) return;
 
       if (event.active) {
-        if (active.adopted) return;
+        // Track #1 is still active during the overlap; wait until Rust commits Track #2.
+        return;
+      }
+
+      if (pendingRef.current === active) {
+        pendingRef.current = null;
+      }
+      if (event.completed === true && !active.adopted && active.sourceUrl) {
         active.adopted = true;
         const player = usePlayerStore.getState();
+        const livePositionMs =
+          Number.isFinite(event.snapshot.positionMs) && event.snapshot.positionMs >= 0
+            ? event.snapshot.positionMs
+            : 0;
+        const liveDurationMs =
+          event.snapshot.durationMs > 0 ? event.snapshot.durationMs : active.nextTrack.durationMs;
+        lastPositionRef.current = livePositionMs;
         adoptedSessionRef.current = player.playbackSessionRevision + 1;
-        player.adoptTransitionTrack(active.nextTrack, active.sourceUrl);
-      } else {
-        if (pendingRef.current === active) {
-          pendingRef.current = null;
-        }
-        adoptedSessionRef.current = null;
+        audioEngine.adoptTransitionSource(active.sourceUrl, player.playbackLoadRevision + 1, {
+          durationMs: liveDurationMs,
+          positionMs: livePositionMs,
+        });
+        player.adoptTransitionTrack(active.nextTrack, active.sourceUrl, {
+          durationMs: liveDurationMs,
+          positionMs: livePositionMs,
+        });
+        return;
       }
+      adoptedSessionRef.current = null;
     });
 
     const startLookahead = (positionMs: number, durationMs: number) => {
@@ -485,10 +503,31 @@ export function useAutoMixTransition({
             pendingRef.current = null;
           } else if (activeWasNotAdopted(pending)) {
             pending.adopted = true;
-            const currentPlayer = usePlayerStore.getState();
-            adoptedSessionRef.current = currentPlayer.playbackSessionRevision + 1;
-            currentPlayer.adoptTransitionTrack(pending.nextTrack, pending.sourceUrl);
             pendingRef.current = null;
+            const currentPlayer = usePlayerStore.getState();
+            const livePositionMs =
+              Number.isFinite(transitionResult.snapshot.positionMs) &&
+              transitionResult.snapshot.positionMs >= 0
+                ? transitionResult.snapshot.positionMs
+                : 0;
+            const liveDurationMs =
+              transitionResult.durationMs > 0
+                ? transitionResult.durationMs
+                : pending.nextTrack.durationMs;
+            lastPositionRef.current = livePositionMs;
+            adoptedSessionRef.current = currentPlayer.playbackSessionRevision + 1;
+            audioEngine.adoptTransitionSource(
+              pending.sourceUrl,
+              currentPlayer.playbackLoadRevision + 1,
+              {
+                durationMs: liveDurationMs,
+                positionMs: livePositionMs,
+              },
+            );
+            currentPlayer.adoptTransitionTrack(pending.nextTrack, pending.sourceUrl, {
+              durationMs: liveDurationMs,
+              positionMs: livePositionMs,
+            });
             adoptedSessionRef.current = null;
           }
         } catch {

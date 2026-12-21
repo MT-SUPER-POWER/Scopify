@@ -204,7 +204,7 @@ export function mergePersistedPlayerState(
 export const usePlayerStore = create<PlayerStore>()(
   persist(
     (set, get) => ({
-      adoptTransitionTrack: (track, sourceUrl) => {
+      adoptTransitionTrack: (track, sourceUrl, metadata) => {
         const state = get();
         const snapshot = createPlayerQueueSnapshot(state);
         const transition = playbackQueue.playNext(
@@ -229,9 +229,21 @@ export const usePlayerStore = create<PlayerStore>()(
           );
         }
 
-        useTimeStore.getState().setCurrentTime(0);
+        const positionMs =
+          metadata?.positionMs !== undefined &&
+          Number.isFinite(metadata.positionMs) &&
+          metadata.positionMs >= 0
+            ? metadata.positionMs
+            : 0;
+        const durationMs =
+          metadata?.durationMs !== undefined &&
+          Number.isFinite(metadata.durationMs) &&
+          metadata.durationMs > 0
+            ? metadata.durationMs
+            : track.durationMs;
+        useTimeStore.getState().setCurrentTime(positionMs);
         useTimeStore.getState().setBufferedTime(0);
-        useTimeStore.getState().setTotalTime(track.durationMs);
+        useTimeStore.getState().setTotalTime(durationMs);
         set({
           ...queueUpdates,
           currentReplayGain: null,

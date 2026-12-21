@@ -45,6 +45,7 @@ export function usePlaybackAuthority<TLyrics = unknown>({
   healthAnchorIntervalMs,
   identityFactory,
   initialState,
+  preserveLiveMedia,
   resumePositionMs,
   scheduler = browserScheduler,
   sessionKey,
@@ -61,6 +62,8 @@ export function usePlaybackAuthority<TLyrics = unknown>({
   acceptMediaEventRef.current = acceptMediaEvent;
   const initialStateRef = useRef(initialState);
   initialStateRef.current = initialState;
+  const preserveLiveMediaRef = useRef(preserveLiveMedia);
+  preserveLiveMediaRef.current = preserveLiveMedia;
   const resumePositionRef = useRef(resumePositionMs);
   resumePositionRef.current = resumePositionMs;
   const sessionReasonRef = useRef(sessionReason);
@@ -158,6 +161,7 @@ export function usePlaybackAuthority<TLyrics = unknown>({
       activeSessionKeyRef.current = sessionKey;
       authority.beginSession(initialState, {
         positionMs: resumePositionMs ?? 0,
+        preserveLiveMedia: preserveLiveMediaRef.current,
         reason: sessionReason ?? "track-change",
       });
       return;

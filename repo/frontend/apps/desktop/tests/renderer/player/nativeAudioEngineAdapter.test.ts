@@ -273,19 +273,38 @@ describe("createNativeAudioEngineAdapter", () => {
       type: "transition-changed",
     });
 
+    fake.emit({
+      active: false,
+      completed: true,
+      mode: "crossfade",
+      preparedId: "prep-1",
+      snapshot: {
+        ...fake.getSnapshot(),
+        durationMs: 240_000,
+        phase: "playing",
+        positionMs: 1_850,
+      },
+      type: "transition-changed",
+    });
+    expect(adapter.getMediaSample().durationMs).toBe(240_000);
+    expect(adapter.getMediaSample().positionMs).toBe(1_850);
+    expect(adapter.getMediaSample().paused).toBe(false);
+
     adapter.adoptTransitionSource("scopify-cache://songs/track-2.flac", 2, {
       durationMs: 240_000,
-      positionMs: 500,
+      positionMs: 1_850,
     });
 
-    // Zero double load and zero stop.
+    // Zero double load, zero stop, zero pause, zero seek.
     expect(fake.runtime.load).toHaveBeenCalledTimes(1);
     expect(fake.runtime.stop).not.toHaveBeenCalled();
+    expect(fake.runtime.pause).not.toHaveBeenCalled();
+    expect(fake.runtime.seek).not.toHaveBeenCalled();
     expect(adapter.isCurrentSource("scopify-cache://songs/track-2.flac")).toBe(true);
     expect(adapter.isSourceLoading()).toBe(false);
     expect(adapter.getMediaSample().paused).toBe(false);
     expect(adapter.getMediaSample().durationMs).toBe(240_000);
-    expect(adapter.getMediaSample().positionMs).toBe(500);
+    expect(adapter.getMediaSample().positionMs).toBe(1_850);
     expect(seen).toContain("duration-change");
     expect(seen).toContain("can-play");
     expect(seen).toContain("playing");
