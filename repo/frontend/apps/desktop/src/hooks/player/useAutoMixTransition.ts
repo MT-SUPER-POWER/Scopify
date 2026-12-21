@@ -21,7 +21,6 @@ import type { PlayerTrack } from "@/types/player/model";
 
 const DEFAULT_LOOKAHEAD_MS = 35_000;
 const NEXT_LYRIC_PREFETCH_TIMEOUT_MS = 2_500;
-const SEEK_JUMP_THRESHOLD_MS = 2_500;
 const NORMAL_SPEED_EPSILON = 0.0001;
 
 export interface PrefetchNextLyricOptions {
@@ -51,12 +50,12 @@ interface PendingTransition {
   adopted: boolean;
   armed: boolean;
   delegated: boolean;
-  lastPositionMs: number;
   nextTrack: PlayerTrack;
   nextTrackKey: string;
   preparedId: string;
   sessionRevision: number;
   sourceUrl: string;
+  transitioning: boolean;
 }
 
 export function toLyricTimingSpans(lyric: LyricSource | null): LyricTimingSpan[] {
@@ -228,7 +227,6 @@ export function useAutoMixTransition({
   const failedAttemptKeyRef = useRef<string | null>(null);
   const adoptedSessionRef = useRef<number | null>(null);
   const sequenceRef = useRef(0);
-  const lastPositionRef = useRef<number | null>(null);
   const resolveCachedSourceRef = useRef(resolveCachedSource);
   resolveCachedSourceRef.current = resolveCachedSource;
 
@@ -323,6 +321,7 @@ export function useAutoMixTransition({
 
       if (event.active) {
         // Track #1 is still active during the overlap; wait until Rust commits Track #2.
+        active.transitioning = true;
         return;
       }
 
@@ -338,7 +337,6 @@ export function useAutoMixTransition({
             : 0;
         const liveDurationMs =
           event.snapshot.durationMs > 0 ? event.snapshot.durationMs : active.nextTrack.durationMs;
-        lastPositionRef.current = livePositionMs;
         adoptedSessionRef.current = player.playbackSessionRevision + 1;
         audioEngine.adoptTransitionSource(active.sourceUrl, player.playbackLoadRevision + 1, {
           durationMs: liveDurationMs,
@@ -379,12 +377,12 @@ export function useAutoMixTransition({
         adopted: false,
         armed: false,
         delegated,
-        lastPositionMs: positionMs,
         nextTrack,
         nextTrackKey,
         preparedId,
         sessionRevision: player.playbackSessionRevision,
         sourceUrl: "",
+        transitioning: false,
       };
       pendingRef.current = pending;
 
@@ -514,7 +512,6 @@ export function useAutoMixTransition({
               transitionResult.durationMs > 0
                 ? transitionResult.durationMs
                 : pending.nextTrack.durationMs;
-            lastPositionRef.current = livePositionMs;
             adoptedSessionRef.current = currentPlayer.playbackSessionRevision + 1;
             audioEngine.adoptTransitionSource(
               pending.sourceUrl,
@@ -544,27 +541,19 @@ export function useAutoMixTransition({
         }
         return;
       }
-      if (event.type === "pause" || event.type === "ended" || event.type === "error") {
-        cancelPending.current(event.type);
-        lastPositionRef.current = null;
-        return;
-      }
-      if (event.type !== "time-update") return;
-
-      const { durationMs, paused, playbackRate, positionMs } = event.sample;
-      const previousPositionMs = lastPositionRef.current;
-      lastPositionRef.current = positionMs;
-
-      if (
-        previousPositionMs !== null &&
-        !pendingRef.current?.adopted &&
-        (positionMs < previousPositionMs ||
-          positionMs - previousPositionMs > SEEK_JUMP_THRESHOLD_MS)
-      ) {
+      if (event.type === "seeked") {
         failedAttemptKeyRef.current = null;
         cancelPending.current("seek");
         return;
       }
+      if (event.type === "pause" || event.type === "ended" || event.type === "error") {
+        cancelPending.current(event.type);
+        return;
+      }
+      if (event.type !== "time-update") return;
+      if (pendingRef.current?.transitioning) return;
+
+      const { durationMs, paused, playbackRate, positionMs } = event.sample;
 
       const player = usePlayerStore.getState();
       if (
@@ -588,7 +577,6 @@ export function useAutoMixTransition({
     return () => {
       unsubscribeMedia();
       unsubscribeNative();
-      lastPositionRef.current = null;
       failedAttemptKeyRef.current = null;
       cancelPending.current("unmount");
     };

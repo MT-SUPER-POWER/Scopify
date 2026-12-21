@@ -110,6 +110,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
   let inFlightLoadRevision: number | null = null;
   let preparedId: string | null = null;
   let activeTransitionPreparedId: string | null = null;
+  let activeTransitionStartGeneration: number | null = null;
   let activeTransitionAnnounced = false;
   let activeTransitionMode: NativeAudioTransitionMode | undefined;
   let snapshot: NativeAudioSnapshot = { ...INITIAL_SNAPSHOT };
@@ -253,6 +254,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     inFlightLoadRevision = revision;
     preparedId = null;
     activeTransitionPreparedId = null;
+    activeTransitionStartGeneration = null;
     const autoPlay = Boolean(request.autoPlay);
     const startPositionSec =
       typeof request.startPositionMs === "number" &&
@@ -349,6 +351,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     inFlightLoadRevision = null;
     preparedId = null;
     activeTransitionPreparedId = null;
+    activeTransitionStartGeneration = null;
     activeTransitionAnnounced = false;
     activeTransitionMode = undefined;
     try {
@@ -663,6 +666,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     if (preparedId === targetId) preparedId = null;
     if (activeTransitionPreparedId === targetId) {
       activeTransitionPreparedId = null;
+      activeTransitionStartGeneration = null;
       activeTransitionAnnounced = false;
       activeTransitionMode = undefined;
     }
@@ -724,6 +728,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         ? "gapless"
         : "crossfade";
     activeTransitionPreparedId = targetId;
+    activeTransitionStartGeneration = Math.max(activeGeneration, safeGeneration(active.player));
     activeTransitionAnnounced = false;
     activeTransitionMode = inferredMode;
     try {
@@ -748,6 +753,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       const resolvedMode = activeTransitionMode ?? inferredMode;
       if (activeTransitionPreparedId === targetId) {
         activeTransitionPreparedId = null;
+        activeTransitionStartGeneration = null;
         activeTransitionAnnounced = false;
         activeTransitionMode = undefined;
       }
@@ -801,6 +807,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       const resolvedMode = activeTransitionMode ?? inferredMode;
       if (activeTransitionPreparedId === targetId) {
         activeTransitionPreparedId = null;
+        activeTransitionStartGeneration = null;
         activeTransitionAnnounced = false;
         activeTransitionMode = undefined;
       }
@@ -1086,6 +1093,17 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     const generation =
       typeof raw.generation === "number" && Number.isFinite(raw.generation) ? raw.generation : 0;
     if (generation < activeGeneration) return;
+    // Rust increments load_token and spawns the next track's position timer before
+    // `transitionToPrepared()` resolves in Main. Suppress those post-commit ticks until
+    // the authoritative `transition-changed(completed: true)` event is emitted.
+    if (
+      activeTransitionPreparedId !== null &&
+      activeTransitionStartGeneration !== null &&
+      generation > activeTransitionStartGeneration &&
+      (raw.type === "position" || raw.type === "stateChanged")
+    ) {
+      return;
+    }
     if (generation > activeGeneration) activeGeneration = generation;
 
     switch (raw.type) {
@@ -1228,6 +1246,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       inFlightLoadRevision = null;
       preparedId = null;
       activeTransitionPreparedId = null;
+      activeTransitionStartGeneration = null;
       activeTransitionAnnounced = false;
       activeTransitionMode = undefined;
       const active = player;

@@ -207,6 +207,7 @@ class DefaultNativeAudioEngineAdapter implements PlaybackEngineAdapter {
     const result = await this.nativeAudio.seek(clamped);
     if (result.status === "accepted") {
       this.syncFromSnapshot(result.snapshot);
+      this.emitMedia("seeked");
       this.emitMedia("time-update");
     }
   }
@@ -503,6 +504,7 @@ export function createPlaybackMediaPort(
       adapter.subscribeMedia((event) => {
         if (
           event.type === "progress" ||
+          event.type === "seeked" ||
           event.type === "time-update" ||
           (acceptEvent && !acceptEvent(event.type))
         ) {

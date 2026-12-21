@@ -6,7 +6,10 @@ import type {
   NativeAudioOperationResult,
   NativeAudioSnapshot,
 } from "@shared/contract/nativeAudio";
-import { createNativeAudioEngineAdapter } from "@/lib/player/adapters/nativeAudioEngineAdapter";
+import {
+  createNativeAudioEngineAdapter,
+  createPlaybackMediaPort,
+} from "@/lib/player/adapters/nativeAudioEngineAdapter";
 import { shouldTriggerLookaheadTransition } from "@/hooks/player/useAutoMixTransition";
 import type { RuntimeNativeAudio } from "@/lib/runtime/types";
 import type { PlaybackMediaEventType } from "@/types/playback/adapters";
@@ -159,6 +162,8 @@ describe("createNativeAudioEngineAdapter", () => {
     await adapter.seek(45_000);
     expect(fake.runtime.seek).toHaveBeenCalledWith(45_000);
     expect(adapter.getMediaSample().positionMs).toBe(45_000);
+    expect(seen.indexOf("seeked")).toBeGreaterThan(-1);
+    expect(seen.indexOf("seeked")).toBeLessThan(seen.indexOf("time-update"));
 
     await adapter.pause();
     expect(adapter.getMediaSample().paused).toBe(true);
@@ -345,5 +350,21 @@ describe("createNativeAudioEngineAdapter", () => {
     expect(shouldTriggerLookaheadTransition({ ...base, playbackRate: 1.25 })).toBe(false);
     expect(shouldTriggerLookaheadTransition({ ...base, pitchSemitones: 2 })).toBe(false);
     expect(shouldTriggerLookaheadTransition({ ...base, paused: true })).toBe(false);
+  });
+
+  it("filters explicit seeked events out of PlaybackAuthority media port notifications", async () => {
+    const fake = createFakeNativeRuntime();
+    const adapter = createNativeAudioEngineAdapter(fake.runtime);
+    const port = createPlaybackMediaPort(adapter);
+    const forwarded: string[] = [];
+    port.subscribe((event) => forwarded.push(event));
+
+    adapter.setRemoteSource("https://cdn.example.com/test.flac", 1);
+    await adapter.waitForSource("https://cdn.example.com/test.flac", () => true);
+    forwarded.length = 0;
+
+    await adapter.seek(20_000);
+    expect(forwarded).not.toContain("seeked");
+    expect(forwarded).not.toContain("time-update");
   });
 });

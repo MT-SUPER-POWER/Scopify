@@ -132,6 +132,7 @@ export function usePlaybackMediaEvents(
         case "ended":
         case "load-start":
         case "rate-change":
+        case "seeked":
         case "waiting":
           return;
       }

@@ -726,4 +726,104 @@ describe("createNativeAudioHost", () => {
     expect(winOk).toEqual({ status: "accepted", sampleCount: 44_100 });
     expect(exportAutoMixWindow).toHaveBeenCalledWith("/music/a.flac", 10, 40, true, "/tmp/win.f32");
   });
+
+  it("suppresses post-commit position and stateChanged events until transitionToPrepared emits completed: true", async () => {
+    const fake = createFakePlayer();
+    const host = createNativeAudioHost({ loader: createFakeLoader(fake.port) });
+    const events: NativeAudioEvent[] = [];
+    host.subscribe((event) => events.push(event));
+
+    await host.load({
+      autoPlay: true,
+      loadId: "track-1",
+      source: { kind: "remote", url: "https://cdn.example.com/1.flac" },
+    });
+    const startGen = fake.port.getPlaybackGeneration!();
+
+    let resolveTransition!: (meta: { duration: number; preparedPosition: number }) => void;
+    let markStarted!: () => void;
+    const transitionStarted = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+    fake.port.transitionToPrepared = vi.fn(() => {
+      markStarted();
+      return new Promise((resolve) => {
+        resolveTransition = resolve;
+      });
+    });
+
+    const transitionPromise = host.transitionToPrepared({
+      preference: "balanced",
+      preparedId: "prep-race",
+      remainingMs: 10_000,
+      source: { kind: "file", path: "/cache/songs/2.flac" },
+    });
+    await transitionStarted;
+
+    // Overlap starts on startGen.
+    fake.emit({
+      generation: startGen,
+      transitionActive: true,
+      transitionFadeSeconds: 3.6,
+      transitionMode: "crossfade",
+      transitionReason: "quiet",
+      type: "transitionChanged",
+    });
+
+    const eventsBeforePostCommit = events.length;
+
+    // Simulate Rust commit_prepared_transition(): bumps generation and emits Track #2 position
+    // & stateChanged before the NAPI promise resolves back in Main.
+    const nextGen = startGen + 1;
+    fake.port.getPlaybackGeneration = vi.fn(() => nextGen);
+    fake.port.getStatus = vi.fn(() => ({
+      state: "playing",
+      position: 0.25,
+      duration: 210,
+      volume: 1,
+      isFinished: false,
+    }));
+    fake.emit({
+      duration: 210,
+      generation: nextGen,
+      position: 0.2,
+      type: "position",
+    });
+    fake.emit({
+      generation: nextGen,
+      state: "playing",
+      type: "stateChanged",
+    });
+
+    // Neither premature event may leak before transition-changed(completed: true).
+    expect(events.slice(eventsBeforePostCommit)).toEqual([]);
+
+    resolveTransition({ duration: 210, preparedPosition: 0 });
+    const result = await transitionPromise;
+    expect(result.status).toBe("accepted");
+    if (result.status === "accepted") {
+      expect(result.completed).toBe(true);
+    }
+
+    const postEvents = events.slice(eventsBeforePostCommit);
+    expect(postEvents).toHaveLength(1);
+    expect(postEvents[0]).toMatchObject({
+      active: false,
+      completed: true,
+      preparedId: "prep-race",
+      type: "transition-changed",
+    });
+
+    // Subsequent position updates on nextGen flow through normally.
+    fake.emit({
+      duration: 210,
+      generation: nextGen,
+      position: 0.8,
+      type: "position",
+    });
+    expect(events.at(-1)).toMatchObject({
+      type: "position",
+      snapshot: { durationMs: 210_000, generation: nextGen, positionMs: 800 },
+    });
+  });
 });

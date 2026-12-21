@@ -4,7 +4,8 @@ import type { ImmerseType, MusicQualityLevel, SongUrlOptions } from "@/types/son
 import type { PlaybackAuthorityMediaEvent, PlaybackMediaSample } from "@/types/playback/mediaPort";
 import type { MusicQuality } from "@/types/player/model";
 
-export type PlaybackMediaEventType = PlaybackAuthorityMediaEvent | "progress" | "time-update";
+export type PlaybackMediaEventType =
+  PlaybackAuthorityMediaEvent | "progress" | "seeked" | "time-update";
 
 export interface PlaybackMediaEvent {
   bufferedPositionMs: number;
