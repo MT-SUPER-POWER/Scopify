@@ -131,7 +131,15 @@ describe("Tempera image archive round trip", () => {
   it("refuses a backup that declares more than 512 MB uncompressed", async () => {
     // Declare 600 MB in the central directory without allocating it: the size probe reads only
     // that field (offset 24 of each 0x02014b50 header), never inflating the entry.
-    const bomb = zipSync({ "pool.bin": new Uint8Array(16) });
+    // fflate >= 0.8.4 rejects deflate entries whose declared ratio exceeds 1032:1 before calling
+    // filter(), so compress ~620 KB of deterministic incompressible bytes (600 MB <= 620 KB * 1032).
+    const payload = new Uint8Array(620 * 1024);
+    let state = 0x12345678;
+    for (let i = 0; i < payload.length; i += 1) {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      payload[i] = state >>> 24;
+    }
+    const bomb = zipSync({ "pool.bin": [payload, { level: 1 }] });
     const view = new DataView(bomb.buffer, bomb.byteOffset, bomb.byteLength);
     for (let offset = 0; offset + 46 <= bomb.length; offset += 1) {
       if (view.getUint32(offset, true) === 0x02014b50)
