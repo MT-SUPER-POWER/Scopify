@@ -259,7 +259,8 @@ async function prepareApplication() {
   });
   if (!quitting) cacheHost.startBackgroundMaintenance();
 
-  if (process.platform === "darwin") {
+  if (process.platform === "darwin" && !app.isPackaged) {
+    // 打包版直接使用 .app 包内 Assets.car / icon.icns，避免运行时用静态 PNG 覆盖原生液态玻璃图标。
     try {
       app.dock?.setIcon(__iconDock);
     } catch (error) {

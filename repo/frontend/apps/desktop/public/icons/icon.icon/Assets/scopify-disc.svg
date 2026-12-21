@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="obsidian" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#282420" />
+      <stop offset="100%" stop-color="#12110F" />
+    </linearGradient>
+    <mask id="scopify-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <circle cx="512" cy="512" r="345.5" fill="#FFFFFF" />
+      <g transform="translate(512 512) scale(12.796296) translate(-32 -32)">
+        <path
+          d="M 58.2 7 L 22.2 22 A 6.5 6.5 0 0 0 27.2 34 L 36.8 30 A 6.5 6.5 0 0 1 41.8 42 L 5.8 57"
+          fill="none"
+          stroke="#000000"
+          stroke-width="7.4"
+          stroke-linecap="butt"
+          stroke-linejoin="round"
+        />
+      </g>
+    </mask>
+  </defs>
+  <circle cx="512" cy="512" r="345.5" fill="url(#obsidian)" mask="url(#scopify-cutout)" />
+</svg>

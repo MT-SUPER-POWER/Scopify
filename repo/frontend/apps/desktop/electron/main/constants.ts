@@ -54,7 +54,7 @@ export const __iconNotificationPath = publicAsset("icons", "icon.iconset", "icon
 /** macOS 菜单栏模板图标的取样源（64px，运行时转成单色 Template Image）*/
 /** macOS 菜单栏播放控制按钮（*Template.png，系统按菜单栏外观着色）*/
 export const __menuBarIconDir = publicAsset("icons", "menubar");
-export const __iconMenuBarSourcePath = publicAsset("icons", "icon.iconset", "icon_32x32@2x.png");
+export const __iconMenuBarSourcePath = publicAsset("icons", "menubar", "logo-source.png");
 
 // ─── 底层 NativeImage（内部使用，不直接导出）───
 const _nativeIco = nativeImage.createFromPath(__iconIcoPath);

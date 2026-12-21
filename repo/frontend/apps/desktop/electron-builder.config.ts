@@ -9,6 +9,25 @@ import { PACKAGED_APP_DIRECTORY, RELEASE_DIRECTORY } from "./lib/runtimePaths";
 const root = __dirname;
 const backend = { from: `${PACKAGED_APP_DIRECTORY}/backend`, to: "backend" };
 
+/** macOS 26+（Xcode 26+ actool）使用原生液态玻璃 .icon，旧环境自动回退到规范 .icns。 */
+function resolveMacIcon(): string {
+  const iconComposerPath = resolve(root, "public/icons/icon.icon");
+  const legacyIcnsPath = resolve(root, "public/icons/icon.icns");
+  if (process.platform !== "darwin" || !existsSync(iconComposerPath)) {
+    return legacyIcnsPath;
+  }
+  try {
+    const output = execFileSync("actool", ["--version"], { encoding: "utf8" });
+    const match = output.match(/<key>short-bundle-version<\/key>\s*<string>(\d+)/);
+    if (match && Number(match[1]) >= 26) {
+      return iconComposerPath;
+    }
+  } catch {
+    // 未安装 Xcode / actool 低于 26 时静默回退到规范 .icns。
+  }
+  return legacyIcnsPath;
+}
+
 const config = {
   appId: "com.momo.scopify",
   productName: "Scopify",
@@ -141,7 +160,7 @@ const config = {
         arch: ["arm64", "x64", "universal"],
       },
     ],
-    icon: resolve(root, "public/icons/icon.icns"),
+    icon: resolveMacIcon(),
     category: "public.app-category.music",
     // Ad-hoc signing supports local launch, but not Squirrel.Mac cross-version updates.
     // macOS updates use manual installation until Developer ID signing is available.
