@@ -1,13 +1,11 @@
 // 本地 AI 模型（分轨 / 节拍分析）的下载状态仓库，镜像主进程 models-host 的快照。
 import { create } from "zustand";
 
-import { releaseAnalysisGpu, probeWebGpuAvailable } from "@/lib/player/automix/analysisGpu";
 import { runtime } from "@/lib/runtime";
 import type { AiModelId, AiModelsSnapshot } from "@shared/contract/aiModels";
 
 interface AiModelsStore {
   snapshot: AiModelsSnapshot | null;
-  webGpuSupported: boolean | null;
   refresh: () => Promise<void>;
   rescan: () => Promise<void>;
   download: (id: AiModelId) => Promise<boolean>;
@@ -18,23 +16,13 @@ interface AiModelsStore {
   openDirectory: () => Promise<void>;
 }
 
-let webGpuProbe: Promise<void> | null = null;
-
-function probeWebGpuOnce(set: (patch: Partial<AiModelsStore>) => void) {
-  webGpuProbe ??= probeWebGpuAvailable()
-    .catch(() => false)
-    .then((webGpuSupported) => set({ webGpuSupported }));
-}
-
 export const useAiModelsStore = create<AiModelsStore>((set, get) => {
   const refreshSnapshot = async () => {
     set({ snapshot: await runtime.aiModels.getSnapshot() });
   };
   return {
     snapshot: null,
-    webGpuSupported: null,
     refresh: async () => {
-      probeWebGpuOnce(set);
       await refreshSnapshot();
     },
     rescan: async () => {
@@ -57,14 +45,12 @@ export const useAiModelsStore = create<AiModelsStore>((set, get) => {
       set((state) =>
         state.snapshot ? { snapshot: { ...state.snapshot, entries: result.entries } } : state,
       );
-      releaseAnalysisGpu();
     },
     removeAll: async () => {
       const result = await runtime.aiModels.removeAll();
       set((state) =>
         state.snapshot ? { snapshot: { ...state.snapshot, entries: result.entries } } : state,
       );
-      releaseAnalysisGpu();
     },
     openDirectory: async () => {
       await runtime.aiModels.openDirectory();

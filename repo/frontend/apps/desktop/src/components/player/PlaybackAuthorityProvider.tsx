@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { PlaybackCommand, PlaybackSessionState } from "@shared/contract";
 
-import { PlaybackAudioFeaturePublisher } from "@/components/player/PlaybackAudioFeaturePublisher";
 import { PlaybackProjectionProvider } from "@/components/player/PlaybackProjectionProvider";
 import { useTrackLikes } from "@/hooks/library/useLikedTracks";
 import { useSongLikeMutation } from "@/hooks/playlist/useSongLikeMutation";
@@ -38,9 +37,7 @@ const DEFAULT_AUTHORITY_CONNECTION_ID = "main-renderer-playback-authority";
 
 /** Owns the main Renderer's Authority, local Replica and Electron transport fan-out. */
 export function PlaybackAuthorityProvider({
-  audioRef,
   audioEngine,
-  autoplayHold = false,
   children,
   isMediaSourceLoadingRef,
   mediaSourceLoadRevisionRef,
@@ -104,7 +101,7 @@ export function PlaybackAuthorityProvider({
   );
   useDiscordPresence(discordPresence);
   useMediaSession({
-    audioRef,
+    audioEngine,
     currentTrack,
     isPlaying: isPlayingIntent,
   });
@@ -160,7 +157,7 @@ export function PlaybackAuthorityProvider({
         : null,
     [currentTrack, neteaseSongId, playlistId, sessionKey],
   );
-  useListeningScrobble({ audioRef, session: scrobbleSession });
+  useListeningScrobble({ audioEngine, session: scrobbleSession });
 
   const [localTransport] = useState(() => createInProcessPlaybackTransport<LyricData>());
   const [localReplica] = useState(() =>
@@ -215,7 +212,6 @@ export function PlaybackAuthorityProvider({
       );
     },
     audioEngine,
-    audioRef,
     callbacks: {
       ensureSource: async () => {
         const initialPlayer = usePlayerStore.getState();
@@ -308,16 +304,14 @@ export function PlaybackAuthorityProvider({
   });
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!authority || !audio || !audioEngine || !currentSongUrl) return;
+    if (!authority || !audioEngine || !currentSongUrl) return;
     let disposed = false;
 
     const applyPlaybackIntent = () => {
-      if (disposed || (!audio.currentSrc && !audio.src)) return;
+      if (disposed || !audioEngine.hasSource()) return;
       const shouldPlay = usePlayerStore.getState().isPlaying;
-      // Automix loads the incoming deck early but starts it only when the blend is due.
-      if (autoplayHold && shouldPlay && audio.paused) return;
-      if (shouldPlay === !audio.paused) return;
+      const isPaused = audioEngine.getMediaSample().paused;
+      if (shouldPlay === !isPaused) return;
 
       const type = shouldPlay ? "play" : "pause";
       void authority
@@ -342,14 +336,12 @@ export function PlaybackAuthorityProvider({
       disposed = true;
       unsubscribe();
     };
-  }, [audioEngine, audioRef, authority, autoplayHold, currentSongUrl, isPlayingIntent, sessionKey]);
+  }, [audioEngine, authority, currentSongUrl, isPlayingIntent, sessionKey]);
 
   const correctedSourceLoadRevisionRef = useRef<number | null>(null);
   useEffect(() => {
-    const audio = audioRef.current;
     if (
       !authority ||
-      !audio ||
       !audioEngine ||
       !currentSongUrl ||
       sourceChangeMode !== "preserve-position" ||
@@ -376,7 +368,7 @@ export function PlaybackAuthorityProvider({
       );
     };
 
-    if (audio.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    if (!audioEngine.isSourceLoading() && audioEngine.hasSource()) {
       applyCheckpoint();
       if (correctedSourceLoadRevisionRef.current === playbackLoadRevision) return;
     }
@@ -394,7 +386,6 @@ export function PlaybackAuthorityProvider({
     return () => unsubscribe?.();
   }, [
     audioEngine,
-    audioRef,
     authority,
     currentSongUrl,
     mediaSourceLoadRevisionRef,
@@ -404,7 +395,6 @@ export function PlaybackAuthorityProvider({
 
   return (
     <PlaybackProjectionProvider source={localProjectionSource}>
-      <PlaybackAudioFeaturePublisher />
       {children}
     </PlaybackProjectionProvider>
   );

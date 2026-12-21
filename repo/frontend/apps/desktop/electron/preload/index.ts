@@ -87,6 +87,38 @@ const electronAPI: DesktopBridge = {
   rescanAiModels: () => ipcRenderer.invoke("ai-models:rescan"),
   openAiModelsDirectory: () => ipcRenderer.invoke("ai-models:open-directory"),
   onAiModelsChanged: (callback) => subscribeChannel("ai-models:changed", callback),
+  getNativeAudioAvailability: () => ipcRenderer.invoke("native-audio:get-availability"),
+  getNativeAudioSnapshot: () => ipcRenderer.invoke("native-audio:get-snapshot"),
+  getNativeAudioStreamInfo: () => ipcRenderer.invoke("native-audio:get-stream-info"),
+  loadNativeAudio: (request) => ipcRenderer.invoke("native-audio:load", request),
+  playNativeAudio: () => ipcRenderer.invoke("native-audio:play"),
+  pauseNativeAudio: () => ipcRenderer.invoke("native-audio:pause"),
+  stopNativeAudio: () => ipcRenderer.invoke("native-audio:stop"),
+  seekNativeAudio: (positionMs) => ipcRenderer.invoke("native-audio:seek", positionMs),
+  setNativeAudioVolume: (volume) => ipcRenderer.invoke("native-audio:set-volume", volume),
+  setNativeAudioSpeed: (speed) => ipcRenderer.invoke("native-audio:set-speed", speed),
+  setNativeAudioPitch: (semitones) => ipcRenderer.invoke("native-audio:set-pitch", semitones),
+  setNativeAudioPitchSync: (sync) => ipcRenderer.invoke("native-audio:set-pitch-sync", sync),
+  setNativeAudioFadeDuration: (durationMs) =>
+    ipcRenderer.invoke("native-audio:set-fade-duration", durationMs),
+  setNativeAudioNormalizationEnabled: (enabled) =>
+    ipcRenderer.invoke("native-audio:set-normalization-enabled", enabled),
+  setNativeAudioEqualizerEnabled: (enabled) =>
+    ipcRenderer.invoke("native-audio:set-equalizer-enabled", enabled),
+  setNativeAudioEqualizerBands: (gainsDb) =>
+    ipcRenderer.invoke("native-audio:set-equalizer-bands", gainsDb),
+  setNativeAudioPreampGain: (preampDb) =>
+    ipcRenderer.invoke("native-audio:set-preamp-gain", preampDb),
+  setNativeAudioFftEnabled: (enabled) =>
+    ipcRenderer.invoke("native-audio:set-fft-enabled", enabled),
+  getNativeAudioOutputDevices: () => ipcRenderer.invoke("native-audio:get-output-devices"),
+  setNativeAudioOutputDevice: (deviceId) =>
+    ipcRenderer.invoke("native-audio:set-output-device", deviceId),
+  setNativeAudioExclusiveMode: (enabled) =>
+    ipcRenderer.invoke("native-audio:set-exclusive-mode", enabled),
+  reinitNativeAudioOutput: () => ipcRenderer.invoke("native-audio:reinit-output"),
+  onNativeAudioEvent: (callback) => subscribeChannel("native-audio:event", callback),
+  onNativeAudioFftData: (callback) => subscribeChannel("native-audio:fft", callback),
   getBackendStatus: () => ipcRenderer.invoke("backend:get-status"),
   getQqBackendStatus: () => ipcRenderer.invoke("qq-backend:get-status"),
   connectAudioFeatureTransport: (...args: AudioFeatureConnectionArgs) => {

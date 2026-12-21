@@ -3,27 +3,22 @@ import { useTranslation } from "react-i18next";
 import { FoliaIconButton } from "@scopify/ui/scopify/components/folia-panel/controls";
 
 import { AudioEqualizerBands } from "@/components/player/AudioEqualizerBands";
-import { AudioEqualizerEffects } from "@/components/player/AudioEqualizerEffects";
-import { StemMixerSection } from "@/components/player/StemMixerSection";
 import { AUDIO_EQUALIZER_PRESETS } from "@/constants/audioEqualizer";
 import { useAudioEqualizerDraft } from "@/hooks/player/useAudioEqualizerDraft";
 import { cn } from "@/lib/utils";
 import { useAudioEqualizerStore } from "@/store/module/audioEqualizer";
-import { useStemMixerStore } from "@/store/module/stemMixer";
 import type { AudioEqualizerPresetId } from "@/types/audio/equalizer";
 
 const PRESETS = Object.keys(AUDIO_EQUALIZER_PRESETS) as AudioEqualizerPresetId[];
 
 export function AudioEqualizerPanel() {
   const { t } = useTranslation();
-  const { commit, draft, resetBands, resetEffects, updateBand, updateEffect } =
-    useAudioEqualizerDraft();
+  const { commit, draft, resetBands, updateBand } = useAudioEqualizerDraft();
   const applyPreset = useAudioEqualizerStore((state) => state.applyPreset);
   const createPreset = useAudioEqualizerStore((state) => state.createCustomPreset);
   const deletePreset = useAudioEqualizerStore((state) => state.deleteCustomPreset);
   const duplicatePreset = useAudioEqualizerStore((state) => state.duplicateCustomPreset);
   const renamePreset = useAudioEqualizerStore((state) => state.renameCustomPreset);
-  const stemMixerExperiment = useStemMixerStore((state) => state.experimentEnabled);
 
   const activePreset = draft.customPresets.find((preset) => preset.id === draft.preset);
   const presets = [
@@ -70,7 +65,6 @@ export function AudioEqualizerPanel() {
           disabled={!activePreset}
           onClick={() => {
             resetBands();
-            resetEffects();
           }}
         >
           <RotateCcw size={16} />
@@ -114,13 +108,7 @@ export function AudioEqualizerPanel() {
         )}
       >
         <AudioEqualizerBands gains={draft.gains} onBandChange={updateBand} onCommit={commit} />
-        <AudioEqualizerEffects
-          effects={draft.effects}
-          onEffectChange={updateEffect}
-          onCommit={commit}
-        />
       </div>
-      {stemMixerExperiment ? <StemMixerSection /> : null}
     </div>
   );
 }

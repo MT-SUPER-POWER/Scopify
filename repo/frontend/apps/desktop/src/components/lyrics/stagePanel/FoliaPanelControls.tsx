@@ -1,5 +1,4 @@
 import {
-  AudioWaveform,
   Loader2,
   Repeat,
   Repeat1,
@@ -28,12 +27,11 @@ import type { FoliaPanelControlsProps } from "@/types/lyrics/components";
 
 // The controls tab (Folia panelTab/ControlsTab.tsx): three groups — sound (volume and three
 // tiles), appearance (lyric style and background) and theme. The middle tile holds shuffle
-// (or the personal FM's dislike); with the Automix experiment on an Automix toggle joins it.
+// (or the personal FM's dislike).
 
 export function FoliaPanelControls({
   assets,
   onClosePanel,
-  onOpenAutomix,
   onOpenEqualizer,
   onOpenSettings,
   onOpenThemeLibrary,
@@ -78,11 +76,7 @@ export function FoliaPanelControls({
         </span>
       </div>
 
-      <div
-        className={
-          model.automixExperiment ? "mt-2 grid grid-cols-4 gap-2" : "mt-2 grid grid-cols-3 gap-2"
-        }
-      >
+      <div className="mt-2 grid grid-cols-3 gap-2">
         <FoliaQuickTile
           kind="toggle"
           icon={<LoopIcon size={18} />}
@@ -115,15 +109,6 @@ export function FoliaPanelControls({
             onClick={model.toggleShuffle}
           />
         )}
-        {model.automixExperiment ? (
-          <FoliaQuickTile
-            kind="open"
-            icon={<AudioWaveform size={18} />}
-            label={t("folia.panel.automix")}
-            lit={model.automixEnabled}
-            onClick={onOpenAutomix}
-          />
-        ) : null}
         <FoliaQuickTile
           kind="open"
           icon={<SlidersHorizontal size={18} />}

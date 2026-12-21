@@ -105,8 +105,10 @@ export interface PlayerStore {
   volume: number;
 }
 
+import type { PlaybackEngineAdapter } from "@/types/playback/adapters";
+
 export interface UseMediaSessionOptions {
-  audioRef: { current: HTMLAudioElement | null };
+  audioEngine: PlaybackEngineAdapter | null;
   currentTrack: PlayerTrack | null;
   isPlaying: boolean;
 }

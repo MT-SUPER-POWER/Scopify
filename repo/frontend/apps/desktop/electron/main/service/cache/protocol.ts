@@ -23,34 +23,57 @@ export function registerCacheProtocolScheme(): void {
   ]);
 }
 
+function parseCacheFilePath(rawUrl: string, getRootDir: () => string): string | null {
+  try {
+    const url = new URL(rawUrl);
+    const bucket = url.hostname;
+    if (
+      url.protocol !== `${CACHE_SCHEME}:` ||
+      url.username ||
+      url.password ||
+      url.port ||
+      !isCacheFileBucket(bucket) ||
+      !url.pathname.startsWith("/") ||
+      rawUrl
+        .split(/[?#]/, 1)[0]
+        .split("/")
+        .some((part) => /^(?:\.|%2e){1,2}$/i.test(part))
+    ) {
+      return null;
+    }
+    const filename = decodeURIComponent(url.pathname.slice(1));
+    return resolveCacheFile(getRootDir(), bucket, filename);
+  } catch {
+    return null;
+  }
+}
+
+/** Validates a `scopify-cache://` URL and returns its real local file path if safe and present. */
+export async function resolveCacheProtocolFilePath(
+  rawUrl: string,
+  getRootDir: () => string,
+): Promise<string | null> {
+  const filePath = parseCacheFilePath(rawUrl, getRootDir);
+  if (!filePath) return null;
+  try {
+    // 不跟随桶目录或文件上的符号链接，避免把桶外内容暴露给渲染层或原生解码器。
+    if (!(await lstat(dirname(filePath))).isDirectory() || !(await lstat(filePath)).isFile()) {
+      return null;
+    }
+    return filePath;
+  } catch {
+    return null;
+  }
+}
+
 export function createCacheProtocolHandler(getRootDir: () => string) {
   return async (request: Request): Promise<Response> => {
-    let filePath: string;
-    try {
-      const url = new URL(request.url);
-      const bucket = url.hostname;
-      if (
-        url.protocol !== `${CACHE_SCHEME}:` ||
-        url.username ||
-        url.password ||
-        url.port ||
-        !isCacheFileBucket(bucket) ||
-        !url.pathname.startsWith("/") ||
-        request.url
-          .split(/[?#]/, 1)[0]
-          .split("/")
-          .some((part) => /^(?:\.|%2e){1,2}$/i.test(part))
-      ) {
-        return new Response(null, { status: 403 });
-      }
-      const filename = decodeURIComponent(url.pathname.slice(1));
-      filePath = resolveCacheFile(getRootDir(), bucket, filename);
-    } catch {
+    const filePath = parseCacheFilePath(request.url, getRootDir);
+    if (!filePath) {
       return new Response(null, { status: 403 });
     }
 
     try {
-      // 不跟随桶目录或文件上的符号链接，避免把桶外内容暴露给渲染层。
       if (!(await lstat(dirname(filePath))).isDirectory() || !(await lstat(filePath)).isFile()) {
         return new Response(null, { status: 403 });
       }

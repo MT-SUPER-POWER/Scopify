@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { PlaybackEngineAdapter } from "@/types/playback/adapters";
 
 export interface ListeningScrobbleSession {
   artist: string;
@@ -10,6 +10,6 @@ export interface ListeningScrobbleSession {
 }
 
 export interface UseListeningScrobbleOptions {
-  audioRef: RefObject<HTMLAudioElement | null>;
+  audioEngine: PlaybackEngineAdapter | null;
   session: ListeningScrobbleSession | null;
 }

@@ -11,6 +11,56 @@ export type AudioFeatureProtocolVersion = typeof AUDIO_FEATURE_PROTOCOL_VERSION;
 
 export type AudioFeatureTransportRole = "publisher" | "subscriber";
 
+export interface AudioFeatureBandsData {
+  bass: number;
+  lowMid: number;
+  mid: number;
+  power: number;
+  spectrum: number[];
+  treble: number;
+  vocal: number;
+}
+
+function averageBins(values: readonly number[], start: number, end: number): number {
+  const from = Math.max(0, start);
+  const to = Math.min(values.length - 1, end);
+  if (to < from) return 0;
+  let total = 0;
+  for (let index = from; index <= to; index += 1) total += values[index] ?? 0;
+  return total / (to - from + 1);
+}
+
+function emphasizeBand(value0to255: number, boost: number): number {
+  return Math.pow(Math.max(0, Math.min(1, value0to255 / 255)), boost) * 255;
+}
+
+/** Converts stereo normalized FFT bins (0..1) from the Rust engine into 0..255 feature bands. */
+export function fftDataToAudioFeatureBands(data: {
+  ldata: readonly number[];
+  rdata: readonly number[];
+}): AudioFeatureBandsData {
+  const count = Math.min(data.ldata.length, data.rdata.length, AUDIO_FEATURE_MAX_SPECTRUM_BINS);
+  const spectrum = new Array<number>(count);
+  for (let index = 0; index < count; index += 1) {
+    const avg = ((data.ldata[index] ?? 0) + (data.rdata[index] ?? 0)) * 0.5;
+    spectrum[index] = Math.max(0, Math.min(255, avg * 255));
+  }
+  const bass = averageBins(spectrum, 0, Math.floor(count * 0.08));
+  const lowMid = averageBins(spectrum, Math.floor(count * 0.08), Math.floor(count * 0.2));
+  const mid = averageBins(spectrum, Math.floor(count * 0.2), Math.floor(count * 0.42));
+  const vocal = averageBins(spectrum, Math.floor(count * 0.42), Math.floor(count * 0.72));
+  const treble = averageBins(spectrum, Math.floor(count * 0.72), count - 1);
+  return {
+    bass: emphasizeBand(bass, 1.8),
+    lowMid: emphasizeBand(lowMid, 2),
+    mid: emphasizeBand(mid, 2),
+    power: emphasizeBand((bass + lowMid) * 0.5, 3),
+    spectrum,
+    treble: emphasizeBand(treble, 2),
+    vocal: emphasizeBand(vocal, 1.5),
+  };
+}
+
 export interface AudioFeatureFrameV1 {
   authorityId: string;
   bass: number;

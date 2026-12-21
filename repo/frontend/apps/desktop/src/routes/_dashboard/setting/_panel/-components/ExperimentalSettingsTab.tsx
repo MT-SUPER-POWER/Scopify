@@ -11,8 +11,6 @@ import { useAcrylicUiStore } from "@/store/module/acrylicUi";
 import { useAiModelsStore } from "@/store/module/aiModels";
 import { useCinemaSceneStore } from "@/store/module/cinemaScene";
 
-import { AudioExperimentsSection } from "./AudioExperimentsSection";
-
 export function ExperimentalSettingsTab() {
   const { t } = useTranslation();
   const experimentEnabled = useCinemaSceneStore((state) => state.experimentEnabled);
@@ -82,7 +80,6 @@ export function ExperimentalSettingsTab() {
           />
         </SettingSection>
       </div>
-      <AudioExperimentsSection />
     </div>
   );
 }

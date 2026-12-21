@@ -8,7 +8,7 @@ import type {
 import type { ReactNode, RefObject } from "react";
 
 import type { PlaybackClock, PlaybackProjectionSource } from "@/types/playback/projection";
-import type { HtmlAudioEngineAdapter } from "@/types/playback/adapters";
+import type { PlaybackEngineAdapter } from "@/types/playback/adapters";
 import type { PlaybackAuthorityMediaEvent, PlaybackMediaPort } from "@/types/playback/mediaPort";
 
 export type {
@@ -63,11 +63,8 @@ export interface PlaybackAuthorityCallbacks {
 }
 
 export interface PlaybackAuthorityProviderProps {
-  audioRef: RefObject<HTMLAudioElement | null>;
-  /** Phase-one Web adapter; future Native implementations supply the same port seam. */
-  audioEngine: HtmlAudioEngineAdapter | null;
-  /** Automix keeps the incoming deck loaded but silent until the blend is due. */
-  autoplayHold?: boolean;
+  /** Active Rust native playback engine adapter. */
+  audioEngine: PlaybackEngineAdapter | null;
   children: ReactNode;
   isMediaSourceLoadingRef: RefObject<boolean>;
   mediaSourceLoadRevisionRef: RefObject<number>;
@@ -115,13 +112,12 @@ export interface InProcessPlaybackTransportOptions {
 
 export interface UsePlaybackAuthorityOptions<TLyrics = unknown> {
   acceptMediaEvent?(event: PlaybackAuthorityMediaEvent): boolean;
-  audioRef: RefObject<HTMLAudioElement | null>;
   callbacks?: PlaybackAuthorityCallbacks;
   clock?: PlaybackClock;
   healthAnchorIntervalMs?: number;
   identityFactory?: PlaybackAuthorityIdentityFactory;
   initialState: PlaybackSessionState<TLyrics>;
-  audioEngine: HtmlAudioEngineAdapter | null;
+  audioEngine: PlaybackEngineAdapter | null;
   resumePositionMs?: number;
   scheduler?: PlaybackAuthorityScheduler;
   sessionKey: string;

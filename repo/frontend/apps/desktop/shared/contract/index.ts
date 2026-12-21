@@ -12,6 +12,7 @@ export * from "./dynamicIsland";
 export * from "./logging";
 export * from "./mcp";
 export * from "./motionCover";
+export * from "./nativeAudio";
 export * from "./playback";
 export * from "./taskbarLyric";
 export * from "./updater";

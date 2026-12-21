@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { app, type BrowserWindow } from "electron";
 import type { McpRuntime } from "@main/service/mcp";
+import type { NativeAudioHost } from "@/types/nativeAudio";
 import { loadDesktopHostConfig, saveDesktopHostConfig } from "@main/store";
 import type { WindowServiceHostOptions } from "@/types/electronServiceHost";
 import { registerAiModelsIpc } from "./aiModels";
@@ -16,6 +17,7 @@ import { registerLoggingIpc } from "./logging";
 import { registerMediaIpc } from "./media";
 import { registerMcpIpc } from "./mcp";
 import { registerMotionCoverIpc } from "./motionCover";
+import { registerNativeAudioIpc } from "./nativeAudio";
 import { registerUpdaterIpc } from "./updater";
 import { registerUserDataIpc } from "./userData";
 import { registerVideoExportIpc } from "./videoExport";
@@ -31,7 +33,8 @@ export function registerIpcHandlers(
   mainWindow: BrowserWindow | null,
   options: WindowServiceHostOptions,
   mcpRuntime: McpRuntime,
-) {
+  nativeAudioHost: NativeAudioHost,
+): () => void {
   const {
     aiModels,
     backendController,
@@ -74,6 +77,10 @@ export function registerIpcHandlers(
   });
   registerUserDataIpc(mainWindow, userDataStore);
   registerMotionCoverIpc(mainWindow, motionCoverService);
+  const disposeNativeAudioIpc = registerNativeAudioIpc(mainWindow, nativeAudioHost);
   registerWindowIpc(mainWindow);
   registerAuthenticationIpc();
+  return () => {
+    disposeNativeAudioIpc();
+  };
 }

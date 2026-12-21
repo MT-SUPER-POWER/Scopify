@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { createHtmlAudioPlaybackMediaPort } from "@/lib/player/adapters/htmlAudioEngineAdapter";
+import { createPlaybackMediaPort } from "@/lib/player/adapters/nativeAudioEngineAdapter";
 import { PlaybackAuthority } from "@/lib/playbackProjection/authority";
 import type {
   PlaybackAuthorityCallbacks,
@@ -18,7 +18,7 @@ const browserScheduler: PlaybackAuthorityScheduler = {
   setInterval: (callback, intervalMs) => globalThis.setInterval(callback, intervalMs),
 };
 
-export { createHtmlAudioPlaybackMediaPort } from "@/lib/player/adapters/htmlAudioEngineAdapter";
+export { createPlaybackMediaPort } from "@/lib/player/adapters/nativeAudioEngineAdapter";
 
 /**
  * Adapts the main Renderer audio element to PlaybackAuthority without importing
@@ -40,7 +40,6 @@ export { createHtmlAudioPlaybackMediaPort } from "@/lib/player/adapters/htmlAudi
 export function usePlaybackAuthority<TLyrics = unknown>({
   acceptMediaEvent,
   audioEngine,
-  audioRef,
   callbacks,
   clock = browserClock,
   healthAnchorIntervalMs,
@@ -71,7 +70,7 @@ export function usePlaybackAuthority<TLyrics = unknown>({
   );
 
   useEffect(() => {
-    if (!audioRef.current || !audioEngine) return;
+    if (!audioEngine) return;
 
     const callbackAdapter: PlaybackAuthorityCallbacks = {
       get ensureSource() {
@@ -113,7 +112,7 @@ export function usePlaybackAuthority<TLyrics = unknown>({
       clock,
       healthAnchorIntervalMs,
       identityFactory,
-      media: createHtmlAudioPlaybackMediaPort(
+      media: createPlaybackMediaPort(
         audioEngine,
         (event) => acceptMediaEventRef.current?.(event) ?? true,
       ),
@@ -149,7 +148,7 @@ export function usePlaybackAuthority<TLyrics = unknown>({
       authority.stop();
       setAuthoritySnapshot((current) => (current === authority ? null : current));
     };
-  }, [audioEngine, audioRef, clock, healthAnchorIntervalMs, identityFactory, scheduler, transport]);
+  }, [audioEngine, clock, healthAnchorIntervalMs, identityFactory, scheduler, transport]);
 
   useEffect(() => {
     const authority = authorityRef.current;

@@ -1,10 +1,11 @@
-import { AUTOMIX_PROFILE_KEY_PREFIX } from "@/constants/automix";
 import {
   extractQueryKeyPartsFromCacheKey,
   LEGACY_QUERY_CACHE_KEY,
 } from "@/lib/cache/queryCategory";
 import type { CacheDbGroupId, CacheInspectItem, CacheManagedCategoryId } from "@/types/cache/model";
 import type { TranslateFn } from "@/types/i18n/model";
+
+const AUTOMIX_PROFILE_KEY_PREFIX = "automix-profile-v1:";
 
 export interface CacheItemPresentation {
   title: string;

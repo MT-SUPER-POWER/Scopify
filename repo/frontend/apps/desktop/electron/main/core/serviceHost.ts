@@ -1,7 +1,11 @@
+import { join } from "node:path";
 import { app, type BrowserWindow } from "electron";
 
 import type { WindowServiceHostOptions } from "@/types/electronServiceHost";
 import { initializeAudioFeatureBrokerIpc } from "@main/service/audio/featureBroker/ipc";
+import { createNativeAudioHost, type NativeAudioHost } from "@main/service/audio/native";
+import { resolveCacheProtocolFilePath } from "@main/service/cache/protocol";
+import { createNativeModuleLoader } from "@main/service/nativeModules/loader";
 import {
   createElectronMcpCredentialStore,
   createMcpRuntime,
@@ -55,6 +59,14 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
   let taskbarProgress: TaskbarProgressService | null = null;
   let mcpRuntime: McpRuntime | null = null;
   let audioFeatureBroker: ReturnType<typeof initializeAudioFeatureBrokerIpc> | null = null;
+  let unsubscribePlaybackIdentity: (() => void) | null = null;
+  let cachedPlaybackIdentity: {
+    authorityId: string;
+    isPlaying: boolean;
+    sessionId: string;
+  } | null = null;
+  let nativeAudioHost: NativeAudioHost | null = null;
+  let disposeNativeAudioIpc: (() => void) | null = null;
   let stopWallpaperRenderingSync: (() => void) | null = null;
 
   function attach(window: BrowserWindow) {
@@ -89,7 +101,24 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
     });
     initThumbarButtons(window, () => !wallpaperDriver?.isWallpaperActive());
 
-    registerIpcHandlers(window, options, mcpRuntime);
+    nativeAudioHost ??= createNativeAudioHost({
+      coverCacheDir: join(options.cacheHost.getRootDir(), "covers"),
+      isDev: !app.isPackaged,
+      loader: createNativeModuleLoader({
+        context: () => ({
+          appPath: app.getAppPath(),
+          arch: process.arch,
+          isPackaged: app.isPackaged,
+          platform: process.platform,
+          resourcesPath: process.resourcesPath,
+        }),
+      }),
+      logDir: app.getPath("logs"),
+      resolveSourcePath: (url) =>
+        resolveCacheProtocolFilePath(url, () => options.cacheHost.getRootDir()),
+    });
+    disposeNativeAudioIpc?.();
+    disposeNativeAudioIpc = registerIpcHandlers(window, options, mcpRuntime, nativeAudioHost);
     initializeDesktopIconVisibilityService(window, {
       getControllerWindow: controllerWindow.getWindow,
     });
@@ -123,9 +152,25 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
       onRejected: (message) => brokerLog.warn(`[playback-broker] ${message}`),
     });
     void mcpRuntime.start(desktopConfig.mcp);
+    if (!unsubscribePlaybackIdentity) {
+      const syncPlaybackIdentity = () => {
+        const bootstrap = playbackBroker?.getBootstrap();
+        cachedPlaybackIdentity = bootstrap
+          ? {
+              authorityId: bootstrap.authorityId,
+              isPlaying: bootstrap.state.phase === "playing",
+              sessionId: bootstrap.sessionId,
+            }
+          : null;
+      };
+      syncPlaybackIdentity();
+      unsubscribePlaybackIdentity = playbackBroker.subscribe(syncPlaybackIdentity);
+    }
     audioFeatureBroker ??= initializeAudioFeatureBrokerIpc({
+      getPlaybackIdentity: () => cachedPlaybackIdentity,
       getPublisherWindow: options.getMainWindow,
       getSubscriberWindows: () => [controllerWindow?.getWindow() ?? null],
+      nativeAudioHost,
       onRejected: (message) => brokerLog.warn(`[audio-feature-broker] ${message}`),
     });
     initializeUpdater(window, desktopConfig.updater);
@@ -173,8 +218,15 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
       playbackGateway = null;
       playbackBroker?.dispose();
       playbackBroker = null;
+      unsubscribePlaybackIdentity?.();
+      unsubscribePlaybackIdentity = null;
+      cachedPlaybackIdentity = null;
       audioFeatureBroker?.dispose();
       audioFeatureBroker = null;
+      disposeNativeAudioIpc?.();
+      disposeNativeAudioIpc = null;
+      await nativeAudioHost?.dispose();
+      nativeAudioHost = null;
       controllerWindow?.dispose();
       controllerWindow = null;
       wallpaperService = null;

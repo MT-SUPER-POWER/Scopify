@@ -20,7 +20,6 @@ import { BackendUnavailableTakeover } from "@/components/network/BackendUnavaila
 import { ConnectionBanner } from "@/components/network/ConnectionBanner";
 import { NowPlayingPanel } from "@/components/nowPlaying/NowPlayingPanel";
 import { NotificationRuntime } from "@/components/notifications/NotificationRuntime";
-import { AutomixTransitionOverlay } from "@/components/player/AutomixTransitionOverlay";
 import { PlaybackMediaRuntimeProvider } from "@/components/player/PlaybackMediaRuntimeProvider";
 import { RouteCapabilityGate } from "@/components/provider/RouteCapabilityGate";
 import { PlayerCommandHandler } from "@/components/player/PlayerCommandHandler";
@@ -158,7 +157,6 @@ function DashboardShell({ children }: { children: ReactNode }) {
         <CommandWorkspaceModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
         <KeyboardShortcutHelp />
         <WhatsNewModal />
-        <AutomixTransitionOverlay />
         <FoliaVisualizerPrewarm />
         {isQueueWallOpen && <PlaybackQueueWall />}
         <AnimatePresence>

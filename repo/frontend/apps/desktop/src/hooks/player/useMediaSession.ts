@@ -19,8 +19,7 @@ function buildArtwork(src: string | null | undefined): MediaImage[] {
  * Bridges audio playback state, track metadata, and media control actions
  * with the browser Media Session API (and OS media transport controls like Windows SMTC).
  */
-export function useMediaSession({ audioRef, currentTrack, isPlaying }: UseMediaSessionOptions) {
-  // Bind Action Handlers
+export function useMediaSession({ audioEngine, currentTrack, isPlaying }: UseMediaSessionOptions) {
   useEffect(() => {
     if (typeof window === "undefined" || !("mediaSession" in navigator)) {
       return;
@@ -60,31 +59,24 @@ export function useMediaSession({ audioRef, currentTrack, isPlaying }: UseMediaS
     });
 
     setActionHandlerSafely("seekto", (details) => {
-      if (details.seekTime != null && Number.isFinite(details.seekTime)) {
-        const audio = audioRef.current;
-        if (audio) {
-          audio.currentTime = Math.max(0, details.seekTime);
-        }
+      if (details.seekTime != null && Number.isFinite(details.seekTime) && audioEngine) {
+        void audioEngine.seek(Math.max(0, details.seekTime) * 1_000);
       }
     });
 
     setActionHandlerSafely("seekbackward", (details) => {
-      const audio = audioRef.current;
-      if (audio) {
-        const offset = details.seekOffset ?? 10;
-        audio.currentTime = Math.max(0, audio.currentTime - offset);
-      }
+      if (!audioEngine) return;
+      const offset = details.seekOffset ?? 10;
+      const positionMs = audioEngine.getMediaSample().positionMs;
+      void audioEngine.seek(Math.max(0, positionMs - offset * 1_000));
     });
 
     setActionHandlerSafely("seekforward", (details) => {
-      const audio = audioRef.current;
-      if (audio) {
-        const offset = details.seekOffset ?? 10;
-        audio.currentTime = Math.min(
-          audio.duration || Number.POSITIVE_INFINITY,
-          audio.currentTime + offset,
-        );
-      }
+      if (!audioEngine) return;
+      const offset = details.seekOffset ?? 10;
+      const sample = audioEngine.getMediaSample();
+      const maxMs = sample.durationMs > 0 ? sample.durationMs : Number.POSITIVE_INFINITY;
+      void audioEngine.seek(Math.min(maxMs, sample.positionMs + offset * 1_000));
     });
 
     return () => {
@@ -97,9 +89,8 @@ export function useMediaSession({ audioRef, currentTrack, isPlaying }: UseMediaS
       setActionHandlerSafely("seekbackward", null);
       setActionHandlerSafely("seekforward", null);
     };
-  }, [audioRef]);
+  }, [audioEngine]);
 
-  // Update Media Metadata
   useEffect(() => {
     if (typeof window === "undefined" || !("mediaSession" in navigator)) {
       return;
@@ -136,7 +127,6 @@ export function useMediaSession({ audioRef, currentTrack, isPlaying }: UseMediaS
     }
   }, [currentTrack]);
 
-  // Update Playback State
   useEffect(() => {
     if (typeof window === "undefined" || !("mediaSession" in navigator)) {
       return;
@@ -153,31 +143,30 @@ export function useMediaSession({ audioRef, currentTrack, isPlaying }: UseMediaS
     }
   }, [currentTrack, isPlaying]);
 
-  // Update Position State
   useEffect(() => {
-    const audio = audioRef.current;
     if (
-      !audio ||
       typeof window === "undefined" ||
       !("mediaSession" in navigator) ||
-      !("setPositionState" in navigator.mediaSession)
+      !("setPositionState" in navigator.mediaSession) ||
+      !audioEngine
     ) {
       return;
     }
 
     const mediaSession = navigator.mediaSession;
 
-    const updatePosition = () => {
+    const updateFromEngine = () => {
       if (!currentTrack) return;
+      const sample = audioEngine.getMediaSample();
       const durationSec =
-        (currentTrack.durationMs ? currentTrack.durationMs / 1_000 : audio.duration) || 0;
-      const positionSec = audio.currentTime || 0;
-
+        (currentTrack.durationMs ? currentTrack.durationMs / 1_000 : sample.durationMs / 1_000) ||
+        0;
+      const positionSec = sample.positionMs / 1_000;
       if (durationSec > 0 && Number.isFinite(durationSec) && positionSec <= durationSec) {
         try {
           mediaSession.setPositionState({
             duration: durationSec,
-            playbackRate: audio.playbackRate || 1,
+            playbackRate: sample.playbackRate || 1,
             position: Math.max(0, Math.min(positionSec, durationSec)),
           });
         } catch {
@@ -186,18 +175,17 @@ export function useMediaSession({ audioRef, currentTrack, isPlaying }: UseMediaS
       }
     };
 
-    updatePosition();
-
-    audio.addEventListener("timeupdate", updatePosition);
-    audio.addEventListener("durationchange", updatePosition);
-    audio.addEventListener("ratechange", updatePosition);
-    audio.addEventListener("seeked", updatePosition);
-
-    return () => {
-      audio.removeEventListener("timeupdate", updatePosition);
-      audio.removeEventListener("durationchange", updatePosition);
-      audio.removeEventListener("ratechange", updatePosition);
-      audio.removeEventListener("seeked", updatePosition);
-    };
-  }, [audioRef, currentTrack]);
+    updateFromEngine();
+    return audioEngine.subscribeMedia((event) => {
+      if (
+        event.type === "time-update" ||
+        event.type === "duration-change" ||
+        event.type === "rate-change" ||
+        event.type === "playing" ||
+        event.type === "pause"
+      ) {
+        updateFromEngine();
+      }
+    });
+  }, [audioEngine, currentTrack]);
 }

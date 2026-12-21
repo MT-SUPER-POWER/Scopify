@@ -1,57 +1,90 @@
+import { isAbsolute } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import type { NativeAudioHostOptions } from "@/types/service/audio/native";
 export type { NativeAudioHostOptions } from "@/types/service/audio/native";
 
 import type {
   NativeAudioAvailability,
+  NativeAudioDevice,
   NativeAudioEvent,
   NativeAudioFailure,
+  NativeAudioFftData,
   NativeAudioHost,
   NativeAudioLoadRequest,
+  NativeAudioModulePort,
   NativeAudioOperationResult,
   NativeAudioPhase,
   NativeAudioPlayerPort,
   NativeAudioSnapshot,
+  NativeAudioStreamInfo,
 } from "@/types/nativeAudio";
 
 export type {
   NativeAudioAvailability,
+  NativeAudioDevice,
   NativeAudioEvent,
   NativeAudioFailure,
   NativeAudioFailureKind,
+  NativeAudioFftData,
   NativeAudioHost,
   NativeAudioLoadRequest,
   NativeAudioOperationResult,
   NativeAudioPhase,
   NativeAudioSnapshot,
   NativeAudioSource,
+  NativeAudioStreamInfo,
 } from "@/types/nativeAudio";
+
+const VOLUME_SCALE = 100;
+const EQ_BAND_COUNT = 10;
+const EQ_MIN_DB = -15;
+const EQ_MAX_DB = 15;
+const PREAMP_MIN_DB = -12;
+const PREAMP_MAX_DB = 12;
 
 const INITIAL_SNAPSHOT: NativeAudioSnapshot = {
   durationMs: 0,
   error: null,
+  generation: 0,
   loadId: null,
   phase: "idle",
+  playbackRate: 1,
   positionMs: 0,
-  token: null,
-  volume: 1,
+  volume: VOLUME_SCALE,
 };
 
 /**
- * Owns the one optional NAPI audio player in Electron Main.
+ * Owns the single optional Rust FFmpeg/CPAL/WASAPI `AudioPlayer` inside Electron Main.
  *
- * This is intentionally not an Electron IPC adapter and not an
- * `AudioEngineAdapter`. It is the platform host below those seams. The future
- * Desktop adapter is responsible for turning this host's safe snapshot/events
- * into the shared playback contract.
+ * Units exposed by this host always match Scopify's playback contract:
+ * - time values (`positionMs`, `durationMs`, `startPositionMs`) are milliseconds
+ * - `volume` is on the 0..100 scale
+ * - source URLs and absolute local paths never leave Main in snapshots or events
  */
 export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAudioHost {
   let availability: NativeAudioAvailability | null = null;
   let disposed = false;
-  let activeLoadRequestRevision: number | null = null;
-  let nextLoadRequestRevision = 0;
   let player: NativeAudioPlayerPort | null = null;
-  let snapshot = cloneSnapshot(INITIAL_SNAPSHOT);
+  let activeGeneration = 0;
+  let requestRevision = 0;
+  let inFlightLoadRevision: number | null = null;
+  let snapshot: NativeAudioSnapshot = { ...INITIAL_SNAPSHOT };
   const listeners = new Set<(event: NativeAudioEvent) => void>();
+  const fftListeners = new Set<(data: NativeAudioFftData) => void>();
+  const fftConsumers = new Set<string>();
+  let fftActive = false;
+
+  function syncFftDemand(target: NativeAudioPlayerPort | null = player) {
+    const nextActive = fftConsumers.size > 0;
+    if (!target || nextActive === fftActive) return;
+    try {
+      target.setFftEnabled(nextActive);
+      fftActive = nextActive;
+    } catch {
+      // Leave fftActive unchanged so the next demand update retries.
+    }
+  }
 
   function getAvailability(): NativeAudioAvailability {
     if (disposed) {
@@ -61,7 +94,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         reason: "disposed",
       };
     }
-    if (availability) return { ...availability } as NativeAudioAvailability;
+    if (availability) return { ...availability };
 
     const loaded = options.loader.loadAudioEngine();
     if (!loaded.available) {
@@ -70,52 +103,39 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         diagnostic: loaded.diagnostic,
         reason: loaded.reason,
       };
-      return { ...availability } as NativeAudioAvailability;
+      return { ...availability };
     }
 
     const module = asNativeAudioModule(loaded.module);
     if (!module) {
       availability = {
         available: false,
-        diagnostic: "The loaded native audio module does not expose createNativeAudioPlayer().",
+        diagnostic: "The loaded native audio module does not expose AudioPlayer.",
         reason: "invalid-native-module",
       };
-      return { ...availability } as NativeAudioAvailability;
-    }
-
-    let engineInfo: { diagnostic: string; ready: boolean } | null;
-    try {
-      engineInfo = readNativeEngineInfo(module);
-    } catch (error) {
-      availability = {
-        available: false,
-        diagnostic: `The native audio module readiness check failed: ${describeError(error)}`,
-        reason: "invalid-native-module",
-      };
-      return { ...availability } as NativeAudioAvailability;
-    }
-    if (engineInfo && !engineInfo.ready) {
-      availability = {
-        available: false,
-        diagnostic: engineInfo.diagnostic,
-        reason: "engine-not-ready",
-      };
-      return { ...availability } as NativeAudioAvailability;
+      return { ...availability };
     }
 
     try {
-      const candidate = module.createNativeAudioPlayer();
-      if (!isNativeAudioPlayer(candidate)) {
-        availability = {
-          available: false,
-          diagnostic: "The native audio module exposed an incompatible player instance.",
-          reason: "invalid-native-module",
-        };
-        return { ...availability } as NativeAudioAvailability;
+      if (options.logDir && typeof module.initLogger === "function") {
+        module.initLogger(options.logDir, Boolean(options.isDev));
+      }
+      const candidate = new module.AudioPlayer();
+      if (options.coverCacheDir) {
+        candidate.setCoverCacheDir(options.coverCacheDir);
+      }
+      candidate.onEvent(handleNativeEvent);
+      if (candidate.supportsDeviceWatcher?.() && typeof candidate.onDeviceChange === "function") {
+        candidate.onDeviceChange((defaultChanged) => {
+          if (disposed) return;
+          notify({ type: "device-change", defaultChanged: Boolean(defaultChanged) });
+        });
       }
       player = candidate;
-      player.onEvent(handleNativeEvent);
-      snapshot = parseSnapshot(player.getSnapshot()) ?? cloneSnapshot(INITIAL_SNAPSHOT);
+      fftActive = false;
+      syncFftDemand(candidate);
+      activeGeneration = safeGeneration(candidate);
+      snapshot = readPlayerSnapshot(candidate, snapshot);
       availability = { available: true, modulePath: loaded.modulePath };
     } catch (error) {
       availability = {
@@ -125,442 +145,708 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       };
     }
 
-    return { ...availability } as NativeAudioAvailability;
-  }
-
-  async function load(request: NativeAudioLoadRequest): Promise<NativeAudioOperationResult> {
-    const validation = validateLoadRequest(request);
-    if (validation) return rejected(validation);
-
-    const activePlayer = requirePlayer();
-    if (!activePlayer.ok) return activePlayer.result;
-
-    // NAPI can publish a final callback from an older decoder while the next
-    // async `load()` is still resolving. Drop all native callbacks in this tiny
-    // hand-off window; the successful return below is the authoritative first
-    // snapshot for the new Rust token and emits `loaded` itself.
-    const requestRevision = ++nextLoadRequestRevision;
-    activeLoadRequestRevision = requestRevision;
-    snapshot = {
-      ...snapshot,
-      error: null,
-      loadId: request.loadId,
-      phase: "loading",
-      positionMs: 0,
-      token: null,
-    };
-    notify({ snapshot: cloneSnapshot(snapshot), type: "state-changed" });
-
-    try {
-      const result = parseSnapshot(
-        await activePlayer.player.load({
-          loadId: request.loadId,
-          source:
-            request.source.kind === "file"
-              ? { kind: "file", value: request.source.path }
-              : { kind: "https", value: request.source.url },
-        }),
-      );
-      if (activeLoadRequestRevision !== requestRevision) return supersededLoad();
-      if (!result || result.loadId !== request.loadId) {
-        activeLoadRequestRevision = null;
-        return rejected("The native audio player returned an invalid load snapshot.");
-      }
-      snapshot = result;
-      activeLoadRequestRevision = null;
-      notify({ snapshot: cloneSnapshot(snapshot), type: "loaded" });
-      return accepted();
-    } catch (error) {
-      if (activeLoadRequestRevision !== requestRevision) return supersededLoad();
-      activeLoadRequestRevision = null;
-      return rejectFromNativeError(error, "source");
-    }
-  }
-
-  async function play() {
-    return invoke("play", (activePlayer) => activePlayer.play());
-  }
-
-  async function pause() {
-    return invoke("pause", (activePlayer) => activePlayer.pause());
-  }
-
-  async function stop() {
-    const result = await invoke("stop", (activePlayer) => activePlayer.stop());
-    if (result.status === "accepted") {
-      snapshot = {
-        ...snapshot,
-        error: null,
-        phase: "stopped",
-        positionMs: 0,
-      };
-    }
-    return result;
-  }
-
-  async function seek(positionMs: number) {
-    if (!Number.isFinite(positionMs) || positionMs < 0) {
-      return rejected("positionMs must be a finite non-negative number.");
-    }
-    const activePlayer = requirePlayer();
-    if (!activePlayer.ok) return activePlayer.result;
-    try {
-      const result = parseSnapshot(await activePlayer.player.seek(Math.floor(positionMs)));
-      if (!result || result.loadId !== snapshot.loadId) {
-        return rejected("The native audio player returned an invalid seek snapshot.");
-      }
-      snapshot = result;
-      notify({ snapshot: cloneSnapshot(snapshot), type: "state-changed" });
-      return accepted();
-    } catch (error) {
-      return rejectFromNativeError(error, "source");
-    }
-  }
-
-  async function setVolume(volume: number) {
-    if (!Number.isFinite(volume) || volume < 0 || volume > 1) {
-      return rejected("volume must be a finite number between 0 and 1.");
-    }
-    const result = await invoke("setVolume", (activePlayer) => activePlayer.setVolume(volume));
-    if (result.status === "accepted") snapshot = { ...snapshot, volume };
-    return result;
-  }
-
-  async function invoke(
-    operation: string,
-    action: (activePlayer: NativeAudioPlayerPort) => void | Promise<void>,
-  ): Promise<NativeAudioOperationResult> {
-    const activePlayer = requirePlayer();
-    if (!activePlayer.ok) return activePlayer.result;
-    try {
-      await action(activePlayer.player);
-      const nextSnapshot = parseSnapshot(activePlayer.player.getSnapshot());
-      if (nextSnapshot && belongsToActiveLoad(nextSnapshot)) snapshot = nextSnapshot;
-      return accepted();
-    } catch (error) {
-      return rejectFromNativeError(error, operation === "play" ? "output" : "unknown");
-    }
-  }
-
-  function getSnapshot() {
-    if (!disposed && player && activeLoadRequestRevision === null) {
-      try {
-        const nextSnapshot = parseSnapshot(player.getSnapshot());
-        if (nextSnapshot && belongsToActiveLoad(nextSnapshot)) snapshot = nextSnapshot;
-      } catch {
-        // A later command will turn a recoverable NAPI exception into a typed
-        // operation result. Read-only snapshot callers retain the last known
-        // safe state rather than unexpectedly crashing a tray or MCP request.
-      }
-    }
-    return cloneSnapshot(snapshot);
-  }
-
-  function subscribe(listener: (event: NativeAudioEvent) => void) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  }
-
-  async function dispose() {
-    if (disposed) return;
-    disposed = true;
-    const activePlayer = player;
-    player = null;
-    listeners.clear();
-    if (!activePlayer) return;
-    try {
-      await activePlayer.dispose();
-    } catch {
-      // Process shutdown is best-effort. The host is already inert, and a
-      // native disposal failure must not keep Electron alive.
-    }
-  }
-
-  function handleNativeEvent(value: unknown) {
-    if (disposed || activeLoadRequestRevision !== null) return;
-    const event = parseNativeEvent(value);
-    if (!event || !belongsToActiveLoad(event.snapshot)) return;
-    snapshot = event.snapshot;
-    notify(event);
-  }
-
-  function belongsToActiveLoad(candidate: NativeAudioSnapshot) {
-    if (candidate.loadId === null) return snapshot.loadId === null;
-    if (candidate.loadId !== snapshot.loadId) return false;
-    // During the small NAPI load window token is not yet known. Once it is,
-    // both session loadId and Rust load token must match.
-    return snapshot.token === null || candidate.token === snapshot.token;
+    return { ...availability };
   }
 
   function requirePlayer():
     | { ok: true; player: NativeAudioPlayerPort }
     | { ok: false; result: NativeAudioOperationResult } {
     const status = getAvailability();
-    if (status.available && player) return { ok: true, player };
-    if (status.available) {
+    if (!status.available || !player) {
       return {
         ok: false,
         result: {
-          diagnostic: "The native audio module is available but no player instance exists.",
-          reason: "invalid-native-module",
+          diagnostic: status.available ? "Native audio player is unavailable." : status.diagnostic,
+          reason: status.available ? "player-unavailable" : status.reason,
           status: "unavailable",
         },
       };
     }
-    return {
-      ok: false,
-      result: {
-        diagnostic: status.diagnostic,
-        reason: status.reason,
-        status: "unavailable",
-      },
-    };
+    return { ok: true, player };
   }
 
-  function accepted(): NativeAudioOperationResult {
-    return { snapshot: cloneSnapshot(snapshot), status: "accepted" };
-  }
-
-  function rejected(diagnostic: string): NativeAudioOperationResult {
-    return { diagnostic, reason: "invalid-input", status: "rejected" };
-  }
-
-  function supersededLoad(): NativeAudioOperationResult {
-    return {
-      diagnostic: "A newer native audio load replaced this request.",
-      reason: "native-load-superseded",
-      status: "unavailable",
-    };
-  }
-
-  function rejectFromNativeError(
-    error: unknown,
-    fallbackKind: NativeAudioFailure["kind"],
-  ): NativeAudioOperationResult {
-    const failure = classifyNativeError(error, fallbackKind);
-    snapshot = { ...snapshot, error: failure, phase: "error" };
-    notify({
-      snapshot: cloneSnapshot(snapshot),
-      type: failure.kind === "output" ? "output-failed" : "source-error",
-    });
-    return { diagnostic: failure.message, reason: failure.kind, status: "rejected" };
-  }
-
-  function notify(event: NativeAudioEvent) {
-    for (const listener of [...listeners]) {
+  async function resolveLoadSource(request: NativeAudioLoadRequest): Promise<string | null> {
+    const { source } = request;
+    if (source.kind === "file") {
+      if (!source.path || source.path.includes("\0") || !isAbsolute(source.path)) return null;
+      return source.path;
+    }
+    const rawUrl = source.url.trim();
+    if (!rawUrl || rawUrl.includes("\0")) return null;
+    if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
+      return rawUrl;
+    }
+    if (rawUrl.startsWith("file://")) {
       try {
-        listener(event);
+        return fileURLToPath(rawUrl);
       } catch {
-        // An observer (future IPC adapter, FFT bridge, or metrics sink) cannot
-        // be allowed to destabilise the audio authority.
+        return null;
+      }
+    }
+    if (rawUrl.startsWith("scopify-cache://")) {
+      if (!options.resolveSourcePath) return null;
+      return options.resolveSourcePath(rawUrl);
+    }
+    return null;
+  }
+
+  async function load(request: NativeAudioLoadRequest): Promise<NativeAudioOperationResult> {
+    if (!request.loadId || !request.loadId.trim()) {
+      return rejected("invalid-load-id", "A non-empty loadId is required.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+
+    const resolvedSource = await resolveLoadSource(request);
+    if (!resolvedSource) {
+      return rejected(
+        "unsupported-source",
+        "The audio source cannot be opened by the native engine.",
+      );
+    }
+
+    const revision = ++requestRevision;
+    inFlightLoadRevision = revision;
+    const autoPlay = Boolean(request.autoPlay);
+    const startPositionSec =
+      typeof request.startPositionMs === "number" &&
+      Number.isFinite(request.startPositionMs) &&
+      request.startPositionMs > 0
+        ? request.startPositionMs / 1_000
+        : null;
+
+    snapshot = {
+      ...snapshot,
+      durationMs: 0,
+      error: null,
+      loadId: request.loadId,
+      phase: "loading",
+      positionMs: startPositionSec !== null ? startPositionSec * 1_000 : 0,
+    };
+    notify({ type: "state-changed", snapshot: cloneSnapshot(snapshot) });
+
+    try {
+      const metadata = await active.player.load(resolvedSource, autoPlay, null, startPositionSec);
+      if (disposed) {
+        return {
+          diagnostic: "The native audio host was disposed during load.",
+          reason: "disposed",
+          status: "unavailable",
+        };
+      }
+      if (revision !== requestRevision) {
+        return accepted();
+      }
+      const nextGeneration = safeGeneration(active.player);
+      activeGeneration = Math.max(activeGeneration, nextGeneration);
+      const durationMs = parseMetadataDurationMs(metadata);
+      snapshot = {
+        ...readPlayerSnapshot(active.player, snapshot),
+        durationMs: durationMs > 0 ? durationMs : snapshot.durationMs,
+        error: null,
+        generation: activeGeneration,
+        loadId: request.loadId,
+        phase: autoPlay ? "playing" : "paused",
+      };
+      notify({ type: "loaded", snapshot: cloneSnapshot(snapshot) });
+      notify({ type: "state-changed", snapshot: cloneSnapshot(snapshot) });
+      return accepted();
+    } catch (error) {
+      if (revision !== requestRevision || disposed) {
+        return accepted();
+      }
+      const failure = toFailure("source", error, true);
+      snapshot = {
+        ...snapshot,
+        error: failure,
+        phase: "error",
+      };
+      notify({ type: "source-error", snapshot: cloneSnapshot(snapshot) });
+      return rejected("load-failed", failure.message);
+    } finally {
+      if (inFlightLoadRevision === revision) {
+        inFlightLoadRevision = null;
       }
     }
   }
 
+  async function play(): Promise<NativeAudioOperationResult> {
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      await active.player.play();
+      snapshot = { ...readPlayerSnapshot(active.player, snapshot), error: null, phase: "playing" };
+      notify({ type: "state-changed", snapshot: cloneSnapshot(snapshot) });
+      return accepted();
+    } catch (error) {
+      return rejected("play-failed", describeError(error));
+    }
+  }
+
+  async function pause(): Promise<NativeAudioOperationResult> {
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      active.player.pause();
+      snapshot = { ...readPlayerSnapshot(active.player, snapshot), phase: "paused" };
+      notify({ type: "state-changed", snapshot: cloneSnapshot(snapshot) });
+      return accepted();
+    } catch (error) {
+      return rejected("pause-failed", describeError(error));
+    }
+  }
+
+  async function stop(): Promise<NativeAudioOperationResult> {
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    requestRevision += 1;
+    inFlightLoadRevision = null;
+    try {
+      active.player.stop();
+      activeGeneration = Math.max(activeGeneration, safeGeneration(active.player));
+      snapshot = {
+        ...snapshot,
+        durationMs: 0,
+        error: null,
+        generation: activeGeneration,
+        loadId: null,
+        phase: "stopped",
+        positionMs: 0,
+      };
+      notify({ type: "state-changed", snapshot: cloneSnapshot(snapshot) });
+      return accepted();
+    } catch (error) {
+      return rejected("stop-failed", describeError(error));
+    }
+  }
+
+  async function seek(positionMs: number): Promise<NativeAudioOperationResult> {
+    if (!Number.isFinite(positionMs) || positionMs < 0) {
+      return rejected("invalid-position", "Seek position must be a finite non-negative number.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      await active.player.seek(positionMs / 1_000);
+      activeGeneration = Math.max(activeGeneration, safeGeneration(active.player));
+      snapshot = {
+        ...readPlayerSnapshot(active.player, snapshot),
+        positionMs,
+      };
+      notify({ type: "position", snapshot: cloneSnapshot(snapshot) });
+      return accepted();
+    } catch (error) {
+      return rejected("seek-failed", describeError(error));
+    }
+  }
+
+  async function setVolume(volume: number): Promise<NativeAudioOperationResult> {
+    if (!Number.isFinite(volume)) {
+      return rejected("invalid-volume", "Volume must be finite.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    const clamped = Math.max(0, Math.min(VOLUME_SCALE, volume));
+    try {
+      active.player.setVolume(clamped / VOLUME_SCALE);
+      snapshot = { ...snapshot, volume: clamped };
+      return accepted();
+    } catch (error) {
+      return rejected("volume-failed", describeError(error));
+    }
+  }
+
+  async function setSpeed(speed: number): Promise<NativeAudioOperationResult> {
+    if (!Number.isFinite(speed) || speed <= 0) {
+      return rejected("invalid-speed", "Playback speed must be positive and finite.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    const clamped = Math.max(0.5, Math.min(2, speed));
+    try {
+      active.player.setSpeed(clamped);
+      snapshot = { ...snapshot, playbackRate: clamped };
+      return accepted();
+    } catch (error) {
+      return rejected("speed-failed", describeError(error));
+    }
+  }
+
+  async function setPitch(semitones: number): Promise<NativeAudioOperationResult> {
+    if (!Number.isFinite(semitones)) {
+      return rejected("invalid-pitch", "Pitch shift must be finite.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      active.player.setPitch(Math.max(-12, Math.min(12, Math.round(semitones))));
+      return accepted();
+    } catch (error) {
+      return rejected("pitch-failed", describeError(error));
+    }
+  }
+
+  async function setPitchSync(sync: boolean): Promise<NativeAudioOperationResult> {
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      active.player.setPitchSync(Boolean(sync));
+      return accepted();
+    } catch (error) {
+      return rejected("pitch-sync-failed", describeError(error));
+    }
+  }
+
+  async function setFadeDuration(durationMs: number): Promise<NativeAudioOperationResult> {
+    if (!Number.isFinite(durationMs) || durationMs < 0) {
+      return rejected("invalid-fade", "Fade duration must be non-negative.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      active.player.setFadeDuration(Math.round(durationMs));
+      return accepted();
+    } catch (error) {
+      return rejected("fade-failed", describeError(error));
+    }
+  }
+
+  async function setNormalizationEnabled(enabled: boolean): Promise<NativeAudioOperationResult> {
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      active.player.setNormalizationEnabled(Boolean(enabled));
+      return accepted();
+    } catch (error) {
+      return rejected("normalization-failed", describeError(error));
+    }
+  }
+
+  async function setEqualizerEnabled(enabled: boolean): Promise<NativeAudioOperationResult> {
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      active.player.setEqualizerEnabled(Boolean(enabled));
+      return accepted();
+    } catch (error) {
+      return rejected("eq-failed", describeError(error));
+    }
+  }
+
+  async function setEqualizerBands(gainsDb: number[]): Promise<NativeAudioOperationResult> {
+    if (!Array.isArray(gainsDb) || gainsDb.length !== EQ_BAND_COUNT) {
+      return rejected("invalid-eq-bands", `Equalizer expects exactly ${EQ_BAND_COUNT} bands.`);
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    const clamped = gainsDb.map((value) =>
+      Number.isFinite(value) ? Math.max(EQ_MIN_DB, Math.min(EQ_MAX_DB, value)) : 0,
+    );
+    try {
+      active.player.setEqualizerBands(clamped);
+      return accepted();
+    } catch (error) {
+      return rejected("eq-bands-failed", describeError(error));
+    }
+  }
+
+  async function setPreampGain(preampDb: number): Promise<NativeAudioOperationResult> {
+    if (!Number.isFinite(preampDb)) {
+      return rejected("invalid-preamp", "Preamp gain must be finite.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      active.player.setPreampGain(Math.max(PREAMP_MIN_DB, Math.min(PREAMP_MAX_DB, preampDb)));
+      return accepted();
+    } catch (error) {
+      return rejected("preamp-failed", describeError(error));
+    }
+  }
+
+  function setFftDemand(consumer: string, active: boolean): void {
+    if (disposed || !consumer) return;
+    if (active) fftConsumers.add(consumer);
+    else fftConsumers.delete(consumer);
+    syncFftDemand();
+  }
+
+  async function setFftEnabled(enabled: boolean): Promise<NativeAudioOperationResult> {
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      setFftDemand("renderer", Boolean(enabled));
+      return accepted();
+    } catch (error) {
+      return rejected("fft-failed", describeError(error));
+    }
+  }
+
+  function getOutputDevices(): NativeAudioDevice[] {
+    const active = requirePlayer();
+    if (!active.ok) return [];
+    try {
+      return parseDevices(active.player.getOutputDevices());
+    } catch {
+      return [];
+    }
+  }
+
+  async function setOutputDevice(deviceId: string | null): Promise<NativeAudioOperationResult> {
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      const normalized = deviceId && deviceId !== "default" ? deviceId : null;
+      await active.player.setOutputDevice(normalized);
+      return accepted();
+    } catch (error) {
+      return rejected("output-device-failed", describeError(error));
+    }
+  }
+
+  async function setExclusiveMode(enabled: boolean): Promise<NativeAudioOperationResult> {
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      await active.player.setExclusiveMode(Boolean(enabled));
+      return accepted();
+    } catch (error) {
+      return rejected("exclusive-mode-failed", describeError(error));
+    }
+  }
+
+  async function reinitOutput(): Promise<NativeAudioOperationResult> {
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    try {
+      await active.player.reinitOutput();
+      snapshot = readPlayerSnapshot(active.player, snapshot);
+      notify({ type: "state-changed", snapshot: cloneSnapshot(snapshot) });
+      return accepted();
+    } catch (error) {
+      return rejected("reinit-failed", describeError(error));
+    }
+  }
+
+  function getStreamInfo(): NativeAudioStreamInfo | null {
+    const active = requirePlayer();
+    if (!active.ok) return null;
+    try {
+      return parseStreamInfo(active.player.getStreamInfo());
+    } catch {
+      return null;
+    }
+  }
+
+  function handleNativeEvent(raw: unknown) {
+    if (disposed || !isRecord(raw) || typeof raw.type !== "string") return;
+
+    if (raw.type === "fftData") {
+      if (fftListeners.size === 0) return;
+      const data = parseFftData(raw.fftData);
+      if (!data) return;
+      for (const listener of fftListeners) listener(data);
+      return;
+    }
+
+    const generation =
+      typeof raw.generation === "number" && Number.isFinite(raw.generation) ? raw.generation : 0;
+    if (generation < activeGeneration) return;
+    if (generation > activeGeneration) activeGeneration = generation;
+
+    switch (raw.type) {
+      case "stateChanged": {
+        if (inFlightLoadRevision !== null) return;
+        const phase = parsePhase(raw.state);
+        if (!phase) return;
+        snapshot = {
+          ...snapshot,
+          error: phase === "error" ? snapshot.error : null,
+          generation,
+          phase,
+        };
+        notify({ type: "state-changed", snapshot: cloneSnapshot(snapshot) });
+        return;
+      }
+      case "position": {
+        const positionMs =
+          typeof raw.position === "number" && Number.isFinite(raw.position) && raw.position >= 0
+            ? raw.position * 1_000
+            : snapshot.positionMs;
+        const durationMs =
+          typeof raw.duration === "number" && Number.isFinite(raw.duration) && raw.duration >= 0
+            ? raw.duration * 1_000
+            : snapshot.durationMs;
+        snapshot = { ...snapshot, durationMs, generation, positionMs };
+        notify({ type: "position", snapshot: cloneSnapshot(snapshot) });
+        return;
+      }
+      case "ended": {
+        snapshot = {
+          ...snapshot,
+          generation,
+          phase: "ended",
+          positionMs: snapshot.durationMs > 0 ? snapshot.durationMs : snapshot.positionMs,
+        };
+        notify({ type: "ended", snapshot: cloneSnapshot(snapshot) });
+        return;
+      }
+      case "sourceError": {
+        const failure: NativeAudioFailure = {
+          kind: "source",
+          message: typeof raw.reason === "string" ? raw.reason : "Native audio source error.",
+          retryable: true,
+        };
+        snapshot = { ...snapshot, error: failure, generation, phase: "error" };
+        notify({ type: "source-error", snapshot: cloneSnapshot(snapshot) });
+        return;
+      }
+      case "outputFailed": {
+        const failure: NativeAudioFailure = {
+          kind: "output",
+          message: typeof raw.reason === "string" ? raw.reason : "Native audio output failed.",
+          retryable: true,
+        };
+        snapshot = { ...snapshot, error: failure, generation, phase: "error" };
+        notify({ type: "output-failed", snapshot: cloneSnapshot(snapshot) });
+        return;
+      }
+      case "outputStalled": {
+        notify({ type: "output-stalled", snapshot: cloneSnapshot(snapshot) });
+        return;
+      }
+      case "outputFallback": {
+        const reason = typeof raw.reason === "string" ? raw.reason : "unavailable";
+        notify({ type: "output-fallback", reason, snapshot: cloneSnapshot(snapshot) });
+        return;
+      }
+      default:
+        return;
+    }
+  }
+
+  function accepted(): NativeAudioOperationResult {
+    return { status: "accepted", snapshot: cloneSnapshot(snapshot) };
+  }
+
+  function rejected(reason: string, diagnostic: string): NativeAudioOperationResult {
+    return { status: "rejected", reason, diagnostic };
+  }
+
+  function notify(event: NativeAudioEvent) {
+    for (const listener of listeners) listener(event);
+  }
+
   return {
-    dispose,
+    async dispose() {
+      if (disposed) return;
+      disposed = true;
+      requestRevision += 1;
+      inFlightLoadRevision = null;
+      const active = player;
+      player = null;
+      listeners.clear();
+      fftListeners.clear();
+      fftConsumers.clear();
+      fftActive = false;
+      try {
+        active?.stopDeviceWatcher?.();
+      } catch {
+        // Ignore teardown failures from OS watchers.
+      }
+      try {
+        active?.stop();
+      } catch {
+        // Ignore teardown failures if the output device is already gone.
+      }
+    },
     getAvailability,
-    getSnapshot,
+    getOutputDevices,
+    getSnapshot() {
+      if (player && !disposed) {
+        snapshot = readPlayerSnapshot(player, snapshot);
+      }
+      return cloneSnapshot(snapshot);
+    },
+    getStreamInfo,
     load,
     pause,
     play,
+    reinitOutput,
     seek,
+    setEqualizerBands,
+    setEqualizerEnabled,
+    setExclusiveMode,
+    setFadeDuration,
+    setFftDemand,
+    setFftEnabled,
+    setNormalizationEnabled,
+    setOutputDevice,
+    setPitch,
+    setPitchSync,
+    setPreampGain,
+    setSpeed,
     setVolume,
     stop,
-    subscribe,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    subscribeFft(listener) {
+      fftListeners.add(listener);
+      return () => {
+        fftListeners.delete(listener);
+      };
+    },
   };
 }
 
-function asNativeAudioModule(value: unknown) {
-  if (!value || typeof value !== "object") return null;
-  const candidate = value as Partial<{ createNativeAudioPlayer(): unknown }>;
-  if (typeof candidate.createNativeAudioPlayer !== "function") return null;
-  return candidate as {
-    createNativeAudioPlayer(): unknown;
-    getNativeAudioEngineInfo?(): unknown;
-  };
+function asNativeAudioModule(value: unknown): NativeAudioModulePort | null {
+  if (!isRecord(value) || typeof value.AudioPlayer !== "function") return null;
+  return value as unknown as NativeAudioModulePort;
 }
 
-function readNativeEngineInfo(module: {
-  getNativeAudioEngineInfo?(): unknown;
-}): { diagnostic: string; ready: boolean } | null {
-  if (typeof module.getNativeAudioEngineInfo !== "function") return null;
-  const value = module.getNativeAudioEngineInfo();
-  if (!value || typeof value !== "object") {
-    return {
-      diagnostic: "The native audio module reported invalid engine readiness metadata.",
-      ready: false,
-    };
-  }
-  const candidate = value as { diagnostic?: unknown; ready?: unknown };
-  if (typeof candidate.ready !== "boolean") {
-    return {
-      diagnostic: "The native audio module reported invalid engine readiness metadata.",
-      ready: false,
-    };
-  }
-  return {
-    diagnostic:
-      typeof candidate.diagnostic === "string"
-        ? candidate.diagnostic
-        : "Native audio engine is not ready.",
-    ready: candidate.ready,
-  };
-}
-
-function isNativeAudioPlayer(value: unknown): value is NativeAudioPlayerPort {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<Record<keyof NativeAudioPlayerPort, unknown>>;
-  return (
-    typeof candidate.dispose === "function" &&
-    typeof candidate.getSnapshot === "function" &&
-    typeof candidate.load === "function" &&
-    typeof candidate.onEvent === "function" &&
-    typeof candidate.pause === "function" &&
-    typeof candidate.play === "function" &&
-    typeof candidate.seek === "function" &&
-    typeof candidate.setVolume === "function" &&
-    typeof candidate.stop === "function"
-  );
-}
-
-function validateLoadRequest(request: NativeAudioLoadRequest) {
-  if (!request.loadId || request.loadId.length > 128) {
-    return "loadId must be a non-empty identifier no longer than 128 characters.";
-  }
-  if (request.source.kind === "file") {
-    if (!isAbsoluteWindowsPath(request.source.path)) {
-      return "Native file sources must use an absolute Windows path.";
-    }
-    return null;
-  }
+function safeGeneration(player: NativeAudioPlayerPort): number {
   try {
-    const url = new URL(request.source.url);
-    return url.protocol === "https:" ? null : "Native remote sources must use HTTPS.";
+    const value = player.getPlaybackGeneration();
+    return typeof value === "number" && Number.isFinite(value) ? value : 0;
   } catch {
-    return "Native remote sources must use a valid HTTPS URL.";
+    return 0;
   }
 }
 
-function isAbsoluteWindowsPath(value: string) {
-  return value.length > 0 && !value.includes("\0") && /^[a-zA-Z]:[\\/]/.test(value);
+function readPlayerSnapshot(
+  player: NativeAudioPlayerPort,
+  fallback: NativeAudioSnapshot,
+): NativeAudioSnapshot {
+  try {
+    const raw = player.getStatus();
+    if (!isRecord(raw)) return fallback;
+    const phase = raw.isFinished === true ? "ended" : (parsePhase(raw.state) ?? fallback.phase);
+    const positionMs =
+      typeof raw.position === "number" && Number.isFinite(raw.position) && raw.position >= 0
+        ? raw.position * 1_000
+        : fallback.positionMs;
+    const durationMs =
+      typeof raw.duration === "number" && Number.isFinite(raw.duration) && raw.duration >= 0
+        ? raw.duration * 1_000
+        : fallback.durationMs;
+    const volume =
+      typeof raw.volume === "number" && Number.isFinite(raw.volume)
+        ? Math.max(0, Math.min(VOLUME_SCALE, raw.volume * VOLUME_SCALE))
+        : fallback.volume;
+    const rawSpeed = player.getSpeed();
+    const playbackRate =
+      typeof rawSpeed === "number" && Number.isFinite(rawSpeed) && rawSpeed > 0
+        ? rawSpeed
+        : fallback.playbackRate;
+    return {
+      ...fallback,
+      durationMs,
+      generation: safeGeneration(player),
+      phase,
+      playbackRate,
+      positionMs,
+      volume,
+    };
+  } catch {
+    return fallback;
+  }
 }
 
-function parseNativeEvent(value: unknown): NativeAudioEvent | null {
-  if (!value || typeof value !== "object") return null;
-  const candidate = value as { snapshot?: unknown; type?: unknown };
-  const snapshot = parseSnapshot(candidate.snapshot);
-  if (!snapshot || typeof candidate.type !== "string") return null;
-  switch (candidate.type) {
+function parseMetadataDurationMs(metadata: unknown): number {
+  if (!isRecord(metadata)) return 0;
+  const duration = metadata.duration;
+  return typeof duration === "number" && Number.isFinite(duration) && duration >= 0
+    ? duration * 1_000
+    : 0;
+}
+
+function parsePhase(value: unknown): NativeAudioPhase | null {
+  switch (value) {
     case "ended":
-    case "loaded":
-    case "position":
-      return { snapshot, type: candidate.type };
-    case "stateChanged":
-      return { snapshot, type: "state-changed" };
-    case "sourceError":
-      return { snapshot, type: "source-error" };
-    case "outputFailed":
-      return { snapshot, type: "output-failed" };
+    case "error":
+    case "idle":
+    case "loading":
+    case "paused":
+    case "playing":
+    case "stopped":
+      return value;
     default:
       return null;
   }
 }
 
-function parseSnapshot(value: unknown): NativeAudioSnapshot | null {
-  if (!value || typeof value !== "object") return null;
-  const candidate = value as Record<string, unknown>;
-  const loadId = candidate.loadId == null ? null : candidate.loadId;
-  const token = candidate.token == null ? null : candidate.token;
-  if (
-    !isPhase(candidate.phase) ||
-    !isNonNegativeNumber(candidate.positionMs) ||
-    !isNonNegativeNumber(candidate.durationMs) ||
-    !isVolume(candidate.volume) ||
-    !(typeof loadId === "string" || loadId === null) ||
-    !(isIntegerNumber(token) || token === null)
-  ) {
-    return null;
+function parseDevices(raw: unknown): NativeAudioDevice[] {
+  if (!Array.isArray(raw)) return [];
+  const devices: NativeAudioDevice[] = [];
+  for (const entry of raw) {
+    if (!isRecord(entry) || typeof entry.id !== "string" || typeof entry.name !== "string") {
+      continue;
+    }
+    devices.push({
+      id: entry.id,
+      name: entry.name,
+      isDefault: Boolean(entry.isDefault),
+    });
   }
-  const error = parseFailure(candidate.error);
-  // napi-rs omits `Option::None` fields instead of serializing JavaScript
-  // null. Normalize both representations at this trust boundary.
-  if (candidate.error != null && !error) return null;
+  return devices;
+}
+
+function parseStreamInfo(raw: unknown): NativeAudioStreamInfo | null {
+  if (!isRecord(raw) || typeof raw.deviceName !== "string") return null;
   return {
-    durationMs: candidate.durationMs,
-    error,
-    loadId,
-    phase: candidate.phase,
-    positionMs: candidate.positionMs,
-    token,
-    volume: candidate.volume,
+    deviceName: raw.deviceName,
+    isExclusive: Boolean(raw.isExclusive),
+    outputSampleRate: finiteNumber(raw.outputSampleRate),
+    outputChannels: finiteNumber(raw.outputChannels),
+    outputBits: finiteNumber(raw.outputBits),
+    sourceSampleRate: finiteNumber(raw.sourceSampleRate),
+    sourceBits: finiteNumber(raw.sourceBits),
+    isResampling: Boolean(raw.isResampling),
+    isEqualizerActive: Boolean(raw.isEqualizerActive),
+    isTempoActive: Boolean(raw.isTempoActive),
+    speed: finiteNumber(raw.speed, 1),
+    isNormalizationActive: Boolean(raw.isNormalizationActive),
+    isLimiterActive: Boolean(raw.isLimiterActive),
   };
 }
 
-function parseFailure(value: unknown): NativeAudioFailure | null {
-  if (value === null) return null;
-  if (!value || typeof value !== "object") return null;
-  const candidate = value as Record<string, unknown>;
-  if (
-    !isFailureKind(candidate.kind) ||
-    typeof candidate.message !== "string" ||
-    typeof candidate.retryable !== "boolean"
-  ) {
-    return null;
-  }
-  return { kind: candidate.kind, message: candidate.message, retryable: candidate.retryable };
-}
-
-function classifyNativeError(
-  error: unknown,
-  fallbackKind: NativeAudioFailure["kind"],
-): NativeAudioFailure {
-  const message = describeError(error);
-  const match = /^\[(source|decode|output|unknown)\]\s*(.*)$/i.exec(message);
-  const kind = match?.[1]?.toLowerCase();
+function parseFftData(raw: unknown): NativeAudioFftData | null {
+  if (!isRecord(raw) || !Array.isArray(raw.ldata) || !Array.isArray(raw.rdata)) return null;
   return {
-    kind: isFailureKind(kind) ? kind : fallbackKind,
-    message: match?.[2] || message,
-    retryable: kind !== "decode",
+    ldata: raw.ldata.map((v) => finiteNumber(v)),
+    rdata: raw.rdata.map((v) => finiteNumber(v)),
   };
-}
-
-function isFailureKind(value: unknown): value is NativeAudioFailure["kind"] {
-  return value === "decode" || value === "output" || value === "source" || value === "unknown";
-}
-
-function isPhase(value: unknown): value is NativeAudioPhase {
-  return (
-    value === "ended" ||
-    value === "error" ||
-    value === "idle" ||
-    value === "loading" ||
-    value === "paused" ||
-    value === "playing" ||
-    value === "stopped"
-  );
-}
-
-function isNonNegativeNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0;
-}
-
-function isIntegerNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value);
-}
-
-function isVolume(value: unknown): value is number {
-  return isNonNegativeNumber(value) && value <= 1;
 }
 
 function cloneSnapshot(value: NativeAudioSnapshot): NativeAudioSnapshot {
+  return { ...value, error: value.error ? { ...value.error } : null };
+}
+
+function toFailure(
+  kind: NativeAudioFailure["kind"],
+  error: unknown,
+  retryable: boolean,
+): NativeAudioFailure {
   return {
-    ...value,
-    error: value.error ? { ...value.error } : null,
+    kind,
+    message: describeError(error),
+    retryable,
   };
 }
 
-function describeError(error: unknown) {
+function describeError(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
-  return "Native audio operation failed.";
+  return typeof error === "string" && error ? error : "Unknown native audio error.";
+}
+
+function finiteNumber(value: unknown, fallback = 0): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }

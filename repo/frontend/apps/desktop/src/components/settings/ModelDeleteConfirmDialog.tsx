@@ -10,12 +10,9 @@ import {
   AcrylicAlertDialogHeader,
   AcrylicAlertDialogTitle,
 } from "@/components/shared/AcrylicAlertDialog";
-import type { AudioExperiment } from "@/lib/settings/experimentalAudioLogic";
 
 interface ModelDeleteConfirmDialogProps {
   open: boolean;
-  /** 删除后需要一并关闭的实验功能；为空时只是普通删除确认。 */
-  dependents: readonly AudioExperiment[];
   all: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -23,15 +20,11 @@ interface ModelDeleteConfirmDialogProps {
 
 export function ModelDeleteConfirmDialog({
   open,
-  dependents,
   all,
   onConfirm,
   onCancel,
 }: ModelDeleteConfirmDialogProps) {
   const { t } = useTranslation();
-  const features = dependents
-    .map((experiment) => t(`settings.experimental.models.usedBy.${experiment}`))
-    .join(" / ");
 
   return (
     <AcrylicAlertDialog open={open} onOpenChange={(next) => !next && onCancel()}>
@@ -48,9 +41,7 @@ export function ModelDeleteConfirmDialog({
             )}
           </AcrylicAlertDialogTitle>
           <AcrylicAlertDialogDescription className="text-sm leading-relaxed">
-            {dependents.length > 0
-              ? t("settings.experimental.confirm.deleteWithDependents", { features })
-              : t("settings.experimental.confirm.deleteBody")}
+            {t("settings.experimental.confirm.deleteBody")}
           </AcrylicAlertDialogDescription>
         </AcrylicAlertDialogHeader>
         <AcrylicAlertDialogFooter className="gap-2.5 sm:gap-3">

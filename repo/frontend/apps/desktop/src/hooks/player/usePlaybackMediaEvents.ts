@@ -1,20 +1,19 @@
 import { useEffect, useRef } from "react";
 
-import type { HtmlAudioEngineAdapter, HtmlAudioMediaEvent } from "@/types/playback/adapters";
+import type { PlaybackEngineAdapter, PlaybackMediaEvent } from "@/types/playback/adapters";
 import { usePlayerStore } from "@/store/module/player";
 import { useTimeStore } from "@/store/module/time";
-import type { PlaybackMediaEventHandlers, PlaybackMediaSourceState } from "@/types/playback/media";
+import type { PlaybackMediaSourceState } from "@/types/playback/media";
 import { playerTrackKey } from "@/lib/player/trackIdentity";
 
 /**
- * Projects HtmlAudioEngineAdapter events into existing UI stores while the
- * Zustand player remains the playback-session authority. DOM events are no
- * longer bound in JSX, preventing a second source/error event path.
+ * Projects PlaybackEngineAdapter events into UI stores while the
+ * Zustand player remains the playback-session authority.
  */
 export function usePlaybackMediaEvents(
   source: PlaybackMediaSourceState,
-  audioEngine: HtmlAudioEngineAdapter | null,
-): PlaybackMediaEventHandlers {
+  audioEngine: PlaybackEngineAdapter | null,
+): void {
   const currentTrackKey = usePlayerStore((state) =>
     state.currentTrack ? playerTrackKey(state.currentTrack) : null,
   );
@@ -29,7 +28,7 @@ export function usePlaybackMediaEvents(
   useEffect(() => {
     if (!audioEngine) return;
 
-    const handleSourceError = (mediaEvent: HtmlAudioMediaEvent) => {
+    const handleSourceError = (mediaEvent: PlaybackMediaEvent) => {
       const player = usePlayerStore.getState();
       const trackKey = player.currentTrack ? playerTrackKey(player.currentTrack) : null;
       const failureSessionKey =
@@ -138,8 +137,4 @@ export function usePlaybackMediaEvents(
       }
     });
   }, [audioEngine, source]);
-
-  // Media subscriptions are managed above; retain this return shape to keep
-  // the rendered <audio> compatible while consumers migrate away from JSX.
-  return {};
 }

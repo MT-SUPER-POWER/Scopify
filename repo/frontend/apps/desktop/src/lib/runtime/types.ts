@@ -34,6 +34,14 @@ import type {
   DesktopCacheStats,
   MotionCoverResolveResult,
   MotionCoverTrackQuery,
+  NativeAudioAvailability,
+  NativeAudioDevice,
+  NativeAudioEvent,
+  NativeAudioFftData,
+  NativeAudioLoadRequest,
+  NativeAudioOperationResult,
+  NativeAudioSnapshot,
+  NativeAudioStreamInfo,
   PageCacheStats,
   PlaybackTransportPayload,
   PlaybackTransportRole,
@@ -276,6 +284,33 @@ export interface RuntimePlaybackTransport<TLyrics = LyricData> {
   send(payload: PlaybackTransportPayload<TLyrics>): boolean;
 }
 
+export interface RuntimeNativeAudio {
+  getAvailability(): Promise<NativeAudioAvailability>;
+  getOutputDevices(): Promise<NativeAudioDevice[]>;
+  getSnapshot(): Promise<NativeAudioSnapshot>;
+  getStreamInfo(): Promise<NativeAudioStreamInfo | null>;
+  load(request: NativeAudioLoadRequest): Promise<NativeAudioOperationResult>;
+  onEvent(callback: (event: NativeAudioEvent) => void): RuntimeUnsubscribe;
+  onFftData(callback: (data: NativeAudioFftData) => void): RuntimeUnsubscribe;
+  pause(): Promise<NativeAudioOperationResult>;
+  play(): Promise<NativeAudioOperationResult>;
+  reinitOutput(): Promise<NativeAudioOperationResult>;
+  seek(positionMs: number): Promise<NativeAudioOperationResult>;
+  setEqualizerBands(gainsDb: number[]): Promise<NativeAudioOperationResult>;
+  setEqualizerEnabled(enabled: boolean): Promise<NativeAudioOperationResult>;
+  setExclusiveMode(enabled: boolean): Promise<NativeAudioOperationResult>;
+  setFadeDuration(durationMs: number): Promise<NativeAudioOperationResult>;
+  setFftEnabled(enabled: boolean): Promise<NativeAudioOperationResult>;
+  setNormalizationEnabled(enabled: boolean): Promise<NativeAudioOperationResult>;
+  setOutputDevice(deviceId: string | null): Promise<NativeAudioOperationResult>;
+  setPitch(semitones: number): Promise<NativeAudioOperationResult>;
+  setPitchSync(sync: boolean): Promise<NativeAudioOperationResult>;
+  setPreampGain(preampDb: number): Promise<NativeAudioOperationResult>;
+  setSpeed(speed: number): Promise<NativeAudioOperationResult>;
+  setVolume(volume: number): Promise<NativeAudioOperationResult>;
+  stop(): Promise<NativeAudioOperationResult>;
+}
+
 export interface RuntimeNavigation {
   navigateMainWindow(path: string): boolean;
   onNavigate(callback: (path: string) => void): RuntimeUnsubscribe;
@@ -339,6 +374,7 @@ export interface WebRuntime {
   readonly mcp: RuntimeMcp;
   readonly media: RuntimeMediaControls;
   readonly motionCover: RuntimeMotionCover;
+  readonly nativeAudio: RuntimeNativeAudio;
   readonly navigation: RuntimeNavigation;
   readonly playback: RuntimePlaybackTransport;
   readonly taskbarLyric: RuntimeTaskbarLyric;

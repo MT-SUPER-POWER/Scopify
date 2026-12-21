@@ -10,6 +10,7 @@ import { ipcMain, type BrowserWindow, type IpcMainEvent } from "electron";
 
 import { adaptElectronAudioFeaturePort } from "./electronPort";
 import { createAudioFeatureBroker } from "./index";
+import { attachNativeAudioFeaturePublisher } from "./nativePublisher";
 
 import {
   createOwnedAudioFeatureConnectionId,
@@ -27,6 +28,14 @@ export function initializeAudioFeatureBrokerIpc(
   options: AudioFeatureBrokerIpcOptions,
 ): AudioFeatureBrokerIpcHost {
   const broker = createAudioFeatureBroker();
+  const detachNativePublisher =
+    options.nativeAudioHost && options.getPlaybackIdentity
+      ? attachNativeAudioFeaturePublisher({
+          broker,
+          getPlaybackIdentity: options.getPlaybackIdentity,
+          nativeAudioHost: options.nativeAudioHost,
+        })
+      : null;
 
   const onConnect = (event: IpcMainEvent, input: unknown) => {
     const request = parseAudioFeatureConnectionRequest(input);
@@ -77,6 +86,7 @@ export function initializeAudioFeatureBrokerIpc(
 
   return {
     dispose() {
+      detachNativePublisher?.();
       ipcMain.removeListener(AUDIO_FEATURE_CONNECT_CHANNEL, onConnect);
       broker.dispose();
     },

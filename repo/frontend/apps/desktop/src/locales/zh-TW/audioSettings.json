@@ -6,10 +6,7 @@
   "outputTitle": "音訊輸出裝置",
   "outputDescription": "選擇耳機、喇叭或虛擬音效卡作為目前播放器的輸出。",
   "outputDefault": "系統預設裝置",
-  "outputUnnamed": "音訊裝置 {{index}}",
   "outputRefresh": "重新整理裝置清單",
-  "outputLoading": "正在讀取音訊裝置…",
-  "outputUnsupported": "目前環境不支援選擇音訊輸出裝置。",
   "outputLoadFailed": "無法讀取音訊輸出裝置。",
   "outputSelectFailed": "無法切換到所選音訊裝置。",
   "devicesTitle": "音訊輸入與輸出",
@@ -25,5 +22,9 @@
   "inputAccessFailed": "無法存取所選輸入裝置，請檢查系統權限或裝置狀態。",
   "devicesRefresh": "裝置清單",
   "devicesRefreshDescription": "重新掃描新連接或已移除的音訊裝置。",
-  "replayGain": "音訊增益"
+  "replayGain": "音訊增益",
+  "nativeEngineUnavailable": "目前不可用：{{reason}}",
+  "exclusiveModeTitle": "WASAPI 獨占模式",
+  "exclusiveModeDescription": "繞過系統混音器以獲得更高保真輸出（僅 Windows 生效，衝突時自動回退共享模式）。",
+  "exclusiveModeFallback": "獨占模式不可用（{{reason}}），已自動回退共享模式。"
 }

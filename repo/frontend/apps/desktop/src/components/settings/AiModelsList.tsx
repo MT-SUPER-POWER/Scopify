@@ -3,23 +3,11 @@ import { useTranslation } from "react-i18next";
 import type { AiModelEntrySnapshot, AiModelId } from "@shared/contract/aiModels";
 
 import { SettingButton } from "@/components/settings/SettingsUI";
-import {
-  EXPERIMENT_MODELS,
-  formatMiB,
-  resolveDependentExperiments,
-  type AudioExperiment,
-} from "@/lib/settings/experimentalAudioLogic";
+import { formatMiB } from "@/lib/settings/experimentalAudioLogic";
 import { cn } from "@/lib/utils";
 import { useAiModelsStore } from "@/store/module/aiModels";
-import { useAutomixStore } from "@/store/module/automix";
-import { useStemMixerStore } from "@/store/module/stemMixer";
 
 import { ModelDeleteConfirmDialog } from "./ModelDeleteConfirmDialog";
-
-const usedBy = (id: AiModelId): AudioExperiment[] =>
-  (Object.keys(EXPERIMENT_MODELS) as AudioExperiment[]).filter((experiment) =>
-    EXPERIMENT_MODELS[experiment].includes(id),
-  );
 
 function ModelItem({
   entry,
@@ -68,13 +56,6 @@ function ModelItem({
         <span className="font-mono text-xs break-all text-muted-foreground">
           {entry.file} · {formatMiB(entry.bytes)}
         </span>
-        <span className="text-sm text-muted-foreground">
-          {t("settings.experimental.models.usedByLabel", {
-            features: usedBy(entry.id)
-              .map((experiment) => t(`settings.experimental.models.usedBy.${experiment}`))
-              .join(" / "),
-          })}
-        </span>
         <span className="text-sm text-foreground">
           {t(`settings.experimental.models.state.${entry.state}`)}
           {entry.state === "downloading" && entry.mirrorHost ? ` · ${entry.mirrorHost}` : ""}
@@ -111,28 +92,16 @@ interface AiModelsListProps {
 export function AiModelsList({ modelIds, className }: AiModelsListProps) {
   const snapshot = useAiModelsStore((state) => state.snapshot);
   const models = useAiModelsStore();
-  const stemExperiment = useStemMixerStore((state) => state.experimentEnabled);
-  const automixExperiment = useAutomixStore((state) => state.experimentEnabled);
   const [deletingId, setDeletingId] = useState<AiModelId | null>(null);
 
   useEffect(() => {
     if (useAiModelsStore.getState().snapshot === null) void useAiModelsStore.getState().refresh();
   }, []);
 
-  const dependents = deletingId
-    ? resolveDependentExperiments([deletingId], {
-        stemMixer: stemExperiment,
-        automix: automixExperiment,
-      })
-    : [];
-
   const confirmDelete = async () => {
     if (!deletingId) return;
     const id = deletingId;
     setDeletingId(null);
-    // 先关依赖它的实验开关，再删文件，避免功能在缺模型时继续运行。
-    if (dependents.includes("stemMixer")) useStemMixerStore.getState().setExperimentEnabled(false);
-    if (dependents.includes("automix")) useAutomixStore.getState().setExperimentEnabled(false);
     await models.remove(id);
   };
 
@@ -157,7 +126,6 @@ export function AiModelsList({ modelIds, className }: AiModelsListProps) {
       <ModelDeleteConfirmDialog
         open={deletingId !== null}
         all={false}
-        dependents={dependents}
         onConfirm={() => void confirmDelete()}
         onCancel={() => setDeletingId(null)}
       />

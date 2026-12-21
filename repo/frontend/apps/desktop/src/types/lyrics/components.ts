@@ -31,7 +31,6 @@ export interface FoliaLyricsControlsProps {
 export interface FoliaPanelControlsProps {
   assets: FoliaStageAssets;
   onClosePanel: () => void;
-  onOpenAutomix: () => void;
   onOpenEqualizer: () => void;
   onOpenSettings: (section: FoliaStageEditSection) => void;
   onOpenThemeLibrary: () => void;

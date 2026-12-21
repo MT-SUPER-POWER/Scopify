@@ -1,91 +1,98 @@
-import type { NativeModuleUnavailableReason } from "@/types/service/nativeModules/loader";
+import type {
+  NativeAudioAvailability,
+  NativeAudioDevice,
+  NativeAudioEvent,
+  NativeAudioFftData,
+  NativeAudioLoadRequest,
+  NativeAudioOperationResult,
+  NativeAudioSnapshot,
+  NativeAudioStreamInfo,
+} from "@shared/contract/nativeAudio";
 
-/** A source already resolved by the playback domain. It never contains cookies. */
-export type NativeAudioSource = { kind: "file"; path: string } | { kind: "https"; url: string };
-
-/**
- * Session-owned identifier. A source resolver/session creates it; the native
- * host only echoes it so late events can never be mistaken for a new load.
- */
-export interface NativeAudioLoadRequest {
-  loadId: string;
-  source: NativeAudioSource;
-}
-
-export type NativeAudioPhase =
-  "ended" | "error" | "idle" | "loading" | "paused" | "playing" | "stopped";
-
-export type NativeAudioFailureKind = "decode" | "output" | "source" | "unknown";
-
-export interface NativeAudioFailure {
-  kind: NativeAudioFailureKind;
-  message: string;
-  retryable: boolean;
-}
-
-/**
- * Safe for IPC/state projection: it deliberately excludes the source URL and
- * absolute local path. All time values use milliseconds.
- */
-export interface NativeAudioSnapshot {
-  durationMs: number;
-  error: NativeAudioFailure | null;
-  loadId: string | null;
-  phase: NativeAudioPhase;
-  positionMs: number;
-  /** Rust's per-load token. It changes even when a Session retries one loadId. */
-  token: number | null;
-  volume: number;
-}
-
-export type NativeAudioEvent =
-  | { snapshot: NativeAudioSnapshot; type: "ended" }
-  | { snapshot: NativeAudioSnapshot; type: "loaded" }
-  | { snapshot: NativeAudioSnapshot; type: "output-failed" }
-  | { snapshot: NativeAudioSnapshot; type: "position" }
-  | { snapshot: NativeAudioSnapshot; type: "source-error" }
-  | { snapshot: NativeAudioSnapshot; type: "state-changed" };
-
-export type NativeAudioAvailability =
-  | { available: true; modulePath: string | null }
-  | {
-      available: false;
-      diagnostic: string;
-      reason:
-        "disposed" | "engine-not-ready" | NativeModuleUnavailableReason | "invalid-native-module";
-    };
-
-export type NativeAudioOperationResult =
-  | { snapshot: NativeAudioSnapshot; status: "accepted" }
-  | { diagnostic: string; reason: string; status: "rejected" | "unavailable" };
+export type {
+  NativeAudioAvailability,
+  NativeAudioDevice,
+  NativeAudioEvent,
+  NativeAudioFailure,
+  NativeAudioFailureKind,
+  NativeAudioFftData,
+  NativeAudioLoadRequest,
+  NativeAudioOperationResult,
+  NativeAudioPhase,
+  NativeAudioSnapshot,
+  NativeAudioSource,
+  NativeAudioStreamInfo,
+} from "@shared/contract/nativeAudio";
 
 export interface NativeAudioHost {
   dispose(): Promise<void>;
   getAvailability(): NativeAudioAvailability;
+  getOutputDevices(): NativeAudioDevice[];
   getSnapshot(): NativeAudioSnapshot;
+  getStreamInfo(): NativeAudioStreamInfo | null;
   load(request: NativeAudioLoadRequest): Promise<NativeAudioOperationResult>;
   pause(): Promise<NativeAudioOperationResult>;
   play(): Promise<NativeAudioOperationResult>;
+  reinitOutput(): Promise<NativeAudioOperationResult>;
   seek(positionMs: number): Promise<NativeAudioOperationResult>;
+  setEqualizerBands(gainsDb: number[]): Promise<NativeAudioOperationResult>;
+  setEqualizerEnabled(enabled: boolean): Promise<NativeAudioOperationResult>;
+  setExclusiveMode(enabled: boolean): Promise<NativeAudioOperationResult>;
+  setFadeDuration(durationMs: number): Promise<NativeAudioOperationResult>;
+  setFftDemand(consumer: string, active: boolean): void;
+  setFftEnabled(enabled: boolean): Promise<NativeAudioOperationResult>;
+  setNormalizationEnabled(enabled: boolean): Promise<NativeAudioOperationResult>;
+  setOutputDevice(deviceId: string | null): Promise<NativeAudioOperationResult>;
+  setPitch(semitones: number): Promise<NativeAudioOperationResult>;
+  setPitchSync(sync: boolean): Promise<NativeAudioOperationResult>;
+  setPreampGain(preampDb: number): Promise<NativeAudioOperationResult>;
+  setSpeed(speed: number): Promise<NativeAudioOperationResult>;
   setVolume(volume: number): Promise<NativeAudioOperationResult>;
   stop(): Promise<NativeAudioOperationResult>;
   subscribe(listener: (event: NativeAudioEvent) => void): () => void;
+  subscribeFft(listener: (data: NativeAudioFftData) => void): () => void;
 }
 
-/** Runtime shape received from the generated NAPI declaration, validated before use. */
+/** Shape received from the generated NAPI declaration of `@scopify/audio-engine`. */
 export interface NativeAudioPlayerPort {
-  dispose(): void | Promise<void>;
-  getSnapshot(): unknown;
-  load(request: unknown): Promise<unknown>;
-  onEvent(listener: (event: unknown) => void): void;
-  pause(): void | Promise<void>;
-  play(): void | Promise<void>;
-  seek(positionMs: number): Promise<unknown>;
-  setVolume(volume: number): void | Promise<void>;
-  stop(): void | Promise<void>;
+  getOutputDevices(): unknown;
+  getPlaybackGeneration(): number;
+  getSpeed(): number;
+  getStatus(): unknown;
+  getStreamInfo(): unknown;
+  getVolume(): number;
+  load(
+    source: string,
+    autoPlay?: boolean,
+    preparedId?: string | null,
+    startPosition?: number | null,
+  ): Promise<unknown>;
+  onDeviceChange?(callback: (defaultChanged: boolean) => void): void;
+  onEvent(callback: (event: unknown) => void): void;
+  pause(): void;
+  play(): Promise<void>;
+  reinitOutput(): Promise<void>;
+  seek(position: number): Promise<void>;
+  setCoverCacheDir(dir: string): void;
+  setEqualizerBands(gainsDb: number[]): void;
+  setEqualizerEnabled(enabled: boolean): void;
+  setExclusiveMode(enabled: boolean): Promise<void>;
+  setFadeDuration(durationMs: number): void;
+  setFftEnabled(enabled: boolean): void;
+  setNormalizationEnabled(enabled: boolean): void;
+  setOutputDevice(deviceId?: string | null): Promise<void>;
+  setPitch(semitones: number): void;
+  setPitchSync(sync: boolean): void;
+  setPreampGain(preampDb: number): void;
+  setSpeed(speed: number): void;
+  setVolume(volume: number): void;
+  stop(): void;
+  stopDeviceWatcher?(): void;
+  supportsDeviceWatcher?(): boolean;
 }
 
 export interface NativeAudioModulePort {
-  createNativeAudioPlayer(): NativeAudioPlayerPort;
-  getNativeAudioEngineInfo?(): unknown;
+  AudioPlayer: new () => NativeAudioPlayerPort;
+  initLogger?(logDir: string, isDev: boolean): void;
+  setHttpProxy?(proxyUrl?: string | null): void;
 }

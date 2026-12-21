@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-import type { AudioEffectId, AudioEffectSettings } from "./equalizer";
-
 export interface AudioEqualizerPanelSectionProps {
   hint?: string;
   announceHint?: boolean;
@@ -13,12 +11,6 @@ export interface AudioEqualizerPanelSectionProps {
 export interface AudioEqualizerBandsProps {
   gains: number[];
   onBandChange: (index: number, value: number) => void;
-  onCommit: () => void;
-}
-
-export interface AudioEqualizerEffectsProps {
-  effects: AudioEffectSettings;
-  onEffectChange: (id: AudioEffectId, value: number) => void;
   onCommit: () => void;
 }
 

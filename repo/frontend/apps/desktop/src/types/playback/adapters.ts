@@ -1,12 +1,12 @@
-import type { AudioEngineAdapter, SourceResolution } from "@/lib/playback-core";
+import type { SourceResolution } from "@/lib/playback-core";
 
 import type { ImmerseType, MusicQualityLevel, SongUrlOptions } from "@/types/song/api";
 import type { PlaybackAuthorityMediaEvent, PlaybackMediaSample } from "@/types/playback/mediaPort";
 import type { MusicQuality } from "@/types/player/model";
 
-export type HtmlAudioMediaEventType = PlaybackAuthorityMediaEvent | "progress" | "time-update";
+export type PlaybackMediaEventType = PlaybackAuthorityMediaEvent | "progress" | "time-update";
 
-export interface HtmlAudioMediaEvent {
+export interface PlaybackMediaEvent {
   bufferedPositionMs: number;
   errorCode: number | null;
   errorMessage: string | null;
@@ -14,24 +14,26 @@ export interface HtmlAudioMediaEvent {
   readyState: number;
   revision: number;
   sample: PlaybackMediaSample;
-  type: HtmlAudioMediaEventType;
+  type: PlaybackMediaEventType;
 }
 
-/** Web compatibility port while Zustand still owns the playback session. */
-export interface HtmlAudioEngineAdapter extends AudioEngineAdapter {
+/** Sole renderer-side playback engine contract backed by the Main/Rust `audio-engine`. */
+export interface PlaybackEngineAdapter {
   clearSource(revision?: number): void;
-  getActiveAudio(): HTMLAudioElement;
+  dispose(): Promise<void>;
   getMediaSample(): PlaybackMediaSample;
-  /** Retargets the logical player at another element (Automix deck swap). */
-  setActiveAudio(audio: HTMLAudioElement): void;
-  /** Source an idle deck has buffered; clearSource keeps it instead of reloading. */
-  holdWarmSource(sourceUrl: string | null): void;
   getSourceHost(): string | null;
   hasSource(): boolean;
   isCurrentSource(sourceUrl: string): boolean;
   isSourceLoading(): boolean;
+  pause(): Promise<void>;
+  play(): Promise<void>;
+  seek(positionMs: number): Promise<void>;
+  setPlaybackRate(rate: number): Promise<void>;
   setRemoteSource(sourceUrl: string, revision: number): void;
-  subscribeMedia(listener: (event: HtmlAudioMediaEvent) => void): () => void;
+  setVolume(volume: number): Promise<void>;
+  stop(): Promise<void>;
+  subscribeMedia(listener: (event: PlaybackMediaEvent) => void): () => void;
   waitForSource(sourceUrl: string, isCurrent: () => boolean): Promise<boolean>;
 }
 

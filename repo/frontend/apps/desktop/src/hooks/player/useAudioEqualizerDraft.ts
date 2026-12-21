@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { AUDIO_EQUALIZER_PRESETS, DEFAULT_AUDIO_EFFECT_SETTINGS } from "@/constants/audioEqualizer";
+import { AUDIO_EQUALIZER_PRESETS } from "@/constants/audioEqualizer";
 import { useAudioEqualizerStore } from "@/store/module/audioEqualizer";
 import { useTranslation } from "react-i18next";
 
 import type {
-  AudioEffectId,
   AudioEqualizerModeId,
   AudioEqualizerPresetId,
   AudioEqualizerSettings,
@@ -66,13 +65,9 @@ export function useAudioEqualizerDraft() {
     gains[index] = gain;
     writeCustomDraft(gains, { ...draftRef.current.effects });
   };
-  const updateEffect = (id: AudioEffectId, value: number) =>
-    writeCustomDraft([...draftRef.current.gains], { ...draftRef.current.effects, [id]: value });
   const resetBands = () =>
     writeCustomDraft([...AUDIO_EQUALIZER_PRESETS.flat], { ...draftRef.current.effects });
-  const resetEffects = () =>
-    writeCustomDraft([...draftRef.current.gains], { ...DEFAULT_AUDIO_EFFECT_SETTINGS });
   const commit = () => commitSettings(draftRef.current);
 
-  return { commit, draft, resetBands, resetEffects, updateBand, updateEffect };
+  return { commit, draft, resetBands, updateBand };
 }

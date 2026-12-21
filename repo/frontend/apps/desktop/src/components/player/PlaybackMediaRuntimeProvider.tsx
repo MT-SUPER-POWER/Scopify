@@ -1,82 +1,85 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useEffect, useState } from "react";
 
-import { useAutomixDecks } from "@/hooks/player/useAutomixDecks";
-import { useAudioVisualizer } from "@/hooks/player/useAudioVisualizer";
-import { useHtmlAudioEngineAdapter } from "@/hooks/player/useHtmlAudioEngineAdapter";
+import { useNativeAudioRuntime } from "@/hooks/player/useNativeAudioRuntime";
 import { usePlaybackMediaEvents } from "@/hooks/player/usePlaybackMediaEvents";
 import { usePlaybackMediaSource } from "@/hooks/player/usePlaybackMediaSource";
-import type { PlaybackMediaRuntimeProviderProps } from "@/types/playback/media";
-import { setAudioElementOutputDevice } from "@/lib/player/audioOutput";
-import { useAudioOutputStore } from "@/store/module/audioOutput";
+import { createNativeAudioEngineAdapter } from "@/lib/player/adapters/nativeAudioEngineAdapter";
+import { runtime } from "@/lib/runtime";
 import { initAiModelsStore } from "@/store/module/aiModels";
+import { useAudioOutputStore } from "@/store/module/audioOutput";
+import type { PlaybackEngineAdapter } from "@/types/playback/adapters";
+import type { PlaybackMediaRuntimeProviderProps } from "@/types/playback/media";
 
 import { PlaybackAuthorityProvider } from "./PlaybackAuthorityProvider";
 
 /**
- * The only component allowed to create a media element, Web Audio graph and
- * Authority in the main renderer.
+ * The only component allowed to create the playback engine and Authority in the main renderer.
+ *
+ * Decoding, master clock, EQ, device output and on-demand FFT run exclusively inside Main/Rust
+ * with zero HTML `<audio>` elements, zero Web Audio `AudioContext`, and zero rAF sampling.
  */
 export function PlaybackMediaRuntimeProvider({ children }: PlaybackMediaRuntimeProviderProps) {
-  // Two equal decks behind one logical player. `audioRef` always names the deck the player
-  // currently follows; Automix swaps it, everything else keeps reading `audioRef.current`.
-  const deckARef = useRef<HTMLAudioElement | null>(null);
-  const deckBRef = useRef<HTMLAudioElement | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const decks = useMemo(() => ({ A: deckARef, B: deckBRef, active: audioRef }), []);
-  const bindDeckA = useCallback((element: HTMLAudioElement | null) => {
-    deckARef.current = element;
-    if (element && !audioRef.current) audioRef.current = element;
-  }, []);
-  const handleActiveDeckElementChange = useCallback((element: HTMLAudioElement) => {
-    audioRef.current = element;
-  }, []);
-  const selectedOutputDeviceId = useAudioOutputStore((state) => state.selectedDeviceId);
-  const audioEngine = useHtmlAudioEngineAdapter(audioRef);
+  const hasNativeCapability = runtime.capabilities.has("native-audio");
+  const availability = useAudioOutputStore((state) => state.availability);
+  const setAvailability = useAudioOutputStore((state) => state.setAvailability);
+
+  useEffect(() => {
+    if (!hasNativeCapability) {
+      setAvailability({
+        available: false,
+        diagnostic: "Native audio is not supported on this platform.",
+        reason: "platform-unsupported",
+      });
+      return;
+    }
+    let cancelled = false;
+    void runtime.nativeAudio.getAvailability().then(
+      (result) => {
+        if (!cancelled) setAvailability(result);
+      },
+      (error: unknown) => {
+        if (!cancelled) {
+          setAvailability({
+            available: false,
+            diagnostic:
+              error instanceof Error ? error.message : "Failed to probe native audio engine.",
+            reason: "probe-failed",
+          });
+        }
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [hasNativeCapability, setAvailability]);
+
+  const isAvailable = availability?.available === true;
+  const [audioEngine, setAudioEngine] = useState<PlaybackEngineAdapter | null>(null);
+  useEffect(() => {
+    if (!isAvailable) {
+      setAudioEngine(null);
+      return;
+    }
+    const adapter = createNativeAudioEngineAdapter(runtime.nativeAudio);
+    setAudioEngine(adapter);
+    return () => {
+      setAudioEngine((current) => (current === adapter ? null : current));
+      void adapter.dispose();
+    };
+  }, [isAvailable]);
+
+  useNativeAudioRuntime(isAvailable);
   const source = usePlaybackMediaSource(audioEngine);
   usePlaybackMediaEvents(source, audioEngine);
-  const visualizer = useAudioVisualizer(decks);
-  const { autoplayHold } = useAutomixDecks({
-    audioEngine,
-    decks,
-    onActiveDeckElementChange: handleActiveDeckElementChange,
-    runtime: visualizer,
-  });
 
   useEffect(() => initAiModelsStore(), []);
 
-  useEffect(() => {
-    if (!selectedOutputDeviceId) return;
-    for (const audio of [deckARef.current, deckBRef.current]) {
-      if (!audio) continue;
-      void setAudioElementOutputDevice(audio, selectedOutputDeviceId).catch(() => {
-        // A stored device can disappear between sessions. The browser keeps using its default output.
-      });
-    }
-  }, [selectedOutputDeviceId]);
-
   return (
     <PlaybackAuthorityProvider
-      audioRef={audioRef}
       audioEngine={audioEngine}
-      autoplayHold={autoplayHold}
       isMediaSourceLoadingRef={source.isMediaSourceLoadingRef}
       mediaSourceLoadRevisionRef={source.mediaSourceLoadRevisionRef}
     >
-      <audio
-        className="hidden"
-        crossOrigin="anonymous"
-        data-playback-authority
-        data-playback-deck="A"
-        preload="auto"
-        ref={bindDeckA}
-      />
-      <audio
-        className="hidden"
-        crossOrigin="anonymous"
-        data-playback-deck="B"
-        preload="auto"
-        ref={deckBRef}
-      />
       {children}
     </PlaybackAuthorityProvider>
   );

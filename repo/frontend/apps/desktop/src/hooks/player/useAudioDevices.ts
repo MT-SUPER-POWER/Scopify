@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { isAudioOutputSelectionSupported } from "@/lib/player/audioOutput";
 import type { AudioDeviceOption, AudioOutputDevicesErrorKey } from "@/types/audio/output";
 
-let cachedDevices: MediaDeviceInfo[] | null = null;
+let cachedInputDevices: MediaDeviceInfo[] | null = null;
 
+/** Enumerates microphone input devices and checks browser permission on user request. */
 export function useAudioDevices() {
   const isSupported =
-    isAudioOutputSelectionSupported() &&
     typeof navigator !== "undefined" &&
     typeof navigator.mediaDevices?.enumerateDevices === "function";
-  const [devices, setDevices] = useState<MediaDeviceInfo[]>(() => cachedDevices ?? []);
-  const [hasLoaded, setHasLoaded] = useState(() => cachedDevices !== null);
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>(() => cachedInputDevices ?? []);
+  const [hasLoaded, setHasLoaded] = useState(() => cachedInputDevices !== null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorKey, setErrorKey] = useState<AudioOutputDevicesErrorKey | null>(null);
   const isLoadingRef = useRef(false);
@@ -19,7 +18,6 @@ export function useAudioDevices() {
   const load = useCallback(async () => {
     if (!isSupported) {
       setDevices([]);
-      setErrorKey("audioSettings.outputUnsupported");
       return;
     }
     if (isLoadingRef.current) return;
@@ -29,13 +27,11 @@ export function useAudioDevices() {
     setErrorKey(null);
     try {
       const enumerated = await navigator.mediaDevices.enumerateDevices();
-      cachedDevices = enumerated.filter(
-        (device) => device.kind === "audioinput" || device.kind === "audiooutput",
-      );
-      setDevices(cachedDevices);
+      cachedInputDevices = enumerated.filter((device) => device.kind === "audioinput");
+      setDevices(cachedInputDevices);
       setHasLoaded(true);
     } catch {
-      setErrorKey("audioSettings.outputLoadFailed");
+      setErrorKey("audioSettings.inputAccessFailed");
     } finally {
       isLoadingRef.current = false;
       setIsLoading(false);
@@ -43,11 +39,11 @@ export function useAudioDevices() {
   }, [isSupported]);
 
   const ensureLoaded = useCallback(() => {
-    if (cachedDevices === null && !isLoadingRef.current) void load();
+    if (cachedInputDevices === null && !isLoadingRef.current) void load();
   }, [load]);
 
   const refresh = useCallback(() => {
-    cachedDevices = null;
+    cachedInputDevices = null;
     return load();
   }, [load]);
 
@@ -62,7 +58,7 @@ export function useAudioDevices() {
         stream = await navigator.mediaDevices.getUserMedia({
           audio: deviceId && deviceId !== "default" ? { deviceId: { exact: deviceId } } : true,
         });
-        cachedDevices = null;
+        cachedInputDevices = null;
         await load();
         return true;
       } catch {
@@ -78,7 +74,7 @@ export function useAudioDevices() {
   useEffect(() => {
     if (!isSupported || !hasLoaded) return;
     const handleDeviceChange = () => {
-      cachedDevices = null;
+      cachedInputDevices = null;
       void load();
     };
     navigator.mediaDevices.addEventListener("devicechange", handleDeviceChange);
@@ -86,16 +82,13 @@ export function useAudioDevices() {
   }, [hasLoaded, isSupported, load]);
 
   return {
-    inputDevices: devices
-      .filter((device) => device.kind === "audioinput")
-      .map<AudioDeviceOption>((device) => ({ deviceId: device.deviceId, label: device.label })),
-    outputDevices: devices
-      .filter((device) => device.kind === "audiooutput")
-      .map<AudioDeviceOption>((device) => ({ deviceId: device.deviceId, label: device.label })),
+    inputDevices: devices.map<AudioDeviceOption>((device) => ({
+      deviceId: device.deviceId,
+      label: device.label,
+    })),
     ensureLoaded,
     errorKey,
     isLoading,
-    isSupported,
     refresh,
     requestInputAccess,
     setErrorKey,

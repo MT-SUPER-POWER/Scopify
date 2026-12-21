@@ -9,19 +9,18 @@ import { useLoginStatus } from "@/hooks/auth/useLoginStatus";
 import type { UseListeningScrobbleOptions } from "@/types/listeningReport/scrobble";
 
 /** Uploads one meaningful listening session without counting manual seeks as listening time. */
-export function useListeningScrobble({ audioRef, session }: UseListeningScrobbleOptions) {
+export function useListeningScrobble({ audioEngine, session }: UseListeningScrobbleOptions) {
   const isLoggedIn = useLoginStatus();
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !isLoggedIn || !session) return;
+    if (!isLoggedIn || !session || !audioEngine) return;
 
     let hasSubmitted = false;
     let lastPositionSeconds: number | null = null;
     let listenedSeconds = 0;
 
     const recordProgress = () => {
-      const currentPositionSeconds = audio.currentTime;
+      const currentPositionSeconds = audioEngine.getMediaSample().positionMs / 1_000;
       if (!Number.isFinite(currentPositionSeconds) || currentPositionSeconds < 0) return;
       if (lastPositionSeconds !== null) {
         listenedSeconds += getTrackedListeningDelta(lastPositionSeconds, currentPositionSeconds);
@@ -30,7 +29,8 @@ export function useListeningScrobble({ audioRef, session }: UseListeningScrobble
     };
 
     const beginProgress = () => {
-      lastPositionSeconds = Number.isFinite(audio.currentTime) ? audio.currentTime : null;
+      const currentPositionSeconds = audioEngine.getMediaSample().positionMs / 1_000;
+      lastPositionSeconds = Number.isFinite(currentPositionSeconds) ? currentPositionSeconds : null;
     };
 
     const submit = () => {
@@ -48,28 +48,29 @@ export function useListeningScrobble({ audioRef, session }: UseListeningScrobble
       });
     };
 
-    const handleTimeUpdate = () => {
-      if (!audio.paused) recordProgress();
-    };
-    const handleSeek = () => beginProgress();
-
-    audio.addEventListener("ended", submit);
-    audio.addEventListener("pause", recordProgress);
-    audio.addEventListener("playing", beginProgress);
-    audio.addEventListener("seeked", handleSeek);
-    audio.addEventListener("seeking", handleSeek);
-    audio.addEventListener("timeupdate", handleTimeUpdate);
     window.addEventListener("pagehide", submit);
-
+    const unsubscribe = audioEngine.subscribeMedia((event) => {
+      switch (event.type) {
+        case "ended":
+          submit();
+          break;
+        case "pause":
+          recordProgress();
+          break;
+        case "playing":
+          beginProgress();
+          break;
+        case "time-update":
+          if (!audioEngine.getMediaSample().paused) recordProgress();
+          break;
+        default:
+          break;
+      }
+    });
     return () => {
       submit();
-      audio.removeEventListener("ended", submit);
-      audio.removeEventListener("pause", recordProgress);
-      audio.removeEventListener("playing", beginProgress);
-      audio.removeEventListener("seeked", handleSeek);
-      audio.removeEventListener("seeking", handleSeek);
-      audio.removeEventListener("timeupdate", handleTimeUpdate);
+      unsubscribe();
       window.removeEventListener("pagehide", submit);
     };
-  }, [audioRef, isLoggedIn, session]);
+  }, [audioEngine, isLoggedIn, session]);
 }

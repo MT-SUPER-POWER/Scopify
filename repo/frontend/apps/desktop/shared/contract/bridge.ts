@@ -52,6 +52,16 @@ import type {
 } from "./cache";
 import type { MotionCoverResolveResult, MotionCoverTrackQuery } from "./motionCover";
 import type {
+  NativeAudioAvailability,
+  NativeAudioDevice,
+  NativeAudioEvent,
+  NativeAudioFftData,
+  NativeAudioLoadRequest,
+  NativeAudioOperationResult,
+  NativeAudioSnapshot,
+  NativeAudioStreamInfo,
+} from "./nativeAudio";
+import type {
   AiModelDeleteResult,
   AiModelDownloadResult,
   AiModelId,
@@ -89,6 +99,7 @@ export type DesktopBridgeCapability =
   | "media-controls"
   | "mcp"
   | "motion-cover"
+  | "native-audio"
   | "navigation"
   | "notifications"
   | "playback-transport"
@@ -128,6 +139,7 @@ const COMMON_CAPABILITIES = [
 export function getDesktopBridgeCapabilities(platform: string): DesktopBridgeCapability[] {
   const capabilities: DesktopBridgeCapability[] = [...COMMON_CAPABILITIES];
   if (platform === "win32") capabilities.push("desktop-icons", "taskbar-lyric");
+  if (platform === "win32" || platform === "darwin") capabilities.push("native-audio");
   if (platform !== "darwin") capabilities.push("dynamic-island");
   return capabilities;
 }
@@ -249,6 +261,30 @@ export interface DesktopBridge<TLyrics = unknown> {
   clearLyricSource(songKey: string): Promise<boolean>;
   resolveMotionCover(query: MotionCoverTrackQuery): Promise<MotionCoverResolveResult>;
   invalidateMotionCover(url: string): Promise<void>;
+  getNativeAudioAvailability(): Promise<NativeAudioAvailability>;
+  getNativeAudioSnapshot(): Promise<NativeAudioSnapshot>;
+  getNativeAudioStreamInfo(): Promise<NativeAudioStreamInfo | null>;
+  loadNativeAudio(request: NativeAudioLoadRequest): Promise<NativeAudioOperationResult>;
+  playNativeAudio(): Promise<NativeAudioOperationResult>;
+  pauseNativeAudio(): Promise<NativeAudioOperationResult>;
+  stopNativeAudio(): Promise<NativeAudioOperationResult>;
+  seekNativeAudio(positionMs: number): Promise<NativeAudioOperationResult>;
+  setNativeAudioVolume(volume: number): Promise<NativeAudioOperationResult>;
+  setNativeAudioSpeed(speed: number): Promise<NativeAudioOperationResult>;
+  setNativeAudioPitch(semitones: number): Promise<NativeAudioOperationResult>;
+  setNativeAudioPitchSync(sync: boolean): Promise<NativeAudioOperationResult>;
+  setNativeAudioFadeDuration(durationMs: number): Promise<NativeAudioOperationResult>;
+  setNativeAudioNormalizationEnabled(enabled: boolean): Promise<NativeAudioOperationResult>;
+  setNativeAudioEqualizerEnabled(enabled: boolean): Promise<NativeAudioOperationResult>;
+  setNativeAudioEqualizerBands(gainsDb: number[]): Promise<NativeAudioOperationResult>;
+  setNativeAudioPreampGain(preampDb: number): Promise<NativeAudioOperationResult>;
+  setNativeAudioFftEnabled(enabled: boolean): Promise<NativeAudioOperationResult>;
+  getNativeAudioOutputDevices(): Promise<NativeAudioDevice[]>;
+  setNativeAudioOutputDevice(deviceId: string | null): Promise<NativeAudioOperationResult>;
+  setNativeAudioExclusiveMode(enabled: boolean): Promise<NativeAudioOperationResult>;
+  reinitNativeAudioOutput(): Promise<NativeAudioOperationResult>;
+  onNativeAudioEvent(callback: (event: NativeAudioEvent) => void): Unsubscribe;
+  onNativeAudioFftData(callback: (data: NativeAudioFftData) => void): Unsubscribe;
   getMusicCookie?(): string | null;
   getUpdateStatus(): Promise<AppUpdateState>;
   getVideoExportCaptureSource(): Promise<DesktopVideoExportSource | null>;

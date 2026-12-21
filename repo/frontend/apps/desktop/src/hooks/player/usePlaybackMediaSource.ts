@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
-import type { HtmlAudioEngineAdapter } from "@/types/playback/adapters";
+import type { PlaybackEngineAdapter } from "@/types/playback/adapters";
 import { usePlayerStore } from "@/store/module/player";
 import { useTimeStore } from "@/store/module/time";
 import type { PlaybackMediaSourceState } from "@/types/playback/media";
@@ -16,7 +16,7 @@ export function shouldWarmPlaybackUrl(input: {
 
 /** Owns source replacement and its revision guards for the sole in-page media element. */
 export function usePlaybackMediaSource(
-  audioEngine: HtmlAudioEngineAdapter | null,
+  audioEngine: PlaybackEngineAdapter | null,
 ): PlaybackMediaSourceState {
   const isMediaSourceLoadingRef = useRef(false);
   const mediaSourceLoadRevisionRef = useRef(-1);
