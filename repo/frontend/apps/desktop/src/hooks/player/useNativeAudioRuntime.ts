@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import { fftDataToAudioFeatureBands } from "@shared/contract/audioFeature";
+import type { AutoMixConfig } from "@shared/contract/automix";
 import {
   publishLocalAudioFeatures,
   subscribeLocalAudioFeatureDemand,
@@ -8,6 +9,11 @@ import {
 import { runtime } from "@/lib/runtime";
 import { useAudioEqualizerStore } from "@/store/module/audioEqualizer";
 import { useAudioOutputStore } from "@/store/module/audioOutput";
+import {
+  setAutoMixRuntimeSync,
+  subscribeAutoMixTransitionEvents,
+  useAutoMixStore,
+} from "@/store/module/automix";
 import { usePlayerStore } from "@/store/module/player";
 
 /**
@@ -49,6 +55,24 @@ export function useNativeAudioRuntime(active: boolean): void {
     lastAppliedExclusiveRef.current = exclusiveMode;
     void runtime.nativeAudio.setExclusiveMode(exclusiveMode);
   }, [active, exclusiveMode, isWindows]);
+
+  useEffect(() => {
+    if (!active) return;
+
+    const pushConfig = (config: AutoMixConfig) => {
+      void runtime.automix.updateConfig(config).catch(() => {});
+    };
+
+    const { mode, crossfadePreference, allowZeroModelFallback } = useAutoMixStore.getState();
+    pushConfig({ mode, crossfadePreference, allowZeroModelFallback });
+    setAutoMixRuntimeSync(pushConfig);
+    const unsubscribeAutoMix = subscribeAutoMixTransitionEvents();
+
+    return () => {
+      unsubscribeAutoMix();
+      setAutoMixRuntimeSync(null);
+    };
+  }, [active]);
 
   useEffect(() => {
     if (!active) return;

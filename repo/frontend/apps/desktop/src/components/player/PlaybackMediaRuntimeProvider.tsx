@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { useAutoMixTransition } from "@/hooks/player/useAutoMixTransition";
 import { useNativeAudioRuntime } from "@/hooks/player/useNativeAudioRuntime";
 import { usePlaybackMediaEvents } from "@/hooks/player/usePlaybackMediaEvents";
 import { usePlaybackMediaSource } from "@/hooks/player/usePlaybackMediaSource";
@@ -7,6 +8,7 @@ import { createNativeAudioEngineAdapter } from "@/lib/player/adapters/nativeAudi
 import { runtime } from "@/lib/runtime";
 import { initAiModelsStore } from "@/store/module/aiModels";
 import { useAudioOutputStore } from "@/store/module/audioOutput";
+import { useAutoMixStore } from "@/store/module/automix";
 import type { PlaybackEngineAdapter } from "@/types/playback/adapters";
 import type { PlaybackMediaRuntimeProviderProps } from "@/types/playback/media";
 
@@ -54,6 +56,8 @@ export function PlaybackMediaRuntimeProvider({ children }: PlaybackMediaRuntimeP
   }, [hasNativeCapability, setAvailability]);
 
   const isAvailable = availability?.available === true;
+  const automixMode = useAutoMixStore((state) => state.mode);
+  const crossfadePreference = useAutoMixStore((state) => state.crossfadePreference);
   const [audioEngine, setAudioEngine] = useState<PlaybackEngineAdapter | null>(null);
   useEffect(() => {
     if (!isAvailable) {
@@ -71,6 +75,12 @@ export function PlaybackMediaRuntimeProvider({ children }: PlaybackMediaRuntimeP
   useNativeAudioRuntime(isAvailable);
   const source = usePlaybackMediaSource(audioEngine);
   usePlaybackMediaEvents(source, audioEngine);
+  useAutoMixTransition({
+    audioEngine,
+    crossfadePreference,
+    enabled: isAvailable,
+    mode: automixMode,
+  });
 
   useEffect(() => initAiModelsStore(), []);
 

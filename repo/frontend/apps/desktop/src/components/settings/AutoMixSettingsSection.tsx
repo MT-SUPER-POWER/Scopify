@@ -6,7 +6,6 @@ import {
   SelectValue,
 } from "@scopify/ui/shadcn/components/select";
 import { Switch } from "@scopify/ui/shadcn/components/switch";
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { AutoMixMode, CrossfadePreference } from "@shared/contract/automix";
@@ -17,7 +16,6 @@ import type {
 import {
   AUTOMIX_CROSSFADE_PREFERENCE_OPTIONS,
   AUTOMIX_MODE_OPTIONS,
-  subscribeAutoMixTransitionEvents,
   useAutoMixStore,
 } from "@/store/module/automix";
 
@@ -65,8 +63,6 @@ export function AutoMixSettingsSection() {
   const setMode = useAutoMixStore((state) => state.setMode);
   const setCrossfadePreference = useAutoMixStore((state) => state.setCrossfadePreference);
   const setAllowZeroModelFallback = useAutoMixStore((state) => state.setAllowZeroModelFallback);
-
-  useEffect(() => subscribeAutoMixTransitionEvents(), []);
 
   const showCrossfadePreference = mode === "crossfade" || mode === "automix";
 

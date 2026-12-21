@@ -320,7 +320,7 @@ describe("createNativeAudioEngineAdapter", () => {
     expect(shouldTriggerLookaheadTransition(base)).toBe(true);
     expect(shouldTriggerLookaheadTransition({ ...base, mode: "gapless" })).toBe(true);
     expect(shouldTriggerLookaheadTransition({ ...base, mode: "off" })).toBe(false);
-    expect(shouldTriggerLookaheadTransition({ ...base, mode: "automix" })).toBe(false);
+    expect(shouldTriggerLookaheadTransition({ ...base, mode: "automix" })).toBe(true);
     expect(shouldTriggerLookaheadTransition({ ...base, positionMs: 100_000 })).toBe(false);
     expect(shouldTriggerLookaheadTransition({ ...base, repeatMode: "one" })).toBe(false);
     expect(shouldTriggerLookaheadTransition({ ...base, playbackRate: 1.25 })).toBe(false);
