@@ -4,11 +4,7 @@ import { join } from "node:path";
 
 import { runNapiBuild } from "../../lib/napiBuild";
 
-// The desktop package intentionally invokes this only from Windows build
-// scripts. Keeping the guard here also makes `bun run build` on a non-Windows
-// contributor machine safe: the optional Windows binary is not required for
-// Web work or for the HTML-audio Desktop fallback.
-if (process.platform !== "win32") process.exit(0);
+if (process.platform !== "win32" && process.platform !== "darwin") process.exit(0);
 
 const desktopRoot = join(import.meta.dir, "..", "..");
 const engineRoot = join(desktopRoot, "native", "audio-engine");
@@ -18,13 +14,16 @@ const architectures = process.argv.includes("--all-arch")
   : ([process.arch === "arm64" ? "arm64" : "x64"] as const);
 
 for (const arch of architectures) {
-  const target = `${arch === "arm64" ? "aarch64" : "x86_64"}-pc-windows-msvc`;
-  const binaryPath = join(engineRoot, `scopify-audio-engine.win32-${arch}-msvc.node`);
+  const target = `${arch === "arm64" ? "aarch64" : "x86_64"}-${process.platform === "darwin" ? "apple-darwin" : "pc-windows-msvc"}`;
+  const binaryPath = join(
+    engineRoot,
+    `scopify-audio-engine.${process.platform}-${arch}${process.platform === "win32" ? "-msvc" : ""}.node`,
+  );
 
   const status = runNapiBuild({
     crateRoot: engineRoot,
     cwd: desktopRoot,
-    args: ["--platform", "--release", "--target", target, "--cwd", engineRoot],
+    args: ["--platform", "--release", "--no-const-enum", "--target", target, "--cwd", engineRoot],
   });
   if (status !== 0) process.exit(status);
 
@@ -35,29 +34,30 @@ for (const arch of architectures) {
   if (arch === process.arch) {
     const nativeModule = createRequire(import.meta.url)(binaryPath) as Record<string, unknown>;
     if (
-      typeof nativeModule.getNativeAudioEngineInfo !== "function" ||
-      typeof nativeModule.createNativeAudioPlayer !== "function"
+      typeof nativeModule.AudioPlayer !== "function" ||
+      typeof nativeModule.initLogger !== "function" ||
+      typeof nativeModule.setHttpProxy !== "function"
     ) {
       throw new Error("The native audio release artifact does not expose the expected NAPI ABI.");
     }
-    const engineInfo = nativeModule.getNativeAudioEngineInfo() as { ready?: unknown };
-    if (engineInfo.ready !== true) {
-      throw new Error("The native audio release artifact did not report a ready engine.");
-    }
-    const player = nativeModule.createNativeAudioPlayer() as {
-      dispose?: () => void;
-      getSnapshot?: () => unknown;
+    const AudioPlayer = nativeModule.AudioPlayer as new () => {
+      getStatus: () => { state?: unknown };
+      stop: () => void;
     };
+    const player = new AudioPlayer();
     try {
-      if (typeof player.getSnapshot !== "function" || typeof player.dispose !== "function") {
-        throw new Error("The native audio release artifact returned an incompatible player ABI.");
-      }
-      const snapshot = player.getSnapshot();
-      if (!snapshot || typeof snapshot !== "object" || !("phase" in snapshot)) {
-        throw new Error("The native audio release artifact returned an invalid initial snapshot.");
+      const statusSnapshot = player.getStatus();
+      if (
+        !statusSnapshot ||
+        typeof statusSnapshot !== "object" ||
+        statusSnapshot.state !== "idle"
+      ) {
+        throw new Error(
+          `The native audio release artifact returned an unexpected initial state: ${String(statusSnapshot?.state)}`,
+        );
       }
     } finally {
-      player.dispose?.();
+      player.stop();
     }
   }
 }

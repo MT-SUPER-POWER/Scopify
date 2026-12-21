@@ -31,12 +31,13 @@ export function createNativeModuleLoader(options: NativeModuleLoaderOptions): Na
 
   function resolveAudioEnginePaths() {
     const context = options.context();
-    if (context.platform !== "win32") return [];
+    if (context.platform !== "win32" && context.platform !== "darwin") return [];
 
     const override = process.env[AUDIO_ENGINE_OVERRIDE_ENV]?.trim();
     if (override) return [override];
 
-    const target = `win32-${context.arch}-msvc`;
+    const target =
+      context.platform === "win32" ? `win32-${context.arch}-msvc` : `darwin-${context.arch}`;
     const binaryName = `${AUDIO_ENGINE_PACKAGE_NAME}.${target}.node`;
 
     if (context.isPackaged) {
@@ -56,10 +57,10 @@ export function createNativeModuleLoader(options: NativeModuleLoaderOptions): Na
 
   function loadAudioEngine(): NativeModuleLoadResult {
     const context = options.context();
-    if (context.platform !== "win32") {
+    if (context.platform !== "win32" && context.platform !== "darwin") {
       return {
         available: false,
-        diagnostic: "Native audio is currently available only on Windows.",
+        diagnostic: "Native audio is currently available only on Windows and macOS.",
         reason: "platform-unsupported",
       };
     }
@@ -69,7 +70,8 @@ export function createNativeModuleLoader(options: NativeModuleLoaderOptions): Na
     if (!modulePath) {
       return {
         available: false,
-        diagnostic: "The optional native audio module was not found in this application build.",
+        diagnostic:
+          "The native audio module was not found. Run `pnpm --filter @scopify/desktop run audio:build`.",
         reason: "module-missing",
       };
     }

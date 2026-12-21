@@ -78,7 +78,7 @@ const config = {
     );
     if (electronPlatformName !== "darwin") return;
     const architectures = arch === Arch.universal ? ["arm64", "x64"] : [Arch[arch]];
-    for (const module of ["media-ctrl", "wallpaper-helper"]) {
+    for (const module of ["audio-engine", "media-ctrl", "wallpaper-helper"]) {
       const source = resolve(packager.projectDir, "native", module);
       const destination = resolve(resources, "native", module);
       await mkdir(destination, { recursive: true });
@@ -86,7 +86,7 @@ const config = {
         const binary = `scopify-${module}.darwin-${target}.node`;
         await copyFile(resolve(source, binary), resolve(destination, binary));
       }
-      if (module === "media-ctrl") {
+      if (module === "media-ctrl" || module === "audio-engine") {
         await copyFile(resolve(source, "index.d.ts"), resolve(destination, "index.d.ts"));
       }
     }

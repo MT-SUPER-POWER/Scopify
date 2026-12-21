@@ -12,7 +12,7 @@ const modules: NativeModuleDefinition[] = [
   {
     name: "audio-engine",
     script: "scripts/native/audio-engine.ts",
-    enabled: process.platform === "win32",
+    enabled: process.platform === "win32" || process.platform === "darwin",
   },
   {
     name: "taskbar-lyric",
