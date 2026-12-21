@@ -92,7 +92,7 @@ function makeFakeNativeHost() {
   }));
   const exportAutoMixWindow = vi.fn<NativeAudioHost["exportAutoMixWindow"]>(async () => ({
     status: "accepted",
-    sampleCount: 1_323_000,
+    sampleCount: 24 * 44_100,
   }));
   const host = {
     exportMonoPcm,
@@ -158,7 +158,7 @@ describe("optionalWorker", () => {
       return {
         kind: "mdx_vocal",
         result: {
-          offsetSec: 10,
+          offsetSec: request.offsetSeconds ?? 0,
           stepSec: 0.1,
           values: [0.9, 0.85, 0.8],
         },
@@ -189,9 +189,16 @@ describe("optionalWorker", () => {
     expect(result.applied).toEqual(["beat_this", "skey", "mdx_vocal"]);
     expect(exportMonoPcm).toHaveBeenCalledTimes(1);
     expect(exportAutoMixWindow).toHaveBeenCalledTimes(1);
+    expect(exportAutoMixWindow).toHaveBeenCalledWith(
+      { kind: "file", path: "/music/track.flac" },
+      16, // 40s - 24s matching Rust STEM_SECONDS
+      40,
+      true,
+      expect.stringContaining("stereo-44100.f32"),
+    );
     expect(requests.map((r) => r.kind)).toEqual(["beat_this", "skey", "mdx_vocal"]);
     expect(requests[0].auxPath).toBe("/models/mel-filterbank.bin");
-    expect(requests[2].offsetSeconds).toBe(10);
+    expect(requests[2].offsetSeconds).toBe(16);
 
     expect(result.analysis.bpm).toBe(128);
     expect(result.analysis.bpmConfidence).toBe(0.94);
@@ -214,8 +221,8 @@ describe("optionalWorker", () => {
     });
     const uvr = result.analysis.uvrVocalCurve;
     if (uvr && !Array.isArray(uvr)) {
-      expect(uvr.values[100]).toBe(0.9);
-      expect(uvr.values[101]).toBe(0.85);
+      expect(uvr.values[160]).toBe(0.9);
+      expect(uvr.values[161]).toBe(0.85);
       expect(uvr.values[0]).toBe(0.1); // DSP baseline preserved outside MDX window
     }
 
@@ -271,6 +278,41 @@ describe("optionalWorker", () => {
     expect(result.analysis.enhancers).toEqual(["skey", "mdx_vocal"]);
     expect(result.analysis.bpm).toBe(120);
     expect(warnings[0]).not.toContain("/secret/path/beat_this.onnx");
+  });
+
+  it("derives mdx_vocal offsetSeconds from actual exported 44.1 kHz frame count", async () => {
+    const analysis = makeAnalysis({ durationSec: 40 });
+    const exportAutoMixWindow = vi.fn<NativeAudioHost["exportAutoMixWindow"]>(async () => ({
+      status: "accepted",
+      sampleCount: 20 * 44_100,
+    }));
+    const host = { exportAutoMixWindow } as unknown as NativeAudioHost;
+    let seenOffset: number | undefined;
+    const runWorker = vi.fn<WorkerRunner>(async (_workerPath, request) => {
+      seenOffset = request.offsetSeconds;
+      return {
+        kind: "mdx_vocal",
+        result: { offsetSec: request.offsetSeconds ?? 0, stepSec: 0.1, values: [0.8] },
+      };
+    });
+
+    const result = await enhanceTrackAnalysisWithOnnx({
+      analysis,
+      localPath: "/music/track.flac",
+      aiModels: makeFakeAiModels({
+        mdx_vocal: { "UVR-MDX-NET-Voc_FT.onnx": "/models/UVR-MDX-NET-Voc_FT.onnx" },
+      }),
+      nativeAudioHost: host,
+      workerPath: "/bin/automix-worker",
+      ortLibPath: "/models/libonnxruntime.dylib",
+      runWorker,
+    });
+
+    expect(seenOffset).toBe(20);
+    const uvr = result.analysis.uvrVocalCurve;
+    if (uvr && !Array.isArray(uvr)) {
+      expect(uvr.values[200]).toBe(0.8);
+    }
   });
 
   it("locates worker and ORT library and validates worker result schemas", async () => {

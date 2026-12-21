@@ -38,7 +38,9 @@ const MAX_STDOUT_BYTES = 4 * 1024 * 1024;
 const MAX_STDERR_BYTES = 16 * 1024;
 const MONO_SAMPLE_RATE = 22_050;
 const MONO_MAX_SECONDS = 300;
-const MDX_WINDOW_SECONDS = 30;
+const MDX_SAMPLE_RATE = 44_100;
+/** Matches Rust `STEM_SECONDS = 24.0` in `native/audio-engine/src/analysis.rs`. */
+const MDX_WINDOW_SECONDS = 24;
 const KILL_GRACE_MS = 1_500;
 
 const PITCH_CLASSES: readonly PitchClass[] = [
@@ -598,6 +600,9 @@ export async function enhanceTrackAnalysisWithOnnx(
       );
       if (exportResult.status === "accepted" && exportResult.sampleCount > 0) {
         stereoPath = candidate;
+        const exportedSec = exportResult.sampleCount / MDX_SAMPLE_RATE;
+        mdxOffsetSeconds =
+          endSec !== undefined ? Math.max(0, Math.min(endSec, endSec - exportedSec)) : 0;
       } else if (exportResult.status !== "accepted") {
         log("warn", `[automix-onnx] stereo PCM export skipped (${exportResult.reason})`);
       }
