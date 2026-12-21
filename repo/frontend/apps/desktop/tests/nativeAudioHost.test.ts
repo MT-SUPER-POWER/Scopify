@@ -401,4 +401,214 @@ describe("createNativeAudioHost", () => {
       expect(failedPrepare.diagnostic).not.toContain("https://cdn.example.com/a");
     }
   });
+
+  it("validates and forwards optional HyPlayer DSP fields and supports empty envelopes with form", async () => {
+    const fake = createFakePlayer();
+    const host = createNativeAudioHost({ loader: createFakeLoader(fake.port) });
+
+    const validDspPlan = await host.transitionToPrepared({
+      automix: {
+        durationSeconds: 6.4,
+        envelopes: [],
+        form: "filter-blend",
+        filterSweep: {
+          outgoing: { mode: "hpf", startHz: 180, endHz: 2200, q: 0.707 },
+          incoming: { mode: "lpf", startHz: 180, endHz: 20_000, q: 0.707 },
+        },
+        reverbTail: {
+          decaySeconds: 2.8,
+          damping: 0.45,
+          wetLevel: 0.55,
+          sendCutoff: 0.6,
+        },
+        glide: {
+          outgoingStartRate: 1,
+          outgoingEndRate: 1.03,
+          incomingStartRate: 0.985,
+          incomingEndRate: 0.985,
+          rampBackSeconds: 2.4,
+        },
+        inStartSeconds: 1.0,
+        levelRatio: 1.05,
+        outStartSeconds: 120,
+        outgoingRate: 1.03,
+      },
+      preference: "balanced",
+      preparedId: "prep-dsp",
+      remainingMs: 8_000,
+      source: { kind: "file", path: "/private/songs/next.flac" },
+    });
+    expect(validDspPlan.status).toBe("accepted");
+    expect(fake.port.transitionToPrepared).toHaveBeenCalledWith(
+      "prep-dsp",
+      "/private/songs/next.flac",
+      8,
+      "balanced",
+      null,
+      null,
+      expect.objectContaining({
+        envelopes: [],
+        form: "filter-blend",
+        filterSweep: {
+          outgoing: { mode: "hpf", startHz: 180, endHz: 2200, q: 0.707 },
+          incoming: { mode: "lpf", startHz: 180, endHz: 20_000, q: 0.707 },
+        },
+        reverbTail: {
+          decaySeconds: 2.8,
+          damping: 0.45,
+          wetLevel: 0.55,
+          sendCutoff: 0.6,
+        },
+        glide: {
+          outgoingStartRate: 1,
+          outgoingEndRate: 1.03,
+          incomingStartRate: 0.985,
+          incomingEndRate: 0.985,
+          rampBackSeconds: 2.4,
+        },
+      }),
+      false,
+    );
+
+    // Empty envelopes without form remain rejected.
+    const missingForm = await host.transitionToPrepared({
+      automix: {
+        durationSeconds: 4,
+        envelopes: [],
+        inStartSeconds: 0,
+        levelRatio: 1,
+        outStartSeconds: 10,
+        outgoingRate: 1,
+      },
+      preference: "balanced",
+      preparedId: "prep-no-form",
+      remainingMs: 5_000,
+      source: { kind: "file", path: "/private/songs/next.flac" },
+    });
+    expect(missingForm.status).toBe("rejected");
+
+    // Out-of-bounds filterSweep / reverbTail / glide must be rejected.
+    const badFilter = await host.transitionToPrepared({
+      automix: {
+        durationSeconds: 4,
+        envelopes: [],
+        form: "filter-beats",
+        filterSweep: { outgoing: { mode: "hpf", startHz: 5, endHz: 2000 } },
+        inStartSeconds: 0,
+        levelRatio: 1,
+        outStartSeconds: 10,
+        outgoingRate: 1,
+      },
+      preference: "balanced",
+      preparedId: "prep-bad-filter",
+      remainingMs: 5_000,
+      source: { kind: "file", path: "/private/songs/next.flac" },
+    });
+    expect(badFilter.status).toBe("rejected");
+
+    const badReverb = await host.transitionToPrepared({
+      automix: {
+        durationSeconds: 4,
+        envelopes: [],
+        form: "reverb-tail",
+        reverbTail: { decaySeconds: 15, damping: 0.5, wetLevel: 0.5 },
+        inStartSeconds: 0,
+        levelRatio: 1,
+        outStartSeconds: 10,
+        outgoingRate: 1,
+      },
+      preference: "balanced",
+      preparedId: "prep-bad-reverb",
+      remainingMs: 5_000,
+      source: { kind: "file", path: "/private/songs/next.flac" },
+    });
+    expect(badReverb.status).toBe("rejected");
+
+    const badGlide = await host.transitionToPrepared({
+      automix: {
+        durationSeconds: 4,
+        envelopes: [],
+        form: "beat-blend",
+        glide: {
+          outgoingEndRate: Number.NaN,
+          incomingStartRate: 1,
+          rampBackSeconds: 2,
+        },
+        inStartSeconds: 0,
+        levelRatio: 1,
+        outStartSeconds: 10,
+        outgoingRate: 1,
+      },
+      preference: "balanced",
+      preparedId: "prep-bad-glide",
+      remainingMs: 5_000,
+      source: { kind: "file", path: "/private/songs/next.flac" },
+    });
+    expect(badGlide.status).toBe("rejected");
+  });
+
+  it("exposes analyzeAutoMix for local/cached sources only and sanitizes diagnostics", async () => {
+    const analyzeAutoMix = vi.fn(async () => ({
+      startSeconds: 0,
+      endSeconds: 10,
+      firstAudibleSeconds: 0.2,
+      lastAudibleSeconds: 9.8,
+      mel: new Float32Array([0.1, 0.2]),
+      levels: new Float32Array([0.3, 0.4]),
+      chroma: new Float32Array(12),
+    }));
+    const resolveSourcePath = vi.fn(async () => "/secret/cache/songs/a.flac");
+    const loader: NativeModuleLoader = {
+      ...createFakeLoader(createFakePlayer().port),
+      loadAudioEngine: () => {
+        const fake = createFakePlayer();
+        const FakeAudioPlayer = function FakeAudioPlayer() {
+          return fake.port;
+        } as unknown as NativeAudioModulePort["AudioPlayer"];
+        return {
+          available: true,
+          modulePath: "/mock/scopify-audio-engine.node",
+          module: {
+            AudioPlayer: FakeAudioPlayer,
+            analyzeAutoMix,
+          },
+        };
+      },
+    };
+    const host = createNativeAudioHost({ loader, resolveSourcePath });
+
+    const remoteRejected = await host.analyzeAutoMix({
+      source: { kind: "remote", url: "https://cdn.example.com/a.flac" },
+      startSeconds: 0,
+    });
+    expect(remoteRejected.status).toBe("rejected");
+
+    const localAccepted = await host.analyzeAutoMix({
+      source: { kind: "remote", url: "scopify-cache://songs/a.flac" },
+      startSeconds: 0,
+      endSeconds: 10,
+      tail: false,
+    });
+    expect(resolveSourcePath).toHaveBeenCalledWith("scopify-cache://songs/a.flac");
+    expect(analyzeAutoMix).toHaveBeenCalledWith("/secret/cache/songs/a.flac", 0, 10, false);
+    expect(localAccepted.status).toBe("accepted");
+    if (localAccepted.status === "accepted") {
+      expect(localAccepted.features.mel).toBeInstanceOf(Float32Array);
+      expect(localAccepted.features.levels).toBeInstanceOf(Float32Array);
+      expect(localAccepted.features.chroma).toBeInstanceOf(Float32Array);
+    }
+
+    analyzeAutoMix.mockRejectedValueOnce(
+      new Error("decode error /secret/cache/songs/a.flac https://cdn.example.com/x"),
+    );
+    const failed = await host.analyzeAutoMix({
+      source: { kind: "file", path: "/secret/cache/songs/a.flac" },
+      startSeconds: 0,
+    });
+    expect(failed.status).toBe("rejected");
+    if (failed.status === "rejected") {
+      expect(failed.diagnostic).not.toContain("/secret/cache/songs/a.flac");
+      expect(failed.diagnostic).not.toContain("https://cdn.example.com/x");
+    }
+  });
 });

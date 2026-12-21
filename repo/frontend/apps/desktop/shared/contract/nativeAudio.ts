@@ -4,6 +4,48 @@ export type NativeAudioTransitionPreference = "balanced" | "conservative" | "eag
 export type NativeAudioTransitionMode = "automix" | "crossfade" | "gapless";
 export type NativeAudioTransitionReason = "deadline" | "eof" | "planned" | "quiet";
 
+export type NativeAudioFilterSweepMode = "hpf" | "lpf";
+
+export type NativeAudioAutoMixForm =
+  | "beat-blend"
+  | "crossfade"
+  | "filter-beats"
+  | "filter-blend"
+  | "gapless"
+  | "play-out"
+  | "reverb-tail";
+
+/** Single-track biquad sweep leg matching Rust `JsFilterSweepLeg`. */
+export interface NativeAudioFilterSweepLeg {
+  endHz: number;
+  mode: NativeAudioFilterSweepMode;
+  q?: number;
+  startHz: number;
+}
+
+/** Dual-track biquad sweep config matching Rust `JsFilterSweepSpec`. */
+export interface NativeAudioFilterSweepSpec {
+  incoming?: NativeAudioFilterSweepLeg;
+  outgoing?: NativeAudioFilterSweepLeg;
+}
+
+/** 16-channel FDN reverb tail config matching Rust `JsReverbTailSpec`. */
+export interface NativeAudioReverbTailSpec {
+  damping: number;
+  decaySeconds: number;
+  sendCutoff?: number;
+  wetLevel: number;
+}
+
+/** Dual-track MixGlide + post-handoff RampBack config matching Rust `JsMixGlideSpec`. */
+export interface NativeAudioMixGlideSpec {
+  incomingEndRate?: number;
+  incomingStartRate: number;
+  outgoingEndRate: number;
+  outgoingStartRate?: number;
+  rampBackSeconds: number;
+}
+
 export interface NativeAudioAutoMixEnvelope {
   endSeconds: number;
   startSeconds: number;
@@ -12,11 +54,37 @@ export interface NativeAudioAutoMixEnvelope {
 export interface NativeAudioAutoMixPlan {
   durationSeconds: number;
   envelopes: NativeAudioAutoMixEnvelope[];
+  filterSweep?: NativeAudioFilterSweepSpec;
+  form?: NativeAudioAutoMixForm;
+  glide?: NativeAudioMixGlideSpec;
   inStartSeconds: number;
   levelRatio: number;
   outStartSeconds: number;
   outgoingRate: number;
+  reverbTail?: NativeAudioReverbTailSpec;
 }
+
+/** Audio feature frames returned by native `analyzeAutoMix` (no source URLs or paths). */
+export interface NativeAudioAutoMixFeatures {
+  chroma: Float32Array;
+  endSeconds: number;
+  firstAudibleSeconds: number;
+  lastAudibleSeconds: number;
+  levels: Float32Array;
+  mel: Float32Array;
+  startSeconds: number;
+}
+
+export interface NativeAudioAutoMixAnalysisRequest {
+  endSeconds?: number;
+  source: NativeAudioSource;
+  startSeconds: number;
+  tail?: boolean;
+}
+
+export type NativeAudioAutoMixAnalysisResult =
+  | { features: NativeAudioAutoMixFeatures; status: "accepted" }
+  | { diagnostic: string; reason: string; status: "rejected" | "unavailable" };
 
 export interface NativeAudioLoadRequest {
   autoPlay?: boolean;

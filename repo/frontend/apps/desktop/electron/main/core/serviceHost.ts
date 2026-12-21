@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { app, type BrowserWindow } from "electron";
 
 import type { WindowServiceHostOptions } from "@/types/electronServiceHost";
+import { createAutoMixService, type AutoMixService } from "@main/service/audio/automix";
 import { initializeAudioFeatureBrokerIpc } from "@main/service/audio/featureBroker/ipc";
 import { createNativeAudioHost, type NativeAudioHost } from "@main/service/audio/native";
 import { resolveCacheProtocolFilePath } from "@main/service/cache/protocol";
@@ -66,6 +67,7 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
     sessionId: string;
   } | null = null;
   let nativeAudioHost: NativeAudioHost | null = null;
+  let autoMixService: AutoMixService | null = null;
   let disposeNativeAudioIpc: (() => void) | null = null;
   let stopWallpaperRenderingSync: (() => void) | null = null;
 
@@ -117,8 +119,19 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
       resolveSourcePath: (url) =>
         resolveCacheProtocolFilePath(url, () => options.cacheHost.getRootDir()),
     });
+    autoMixService ??= createAutoMixService({
+      cacheHost: options.cacheHost,
+      initialConfig: desktopConfig.automix,
+      nativeAudioHost,
+    });
     disposeNativeAudioIpc?.();
-    disposeNativeAudioIpc = registerIpcHandlers(window, options, mcpRuntime, nativeAudioHost);
+    disposeNativeAudioIpc = registerIpcHandlers(
+      window,
+      options,
+      mcpRuntime,
+      nativeAudioHost,
+      autoMixService,
+    );
     initializeDesktopIconVisibilityService(window, {
       getControllerWindow: controllerWindow.getWindow,
     });
@@ -225,6 +238,8 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
       audioFeatureBroker = null;
       disposeNativeAudioIpc?.();
       disposeNativeAudioIpc = null;
+      autoMixService?.dispose();
+      autoMixService = null;
       await nativeAudioHost?.dispose();
       nativeAudioHost = null;
       controllerWindow?.dispose();

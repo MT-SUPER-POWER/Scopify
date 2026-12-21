@@ -5,20 +5,29 @@ import type { NativeAudioHostOptions } from "@/types/service/audio/native";
 export type { NativeAudioHostOptions } from "@/types/service/audio/native";
 
 import type {
+  NativeAudioAutoMixAnalysisRequest,
+  NativeAudioAutoMixAnalysisResult,
+  NativeAudioAutoMixFeatures,
+  NativeAudioAutoMixForm,
   NativeAudioAutoMixPlan,
   NativeAudioAvailability,
   NativeAudioDevice,
   NativeAudioEvent,
   NativeAudioFailure,
   NativeAudioFftData,
+  NativeAudioFilterSweepLeg,
+  NativeAudioFilterSweepMode,
+  NativeAudioFilterSweepSpec,
   NativeAudioHost,
   NativeAudioLoadRequest,
+  NativeAudioMixGlideSpec,
   NativeAudioModulePort,
   NativeAudioOperationResult,
   NativeAudioPhase,
   NativeAudioPlayerPort,
   NativeAudioPrepareNextRequest,
   NativeAudioPrepareResult,
+  NativeAudioReverbTailSpec,
   NativeAudioSnapshot,
   NativeAudioStreamInfo,
   NativeAudioTailAnalysisResult,
@@ -29,7 +38,11 @@ import type {
 } from "@/types/nativeAudio";
 
 export type {
+  NativeAudioAutoMixAnalysisRequest,
+  NativeAudioAutoMixAnalysisResult,
   NativeAudioAutoMixEnvelope,
+  NativeAudioAutoMixFeatures,
+  NativeAudioAutoMixForm,
   NativeAudioAutoMixPlan,
   NativeAudioAvailability,
   NativeAudioDevice,
@@ -37,12 +50,17 @@ export type {
   NativeAudioFailure,
   NativeAudioFailureKind,
   NativeAudioFftData,
+  NativeAudioFilterSweepLeg,
+  NativeAudioFilterSweepMode,
+  NativeAudioFilterSweepSpec,
   NativeAudioHost,
   NativeAudioLoadRequest,
+  NativeAudioMixGlideSpec,
   NativeAudioOperationResult,
   NativeAudioPhase,
   NativeAudioPrepareNextRequest,
   NativeAudioPrepareResult,
+  NativeAudioReverbTailSpec,
   NativeAudioSnapshot,
   NativeAudioSource,
   NativeAudioStreamInfo,
@@ -83,6 +101,7 @@ const INITIAL_SNAPSHOT: NativeAudioSnapshot = {
 export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAudioHost {
   let availability: NativeAudioAvailability | null = null;
   let disposed = false;
+  let nativeModule: NativeAudioModulePort | null = null;
   let player: NativeAudioPlayerPort | null = null;
   let activeGeneration = 0;
   let requestRevision = 0;
@@ -152,6 +171,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         });
       }
       player = candidate;
+      nativeModule = module;
       fftActive = false;
       syncFftDemand(candidate);
       activeGeneration = safeGeneration(candidate);
@@ -657,7 +677,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     if (!parseTransitionPreference(request.preference)) {
       return rejected("invalid-preference", "Unsupported transition preference.");
     }
-    if (request.automix && !isValidAutoMixPlan(request.automix)) {
+    const sanitizedPlan = request.automix ? sanitizeAutoMixPlan(request.automix) : null;
+    if (request.automix && !sanitizedPlan) {
       return rejected("invalid-automix-plan", "AutoMix plan violates native engine bounds.");
     }
     const active = requirePlayer();
@@ -696,7 +717,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         request.preference,
         nextEndSec,
         currentEndSec,
-        request.automix ?? null,
+        sanitizedPlan,
         request.gapless ?? false,
       );
       if (disposed) {
@@ -739,6 +760,73 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       if (preparedId === targetId) preparedId = null;
       return rejected(
         "transition-failed",
+        sanitizeDiagnostic(describeError(error), resolvedSource),
+      );
+    }
+  }
+
+  async function analyzeAutoMix(
+    request: NativeAudioAutoMixAnalysisRequest,
+  ): Promise<NativeAudioAutoMixAnalysisResult> {
+    if (!Number.isFinite(request.startSeconds) || request.startSeconds < 0) {
+      return rejected("invalid-range", "Analysis startSeconds must be finite and non-negative.");
+    }
+    if (
+      request.endSeconds !== undefined &&
+      (!Number.isFinite(request.endSeconds) || request.endSeconds <= request.startSeconds)
+    ) {
+      return rejected("invalid-range", "Analysis endSeconds must exceed startSeconds.");
+    }
+    const status = getAvailability();
+    if (!status.available || !nativeModule) {
+      return {
+        diagnostic: status.available ? "Native audio module is unavailable." : status.diagnostic,
+        reason: status.available ? "module-unavailable" : status.reason,
+        status: "unavailable",
+      };
+    }
+    if (typeof nativeModule.analyzeAutoMix !== "function") {
+      return {
+        diagnostic: "The loaded native audio module does not support analyzeAutoMix.",
+        reason: "automix-analysis-unsupported",
+        status: "unavailable",
+      };
+    }
+    const resolvedSource = await resolveLocalOnlySource({
+      preparedId: "automix-analysis",
+      source: request.source,
+    });
+    if (!resolvedSource) {
+      return rejected(
+        "unsupported-source",
+        "AutoMix analysis requires a local or cached audio file.",
+      );
+    }
+    try {
+      const rawFeatures = await nativeModule.analyzeAutoMix(
+        resolvedSource,
+        request.startSeconds,
+        request.endSeconds ?? null,
+        Boolean(request.tail),
+      );
+      if (disposed) {
+        return {
+          diagnostic: "The native audio host was disposed during analyzeAutoMix.",
+          reason: "disposed",
+          status: "unavailable",
+        };
+      }
+      const features = parseAutoMixFeatures(rawFeatures);
+      if (!features) {
+        return rejected(
+          "invalid-analysis-output",
+          "Native audio engine returned malformed AutoMix features.",
+        );
+      }
+      return { status: "accepted", features };
+    } catch (error) {
+      return rejected(
+        "analyze-automix-failed",
         sanitizeDiagnostic(describeError(error), resolvedSource),
       );
     }
@@ -928,6 +1016,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       activeTransitionPreparedId = null;
       const active = player;
       player = null;
+      nativeModule = null;
       listeners.clear();
       fftListeners.clear();
       fftConsumers.clear();
@@ -943,6 +1032,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         // Ignore teardown failures if the output device is already gone.
       }
     },
+    analyzeAutoMix,
     analyzeTail,
     cancelPrepared,
     getAvailability,
@@ -1077,34 +1167,237 @@ function parseTransitionReason(value: unknown): NativeAudioTransitionReason | un
   return undefined;
 }
 
-function isValidAutoMixPlan(plan: NativeAudioAutoMixPlan): boolean {
+const VALID_AUTOMIX_FORMS = new Set<NativeAudioAutoMixForm>([
+  "beat-blend",
+  "crossfade",
+  "filter-beats",
+  "filter-blend",
+  "gapless",
+  "play-out",
+  "reverb-tail",
+]);
+
+const SWEEP_MIN_HZ = 20;
+const SWEEP_MAX_HZ = 22_050;
+const SWEEP_MIN_Q = 0.5;
+const SWEEP_MAX_Q = 4.0;
+const REVERB_MIN_DECAY_SEC = 0.1;
+const REVERB_MAX_DECAY_SEC = 12.0;
+const REVERB_MIN_DAMPING = 0.0;
+const REVERB_MAX_DAMPING = 0.9;
+const REVERB_MIN_SEND_CUTOFF = 0.1;
+const REVERB_MAX_SEND_CUTOFF = 1.0;
+const GLIDE_MIN_RATE = 0.92;
+const GLIDE_MAX_RATE = 1.08;
+const GLIDE_MAX_RAMP_BACK_SEC = 12.0;
+
+function isValidFiniteRange(value: unknown, min: number, max: number): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
+}
+
+function sanitizeFilterSweepLeg(value: unknown): NativeAudioFilterSweepLeg | null {
+  if (!isRecord(value)) return null;
+  const mode: NativeAudioFilterSweepMode | null =
+    value.mode === "hpf" || value.mode === "lpf" ? value.mode : null;
+  if (!mode) return null;
   if (
-    !Number.isFinite(plan.durationSeconds) ||
-    plan.durationSeconds < 1 ||
-    plan.durationSeconds > 18 ||
-    !Number.isFinite(plan.outgoingRate) ||
-    plan.outgoingRate < 0.92 ||
-    plan.outgoingRate > 1.08 ||
-    !Number.isFinite(plan.levelRatio) ||
-    plan.levelRatio < 0.5 ||
-    plan.levelRatio > 2 ||
+    !isValidFiniteRange(value.startHz, SWEEP_MIN_HZ, SWEEP_MAX_HZ) ||
+    !isValidFiniteRange(value.endHz, SWEEP_MIN_HZ, SWEEP_MAX_HZ)
+  ) {
+    return null;
+  }
+  if (value.q !== undefined && !isValidFiniteRange(value.q, SWEEP_MIN_Q, SWEEP_MAX_Q)) {
+    return null;
+  }
+  return {
+    mode,
+    startHz: value.startHz,
+    endHz: value.endHz,
+    ...(value.q !== undefined ? { q: value.q } : {}),
+  };
+}
+
+function sanitizeFilterSweepSpec(value: unknown): NativeAudioFilterSweepSpec | null {
+  if (!isRecord(value)) return null;
+  const result: NativeAudioFilterSweepSpec = {};
+  if (value.outgoing !== undefined) {
+    const outgoing = sanitizeFilterSweepLeg(value.outgoing);
+    if (!outgoing) return null;
+    result.outgoing = outgoing;
+  }
+  if (value.incoming !== undefined) {
+    const incoming = sanitizeFilterSweepLeg(value.incoming);
+    if (!incoming) return null;
+    result.incoming = incoming;
+  }
+  return result;
+}
+
+function sanitizeReverbTailSpec(value: unknown): NativeAudioReverbTailSpec | null {
+  if (!isRecord(value)) return null;
+  if (
+    !isValidFiniteRange(value.decaySeconds, REVERB_MIN_DECAY_SEC, REVERB_MAX_DECAY_SEC) ||
+    !isValidFiniteRange(value.damping, REVERB_MIN_DAMPING, REVERB_MAX_DAMPING) ||
+    !isValidFiniteRange(value.wetLevel, 0, 1)
+  ) {
+    return null;
+  }
+  if (
+    value.sendCutoff !== undefined &&
+    !isValidFiniteRange(value.sendCutoff, REVERB_MIN_SEND_CUTOFF, REVERB_MAX_SEND_CUTOFF)
+  ) {
+    return null;
+  }
+  return {
+    decaySeconds: value.decaySeconds,
+    damping: value.damping,
+    wetLevel: value.wetLevel,
+    ...(value.sendCutoff !== undefined ? { sendCutoff: value.sendCutoff } : {}),
+  };
+}
+
+function sanitizeMixGlideSpec(value: unknown): NativeAudioMixGlideSpec | null {
+  if (!isRecord(value)) return null;
+  if (
+    !isValidFiniteRange(value.outgoingEndRate, GLIDE_MIN_RATE, GLIDE_MAX_RATE) ||
+    !isValidFiniteRange(value.incomingStartRate, GLIDE_MIN_RATE, GLIDE_MAX_RATE) ||
+    !isValidFiniteRange(value.rampBackSeconds, 0, GLIDE_MAX_RAMP_BACK_SEC)
+  ) {
+    return null;
+  }
+  if (
+    value.outgoingStartRate !== undefined &&
+    !isValidFiniteRange(value.outgoingStartRate, GLIDE_MIN_RATE, GLIDE_MAX_RATE)
+  ) {
+    return null;
+  }
+  if (
+    value.incomingEndRate !== undefined &&
+    !isValidFiniteRange(value.incomingEndRate, GLIDE_MIN_RATE, GLIDE_MAX_RATE)
+  ) {
+    return null;
+  }
+  return {
+    outgoingEndRate: value.outgoingEndRate,
+    incomingStartRate: value.incomingStartRate,
+    rampBackSeconds: value.rampBackSeconds,
+    ...(value.outgoingStartRate !== undefined
+      ? { outgoingStartRate: value.outgoingStartRate }
+      : {}),
+    ...(value.incomingEndRate !== undefined ? { incomingEndRate: value.incomingEndRate } : {}),
+  };
+}
+
+function sanitizeAutoMixPlan(plan: NativeAudioAutoMixPlan): NativeAudioAutoMixPlan | null {
+  if (
+    !isValidFiniteRange(plan.durationSeconds, 1, 18) ||
+    !isValidFiniteRange(plan.outgoingRate, GLIDE_MIN_RATE, GLIDE_MAX_RATE) ||
+    !isValidFiniteRange(plan.levelRatio, 0.5, 2) ||
     !Number.isFinite(plan.outStartSeconds) ||
     plan.outStartSeconds < 0 ||
     !Number.isFinite(plan.inStartSeconds) ||
     plan.inStartSeconds < 0 ||
-    !Array.isArray(plan.envelopes) ||
-    plan.envelopes.length !== 8
+    !Array.isArray(plan.envelopes)
   ) {
-    return false;
+    return null;
   }
-  return plan.envelopes.every(
-    (span) =>
-      Number.isFinite(span.startSeconds) &&
-      Number.isFinite(span.endSeconds) &&
-      span.startSeconds >= 0 &&
-      span.endSeconds > span.startSeconds &&
-      span.endSeconds <= plan.durationSeconds,
-  );
+
+  const hasForm = plan.form !== undefined;
+  if (hasForm && (typeof plan.form !== "string" || !VALID_AUTOMIX_FORMS.has(plan.form))) {
+    return null;
+  }
+
+  // HyPlayer forms do not require legacy 8-stem envelopes; empty envelopes require an explicit form.
+  if (plan.envelopes.length === 0) {
+    if (!hasForm) return null;
+  } else if (
+    plan.envelopes.length !== 8 ||
+    !plan.envelopes.every(
+      (span) =>
+        isRecord(span) &&
+        typeof span.startSeconds === "number" &&
+        typeof span.endSeconds === "number" &&
+        Number.isFinite(span.startSeconds) &&
+        Number.isFinite(span.endSeconds) &&
+        span.startSeconds >= 0 &&
+        span.endSeconds > span.startSeconds &&
+        span.endSeconds <= plan.durationSeconds,
+    )
+  ) {
+    return null;
+  }
+
+  const sanitized: NativeAudioAutoMixPlan = {
+    durationSeconds: plan.durationSeconds,
+    envelopes: plan.envelopes.map((span) => ({
+      startSeconds: span.startSeconds,
+      endSeconds: span.endSeconds,
+    })),
+    inStartSeconds: plan.inStartSeconds,
+    levelRatio: plan.levelRatio,
+    outStartSeconds: plan.outStartSeconds,
+    outgoingRate: plan.outgoingRate,
+  };
+
+  if (plan.form !== undefined) {
+    sanitized.form = plan.form;
+  }
+  if (plan.filterSweep !== undefined) {
+    const filterSweep = sanitizeFilterSweepSpec(plan.filterSweep);
+    if (!filterSweep) return null;
+    sanitized.filterSweep = filterSweep;
+  }
+  if (plan.reverbTail !== undefined) {
+    const reverbTail = sanitizeReverbTailSpec(plan.reverbTail);
+    if (!reverbTail) return null;
+    sanitized.reverbTail = reverbTail;
+  }
+  if (plan.glide !== undefined) {
+    const glide = sanitizeMixGlideSpec(plan.glide);
+    if (!glide) return null;
+    sanitized.glide = glide;
+  }
+
+  return sanitized;
+}
+
+function toFloat32Array(value: unknown): Float32Array | null {
+  if (value instanceof Float32Array) {
+    return value;
+  }
+  if (Array.isArray(value) && value.every((entry) => typeof entry === "number")) {
+    return Float32Array.from(value);
+  }
+  return null;
+}
+
+function parseAutoMixFeatures(raw: unknown): NativeAudioAutoMixFeatures | null {
+  if (!isRecord(raw)) return null;
+  if (
+    typeof raw.startSeconds !== "number" ||
+    !Number.isFinite(raw.startSeconds) ||
+    typeof raw.endSeconds !== "number" ||
+    !Number.isFinite(raw.endSeconds) ||
+    typeof raw.firstAudibleSeconds !== "number" ||
+    !Number.isFinite(raw.firstAudibleSeconds) ||
+    typeof raw.lastAudibleSeconds !== "number" ||
+    !Number.isFinite(raw.lastAudibleSeconds)
+  ) {
+    return null;
+  }
+  const mel = toFloat32Array(raw.mel);
+  const levels = toFloat32Array(raw.levels);
+  const chroma = toFloat32Array(raw.chroma);
+  if (!mel || !levels || !chroma) return null;
+  return {
+    startSeconds: raw.startSeconds,
+    endSeconds: raw.endSeconds,
+    firstAudibleSeconds: raw.firstAudibleSeconds,
+    lastAudibleSeconds: raw.lastAudibleSeconds,
+    mel,
+    levels,
+    chroma,
+  };
 }
 
 function sanitizeDiagnostic(message: string, secret?: string | null): string {
@@ -1112,7 +1405,10 @@ function sanitizeDiagnostic(message: string, secret?: string | null): string {
   if (secret) {
     sanitized = sanitized.split(secret).join("[source]");
   }
-  return sanitized.replace(/https?:\/\/[^\s"'<>]+/gi, "[url]");
+  return sanitized
+    .replace(/https?:\/\/[^\s"'<>]+/gi, "[url]")
+    .replace(/file:\/\/[^\s"'<>]+/gi, "[path]")
+    .replace(/scopify-cache:\/\/[^\s"'<>]+/gi, "[cache]");
 }
 
 function parsePhase(value: unknown): NativeAudioPhase | null {

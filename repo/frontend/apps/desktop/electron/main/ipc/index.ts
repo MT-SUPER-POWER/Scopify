@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { app, type BrowserWindow } from "electron";
+import type { AutoMixService } from "@main/service/audio/automix";
 import type { McpRuntime } from "@main/service/mcp";
 import type { NativeAudioHost } from "@/types/nativeAudio";
 import { loadDesktopHostConfig, saveDesktopHostConfig } from "@main/store";
@@ -7,6 +8,7 @@ import type { WindowServiceHostOptions } from "@/types/electronServiceHost";
 import { registerAiModelsIpc } from "./aiModels";
 import { registerApplicationIpc } from "./application";
 import { registerAuthenticationIpc } from "./authentication";
+import { registerAutoMixIpc } from "./automix";
 import { registerBackendIpc } from "./backend";
 import { registerBridgeIpc } from "./bridge";
 import { registerCacheIpc } from "./cache";
@@ -34,6 +36,7 @@ export function registerIpcHandlers(
   options: WindowServiceHostOptions,
   mcpRuntime: McpRuntime,
   nativeAudioHost: NativeAudioHost,
+  autoMixService: AutoMixService,
 ): () => void {
   const {
     aiModels,
@@ -78,9 +81,11 @@ export function registerIpcHandlers(
   registerUserDataIpc(mainWindow, userDataStore);
   registerMotionCoverIpc(mainWindow, motionCoverService);
   const disposeNativeAudioIpc = registerNativeAudioIpc(mainWindow, nativeAudioHost);
+  const disposeAutoMixIpc = registerAutoMixIpc(mainWindow, autoMixService);
   registerWindowIpc(mainWindow);
   registerAuthenticationIpc();
   return () => {
+    disposeAutoMixIpc();
     disposeNativeAudioIpc();
   };
 }

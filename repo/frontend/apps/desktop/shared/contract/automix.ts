@@ -294,3 +294,42 @@ export const MIX_FORM_TECHNIQUE: Record<MixForm, MixTechnique> = {
   "filter-beats": "filter-cut",
   "reverb-tail": "filter-cut",
 };
+
+export type AutoMixConfigPatch = Partial<AutoMixConfig>;
+
+/**
+ * Renderer -> Main track descriptor for lookahead scheduling.
+ * `sourceUrl` and `headers` remain strictly inside Main and are never echoed in `AutoMixStatus`.
+ */
+export interface AutoMixTrackDescriptor {
+  trackKey: string;
+  sourceUrl?: string;
+  headers?: Record<string, string>;
+  durationMs?: number;
+  endMs?: number;
+  albumKey?: string;
+  lyrics?: LyricTimingSpan[];
+}
+
+export interface AutoMixLookaheadRequest {
+  sessionId: string;
+  preparedId?: string;
+  current: AutoMixTrackDescriptor;
+  next: AutoMixTrackDescriptor;
+  positionMs: number;
+  durationMs: number;
+  playbackRate?: number;
+  pitchSemitones?: number;
+  repeatMode?: string;
+  isPlaying?: boolean;
+  currentLyrics?: LyricTimingSpan[];
+  nextLyrics?: LyricTimingSpan[];
+  sameAlbumGapless?: boolean;
+}
+
+export interface AutoMixSyncResult {
+  status: "armed" | "cancelled" | "error" | "fallback" | "skipped";
+  preparedId: string | null;
+  autoMixStatus: AutoMixStatus;
+  reason: string | null;
+}

@@ -1,4 +1,6 @@
 import type {
+  NativeAudioAutoMixAnalysisRequest,
+  NativeAudioAutoMixAnalysisResult,
   NativeAudioAutoMixPlan,
   NativeAudioAvailability,
   NativeAudioDevice,
@@ -16,7 +18,11 @@ import type {
 } from "@shared/contract/nativeAudio";
 
 export type {
+  NativeAudioAutoMixAnalysisRequest,
+  NativeAudioAutoMixAnalysisResult,
   NativeAudioAutoMixEnvelope,
+  NativeAudioAutoMixFeatures,
+  NativeAudioAutoMixForm,
   NativeAudioAutoMixPlan,
   NativeAudioAvailability,
   NativeAudioDevice,
@@ -24,11 +30,16 @@ export type {
   NativeAudioFailure,
   NativeAudioFailureKind,
   NativeAudioFftData,
+  NativeAudioFilterSweepLeg,
+  NativeAudioFilterSweepMode,
+  NativeAudioFilterSweepSpec,
   NativeAudioLoadRequest,
+  NativeAudioMixGlideSpec,
   NativeAudioOperationResult,
   NativeAudioPhase,
   NativeAudioPrepareNextRequest,
   NativeAudioPrepareResult,
+  NativeAudioReverbTailSpec,
   NativeAudioSnapshot,
   NativeAudioSource,
   NativeAudioStreamInfo,
@@ -41,6 +52,9 @@ export type {
 } from "@shared/contract/nativeAudio";
 
 export interface NativeAudioHost {
+  analyzeAutoMix(
+    request: NativeAudioAutoMixAnalysisRequest,
+  ): Promise<NativeAudioAutoMixAnalysisResult>;
   analyzeTail(startMs: number, endMs: number): Promise<NativeAudioTailAnalysisResult>;
   cancelPrepared(preparedId: string): Promise<NativeAudioOperationResult>;
   dispose(): Promise<void>;
@@ -131,6 +145,12 @@ export interface NativeAudioPlayerPort {
 
 export interface NativeAudioModulePort {
   AudioPlayer: new () => NativeAudioPlayerPort;
+  analyzeAutoMix?(
+    source: string,
+    startSeconds: number,
+    endSeconds?: number | null,
+    tail?: boolean,
+  ): Promise<unknown>;
   initLogger?(logDir: string, isDev: boolean): void;
   setHttpProxy?(proxyUrl?: string | null): void;
 }

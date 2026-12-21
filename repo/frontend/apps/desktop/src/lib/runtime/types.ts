@@ -1,4 +1,11 @@
 import type {
+  AutoMixConfig,
+  AutoMixConfigPatch,
+  AutoMixLookaheadRequest,
+  AutoMixStatus,
+  AutoMixSyncResult,
+} from "@shared/contract/automix";
+import type {
   AiModelDeleteResult,
   AiModelDownloadResult,
   AiModelId,
@@ -289,6 +296,14 @@ export interface RuntimePlaybackTransport<TLyrics = LyricData> {
   send(payload: PlaybackTransportPayload<TLyrics>): boolean;
 }
 
+export interface RuntimeAutoMix {
+  cancel(reason?: string): Promise<AutoMixStatus>;
+  getStatus(): Promise<AutoMixStatus>;
+  onStatusChanged(callback: (status: AutoMixStatus) => void): RuntimeUnsubscribe;
+  syncLookahead(request: AutoMixLookaheadRequest): Promise<AutoMixSyncResult>;
+  updateConfig(patch: AutoMixConfigPatch): Promise<AutoMixConfig>;
+}
+
 export interface RuntimeNativeAudio {
   analyzeTail(startMs: number, endMs: number): Promise<NativeAudioTailAnalysisResult>;
   cancelPrepared(preparedId: string): Promise<NativeAudioOperationResult>;
@@ -366,6 +381,7 @@ export interface WebRuntime {
   readonly notifications: import("@shared/contract").NotificationClient;
   readonly app: RuntimeAppLifecycle;
   readonly audioFeature: RuntimeAudioFeature;
+  readonly automix: RuntimeAutoMix;
   readonly aiModels: RuntimeAiModels;
   readonly auth: RuntimeAuthentication;
   readonly backend: RuntimeBackend;

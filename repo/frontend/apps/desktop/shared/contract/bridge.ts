@@ -1,3 +1,10 @@
+import type {
+  AutoMixConfig,
+  AutoMixConfigPatch,
+  AutoMixLookaheadRequest,
+  AutoMixStatus,
+  AutoMixSyncResult,
+} from "./automix";
 import type { AudioFeatureConnectionArgs, AudioFeatureFrameV1 } from "./audioFeature";
 import type {
   DesktopLyricCommand,
@@ -296,6 +303,11 @@ export interface DesktopBridge<TLyrics = unknown> {
   reinitNativeAudioOutput(): Promise<NativeAudioOperationResult>;
   onNativeAudioEvent(callback: (event: NativeAudioEvent) => void): Unsubscribe;
   onNativeAudioFftData(callback: (data: NativeAudioFftData) => void): Unsubscribe;
+  getAutoMixStatus(): Promise<AutoMixStatus>;
+  updateAutoMixConfig(patch: AutoMixConfigPatch): Promise<AutoMixConfig>;
+  syncAutoMixLookahead(request: AutoMixLookaheadRequest): Promise<AutoMixSyncResult>;
+  cancelAutoMix(reason?: string): Promise<AutoMixStatus>;
+  onAutoMixStatusChanged(callback: (status: AutoMixStatus) => void): Unsubscribe;
   getMusicCookie?(): string | null;
   getUpdateStatus(): Promise<AppUpdateState>;
   getVideoExportCaptureSource(): Promise<DesktopVideoExportSource | null>;

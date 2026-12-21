@@ -40,6 +40,13 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
       connect: (...args) => bridge.connectAudioFeatureTransport(...args),
       publish: (frame) => bridge.publishAudioFeatureFrame(frame),
     },
+    automix: {
+      cancel: (reason) => bridge.cancelAutoMix(reason),
+      getStatus: () => bridge.getAutoMixStatus(),
+      onStatusChanged: (callback) => bridge.onAutoMixStatusChanged(callback),
+      syncLookahead: (request) => bridge.syncAutoMixLookahead(request),
+      updateConfig: (patch) => bridge.updateAutoMixConfig(patch),
+    },
     auth: {
       clearMusicSession: (backendOrigin) => bridge.setCookie("", backendOrigin),
       completeLogin: () => {
