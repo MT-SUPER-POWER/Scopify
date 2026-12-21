@@ -141,7 +141,7 @@ flowchart TD
 
 ### Phase 2 — 接入新一代 AutoMix（纯切歌混音服务）
 
-- 在 Phase 1 已稳定的单输出流 `TransitionSource` 与 `signalsmith-stretch` 底座上，独立接入「零模型纯 DSP 兜底 + 独立 ONNX 推理子进程」双层切歌自动混音服务。
+- 在 Phase 1 已稳定的单输出流 `TransitionSource` 与 `signalsmith-stretch` 底座上，接入 HyPlayer 风格「纯 DSP 全曲持久分析 + 13 维 `MixScore` 规划 + `Biquad`/FDN/`MixGlide` 实时过渡 DSP + 可选轻量 ONNX 增强」切歌自动混音服务（不做实时四轨分轨分离）。
 - 完整架构设计、底座接口盘点、跨进程契约与 P2.1–P2.5 分阶段实施计划见 [原生 AutoMix 架构与分阶段设计](./automix.md)。
 
 ### Phase 3 — 独立音频特效与调音台迁入（非 AutoMix）

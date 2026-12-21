@@ -1,30 +1,33 @@
 # 原生 AutoMix 架构与分阶段设计
 
-本文档定义 Scopify 桌面端第二阶段（Phase 2）原生 Rust **AutoMix（曲间自动混音）** 服务的完整架构、底座接口盘点、双层规划策略、跨进程契约以及 P2.1–P2.5 分阶段实施计划。底层音频播放引擎的解耦与职责边界见 [原生音频引擎解耦设计](./audio-engine.md)，本地文件分桶与租约淘汰机制见 [缓存与媒体存储架构](./cache.md)。
+本文档定义 Scopify 桌面端第二阶段（Phase 2）**HyPlayer 风格原生 AutoMix（曲间自动混音）** 架构、底座接口盘点、全曲分析与持久化模型、13 维音乐性评分规划、Rust 实时过渡 DSP 扩展、可选轻量 ONNX 增强以及 P2.1–P2.5 分阶段实施计划。底层播放引擎的解耦与职责边界见 [原生音频引擎解耦设计](./audio-engine.md)，本地文件分桶、`kv_cache` 索引与租约淘汰机制见 [缓存与媒体存储架构](./cache.md)。
 
 ---
 
-## 1. 概述、概念边界与能力分级
+## 1. 概述、概念边界与架构选型
 
-### 1.1 目标与背景
+### 1.1 目标与核心选型
 
-在 Phase 1 完成后，Scopify 桌面端已将解码、硬件输出、主播放时钟、基础 DSP 与按需 FFT 全面收拢至主进程 Rust `native/audio-engine`，并移除了渲染层双 `<audio>` 元素、Web Audio 播放图与旧版 Folia Automix 实现。原生引擎内部已编译并通过单元测试的单流无锁双槽位 `TransitionSource` 为样本级曲间混音提供了完整底座。
+Phase 1 已将解码、硬件输出、主播放时钟、基础 DSP（10 段 EQ、前级增益、响度均衡、限幅、变速变调）、按需 128 频段 FFT 以及单流无锁双槽位 `TransitionSource` 全面收拢至基于 `SPlayer-Next` 演进的 Rust `native/audio-engine`，该播放引擎底座在 Phase 2 保持完全不变。
 
-Phase 2 的目标是在该底座上构建一套**低 CPU、零起播抖动、内存可控、无模型亦可用**的新一代 AutoMix 服务：
+在此底座之上，Phase 2 的 AutoMix 采用 **HyPlayer 风格架构**（**不引入 `HT Demucs` 实时四轨分轨分离**），核心设计原则如下：
 
-1. 通过单条硬件输出回调完成样本级曲间交接，彻底杜绝双播放器时钟漂移与起播延迟。
-2. 将高内存占用的 ONNX 推理隔离到短生命周期独立子进程，任务完成即退出并全量归还内存。
-3. 提供「零模型纯 DSP 兜底 + AI 节拍与局部窗分轨完整模式」双层能力，确保未下载模型时同样开箱可用。
+1. **开箱即用，零模型亦可完整工作**：以纯 DSP 全曲分析为默认核心路径，无需下载任何 AI 模型即可完成节拍网格、稳定拍速段、音乐段落、调性、尾音类型、响度包络与人声冲突检测，覆盖完整选点与过渡能力。
+2. **单曲分析一次，SQLite 持久复用**：全曲 `TrackAnalysis` 持久化到 `CacheHost` 的 `kv_cache`（`scope = "playback"`，`category = "automix-profile"`），后续重播或再次进入队列直接命中，避免重复解码与重复计算。
+3. **音乐性驱动的多候选决策**：基于 13 维 `MixScore` 对候选「曲尾 × 曲头」配对进行联合评分，并叠加防重复惩罚（Anti-Repetition Penalty），在 4 种过渡技术与 7 种过渡形态之间动态选择最契合当前曲对的衔接方案。
+4. **表达力来自实时 DSP，而非重型分轨**：在 Rust `TransitionSource` 控制线程预分配状态的前提下，以零分配、零丢帧的无锁音频回调方式扩展 `Biquad` 扫频滤波器、16 通道 FDN 混响尾音（`ReverbTail`）以及双轨 `MixGlide` 平滑变速与交接后 `RampBack` 回归，消除大拍速差与硬切曲尾的生硬感。
+5. **歌词时间线与人声检测融合**：利用 Scopify 原生解析的逐行/逐字歌词时间戳与 DSP 人声频段能量（或可选 UVR 人声曲线）做融合判定，精确规避双人声打架。
+6. **可选轻量 ONNX 增强（严格按需）**：仅在 P2.5 提供可选的轻量模型下载（`Beat This!`、`SKey`、`UVR MDX-Net` 人声活动曲线），且 `UVR MDX-Net` **仅提取人声活动时间线曲线写入 `TrackAnalysis`**，不参与实时四轨播放分离。
 
 ### 1.2 三类能力边界
 
 | 能力模块 | 职责范围 | 触发时机 | 当前状态 / 归属 |
 | --- | --- | --- | --- |
-| **Audio Engine（核心音频引擎）** | 本地与网络流式解码、跨平台硬件输出与设备切换、精确主播放时钟、基础 DSP（10 段 EQ、前级增益、响度均衡、限幅、变速变调）、按需 128 频段 FFT、单流无锁 `TransitionSource` 底座 | 播放全生命周期常驻 | Phase 1 已完成，见 [audio-engine.md](./audio-engine.md) |
-| **AutoMix（自动混音）** | **仅负责曲间自动混音衔接**：上一曲曲尾到下一曲曲头的本地预缓存、特征与结构分析、节拍/调性/人声规划、样本级对拍换手与逻辑切歌接管 | 仅在接近曲尾发生切歌过渡时生效 | 本文档定义（Phase 2） |
-| **Audio Post Effects & Stem Mixer（音频特效与调音台）** | **非 AutoMix**：用户在常规听歌期间手动开启的声音特效、变音（Drive、Bitcrush、Wow 抖动、黑胶底噪、Convolver 空间感、声场宽窄）与 4 轨分轨推子 | 由用户手动开关，作用于常规播放过程 | 与 AutoMix 严格解耦，Phase 3 独立评估 |
+| **Audio Engine（核心音频引擎）** | 本地与网络流式解码、跨平台硬件输出与设备切换、精确主播放时钟、10 段 EQ、前级增益、响度均衡、限幅、变速变调、按需 128 频段 FFT、单流无锁 `TransitionSource` 底座 | 播放全生命周期常驻 | Phase 1 已完成且保持不变，见 [audio-engine.md](./audio-engine.md) |
+| **AutoMix（自动混音）** | **仅负责曲间自动混音衔接**：下一曲 `songs` 桶预缓存、全曲 `TrackAnalysis` 与 SQLite 持久化、歌词融合人声检测、13 维 `MixScore` 规划、`Biquad`/FDN/`MixGlide` 实时过渡执行与零二次 `load()` 接管 | 仅在接近曲尾发生切歌过渡时生效 | 本文档定义（Phase 2） |
+| **Audio Post Effects & Stem Mixer（音频特效与调音台）** | **非 AutoMix**：常规听歌期间手动开启的声音特效（Drive、Bitcrush、Wow 抖动、黑胶底噪、Convolver 空间感、声场宽窄）与 4 轨分轨推子 | 由用户手动开关，作用于常规播放过程 | 与 AutoMix 严格解耦，Phase 3 独立评估 |
 
-### 1.3 过渡模式与双层能力分级
+### 1.3 过渡模式与能力层级
 
 面向用户提供 4 种互斥的曲间过渡模式：
 
@@ -33,12 +36,7 @@ Phase 2 的目标是在该底座上构建一套**低 CPU、零起播抖动、内
 | `off` | 常规曲终切歌，不做预载与音频叠加 | 无 |
 | `gapless` | 在源音频终点零间隙直接接续下一曲（配合 `analyzeTail` 可跳过确认的连续近静音拖尾） | 下一曲本地预缓存 + `prepareNext` |
 | `crossfade` | 基于 50 ms 能量窗寻找低能量交接点，自动跳过下一曲最长 8 s 前导静音，等功率交叉淡化并附带柔性峰值保护 | 当前曲与下一曲本地缓存 + `prepareNext` |
-| `automix` | 智能曲间混音，优先使用 **AI 节拍 + 局部窗分轨完整模式**；模型未就绪或不支持时自动回落至 **零模型纯 DSP 兜底**（也可按设置降级为 `crossfade` / `gapless`） | 同上；完整模式另需按需下载 `beat-this`、`htdemucs` 与 `automix-worker` 运行时 |
-
-双层 AutoMix 能力对比如下：
-
-- **零模型纯 DSP 兜底（开箱即用）**：借鉴 `HyPlayer` 思路，不依赖任何 ONNX 模型下载，直接消费 `native/audio-engine` 提供的 `analyzeAutoMix` 基础特征（100 ms RMS 电平、12 维音级色度、梅尔能量起振、首尾有效发声位置）与 `analyzeTail`，执行多候选窗口打分与平滑过渡，确保首次开启即可感知衔接提升。
-- **AI 节拍 + 局部窗分轨完整模式（高阶体验）**：借鉴 `SPlayer-Next` 架构，通过独立 Rust 子进程 `native/automix-worker` 仅针对曲尾与曲头约 20–30 s 的有限窗口运行 **Beat This!**（节拍与重拍识别）与 **HT Demucs**（四轨局部窗分离），实现鼓、贝斯、人声、伴奏错开交接的对拍乐句融合。
+| `automix` | 基于全曲 `TrackAnalysis`、歌词人声融合、13 维 `MixScore` 与实时 DSP 扩展执行智能混音；在未安装任何 ONNX 模型时仍完整运行全部 4 种技术与 7 种形态 | 本地缓存 + `TrackAnalysis`（可选 ONNX 增强精度） |
 
 ---
 
@@ -48,95 +46,103 @@ Phase 2 的目标是在该底座上构建一套**低 CPU、零起播抖动、内
 
 ```mermaid
 flowchart TD
-    subgraph Renderer["Electron Renderer（视图与轻量控制层）"]
-        UI["设置页 / Folia 舞台 / 过渡状态提示"]
-        Hook["useAutoMixTransition（规划新增）"]
-        Adapter["nativeAudioEngineAdapter（新增 adoptTransitionSource）"]
+    subgraph Renderer["Electron Renderer (视图与轻量控制层)"]
+        UI["设置页 / Folia 舞台 / 过渡状态指示器"]
+        Hook["useAutoMixTransition (前瞻调度与取消)"]
+        Adapter["nativeAudioEngineAdapter (adoptTransitionSource)"]
         Store["usePlayerStore / usePlaybackMediaSource"]
+        Lyrics["已解析歌词时间戳 (逐行 / 逐字)"]
         UI <--> Hook
         Hook <--> Store
+        Lyrics -.->|"歌词人声区间提示"| Hook
         Store <--> Adapter
     end
 
-    subgraph Main["Electron Main（权威宿主与编排层）"]
-        Cache["CacheHost · songs 文件桶（pin 租约与原子落盘）"]
-        AutoMixSvc["AutoMixService（规划新增：预缓存调度 / 规划 / 取消）"]
-        AiModels["AiModelsService（升级为 ONNX 模型与运行时管理）"]
-        NativeHost["NativeAudioHost（electron/main/service/audio/native/index.ts）"]
+    subgraph Main["Electron Main (权威宿主与编排层)"]
+        Cache["CacheHost (songs 文件桶 + kv_cache: automix-profile)"]
+        AutoMixSvc["AutoMixService (编排 / 预缓存 / 历史防重复)"]
+        Analyzer["Pure-DSP TrackAnalysis 引擎 (BPM / TempoRuns / Sections / Key / MixEnding)"]
+        Planner["13-Dim MixScore 规划器 (4 技术 / 7 形态 / Anti-Repetition)"]
+        AiModels["AiModelsService (P2.5 可选轻量 ONNX 管理)"]
+        NativeHost["NativeAudioHost (electron/main/service/audio/native/index.ts)"]
         AutoMixSvc --> Cache
-        AutoMixSvc --> AiModels
+        AutoMixSvc --> Analyzer
+        Analyzer --> Cache
+        AutoMixSvc --> Planner
+        AutoMixSvc -.->|"按需增强 (可选)"| AiModels
         AutoMixSvc --> NativeHost
     end
 
-    subgraph Engine["Rust 原生播放引擎（native/audio-engine）"]
-        Analysis["分析接口（analyzeTail / analyzeAutoMix / exportAutoMixWindow）"]
-        Stems["局部声部窗口（installAutoMixStems）"]
-        Stretch["变速变调（AutoMixStretch / signalsmith-stretch）"]
-        Transition["单流过渡底座（TransitionSource 无锁双槽位 + KickSplit）"]
-        Output["单一硬件输出流（cpal / WASAPI / PipeWire）"]
-        Analysis --> Stems
-        Stretch --> Transition
-        Stems --> Transition
+    subgraph Engine["Rust 原生播放引擎 (native/audio-engine)"]
+        BaseAnalysis["基础分析 NAPI (analyzeTail / analyzeAutoMix)"]
+        Transition["TransitionSource (无锁双槽位 + 柔性限幅)"]
+        DspExt["P2.2 实时过渡 DSP (Biquad 扫频 / 16ch FDN / MixGlide + RampBack)"]
+        Output["单一硬件输出流 (cpal / WASAPI / PipeWire / CoreAudio)"]
+        BaseAnalysis --> DspExt
+        DspExt --> Transition
         Transition --> Output
     end
 
-    subgraph Worker["独立 Rust 推理子进程（native/automix-worker，规划新增）"]
-        ORT["ONNX Runtime（load-dynamic / 低优先级 / 完即退出）"]
-        BeatModel["Beat This!（节拍与重拍推理）"]
-        DemucsModel["HT Demucs（局部窗四轨分离）"]
-        ORT --> BeatModel
-        ORT --> DemucsModel
+    subgraph OptionalWorker["可选轻量 ONNX 子进程 (P2.5, 按需拉起完即退出)"]
+        BeatThis["Beat This! (节拍与重拍细化)"]
+        SKey["SKey (~320 KB 调性识别)"]
+        UVR["UVR MDX-Net (仅提取人声活动曲线)"]
     end
 
-    Adapter <-->|"Preload / IPC（shared/contract/）"| NativeHost
-    Hook <-->|"Preload / IPC（automix:*）"| AutoMixSvc
-    NativeHost <-->|"NAPI-RS（.node）与 transitionChanged 事件"| Transition
-    AutoMixSvc <-->|"NAPI-RS 特征与窗口导出"| Analysis
-    AutoMixSvc <-->|"JSON stdin/stdout + 临时二进制窗口文件"| Worker
+    Adapter <-->|"Preload / IPC (shared/contract/)"| NativeHost
+    Hook <-->|"Preload / IPC (automix:*)"| AutoMixSvc
+    NativeHost <-->|"NAPI-RS (.node) 与 transitionChanged 事件"| Transition
+    Analyzer <-->|"NAPI-RS 特征提取"| BaseAnalysis
+    AiModels -.->|"stdin/stdout JSON + 临时曲线"| OptionalWorker
+    OptionalWorker -.->|"回填 TrackAnalysis 字段"| Cache
 ```
 
-### 2.2 单次切歌前瞻与无缝接管时序
+### 2.2 单次切歌前瞻、持久分析与无缝接管时序
 
 ```mermaid
 sequenceDiagram
-    participant R as Renderer（usePlayerStore / Adapter）
-    participant M as Main（AutoMixService / CacheHost）
-    participant W as automix-worker（独立子进程）
-    participant E as Rust audio-engine（TransitionSource）
+    participant R as Renderer (usePlayerStore / Adapter)
+    participant M as Main (AutoMixService / CacheHost)
+    participant A as TrackAnalysis / MixScore Planner
+    participant E as Rust audio-engine (TransitionSource)
+    participant W as Optional ONNX Worker (P2.5)
 
     Note over R,E: 当前曲距有效终点 30–40 秒触发前瞻
-    R->>M: 通知当前曲与下一曲队列身份（含有效起止与模式）
-    M->>M: 解析下一曲播放地址并写入 CacheHost songs 桶（.part 原子写 + pin 租约）
-    opt 当前曲仍为远端 HTTP 流且需分析曲尾
-        M->>M: 后台同步落盘当前曲至 songs 桶（+ pin 租约）
+    R->>M: 同步当前曲/下一曲身份、已解析歌词时间线与过渡模式
+    M->>M: 预缓存下一曲至 CacheHost songs 桶 (.part 原子写 + pin 租约)
+    opt 当前曲仍为远端 HTTP 流且需要尾部分析
+        M->>M: 后台落盘当前曲至 songs 桶 (+ pin 租约)
     end
-    M->>E: analyzeTail / analyzeAutoMix（仅限本地或完整缓存路径）
-    alt AI 模型与运行时就绪
-        M->>W: 拉起低优先级子进程执行 Beat This!（曲尾与曲头窗口）
-        W-->>M: 返回节拍/重拍预测并退出释放内存
-        M->>M: planner 生成候选 + arrangement 计算 8 段声部包络 + vocals 复核
-        M->>E: exportAutoMixWindow（导出 44.1 kHz 双声道临时 PCM）
-        M->>W: 按需拉起执行 HT Demucs 局部窗四轨分离
-        W-->>M: 写出有限声部窗口并退出释放内存
-        M->>E: installAutoMixStems + prepareNext（携带 stems 与起始位置）
-    else 模型未就绪或降级纯 DSP
-        M->>M: dspFallback 基于 RMS / Chroma / 起振生成过渡计划
-        M->>E: prepareNext（预解码下一曲至备用槽位）
+    M->>A: 查询 kv_cache (playback:automix-profile)
+    alt 缓存未命中
+        A->>E: 读取本地完整音频 / analyzeAutoMix / analyzeTail
+        A->>A: 提取 BPM / TempoRuns / Sections / Key / MixEnding / 能量 / 人声频段
+        opt 用户已按需安装可选 ONNX 模型 (P2.5)
+            A->>W: 低优先级拉起 Beat This! / SKey / UVR MDX-Net
+            W-->>A: 返回节拍、调性或人声活动曲线并立即退出释放内存
+        end
+        A->>M: 持久化完整 TrackAnalysis 至 kv_cache
     end
-    M->>E: transitionToPrepared（提交计划与偏好参数）
-    Note over E: 单一输出回调在精确样本点执行混音并完成双槽位换手
-    E-->>M: transitionChanged（active=true，mode，reason，fadeSeconds）
+    A->>A: 融合歌词时间线与人声曲线 -> 计算 13 维 MixScore + 防重复惩罚
+    A-->>M: 输出过渡技术 (4 选 1)、形态 (7 选 1) 与参数化 TransitionPlan
+    M->>E: prepareNext (预解码下一曲至备用槽位)
+    M->>E: transitionToPrepared (提交 Biquad / FDN / MixGlide + RampBack 计划)
+    Note over E: 单一无锁音频回调在精确样本点执行过渡与双槽位换手
+    E-->>M: transitionChanged (active=true, mode, reason, fadeSeconds)
     M-->>R: 转发 transition-changed 事件
-    R->>R: adoptTransitionSource（同步曲目/歌词/Scrobble，禁止二次 load）
-    E-->>M: transitionChanged（active=false，交接完成）
-    M->>M: 释放旧曲 pin 租约与临时窗口文件
+    R->>R: adoptTransitionSource (推进曲目/歌词/Scrobble，禁止二次 load)
+    opt MixGlide 发生临时变速
+        Note over E: 交接后按 RampBack 曲线平滑回归目标原速
+    end
+    E-->>M: transitionChanged (active=false, 交接完成)
+    M->>M: 释放旧曲 pin 租约并记录本次形态供防重复惩罚使用
 ```
 
 ---
 
 ## 3. 底座能力盘点与约束
 
-以下 NAPI 接口已在 `repo/frontend/apps/desktop/native/audio-engine/index.d.ts` 中编译并随 Phase 1 完成 Rust 单元测试（129 项通过），Phase 2 直接复用，无需重写底层混音回调：
+以下能力已在 `repo/frontend/apps/desktop/native/audio-engine`（Phase 1）中实现并保留不变，接口定义源头位于 `src/bindings/analysis.rs`、`src/bindings/player/types.rs` 与 `src/bindings/player/transition.rs`：
 
 ### 3.1 已有 NAPI 接口清单
 
@@ -146,167 +152,182 @@ sequenceDiagram
 | `AudioPlayer.cancelPrepared(id)` | 无返回值 | 按预载代次 `id` 精确取消，防止迟到的取消操作误清新的下一曲 |
 | `AudioPlayer.transitionToPrepared(id, source, remainingSeconds, preference, nextEndSeconds?, currentEndSeconds?, automix?, gapless?)` | 返回 `Promise<JsMusicMetadata \| null>` | 在当前输出流提交 `gapless`、`crossfade` 或 `automix` 交接计划；槽位失效时返回 `null` |
 | `AudioPlayer.analyzeTail(startSeconds, endSeconds)` | 返回 `Promise<number \| null>` | 后台检测当前本地音源的连续近静音拖尾，不改动实际时长或播放位置 |
-| `analyzeAutoMix(source, startSeconds, endSeconds?, tail)` | 返回 `Promise<JsAutoMixFeatures>` | 在后台线程提取有限窗口的 `mel` 频谱、100 ms RMS `levels`、100 ms 12 维 `chroma` 以及 `firstAudibleSeconds` / `lastAudibleSeconds` |
-| `exportAutoMixWindow(source, startSeconds, endSeconds?, tail, target)` | 返回 `Promise<number>` | 将有限窗口导出为 44.1 kHz 交错双声道 PCM 临时文件，返回帧数，避免大数组跨 IPC 拷贝 |
-| `AudioPlayer.installAutoMixStems(id, source, window)` | 返回 `Promise<boolean>` | 向当前代次/音源绑定有限四轨分离窗口（`JsAutoMixStemWindow`） |
+| `analyzeAutoMix(source, startSeconds, endSeconds?, tail)` | 返回 `Promise<JsAutoMixFeatures>` | 在后台线程提取窗口的 `mel` 频谱、100 ms RMS `levels`、100 ms 12 维 `chroma` 以及 `firstAudibleSeconds` / `lastAudibleSeconds` |
 | `JsPlayerEvent` (`type: "transitionChanged"`) | `transitionActive`、`transitionMode`、`transitionReason`（`"quiet" \| "planned" \| "eof" \| "deadline"`）、`transitionFadeSeconds` | 推送实际交接起止、生效模式、触发原因与计划淡化时长 |
 
-### 3.2 已验证的 Rust DSP 行为与不变量
+### 3.2 已验证的 Rust 回调不变量
 
-核对自 `native/audio-engine/src/decoder/transition_source.rs`、`src/player/crossfade.rs`、`src/dsp/transition_mix.rs` 与 `src/dsp/automix_tempo.rs`：
+核对自 `native/audio-engine/src/decoder/transition_source.rs`、`src/player/crossfade.rs` 与 `src/dsp/automix_tempo.rs`：
 
-- **无锁双槽位切换**：`TransitionSource` 通过容量为 `1` 的 `ArrayQueue<TransitionCommand>` 与 `ArrayQueue<RetiredSource>` 在控制线程与实时音频回调之间通信。音频回调内零内存分配、零阻塞、零析构，退役的旧读取器与效果缓冲统一交回控制线程 `drain_retired()` 回收。
+- **无锁双槽位切换**：`TransitionSource` 通过容量为 `1` 的 `ArrayQueue<TransitionCommand>` 与 `ArrayQueue<RetiredSource>` 在控制线程与实时音频回调之间通信。音频回调内零内存分配、零阻塞、零析构，退役读取器与效果缓冲统一交回控制线程 `drain_retired()` 回收。
 - **Crossfade 偏好档位**：
   - `conservative`：最长淡化 `3.0 s`，低能量搜索窗口 `1.0 s`，能量阈值 `0.04`，需连续 `4` 个 50 ms 安静窗口。
   - `balanced`（默认）：最长淡化 `3.6 s`，低能量搜索窗口 `2.0 s`，能量阈值 `0.04`，需连续 `4` 个 50 ms 安静窗口。
   - `eager`：最长淡化 `5.0 s`，低能量搜索窗口 `3.0 s`，能量阈值 `0.06`，需连续 `3` 个 50 ms 安静窗口。
-  - 自动跳过下一曲前导静音（最多 `8 s`），使用等功率交叉曲线并经过 `0.95` 阈值的柔性峰值保护 `soft_ceiling`，避免相关信号叠加削波。
-- **AutoMix 计划硬校验约束（`arm_prepared_transition`）**：
-  - `duration` 必须在 `[1.0, 18.0]` 秒之间；
-  - `outgoingRate` 必须在 `[0.92, 1.08]` 之间（对应约 `±8%` 拍速调整，经 `AutoMixStretch` / `signalsmith-stretch` 保音调处理）；
-  - `levelRatio` 必须在 `[0.5, 2.0]` 之间（从交接起点线性平滑回归原始增益）；
-  - `envelopes` 必须恰好包含 `8` 个归一化区间 `[start, end] ⊆ [0, 1]` 且 `end > start`，顺序为 `[out_drums, out_bass, out_vocals, out_other, in_drums, in_bass, in_vocals, in_other]`。
-- **声部混音与平滑取消**：
-  - 鼓轨经过 `KickSplit` 150 Hz 二阶高通分频：下一曲踩镲等高频鼓可提前 2 小节平滑叠入（平方正弦曲线），150 Hz 以下底鼓与当前曲鼓轨在同一重拍精准换手，避免双底鼓打架。
-  - 贝斯采用线性交叉交接，防止等功率曲线导致低频能量鼓包。
-  - 过渡期间调用 `cancel()` 会以约 `50 ms`（`sample_rate / 20` 帧）平滑退回当前曲输出，不会产生爆音。
+  - 自动跳过下一曲前导静音（最多 `8 s`），使用等功率交叉曲线并经过 `0.95` 阈值的柔性峰值保护 `soft_ceiling`。
+- **平滑取消与看门狗**：过渡期间调用 `cancel()` 会以约 `50 ms`（`sample_rate / 20` 帧）平滑退回当前曲输出，避免爆音；`TransitionWatchdog` 仅在持续无播放与无消费进展超过 `10 s` 时触发超时中止，暂停与倍速变化不消耗预算。
+- **现有基线约束**：当前 `arm_prepared_transition` 对 `automix` 计划校验 `duration ∈ [1.0, 18.0] s`、`outgoingRate ∈ [0.92, 1.08]`、`levelRatio ∈ [0.5, 2.0]`。P2.2 扩展 `Biquad` / FDN / `MixGlide` 计划参数时，需在控制线程同步完成全部边界与有限数（`is_finite()`）校验。
+- **两条硬前置条件**：
+  1. **仅限本地文件或完整缓存文件**：`prepareNext`、`analyzeTail` 与 `analyzeAutoMix` 均只接收本地文件路径或已完成落盘的缓存文件路径，不直接面向未缓存的远端 HTTP 流工作。
+  2. **仅限正常倍速与原调**：`arm_prepared_transition` 严格校验 `|speed - 1.0| < 0.0001` 且 `pitch == 0`。用户调整倍速或升降调时，AutoMix 自动取消并降级为常规切歌或普通过渡。
 
-### 3.3 两条核心硬前置条件
-
-1. **仅限本地文件或完整缓存文件**：`prepareNext`、`analyzeTail`、`analyzeAutoMix` 与 `exportAutoMixWindow` 均只接收本地文件路径或已完成下载的缓存文件路径，不直接面向未缓存的远端 HTTP 流工作。
-2. **仅限正常倍速与原调**：`arm_prepared_transition` 严格校验 `|speed - 1.0| < 0.0001` 且 `pitch == 0`。用户调整倍速或升降调时，AutoMix 必须自动取消并降级为普通过渡或直接切歌。
+> 说明：Phase 1 保留在 `transition_source.rs` / `transition_mix.rs` 中的 `KickSplit` 与 `envelopes` 逻辑属于原有底座接口，HyPlayer 风格 Phase 2 规划器不依赖四轨分离声部包络，相关参数将在 P2.2 按新契约向后兼容地扩展或标记为可选。
 
 ---
 
 ## 4. 核心子系统设计
 
-### 4.1 下一曲本地预缓存（激活 `CacheHost` `songs` 文件桶）
+### 4.1 下一曲本地预缓存（`CacheHost` `songs` 文件桶）
 
-Scopify 在 [cache.md](./cache.md) 中已为音频本地缓存预留了 `songs` 文件桶（`<cacheDir>/songs/` + `media_blobs` 索引）。Phase 2 直接激活该分桶，避免另建独立缓存目录：
+沿用 [cache.md](./cache.md) 预留的 `songs` 文件桶（`<cacheDir>/songs/` + `media_blobs` 索引），避免另建缓存目录：
 
-- **复用统一原子管道**：所有在线曲目预缓存必须走 `CacheHost.blobs.putFromStream(...)`，自动继承 `.part` 临时文件原子落盘、`inFlight` 并发去重、错误页 MIME / 首字节校验、LRU 容量淘汰及启动孤儿文件自愈。
-- **租约保护（`pinnedFilenames`）**：正在播放、正在分析或已提交给 `prepareNext` 的曲目文件必须在内存中持有租约，触发 LRU 淘汰时强制跳过；待 `transitionChanged` 结束、取消或切歌完成后释放租约。
-- **当前曲同步缓存**：当用户开启 `crossfade` 或 `automix` 且当前播放曲目仍为远端 HTTP 流时，主进程在后台同步将其完整落盘至 `songs` 桶（并持有租约），避免出现「下一曲已缓存但当前曲无法分析曲尾」的断链。
-- **防盗链请求头兼容**：预缓存下载器与后续 `ffmpeg_audio` HTTP 打开路径统一透传各音源所需的自定义请求头（`Referer`、`User-Agent`、`Cookie`），确保网易云与 QQ 音乐全音质链路稳定落盘。
-- **容量配置与清理联动**：在 `config/app.config.default.yml` 中新增 `cache.songs.maxSizeMB`（建议默认 `1024 MB`），并在「设置 → 存储与缓存」中复用既有分类统计与分项清理入口。
+- **统一原子管道**：在线曲目预缓存经 `CacheHost.blobs.putFromStream(...)` 写入，继承 `.part` 原子落盘、`inFlight` 并发去重、脏 MIME / 首字节拦截、LRU 淘汰与启动孤儿清理。
+- **租约保护（`pinnedFilenames`）**：正在播放、分析或已提交 `prepareNext` 的文件在内存中持有租约，淘汰时强制跳过，待过渡结束或取消后释放。
+- **当前曲同步缓存**：开启 `crossfade` 或 `automix` 且当前曲仍为远端 HTTP 流时，主进程后台将其落盘至 `songs` 桶（+ 租约），确保曲尾分析可用。
+- **防盗链请求头兼容**：透传 `Referer`、`User-Agent` 与 `Cookie`，保障网易云与 QQ 音乐全音质链路稳定缓存。
+- **容量配置**：在 `config/app.config.default.yml` 中配置 `cache.songs.maxSizeMB`（默认 `1024 MB`），并在「设置 → 存储与缓存」复用既有统计与清理入口。
 
-### 4.2 独立 ONNX 推理子进程（`native/automix-worker`）与 `aiModels` 迁移
+### 4.2 全曲 `TrackAnalysis` 与 SQLite 持久化
 
-为隔离 ONNX Runtime 与模型张量的峰值内存（避免常驻 Electron 主进程造成几百 MB 额外占用），参考 AGPL-3.0 协议的 `SPlayer-Next/native/automix-worker`（保留版权声明与 `SOURCE.md`），在 `repo/frontend/apps/desktop/native/automix-worker/` 引入独立的轻量子进程：
+区别于只切取 20–30 秒局部窗的思路，HyPlayer 风格架构对单曲执行**一次完整全曲分析**并持久化缓存，以获得准确的段落结构、稳定拍速段与尾音分类：
 
-- **极简代码结构**：仅包含 4 个核心源文件：`src/main.rs`（协议与会话校验）、`src/beats.rs`（Beat This! 推理）、`src/demucs.rs`（HT Demucs 局部窗推理）、`src/spectral.rs`（STFT / 频谱构造）。
-- **按需拉起、完即退出**：基于 `ort` 的 `load-dynamic` 特性动态加载平台对应的 `onnxruntime` 共享库（Windows `onnxruntime.dll`、macOS `libonnxruntime.dylib`、Linux `libonnxruntime.so`）。子进程以低调度优先级启动，串行处理完当前批次窗口后立即退出，将全部峰值物理内存 100% 归还操作系统。
-- **紧凑协议与临时文件交换**：
-  - stdin 接收单次 JSON 请求（上限 256 KB），字段包含 `kind`（`"beat" | "demucs"`）、`model` 路径、`windows: [{ input, output }]`、`cpuOnly`。
-  - stdout 仅输出紧凑结果 JSON（`windows` 帧数与结构摘要、`backend`、`memoryMb`、`seconds`）；stderr 仅用于失败诊断。
-  - 大体积 FP32 梅尔频谱、44.1 kHz PCM 与四轨分离结果全部通过受管临时目录内的二进制文件交换，任务完成或中止时在 `finally` 中强制清理。
-- **硬件加速与数值自检**：每次创建 ONNX 会话时，使用与权重导出端一致的固定伪随机输入跑一次探针推理，与同目录 `.check.json` 中 128 个校验采样比对（绝对/相对容差 `0.001`）。Windows 默认优先尝试 `DirectML` GPU，校验失败或驱动异常时自动回退 `CPU`；macOS 与 Linux 默认 `CPU`（后续 P2.5 可评估 `CoreML` Execution Provider）。
-- **复用并迁移现有 `aiModels` 设施**：
-  - 当前仓库保留的 `repo/frontend/apps/desktop/electron/main/service/aiModels/manifest.ts` 仍指向旧 Folia WebGPU 的 WGSL 权重文件（`htdemucs-wgsl.bin`、`beat_this-wgsl.bin`）。
-  - 在 **P2.2** 中，需将 `aiModels` 清单升级为新版 ONNX 模型包与平台推理运行时包（`beat-this.onnx` + `beat-this.check.json`、`htdemucs.onnx` + `htdemucs.check.json`、平台 `automix-worker` + `onnxruntime` 动态库），同时复用既有多镜像下载、SHA-256 校验、进度推送以及「设置 → AI 模型」管理界面，并清理不再使用的 WGSL 权重引用与残留文件。
+- **持久化位置**：写入 `CacheHost` 既有 `kv_cache` 表，采用 `scope = "playback"`、`category = "automix-profile"`（将在 P2.3 注册到 `shared/contract/cache.ts` 与 `kvStore.ts`），键包含曲目唯一身份与算法版本号（`automix-profile:v1:<trackKey>`），以便算法升级后自动失效重算。
+- **分析产物字段（`TrackAnalysis`）**：
 
-### 4.3 双层规划策略（AI 完整编排 + 零模型纯 DSP 兜底）
+| 字段模块 | 核心内容 | 用途 |
+| --- | --- | --- |
+| **BPM 与节拍网格** | 全局主 BPM、置信度、节拍与重拍时间序列（纯 DSP 起振/自相关提取；P2.5 可由 `Beat This!` 细化） | `BeatMix` / `BeatBlend` / `FilterBeats` 对拍与小节对齐 |
+| **`TempoRuns`（稳定拍速段）** | 将整曲切分为拍速漂移受控的连续稳定区间 `[startSec, endSec, bpm, stability]` | 排除自由拍前奏/尾奏（Rubato）的误对拍，决定 `MixGlide` 安全范围 |
+| **`Sections`（音乐段落）** | 基于能量与色度新颖度曲线分割的前奏、主歌、副歌、桥段、尾奏候选区 | 识别自然乐句边界与高能量/低能量切入切出点 |
+| **调性（Key / Camelot）** | 12 维平均与局部色度模板匹配得到的调性及 Camelot 轮位（P2.5 可由 `SKey` ~320 KB 模型细化） | 评估同调、相邻五度与相对大小调和声兼容性 |
+| **`MixEnding`（尾音分类）** | 将曲尾归类为 **`Hard`**（骤停/鼓点干脆收尾）、**`RingOut`**（自然混响/乐器延音衰退）或 **`FadeOut`**（人为渐弱淡出） | 决定 `PlayOut`、`ReverbTail`、`Gapless` 或 `FilterCut` 适用性 |
+| **响度与能量剖面** | 全曲综合响度、曲头/曲尾局部 RMS 与动态范围曲线 | 电平匹配与等能量衔接控制 |
+| **有效发声边界** | `firstAudibleSeconds` / `lastAudibleSeconds` 及静音拖尾长度 | 跳过无效前导/尾部静音，驱动 `Gapless` 零间隙接续 |
+| **人声活动曲线（融合输出）** | 融合 Scopify 已解析歌词时间戳 + DSP 中高频人声带能量比率（P2.5 可由 `UVR MDX-Net` 曲线替换或加权） | 精准规避双主唱叠加与副歌歌词截断 |
 
-#### 1) AI 完整编排（`planner` + `arrangement` + `vocals`）
+### 4.3 歌词时间线 + 人声活动检测融合
 
-- **有限窗口分析**：绝不做整曲分离，仅截取当前曲尾与下一曲头约 20–30 s 窗口；主进程维护紧凑 `AutoMixProfile` 内存 LRU（建议上限 `8` 条，键包含文件路径、`size`、`mtimeMs` 与 `ctimeMs`，不驻留频谱或 PCM）。
-- **四档规划决策表**：
+Scopify 已具备成熟的网易云 / QQ 音乐多格式歌词解析能力（逐行 / 逐字时间戳）。AutoMix 直接将这份高质量先验与信号层检测融合：
 
-| 决策策略 | 触发条件 | 拍速比与时长约束 | 声部交接编排 |
-| --- | --- | --- | --- |
-| `phrase`（整句融合） | 两曲拍速稳定度 `>= 0.85`，存在可靠重拍网格，拍速差 `<= ±8%`，重叠段 12 维音级相似度 `>= 0.7` | 按 8 / 4 / 2 小节整句对齐，`duration ∈ [3.5 s, 18.0 s]`，`outgoingRate ∈ [0.92, 1.08]` | 下一曲踩镲提前 2 小节叠入，底鼓在重拍换手，贝斯线性交接，旋律整句融合 |
-| `handoff`（紧收换手） | 拍速稳定度 `>= 0.85`，拍速差 `<= ±8%`，但调性相似度 `< 0.7` | 同上，优先更短交接窗口 | 鼓轨先对拍融合，贝斯与旋律紧贴换手点切换，避免不同调性伴奏长时间冲突 |
-| `bridge`（原速桥接） | 拍速稳定度 `>= 0.85`，但拍速差在 `8% ~ 25%` 之间或无法可靠对齐重拍网格 | `outgoingRate = 1.0`，取整到小节，`duration >= max(3.5 s, 2 bars)` | 两套鼓与贝斯在下一曲重拍约 `250 ms` 内瞬时换手，仅旋律层短暂交错淡化 |
-| **自动降级** | 拍速差 `> 25%`、节奏不稳定、曲目过短、模型未就绪，或用户开启倍速/变调 | 按配置执行 | 降级至零模型纯 DSP 兜底、`crossfade` 或 `gapless` |
+1. **歌词先验映射**：将渲染层同步过来的已解析歌词行（排除纯制作信息头，如作词/作曲/编曲元信息）映射为布尔与软过渡置信度区间，明确标注「有唱词段」与「前奏/间奏/尾奏无人声空窗」。
+2. **DSP 人声频段检测**：在纯 DSP 分析阶段计算 300 Hz–3.4 kHz 语音频段相对总能量的占比、谱平坦度与瞬态特征，生成与 100 ms 帧网格对齐的人声概率曲线（用于捕捉吟唱、和声以及无歌词曲目）。
+3. **可选 UVR 曲线覆盖（P2.5）**：若用户安装了可选的 `UVR MDX-Net` 模型，仅离线提取人声活动概率时间线曲线写入 `TrackAnalysis`，替代基础 DSP 频段估算（不输出或实时混音 4 轨分轨音频）。
+4. **融合与冲突规避**：曲尾唱词未结束时提高交接惩罚，优先将切出点推迟到最后一句唱词结束后的呼吸/延音区间；若下一曲开篇即为主歌人声，则自动缩短重叠时长或切换至 `FilterCut` / `ReverbTail` / `Gapless`。
 
-- **人声复核与电平匹配**：基于局部窗分离输出的人声活动区间微调 `vocals` 包络，尽量避免双主唱长时间重叠；按重叠窗口 RMS 比值计算 `levelRatio`（限幅 `[0.5, 2.0]`）并提交原生引擎。
+### 4.4 13 维音乐性多候选评分（`MixScore`）与形态映射
 
-#### 2) 零模型纯 DSP 兜底（借鉴 `HyPlayer`）
+规划器在当前曲尾可用窗口与下一曲头可用窗口内生成多组候选「出点 × 入点」配对，在 **13 个音乐性维度** 上计算加权综合分 `MixScore`，并减去基于近期过渡历史的**防重复惩罚（Anti-Repetition Penalty）**，防止连续多首歌机械重复同一种转场形态：
 
-当用户尚未下载 AI 模型、模型校验失败或当前环境无可用推理运行时时，若启用零模型兜底（默认开启），`dspFallback.ts` 将仅依赖 `native/audio-engine` 返回的 `JsAutoMixFeatures` 与 `analyzeTail` 完成选点：
+| 编号 | 评分维度（`MixScore`） | 评估内容 |
+| --- | --- | --- |
+| 1 | **拍速兼容性（Tempo Compatibility）** | 比较尾段与头段 `TempoRuns` 的 BPM 差值及半倍/倍速关系 |
+| 2 | **拍速稳定性（Tempo Stability）** | 双方锚点所在 `TempoRuns` 的节奏方差与节拍置信度 |
+| 3 | **调性亲和度（Harmonic / Camelot）** | 基于调性与 Camelot 轮盘距离评估和声冲突风险 |
+| 4 | **节拍/重拍相位对齐（Beat/Downbeat Grid）** | 候选点是否落在可靠强拍或 4/8 小节乐句边界 |
+| 5 | **人声冲突规避（Vocal Clash Avoidance）** | 基于歌词 + DSP/UVR 融合曲线量化重叠窗内双人声重叠占比 |
+| 6 | **尾音类型适配（MixEnding Match）** | `Hard` / `RingOut` / `FadeOut` 与候选过渡技术的结构匹配度 |
+| 7 | **能量连续性（Energy Continuity）** | 曲尾退场能量与曲头入场能量的平滑程度，避免骤降或炸响 |
+| 8 | **响度差可控性（Loudness Match）** | 双方过渡窗口响度差及所需增益补偿幅度 |
+| 9 | **乐句与段落边界（Section Boundary）** | 出点是否贴近尾奏/段落收束，入点是否避开主歌半句切入 |
+| 10 | **频谱亮度衔接（Spectral Balance）** | 高低频质心差异，评估是否需要 `Biquad` 扫频滤除低频拥堵 |
+| 11 | **过渡时长适宜度（Duration Fit）** | 重叠时长是否落在对应曲风与拍速下的自然区间 |
+| 12 | **动态与起振形态（Onset / Attack Profile）** | 评估曲头是柔和渐入还是鼓点突入，避免双冲击瞬态相撞 |
+| 13 | **防重复多样性（Anti-Repetition Penalty）** | 对与最近若干次过渡相同的技术/形态施加衰减惩罚，鼓励听感变化 |
 
-- 使用 `firstAudibleSeconds` / `lastAudibleSeconds` 剥离无声头尾；
-- 基于 100 ms RMS 电平包络定位曲尾能量自然回落区与曲头起振区；
-- 利用 100 ms 12 维音级色度（`chroma`）计算多候选交接窗的和声亲和度与能量连续性，动态选择最佳过渡时长（短冲突 `3–5 s`、柔和匹配 `6–10 s`）并交由原生 `TransitionSource` 平滑执行。
-- 后续 **P2.5** 可进一步在 `native/audio-engine/src/dsp/` 叠加 `FilterCut` 高通扫频、16 路 FDN 混响尾音与双轨 Tempo Glide 平滑变速，补齐拍速不兼容曲目的高级听感。
+#### 4 种过渡技术 × 7 种过渡形态
 
-### 4.4 渲染层状态机与零二次 `load()` 接管协议
+| 过渡技术（4 种） | 对应过渡形态（7 种） | 适用场景与音频处理特征 |
+| --- | --- | --- |
+| **`Gapless`** | **`Gapless`** | 同专辑连续音轨、现场演出或 `Hard` 骤停接突入开篇，跳过静音拖尾后零间隙直连 |
+| **`Crossfade`** | **`Crossfade`** | 拍速不可靠、无明显节拍或低能量环境/古典曲目，采用等功率曲线与 50 ms 安静窗寻点平滑淡化 |
+| **`Crossfade`** | **`PlayOut`** | 曲尾属于 `FadeOut` 或长 `RingOut` 且节奏不适合叠加，尽量完整保留当前曲自然收尾后再接入下一曲 |
+| **`BeatMix`** | **`BeatBlend`** | 双方 `TempoRuns` 稳定、拍速差可控且和声友好，对齐小节重拍并用 `MixGlide` 平滑拉齐 BPM 后融合过渡 |
+| **`FilterCut`** | **`FilterBlend`** | 双方拍速接近但调性或低频密度易冲突，叠加 `Biquad` 高通/低通扫频让出中低频空间后交叉融合 |
+| **`FilterCut`** | **`FilterBeats`** | 节奏清晰但拍速差较大或能量切换强烈，按节拍推进 `Biquad` 扫频并在强拍完成切换 |
+| **`FilterCut`** | **`ReverbTail`** | 曲尾为 `Hard` 或能量突收且不宜硬叠下一曲，借助 16 通道 FDN 混响尾音自然延展余韵并托起下一曲开篇 |
 
-> **关键不变量**：目前 `repo/frontend/apps/desktop/src/hooks/player/usePlaybackMediaSource.ts` 会在 `playbackLoadRevision` 或 `currentSongUrl` 变化时自动调用 `audioEngine.setRemoteSource(...)`，进而触发 `nativeAudio.load()`。
+### 4.5 Rust `TransitionSource` 实时 DSP 扩展（P2.2）
 
-在原生引擎通过 `transitionToPrepared` 完成换手后，底层音频流**已经在无缝播放下一曲**。如果渲染层照常更新 `currentTrack` 与 `playbackLoadRevision` 却未区分来源，将触发一次灾难性的二次 `load()`，导致正在平滑播放的下一曲被中断重开。
+在 `repo/frontend/apps/desktop/native/audio-engine/src/dsp/` 与 `src/decoder/transition_source.rs` 中新增三项轻量级实时 DSP 节点。**所有滤波器系数、延迟线缓冲与工作数组必须在控制线程（`TransitionControl::queue`）预分配完成，实时音频回调保持零堆分配、零锁阻塞、零丢帧**：
 
-为此，Phase 2 必须在渲染层引入显式的**过渡接管协议**：
+1. **`Biquad` 扫频滤波器（`FilterCut` / `FilterBlend` / `FilterBeats`）**
+   - 双声道独立二阶 IIR 状态，支持按过渡进度 `progress ∈ [0, 1]` 在音频帧边界平滑更新截止频率与 Q 值，执行高通（HPF，逐步掏空旧曲低频给新曲底鼓让位）与低通（LPF，柔和引入或收束高频）扫频。
+   - 系数更新采用平滑插值并限制归一化截止频率在安全 Nyquist 区间内，杜绝扫频爆音与数值发散。
+2. **16 通道 FDN 混响 / 回声尾音（`ReverbTail`）**
+   - 16 路反馈延迟网络（Feedback Delay Network）搭配互素延迟长度、正交反馈矩阵（如 Hadamard 快速变换，零额外乘法开销）及高频阻尼滤波，用于承接旧曲尾声并自然衰减到新曲之中。
+   - 全部延迟线环缓冲在控制线程按采样率一次性预分配，混响尾音结束后随 `RetiredSource` 交回控制线程释放。
+3. **双轨 `MixGlide` 平滑变速与交接后 `RampBack`**
+   - 替换过渡期内静态单一倍率跳转，在重叠窗口内以平滑曲线对旧曲（及可选对新曲起始段）执行小幅 BPM 牵引（`MixGlide`），对齐节拍相位。
+   - 槽位换手完成进入下一曲独立播放后，若新曲在交接点带有临时变速偏移，按平滑 `RampBack` 包络在数拍或数秒内无感回归 `1.0×` 原始速度（依托既有保音调 `signalsmith-stretch` 链路）。
 
-1. 在 `nativeAudioEngineAdapter.ts` 新增 `adoptTransitionSource(sourceUrl, revision, metadata)` 方法：同步更新 `currentSourceUrl`、`revision`、`activeLoadId`、`sample.durationMs`、`sample.positionMs` 与 `lastEmittedPaused = false`，不调用 `nativeAudio.load()` 或 `nativeAudio.stop()`。
-2. 在 `usePlayerStore` 与 `usePlaybackMediaSource.ts` 中记录 `sourceChangeMode = "adopt-transition"`：当主进程上报 `transitionChanged` 且 `transitionActive === true` 对应已提交的预载槽位 `id` 时，以 `"adopt-transition"` 方式推进逻辑曲目、歌词加载、播放历史 / Scrobble 与 MediaSession，并同步对齐 `mediaSourceLoadRevisionRef.current = playbackLoadRevision`，跳过 `setRemoteSource(...)`。
-3. **取消与抢占不变量**：以下任一事件发生时，必须立刻 `AbortController.abort()` 中止在途预缓存或推理任务，并调用 `cancelPrepared(id)`：
-   - 用户手动切歌（上一首 / 下一首 / 点播队列曲目）
-   - 用户拖动进度条（`seek`）
-   - 播放队列变更导致「下一曲」身份改变，或切换为单曲循环
-   - 用户修改播放倍速（`speed !== 1.0`）或音调（`pitch !== 0`）
-   - 切换音频输出设备、触发 `reinitOutput` 或进入停止态
-   - 暂停超过安全阈值（防止长时间挂起占用预解码内存与文件租约）
+### 4.6 可选轻量 ONNX 增强（P2.5，严格按需）
+
+完整 AutoMix 在零模型状态下即可正常运行全部 4 种技术与 7 种形态。P2.5 仅作为可选增强，在「设置 → AI 模型」提供按需下载与一键移除，并通过独立低优先级推理子进程运行、任务结束立即退出释放内存：
+
+| 可选模型 | 职责边界 | 说明 |
+| --- | --- | --- |
+| **`Beat This!`** | 细化节拍与强拍网格，写入 `TrackAnalysis` | 提升复杂节奏、弱起拍与变拍曲目的 `BeatMix` / `FilterBeats` 对齐精度 |
+| **`SKey`**（约 320 KB） | 音乐调性检测，写入 `TrackAnalysis` | 极小体积，提升 Camelot 和声评分准确性 |
+| **`UVR MDX-Net`** | **仅提取人声活动时间线曲线写入 `TrackAnalysis`** | 不做实时 4 轨分轨播放，不常驻显存/内存，仅与歌词时间戳融合提升人声避让精度 |
+
+> 当前 `repo/frontend/apps/desktop/electron/main/service/aiModels/manifest.ts` 仍保留旧版 Folia WGSL 模型清单（`htdemucs-wgsl.bin`、`beat_this-wgsl.bin`），将在 **P2.5** 中统一迁移为上述三个轻量可选 ONNX 模型并清理废弃 WGSL 引用。
+
+### 4.7 渲染层状态机与零二次 `load()` 接管协议
+
+`repo/frontend/apps/desktop/src/hooks/player/usePlaybackMediaSource.ts` 会在 `playbackLoadRevision` 或 `currentSongUrl` 变化时自动调用 `audioEngine.setRemoteSource(...)`（触发 `nativeAudio.load()`）。而原生引擎完成双槽位换手时，底层输出流**已经在播放下一曲**，若未区分来源将触发灾难性的二次 `load()`。
+
+Phase 2 强制执行以下接管与取消不变量：
+
+1. **`adoptTransitionSource` 零重载接管**：在 `nativeAudioEngineAdapter.ts` 新增 `adoptTransitionSource(sourceUrl, revision, metadata)`，同步更新 `currentSourceUrl`、`revision`、`activeLoadId` 与播放快照，绝不调用 `nativeAudio.load()` 或 `nativeAudio.stop()`。
+2. **`sourceChangeMode = "adopt-transition"`**：当主进程上报 `transitionChanged` 且 `active === true` 匹配当前 `preparedId` 时，推进逻辑曲目、歌词加载、历史 / Scrobble 与 MediaSession，并同步对齐 `mediaSourceLoadRevisionRef.current = playbackLoadRevision`，跳过 `setRemoteSource(...)`。
+3. **抢占与取消**：手动切歌、拖动进度（`seek`）、队列变更导致下一曲改变、切换单曲循环、调整倍速（`speed !== 1.0`）或升降调（`pitch !== 0`）、切换音频设备 / `reinitOutput` / 停止，以及长时间暂停时，必须立即 `AbortController.abort()` 并调用 `cancelPrepared(id)` 释放租约。
 
 ---
 
-## 5. 跨进程契约、目录布局与配置设计
+## 5. 跨进程契约、目录布局与配置
 
 ### 5.1 目标目录布局
-
-以下带「规划新增 / 扩展」标记的文件将在 P2.1–P2.4 中逐步落地：
 
 ```text
 repo/frontend/apps/desktop/
 ├── native/
-│   ├── audio-engine/                              # 已完成（Phase 1）：TransitionSource 与分析 NAPI 底座
-│   └── automix-worker/                            # （规划新增 P2.2）独立 Rust ONNX 推理子进程
-│       ├── Cargo.toml
-│       ├── SOURCE.md                              # AGPL-3.0 上游出处声明
+│   └── audio-engine/                              # Phase 1 底座保留 + P2.2 DSP 扩展
 │       └── src/
-│           ├── main.rs                            # 协议解析、动态 ORT 加载、校验与峰值内存采样
-│           ├── beats.rs                           # Beat This! 节拍/重拍推理
-│           ├── demucs.rs                          # HT Demucs 局部窗四轨分离
-│           └── spectral.rs                        # 频谱前处理与重建
+│           ├── decoder/transition_source.rs       # （扩展 P2.2）接入 Biquad / FDN / MixGlide + RampBack
+│           ├── dsp/
+│           │   ├── sweep_filter.rs                # （规划新增 P2.2）零分配双声道 Biquad 扫频滤波器
+│           │   ├── fdn_reverb.rs                  # （规划新增 P2.2）预分配 16 通道 FDN 混响尾音
+│           │   └── mix_glide.rs                   # （规划新增 P2.2）双轨 MixGlide 与交接后 RampBack
+│           └── bindings/player/                   # （扩展 P2.2）暴露 DSP 过渡计划字段与边界校验
 ├── shared/contract/
-│   ├── automix.ts                                 # （规划新增）模式、配置、状态与过渡事件契约
-│   ├── nativeAudio.ts                             # （扩展 P2.1）prepareNext/cancelPrepared/transitionToPrepared/analyzeTail 与 transition-changed 事件
-│   ├── bridge.ts                                  # （扩展 P2.1/P2.3）暴露过渡接口与 "automix" 能力
-│   ├── cache.ts                                   # （扩展 P2.1）启用 songs 文件桶限额配置
-│   └── aiModels.ts                                # （迁移 P2.2）升级为 ONNX 模型与运行时包描述
+│   ├── nativeAudio.ts                             # （扩展 P2.1/P2.2）过渡指令、事件与 DSP 计划契约
+│   ├── automix.ts                                 # （规划新增 P2.3）TrackAnalysis、MixScore、技术与形态契约
+│   ├── cache.ts                                   # （扩展 P2.1/P2.3）启用 songs 桶限额与 automix-profile 类别
+│   ├── bridge.ts                                  # （扩展 P2.1/P2.4）暴露过渡接口与 automix 能力
+│   └── aiModels.ts                                # （迁移 P2.5）可选轻量 ONNX 清单（Beat This! / SKey / UVR 曲线）
 ├── electron/main/
 │   ├── ipc/
-│   │   ├── nativeAudio.ts                         # （扩展 P2.1）转发预载/过渡/尾音分析接口与事件
-│   │   └── automix.ts                             # （规划新增 P2.3）AutoMix 配置同步、前瞻通知与状态查询 IPC
+│   │   ├── nativeAudio.ts                         # （扩展 P2.1）转发预载、过渡与尾音分析接口/事件
+│   │   └── automix.ts                             # （规划新增 P2.4）配置同步、歌词时间线传入、前瞻与状态 IPC
 │   └── service/
-│       ├── aiModels/                              # （迁移 P2.2）复用镜像下载与校验，切换至 ONNX + runtime 包
+│       ├── aiModels/                              # （迁移 P2.5）按需下载 Beat This! / SKey / UVR 曲线模型
 │       └── audio/
-│           ├── native/index.ts                    # （扩展 P2.1）封装预载、过渡与 transitionChanged 映射
-│           └── automix/                           # （规划新增 P2.1–P2.3）主进程 AutoMix 编排服务
-│               ├── index.ts                       # 生命周期、取消控制与队列协调
-│               ├── preloadCache.ts                # songs 桶预缓存下载、Header 透传与 pin 租约
-│               ├── workerHost.ts                  # automix-worker 子进程启动、取消与临时目录管理
-│               ├── analysisHost.ts                # analyzeAutoMix 调度与 AutoMixProfile LRU 缓存
-│               ├── features.ts                    # 节拍网格、稳定度、能量主体段提取
-│               ├── planner.ts                     # phrase / handoff / bridge 选点与评分
-│               ├── arrangement.ts                 # 8 段声部包络生成
-│               ├── vocals.ts                      # 人声冲突区间复核
-│               └── dspFallback.ts                 # 零模型纯 DSP 兜底规划器
+│           ├── native/index.ts                    # （扩展 P2.1/P2.2）封装过渡控制与 transition-changed 映射
+│           └── automix/                           # （规划新增 P2.1–P2.4）HyPlayer 风格主进程编排与纯 DSP 分析
+│               ├── preloadCache.ts                # （P2.1）songs 桶预缓存、Header 透传与 pin 租约
+│               ├── trackAnalysis.ts               # （P2.3）全曲分析（BPM/TempoRuns/Sections/Key/MixEnding/能量）
+│               ├── profileStore.ts                # （P2.3）CacheHost kv_cache（playback:automix-profile）持久化
+│               ├── vocalFusion.ts                 # （P2.3）歌词时间戳 + DSP 人声带能量 / 可选 UVR 曲线融合
+│               ├── mixScore.ts                    # （P2.3）13 维评分器 + 防重复惩罚（4 技术 / 7 形态）
+│               ├── index.ts                       # （P2.4）AutoMixService 生命周期、调度与抢占取消
+│               └── optionalWorker.ts              # （P2.5）可选轻量 ONNX 子进程调用封装
 └── src/
-    ├── store/module/automix.ts                    # （规划新增 P2.4）过渡模式与状态 store
-    ├── hooks/player/useAutoMixTransition.ts       # （规划新增 P2.1/P2.4）前瞻触发与 adopt-transition 接管
-    └── lib/player/adapters/nativeAudioEngineAdapter.ts  # （扩展 P2.1）新增 adoptTransitionSource
+    ├── store/module/automix.ts                    # （规划新增 P2.4）模式、偏好与状态 store
+    ├── hooks/player/useAutoMixTransition.ts       # （规划新增 P2.1/P2.4）前瞻触发、歌词同步与 adopt-transition 接管
+    └── lib/player/adapters/nativeAudioEngineAdapter.ts  # （扩展 P2.1）adoptTransitionSource
 ```
 
-### 5.2 新增契约与配置项
-
-- **原生音频契约扩展（`shared/contract/nativeAudio.ts`）**：
-  - 指令：`prepareNext`、`cancelPrepared`、`transitionToPrepared`、`analyzeTail`。
-  - 事件：`{ type: "transition-changed"; active: boolean; mode?: "gapless" | "crossfade" | "automix"; reason?: "quiet" | "planned" | "eof" | "deadline"; fadeSeconds?: number; preparedId?: string; snapshot: NativeAudioSnapshot }`。
-- **AutoMix 服务契约（`shared/contract/automix.ts`，规划新增）**：
-  - 指令：`automix:update-config`、`automix:sync-lookahead`、`automix:cancel`、`automix:get-status`。
-  - 事件：`automix:status-changed`（包含当前前瞻阶段：`idle | caching | analyzing | ready | fallback | error`，供 UI 轻量展示，绝不暴露本地绝对路径或签名 URL）。
-- **配置字段（`config/app.config.default.yml`）**：
+### 5.2 配置项（`config/app.config.default.yml`）
 
 ```yaml
 cache:
@@ -316,90 +337,92 @@ cache:
 automix:
   mode: automix # off | gapless | crossfade | automix
   crossfadePreference: balanced # conservative | balanced | eager
-  allowZeroModelFallback: true # AI 模型未就绪时启用零模型纯 DSP 兜底
+  allowZeroModelFallback: true # 纯 DSP 默认完整运行，保持字段向后兼容
 ```
 
 ---
 
-## 6. 详细分阶段实施计划（P2.1 – P2.5）
+## 6. 分阶段实施计划（P2.1 – P2.5）
 
-### P2.1 — 下一曲本地预缓存 + 原生 Gapless / Crossfade（零模型，最先可听）
+### P2.1 — 本地预缓存 + 原生过渡 IPC + 零二次 `load()` 接管（进行中，完整保留）
 
-- **目标**：激活 `CacheHost` `songs` 文件桶，打通 `prepareNext` / `transitionToPrepared` / `transitionChanged` 全链路以及渲染层零二次 `load()` 接管，让 Gapless 与 Crossfade 率先落地可听。
-- **依赖**：Phase 1（已完成）。
-- **核心改动清单**：
-  1. 激活 `CacheHost` `songs` 分桶：实现 `electron/main/service/audio/automix/preloadCache.ts`，支持自定义请求头透传、`inFlight` 去重与 `pinnedFilenames` 租约管理；确认 `cache.songs.maxSizeMB` 配置与清理页统计展示。
-  2. 扩展 `shared/contract/nativeAudio.ts`、`electron/main/service/audio/native/index.ts`、`electron/main/ipc/nativeAudio.ts`、`electron/preload/index.ts` 与 `src/lib/runtime/`，暴露 `prepareNext`、`cancelPrepared`、`transitionToPrepared`、`analyzeTail` 并转发 `transitionChanged` 事件。
-  3. 在 `nativeAudioEngineAdapter.ts` 增加 `adoptTransitionSource(...)`，在 `usePlayerStore` / `usePlaybackMediaSource.ts` 接入 `"adopt-transition"` 切歌路径，确保无缝切歌不触发二次 `load()`。
-  4. 新增轻量前瞻调度 hook（距离曲尾约 20–40 s 触发预缓存与预载），覆盖手动切歌、`seek`、改队列、单曲循环、调速与切设备等全部取消路径。
-- **交付验收标准**：
-  - 真实 Electron Layer-1 双 WAV 文件测试（`volume = 0`）通过：Gapless 零间隙接续、Crossfade 触发 `"quiet"` / `"deadline"` 过渡事件、Seek 取消不误切歌、全程无二次 `load()`。
-  - 真机验证网易云 / QQ 音乐在线流在下一曲预缓存完成后平滑切歌，歌词、进度条、MediaSession 与 Scrobble 正确推进，旧曲缓存文件租约正常释放。
+- **目标**：激活 `CacheHost` `songs` 文件桶，打通 `prepareNext` / `cancelPrepared` / `transitionToPrepared` / `analyzeTail` / `transitionChanged` 跨进程链路与渲染层 `adoptTransitionSource` 无缝接管，让 Gapless 与 Crossfade 率先落地可听。
+- **核心改动**：
+  1. 在 `config/app.config.default.yml`、`shared/contract/config.ts` 与 `electron/main/service/cache/host.ts` 启用 `cache.songs.maxSizeMB`（默认 `1024 MB`）与 `automix` 基础配置。
+  2. 实现 `electron/main/service/audio/automix/preloadCache.ts`（`pin`/`unpin` 租约、请求头透传、`AbortSignal` 与本地路径解析）。
+  3. 扩展 `shared/contract/nativeAudio.ts`、`native/index.ts`、`ipc/nativeAudio.ts`、`preload/index.ts` 与 `src/lib/runtime/`，完整打通过渡控制与 `transition-changed` 事件（脱敏 URL 与绝对路径）。
+  4. 在 `nativeAudioEngineAdapter.ts`、`usePlayerStore`、`usePlaybackMediaSource.ts` 与 `useAutoMixTransition.ts` 落地 `"adopt-transition"` 零重载接管及全场景取消逻辑。
+- **交付验收**：
+  - 单元测试覆盖 `preloadCache` 与 `nativeAudioEngineAdapter`（无二次 `load()` 断言）以及增量 `typecheck` 通过。
+  - Electron Layer-1 双 WAV 测试（`volume = 0`）验证 Gapless、Crossfade 事件与 Seek 取消安全。
 
-### P2.2 — 独立 Rust ONNX 推理子进程（`native/automix-worker`）与 `aiModels` 升级
+### P2.2 — Rust `TransitionSource` 实时过渡 DSP 扩展
 
-- **目标**：构建可跨平台编译打包的 `automix-worker` 推理子进程，并将既有 `aiModels` 基础设施从旧 WGSL 权重平稳升级至 ONNX 模型与运行时包。
-- **依赖**：可与 P2.1 并行准备，联调依赖 `electron/main/service/aiModels/`。
-- **核心改动清单**：
-  1. 移植适配 `SPlayer-Next/native/automix-worker` 至 `repo/frontend/apps/desktop/native/automix-worker/`（附 `SOURCE.md` AGPL-3.0 声明），打通构建脚本与 `electron-builder.config.ts` 产物打包配置。
-  2. 实现 `electron/main/service/audio/automix/workerHost.ts`：低优先级拉起、超时与 `AbortSignal` 强杀回收、受管临时目录自动清理、峰值内存与后端日志记录。
-  3. 升级 `electron/main/service/aiModels/manifest.ts` 与 `shared/contract/aiModels.ts`：替换废弃的 `htdemucs-wgsl.bin` / `beat_this-wgsl.bin` 为 `beat-this.onnx`（含 `.check.json`）、`htdemucs.onnx`（含 `.check.json`）以及按平台分发的 `automix-worker` 运行时包，保留镜像下载与 SHA-256 校验流程，并清理旧 WGSL 引用。
-- **交付验收标准**：
-  - macOS（`darwin-arm64`）成功编译/运行 `automix-worker`，通过 `.check.json` 固定探针数值校验，推理完毕子进程退出且无僵尸进程或残留临时文件。
-  - 在「设置 → AI 模型」可完整下载、校验、显示状态与删除新版模型及运行时组件。
+- **目标**：在不破坏单流无锁零分配音频回调的前提下，为 `native/audio-engine` 补充 HyPlayer 风格核心过渡 DSP 与对应 NAPI 计划契约。
+- **依赖**：Phase 1（已完成）；可与 P2.1 并行或紧随合入。
+- **核心改动**：
+  1. 在 `native/audio-engine/src/dsp/` 新增 `sweep_filter.rs`（双声道 `Biquad` HPF/LPF 扫频）、`fdn_reverb.rs`（预分配 16 通道 FDN 混响尾音）与 `mix_glide.rs`（双轨 `MixGlide` 平滑变速与交接后 `RampBack` 回归）。
+  2. 在 `src/decoder/transition_source.rs` 集成上述 DSP 状态（全部在 `TransitionControl::queue` 控制线程预分配，通过 `RetiredSource` 回收）。
+  3. 扩展 `src/bindings/player/types.rs` 与 `src/player/crossfade.rs` 计划参数与严格边界校验，保持对 P2.1 Gapless / Crossfade 调用向后兼容。
+- **交付验收**：
+  - 编写并运行 Rust 单元测试，覆盖 `Biquad` 频响与扫频连续性、16 通道 FDN 稳定性/衰减收敛、`MixGlide` + `RampBack` 速率回归与音频回调无异常峰值/NaN。
 
-### P2.3 — 主进程 AutoMix 规划器（AI 分轨编排 + 零模型纯 DSP 兜底）
+### P2.3 — 纯 DSP 全曲 `TrackAnalysis`、SQLite 持久化与 13 维 `MixScore` 规划器
 
-- **目标**：完成主进程侧特征提取、规划打分、8 段声部包络生成、人声复核与零模型兜底，实现完整的智能曲间混音链路。
-- **依赖**：P2.1、P2.2。
-- **核心改动清单**：
-  1. 实现 `analysisHost.ts`（`analyzeAutoMix` 调度 + 8 条 `AutoMixProfile` LRU）、`features.ts`、`planner.ts`（`phrase` / `handoff` / `bridge` 策略）、`arrangement.ts`（8 段声部包络）与 `vocals.ts`（人声冲突微调）。
-  2. 实现 `dspFallback.ts`（零模型纯 DSP 兜底），在模型未下载或推理异常时基于 `JsAutoMixFeatures` 完成能量与色度评分过渡。
-  3. 串联 `exportAutoMixWindow` → `workerHost`（HT Demucs 局部窗）→ `installAutoMixStems` → `prepareNext` → `transitionToPrepared`，并在任何校验不满足或用户调速/变调时优雅降级。
-  4. 补充 `electron/main/ipc/automix.ts` 与 `shared/contract/automix.ts`。
-- **交付验收标准**：
-  - 单元测试覆盖 `phrase` / `handoff` / `bridge` / 降级全部分支、8 段包络合法性校验与 `dspFallback` 多候选打分。
-  - Electron Layer-1 验证携带合法 `JsAutoMixPlan` 与 8 段包络的端到端过渡，以及模型缺失时的纯 DSP 兜底切换。
+- **目标**：构建开箱即用、零模型依赖的全曲分析引擎、持久缓存层、歌词人声融合器与 13 维多候选评分规划器。
+- **依赖**：P2.1（缓存与基础分析契约）、P2.2（DSP 计划形态定义）。
+- **核心改动**：
+  1. 在 `shared/contract/automix.ts` 定义 `TrackAnalysis`、`TempoRun`、`Section`、`MixEnding`（`Hard` / `RingOut` / `FadeOut`）、`MixTechnique`（4 种）、`MixForm`（7 种）、`MixScoreBreakdown`（13 维）与过渡计划契约。
+  2. 在 `shared/contract/cache.ts` 与 `kvStore.ts` 注册 `playback:automix-profile` 类别，实现 `profileStore.ts` 读写、版本失效与统计清理联动。
+  3. 实现 `trackAnalysis.ts`（BPM 与节拍网格、`TempoRuns`、`Sections`、chroma/Camelot 调性、`MixEnding`、响度能量与有效边界）与 `vocalFusion.ts`（歌词时间戳 + DSP 人声频段能量融合）。
+  4. 实现 `mixScore.ts`：多候选「出点 × 入点」笛卡尔评估、13 维评分与近期过渡历史防重复惩罚，输出 4 种技术 / 7 种形态的可执行过渡计划。
+- **交付验收**：
+  - Vitest 单元测试覆盖 `TempoRuns`、`MixEnding` 三类分类、歌词人声避让、13 维 `MixScore` 边界、防重复惩罚生效以及 7 种过渡形态映射。
 
-### P2.4 — 轻量设置页、Folia 舞台入口与原生过渡状态提示
+### P2.4 — 主进程 `AutoMixService` 编排、设置页与 Folia 舞台状态 UI
 
-- **目标**：提供克制、清晰的模式控制与过渡状态反馈，所有状态完全由主进程事件驱动，绝不引入前端定时器或额外音频逻辑。
-- **依赖**：P2.1（可先接模式）、P2.3（完整状态）。
-- **核心改动清单**：
-  1. 新增 `src/store/module/automix.ts`，持久化 `mode`、`crossfadePreference`、`allowZeroModelFallback`。
-  2. 在「设置 → 音频 / 播放」接入模式选择、Crossfade 偏好档位、零模型兜底开关及前往「设置 → AI 模型」组件管理的快捷入口。
-  3. 在 Folia 沉浸舞台保留轻量化切换与原生 `transition-changed` 触发的过渡状态提示（区分 `gapless` / `crossfade` / `automix` 与实际降级原因）。
+- **目标**：完成主进程端到端编排闭环与轻量、克制的 UI 控制和状态反馈，完全由主进程事件驱动。
+- **依赖**：P2.1、P2.2、P2.3。
+- **核心改动**：
+  1. 实现 `electron/main/service/audio/automix/index.ts` 与 `electron/main/ipc/automix.ts`，串联预缓存、持久分析读取、歌词时间戳注入、13 维规划、防重复历史记录、抢占取消与 `TransitionSource` 提交。
+  2. 新增 `src/store/module/automix.ts` 持久化用户配置，接入「设置 → 音频 / 播放」模式切换与 Crossfade 偏好控制。
+  3. 在 Folia 沉浸舞台增加轻量切换入口与基于原生 `transition-changed` 的过渡状态指示器（展示当前生效技术/形态与触发原因）。
   4. 同步补齐 `zh-CN` / `zh-TW` / `en-US` 多语言文案并重新生成 `src/types/i18n/resources.generated.d.ts`。
-- **交付验收标准**：
-  - 切换模式与偏好即时生效且重启持久化；未下载模型时界面清晰区分「零模型兜底可用」与「AI 增强未安装」。
-  - `x18n check --strict` 与增量 `typecheck` 零错误。
+- **交付验收**：
+  - 切换模式与偏好即时生效且重启持久化；真机播放可观测到不同曲对触发不同过渡形态且无二次 `load()`。
+  - `x18n check --strict` 与受影响工作区增量 `typecheck` 零错误。
 
-### P2.5（可选增强）— HyPlayer 风格高级 DSP 与 macOS CoreML 加速评估
+### P2.5 — 可选轻量 ONNX 增强（`Beat This!` / `SKey` / `UVR MDX-Net` 人声曲线）
 
-- **目标**：在 P2.1–P2.4 主链路稳定后，按听感收益独立评估高级效果与推理加速。
-- **候选项**：
-  1. 在 `native/audio-engine/src/dsp/` 评估增加 `FilterCut` 高通扫频滤波与 **16 路 FDN 混响尾音**，优化大拍速差（`> 25%`）曲目的平滑收尾。
-  2. 评估双轨 **Tempo Glide**（在过渡窗口内平滑斜坡过渡 BPM 而非固定倍速跳变）。
-  3. 评估在 macOS arm64 为 `automix-worker` 启用 `CoreML` Execution Provider，对比 CPU 推理耗时与峰值内存。
+- **目标**：在不影响默认零模型完整体验的前提下，提供按需安装、完即退出的轻量模型增强能力，进一步提升节拍网格、调性与人声避让准确度。
+- **依赖**：P2.3、P2.4。
+- **核心改动**：
+  1. 迁移 `shared/contract/aiModels.ts` 与 `electron/main/service/aiModels/manifest.ts`：移除旧版 Folia WGSL 清单（`htdemucs-wgsl.bin`、`beat_this-wgsl.bin`），替换为 `Beat This!`、`SKey`（~320 KB）与 `UVR MDX-Net`（仅输出人声活动曲线）的按需下载、SHA-256 校验与清理逻辑。
+  2. 实现 `optionalWorker.ts` 轻量低优先级子进程宿主（任务完成立即退出释放全部物理内存，超时或 `AbortSignal` 强杀并清理临时文件）。
+  3. 将可选增强结果回填至 `kv_cache`（`playback:automix-profile`）的对应字段，不改动实时音频输出路径，不引入四轨实时分离。
+- **交付验收**：
+  - 未安装任何模型时 AutoMix 100% 正常运作；按需安装单个或多个模型后 `TrackAnalysis` 精度标记更新且分析结束后无常驻推理进程或残留临时文件。
 
 ---
 
-## 7. 测试验证方案与风险控制
+## 7. 测试验证与风险控制
 
-### 7.1 分层测试方案
+### 7.1 分层测试矩阵
 
-| 验证层级 | 验证内容 | 安全与运行约束 |
+| 验证层级 | 核心验证项 | 约束 |
 | --- | --- | --- |
-| **Vitest 单元测试** | `planner`（`phrase` / `handoff` / `bridge` 边界与降级）、`arrangement`（8 段包络合法性）、`dspFallback`、`preloadCache`（并发去重/租约保护/失败清理）、`nativeAudioEngineAdapter`（`adoptTransitionSource` 状态机与无二次 `load()` 断言） | 纯逻辑小范围执行 |
-| **Electron Layer-1 真实 ABI 测试** | 复用 Phase 1 的 `scratch/test-native-audio.mjs` 测试思路，使用双本地 WAV 验证：`Gapless` 接续、`Crossfade` 触发 `transitionChanged`、`AutoMix` 计划校验、`seek`/取消抢占、临时文件清理与 `automix-worker` 退出内存回收 | **强制 `volume = 0`**，避免向用户输出测试音 |
-| **真机听感回归清单** | 网易云与 QQ 音乐在线流切歌、大码率 FLAC 未下完兜底、同专辑连续音轨 Gapless、不同 BPM 曲目降级、调速/变调自动跳过 AutoMix、切换耳机/休眠唤醒恢复 | 人工抽检不同曲风 |
+| **Rust 单元测试（P2.2）** | `Biquad` HPF/LPF 扫频响应与无爆音连续性、16 通道 FDN 衰减与稳定性、`MixGlide` + `RampBack` 速率回归曲线、控制线程边界校验与无 NaN/无限值保证 | `cargo test` 小范围覆盖新增 DSP 模块 |
+| **Vitest 单元测试（P2.1 / P2.3）** | `preloadCache`（并发去重/租约保护/Header 透传）、`nativeAudioEngineAdapter`（`adoptTransitionSource` 零二次 `load()`）、`trackAnalysis`、`vocalFusion`、`mixScore`（13 维评分与防重复惩罚、7 种形态映射）、`profileStore` | 纯逻辑针对性执行 |
+| **Electron Layer-1 真实 ABI 测试** | 双本地 WAV 文件（**强制 `volume = 0`**）验证 Gapless、Crossfade、`FilterCut`/`ReverbTail`/`BeatMix` 计划执行、Seek/调速取消与 `transitionChanged` 顺序 | 禁止向设备输出测试音 |
+| **真机听感回归** | 网易云 / QQ 音乐在线流切歌、大码率 FLAC 未及时缓存降级、同专辑连播 Gapless、硬收尾曲目 `ReverbTail`、高冲突曲对 `FilterBlend`/`FilterBeats`、调速/变调自动跳过、歌词人声避让 | 覆盖多种曲风与网络条件 |
 
-### 7.2 主要风险与应对措施
+### 7.2 关键风险与应对
 
 | 风险 | 影响 | 应对措施 |
 | --- | --- | --- |
-| **CDN 防盗链请求头缺失** | 网易云 / QQ 音乐部分音质预缓存返回 403，导致无法提前落盘 | 在 `preloadCache` 与 `ffmpeg_audio` HTTP 打开路径透传 `Referer` / `User-Agent` / `Cookie` |
-| **大码率曲目在曲尾前未缓存完成** | FLAC / 无损音频在弱网下错过 30–40 s 规划窗口 | 按网络进度自适应回退：未落盘完成则本次跳过 `prepareNext`，由原生引擎常规曲终接续，绝不阻塞或卡断当前播放 |
-| **ONNX 模型下载失败或 DirectML 数值异常** | AI 完整模式不可用或产生畸变分离声部 | 沿用多镜像 + SHA-256 校验；每次会话强制跑 `.check.json` 128 点探针自检，DirectML 失败自动降级 CPU，运行时异常自动回落零模型纯 DSP 兜底 |
-| **逻辑切歌与歌词 / 播放统计竞态** | 误触发二次 `load()`、歌词错位或重复上报 Scrobble | 严格执行 `adoptTransitionSource` + `"adopt-transition"` 单一路径，并绑定 `preparedId` 与 `playbackLoadRevision` 校验 |
-| **AGPL-3.0 协议与跨平台打包** | 开源合规缺失或 Windows/Linux 构建异常 | 在 `native/automix-worker/SOURCE.md` 完整保留 `SPlayer-Next` 上游版权声明；Windows / Linux 的运行时与打包产物须在对应平台/CI 单独验证 |
+| **实时音频回调引入延迟或抖动** | 过渡瞬间出现爆音、断音或 drop | 全部 `Biquad` / 16 通道 FDN / `MixGlide` 缓冲区必须在控制线程预分配；回调内零分配、零锁、零日志 |
+| **CDN 防盗链请求头缺失** | 网易云 / QQ 音乐预缓存返回 403 | 在 `preloadCache` 与下载通道统一透传 `Referer` / `User-Agent` / `Cookie` |
+| **大码率无损文件未在曲尾前落盘完成** | 错过 30–40 s 规划窗口 | 按缓存进度自适应放弃本次 `prepareNext` 与复杂混音，交由原生引擎常规曲终接续，不阻塞播放 |
+| **逻辑切歌与歌词 / Scrobble 竞态** | 误触发二次 `load()`、歌词错位或重复上报 | 严格通过 `adoptTransitionSource` + `"adopt-transition"` 单一路径，并绑定 `preparedId` 与 `playbackLoadRevision` 校验 |
+| **算法迭代导致旧缓存字段不兼容** | 读取到过时 `TrackAnalysis` 造成异常规划 | `kv_cache` 键显式携带版本前缀（如 `automix-profile:v1:`），并做反序列化结构校验，失败即丢弃重算 |
+| **可选 ONNX 子进程异常或驻留内存** | 影响主进程稳定性或额外占用数百 MB 内存 | 推理隔离在短生命周期低优先级子进程，任务完成即退出；失败自动回退纯 DSP 分析结果 |

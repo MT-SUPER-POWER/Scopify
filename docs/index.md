@@ -11,7 +11,7 @@ Scopify 是基于 **Electron 45 + electron-vite + React 19 + TanStack Router + R
 | [缓存与媒体存储架构](./cache.md) | 桌面端 SQLite + 文件分桶缓存架构、用户数据隔离、scopify-cache:// 协议与双源动态封面设计 |
 | [原生模块](./native.md) | `native/` 下 4 个 Rust NAPI-RS 模块的职责、构建命令与加载约定 |
 | [原生音频引擎解耦设计](./audio-engine.md) | 音频播放下沉 Rust 原生引擎的架构边界、三类能力划分与分阶段落地路线 |
-| [原生 AutoMix 架构与分阶段设计](./automix.md) | 曲间自动混音双层架构、songs 预缓存协同、ONNX 推理子进程与 P2.1–P2.5 实施路线 |
+| [原生 AutoMix 架构与分阶段设计](./automix.md) | HyPlayer 风格曲间自动混音架构、全曲持久分析、13 维 MixScore 评分、实时过渡 DSP 扩展与可选轻量 ONNX 增强路线 |
 | [MCP 接口](./mcp.md) | 本地 Streamable HTTP MCP 服务端配置、工具清单、权限与调试方式 |
 | [后端服务与 OpenAPI](./api.md) | `ncm-api` / `qq-music-api` 本地启动与 Apifox OpenAPI 3.0.3 规范 |
 | [国际化开发](./i18n.md) | `i18next` 多语言资源结构、类型自动生成与 `x18n` 检查命令 |
