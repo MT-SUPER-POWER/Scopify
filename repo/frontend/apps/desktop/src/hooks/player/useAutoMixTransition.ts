@@ -6,17 +6,29 @@ import type {
   NativeAudioEvent,
   NativeAudioTransitionPreference,
 } from "@shared/contract/nativeAudio";
+import { getTrackLyric } from "@/lib/lyrics/cloudLyric";
 import { adaptNeteaseLyric } from "@/lib/lyrics/neteaseLyricAdapter";
+import { getVoiceNeteaseLyric } from "@/lib/lyrics/voiceLyric";
 import { playerTrackKey } from "@/lib/player/trackIdentity";
+import { getMusicProvider } from "@/lib/providers";
+import { getNeteaseTrackId } from "@/lib/providers/netease/adapters/track";
 import { runtime } from "@/lib/runtime";
+import { getLyricOverrides } from "@/lib/storage/lyricOverrides";
 import { peekNextPlayerTrack, resolveNextTrackSource, usePlayerStore } from "@/store/module/player";
 import type { LyricSource } from "@/types/lyrics/model";
 import type { PlaybackEngineAdapter } from "@/types/playback/adapters";
 import type { PlayerTrack } from "@/types/player/model";
 
 const DEFAULT_LOOKAHEAD_MS = 35_000;
+const NEXT_LYRIC_PREFETCH_TIMEOUT_MS = 2_500;
 const SEEK_JUMP_THRESHOLD_MS = 2_500;
 const NORMAL_SPEED_EPSILON = 0.0001;
+
+export interface PrefetchNextLyricOptions {
+  loadLyric?: (track: PlayerTrack, signal: AbortSignal) => Promise<LyricSource | null>;
+  signal: AbortSignal;
+  timeoutMs?: number;
+}
 
 export type AutoMixTransitionMode = AutoMixMode;
 
@@ -47,7 +59,7 @@ interface PendingTransition {
   sourceUrl: string;
 }
 
-function toLyricTimingSpans(lyric: LyricSource | null): LyricTimingSpan[] {
+export function toLyricTimingSpans(lyric: LyricSource | null): LyricTimingSpan[] {
   if (!lyric) return [];
   const parsed = adaptNeteaseLyric(lyric);
   if (parsed.isPureMusic || parsed.lines.length === 0) return [];
@@ -63,6 +75,98 @@ function toLyricTimingSpans(lyric: LyricSource | null): LyricTimingSpan[] {
       endSec: Math.max(0, line.endTimeMs / 1_000),
       text: line.text,
     }));
+}
+
+async function loadNextTrackLyric(
+  track: PlayerTrack,
+  signal: AbortSignal,
+): Promise<LyricSource | null> {
+  const neteaseId = getNeteaseTrackId(track);
+  if (neteaseId !== null) {
+    const voiceId = track.netease?.voiceId;
+    if (voiceId !== undefined) {
+      return getVoiceNeteaseLyric(voiceId);
+    }
+    const { source, imported, match } = await getLyricOverrides(neteaseId);
+    const storedLyric = source === "imported" && imported ? imported.lyric : (match?.lyric ?? null);
+    if (storedLyric) return storedLyric;
+    if (signal.aborted) return null;
+    return getTrackLyric(track, signal);
+  }
+
+  if (!getMusicProvider(track.ref.provider).capabilities.has("track.lyrics")) {
+    return null;
+  }
+  return getTrackLyric(track, signal);
+}
+
+/**
+ * Prefetches and converts next-track lyrics without blocking or failing an
+ * AutoMix lookahead transition: failures, timeouts, and aborts resolve to `[]`
+ * and discard any late results cleanly.
+ */
+export async function prefetchNextLyricSpans(
+  track: PlayerTrack,
+  {
+    loadLyric = loadNextTrackLyric,
+    signal,
+    timeoutMs = NEXT_LYRIC_PREFETCH_TIMEOUT_MS,
+  }: PrefetchNextLyricOptions,
+): Promise<LyricTimingSpan[]> {
+  if (signal.aborted || !Number.isFinite(timeoutMs) || timeoutMs <= 0) return [];
+
+  const lyricController = new AbortController();
+  let settled = false;
+  let timerId: ReturnType<typeof setTimeout> | undefined;
+
+  return new Promise<LyricTimingSpan[]>((resolve) => {
+    const finish = (spans: LyricTimingSpan[]) => {
+      if (settled) return;
+      settled = true;
+      if (timerId !== undefined) {
+        clearTimeout(timerId);
+        timerId = undefined;
+      }
+      signal.removeEventListener("abort", onAbort);
+      resolve(spans);
+    };
+
+    const onAbort = () => {
+      lyricController.abort();
+      finish([]);
+    };
+
+    signal.addEventListener("abort", onAbort, { once: true });
+    timerId = setTimeout(() => {
+      lyricController.abort();
+      finish([]);
+    }, timeoutMs);
+
+    let lyricPromise: Promise<LyricSource | null>;
+    try {
+      lyricPromise = loadLyric(track, lyricController.signal);
+    } catch {
+      finish([]);
+      return;
+    }
+
+    lyricPromise.then(
+      (lyric) => {
+        if (settled || signal.aborted || lyricController.signal.aborted) {
+          finish([]);
+          return;
+        }
+        try {
+          finish(toLyricTimingSpans(lyric));
+        } catch {
+          finish([]);
+        }
+      },
+      () => {
+        finish([]);
+      },
+    );
+  });
 }
 
 function getAlbumKey(track: PlayerTrack | null): string | undefined {
@@ -270,6 +374,9 @@ export function useAutoMixTransition({
 
       void (async () => {
         try {
+          const nextLyricsPromise = delegated
+            ? prefetchNextLyricSpans(nextTrack, { signal: abortController.signal })
+            : null;
           const resolved = await resolveNextTrackSource(abortController.signal);
           if (!resolved || !isStillValid()) {
             if (pendingRef.current === pending) cancelPending.current("source-unavailable");
@@ -284,9 +391,16 @@ export function useAutoMixTransition({
             delegated || (!isLocalOrCacheSource(resolved.url) && !resolveCachedSourceRef.current);
           if (shouldDelegate) {
             pending.delegated = true;
+            if (!isStillValid()) return;
+            if (!usePlayerStore.getState().currentTrack) {
+              cancelPending.current("no-current-track");
+              return;
+            }
+            const nextLyrics = nextLyricsPromise ? await nextLyricsPromise : [];
+            if (!isStillValid()) return;
             const latestPlayer = usePlayerStore.getState();
             const currentTrack = latestPlayer.currentTrack;
-            if (!currentTrack || !isStillValid()) {
+            if (!currentTrack) {
               cancelPending.current("no-current-track");
               return;
             }
@@ -316,8 +430,7 @@ export function useAutoMixTransition({
               repeatMode: latestPlayer.repeatMode,
               isPlaying: !latestSample.paused,
               currentLyrics: delegated ? toLyricTimingSpans(latestPlayer.lyric) : [],
-              // Next-track lyrics are not prefetched in usePlayerStore yet.
-              nextLyrics: [],
+              nextLyrics,
             });
             if (!isStillValid()) return;
             if (syncResult.status === "armed" || syncResult.status === "fallback") {
