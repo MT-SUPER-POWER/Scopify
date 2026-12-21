@@ -51,10 +51,15 @@ export interface PreloadCacheEntry {
   sizeBytes: number;
 }
 
+interface FetchConsumer {
+  aborted: boolean;
+  pin: boolean;
+  release?: () => void;
+}
+
 interface InFlightFetch {
-  consumers: number;
+  consumers: Set<FetchConsumer>;
   controller: AbortController;
-  pinConsumers: number;
   promise: Promise<Omit<PreloadCacheEntry, "cached" | "release">>;
   unsubscribe: (() => void)[];
 }
@@ -186,19 +191,30 @@ export function createPreloadCache(options: PreloadCacheOptions) {
     return cached?.filePath ?? null;
   }
 
-  function subscribeConsumer(job: InFlightFetch, pin: boolean, signal?: AbortSignal): void {
-    job.consumers += 1;
-    if (pin) job.pinConsumers += 1;
-    if (!signal) return;
+  function subscribeConsumer(
+    job: InFlightFetch,
+    pin: boolean,
+    signal?: AbortSignal,
+  ): FetchConsumer {
+    const consumer: FetchConsumer = { aborted: false, pin };
+    job.consumers.add(consumer);
+    if (!signal) return consumer;
     const onAbort = () => {
-      job.consumers -= 1;
-      if (pin) job.pinConsumers -= 1;
-      if (job.consumers <= 0) {
+      if (consumer.aborted) return;
+      consumer.aborted = true;
+      // Release immediately if downloadToBucket already granted a lease before the caller resumed.
+      if (consumer.release) {
+        const release = consumer.release;
+        consumer.release = undefined;
+        release();
+      }
+      if ([...job.consumers].every((entry) => entry.aborted)) {
         job.controller.abort(signal.reason);
       }
     };
     signal.addEventListener("abort", onAbort, { once: true });
     job.unsubscribe.push(() => signal.removeEventListener("abort", onAbort));
+    return consumer;
   }
 
   async function downloadToBucket(
@@ -251,13 +267,13 @@ export function createPreloadCache(options: PreloadCacheOptions) {
         validateAudioOrVideoHead: true,
       });
 
-      if (job.pinConsumers === 0) {
-        releaseHold();
-      } else {
-        for (let i = 1; i < job.pinConsumers; i += 1) {
-          acquireLease(stored.filename);
+      // Grant individual leases only to still-active pinned consumers before releasing the hold.
+      for (const consumer of job.consumers) {
+        if (consumer.pin && !consumer.aborted) {
+          consumer.release = acquireLease(stored.filename);
         }
       }
+      releaseHold();
 
       return {
         blobKey: request.blobKey,
@@ -294,9 +310,8 @@ export function createPreloadCache(options: PreloadCacheOptions) {
     if (!job) {
       const controller = new AbortController();
       const created: InFlightFetch = {
-        consumers: 0,
+        consumers: new Set(),
         controller,
-        pinConsumers: 0,
         promise: Promise.resolve(null as unknown as Omit<PreloadCacheEntry, "cached" | "release">),
         unsubscribe: [],
       };
@@ -311,9 +326,19 @@ export function createPreloadCache(options: PreloadCacheOptions) {
     }
 
     const shouldPin = Boolean(request.pin);
-    subscribeConsumer(job, shouldPin, request.signal);
+    const consumer = subscribeConsumer(job, shouldPin, request.signal);
     const stored = await raceWithAbort(job.promise, request.signal);
-    const release = shouldPin ? createRelease(stored.filename) : undefined;
+    if (consumer.aborted || request.signal?.aborted) {
+      consumer.aborted = true;
+      if (consumer.release) {
+        const release = consumer.release;
+        consumer.release = undefined;
+        release();
+      }
+      throw createAbortError(request.signal?.reason);
+    }
+    const release = consumer.release;
+    consumer.release = undefined;
     return {
       ...stored,
       cached: false,
@@ -324,7 +349,9 @@ export function createPreloadCache(options: PreloadCacheOptions) {
   async function invalidate(blobKey: string): Promise<void> {
     const existing = cacheHost.blobs.get(SONGS_BUCKET, blobKey);
     if (!existing) return;
-    leaseCounts.delete(existing.filename);
+    if (leaseCounts.delete(existing.filename)) {
+      cacheHost.blobs.unpin(SONGS_BUCKET, existing.filename);
+    }
     await cacheHost.blobs.invalidateByFilename(SONGS_BUCKET, existing.filename);
   }
 

@@ -193,6 +193,65 @@ describe("createPreloadCache", () => {
     expect(result.sizeBytes).toBe(512);
   });
 
+  it("does not leak a pin when a pinned consumer aborts right after publish", async () => {
+    const unpinSpy = vi.spyOn(cacheHost.blobs, "unpin");
+    const originalPut = cacheHost.blobs.putFromStream.bind(cacheHost.blobs);
+    const abortController = new AbortController();
+
+    vi.spyOn(cacheHost.blobs, "putFromStream").mockImplementation(async (options) => {
+      const result = await originalPut(options);
+      // Abort after putFromStream resolves (simulating abort-after-publish race).
+      queueMicrotask(() => abortController.abort(new DOMException("late cancel", "AbortError")));
+      return result;
+    });
+
+    const fetchImpl = vi.fn<PreloadFetch>(async () =>
+      makeAudioResponse(makeAudioBytes(600 * 1024), "audio/flac"),
+    );
+    const cache = createPreloadCache({ cacheHost, fetchImpl });
+
+    await expect(
+      cache.prefetch({
+        blobKey: "song:late-abort",
+        pin: true,
+        signal: abortController.signal,
+        url: "https://cdn.example.com/late-abort.flac",
+      }),
+    ).rejects.toThrow(/late cancel/i);
+
+    // Every acquired pin (in-flight hold + consumer lease) must have been unpinned.
+    expect(unpinSpy).toHaveBeenCalledTimes(1);
+
+    // A subsequent larger download must be able to evict the unpinned file cleanly.
+    const next = await cache.prefetch({
+      blobKey: "song:evictor",
+      pin: true,
+      url: "https://cdn.example.com/evictor.flac",
+    });
+    expect(cache.getCached("song:late-abort")).toBeNull();
+    expect(cache.getCached("song:evictor")?.filePath).toBe(next.filePath);
+    next.release?.();
+  });
+
+  it("unpins pinned entries before deleting them in invalidate()", async () => {
+    const unpinSpy = vi.spyOn(cacheHost.blobs, "unpin");
+    const fetchImpl = vi.fn<PreloadFetch>(async () =>
+      makeAudioResponse(makeAudioBytes(512), "audio/flac"),
+    );
+    const cache = createPreloadCache({ cacheHost, fetchImpl });
+
+    const entry = await cache.prefetch({
+      blobKey: "song:invalidate-me",
+      pin: true,
+      url: "https://cdn.example.com/invalidate-me.flac",
+    });
+    expect(unpinSpy).not.toHaveBeenCalled();
+
+    await cache.invalidate("song:invalidate-me");
+    expect(unpinSpy).toHaveBeenCalledWith("songs", entry.filename);
+    expect(cache.getCached("song:invalidate-me")).toBeNull();
+  });
+
   it("wires CacheHost songs bucket limit to config.songs?.maxSizeMB ?? 1024", async () => {
     const defaultHost = createCacheHost({
       config: {
