@@ -54,6 +54,18 @@ export function usePlaybackMediaSource(
       return;
     }
 
+    if (sourceChangeMode === "adopt-transition") {
+      // Native audio already switched to the prepared track on the live output stream;
+      // align the adapter and revision guard without invoking nativeAudio.load().
+      isMediaSourceLoadingRef.current = false;
+      mediaSourceLoadRevisionRef.current = playbackLoadRevision;
+      audioEngine.adoptTransitionSource(currentSongUrl, playbackLoadRevision, {
+        durationMs: currentTrack?.durationMs,
+      });
+      void usePlayerStore.getState().fetchCurrentLyric();
+      return;
+    }
+
     if (
       mediaSourceLoadRevisionRef.current !== playbackLoadRevision ||
       !audioEngine.isCurrentSource(currentSongUrl)

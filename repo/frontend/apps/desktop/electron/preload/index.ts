@@ -91,6 +91,13 @@ const electronAPI: DesktopBridge = {
   getNativeAudioSnapshot: () => ipcRenderer.invoke("native-audio:get-snapshot"),
   getNativeAudioStreamInfo: () => ipcRenderer.invoke("native-audio:get-stream-info"),
   loadNativeAudio: (request) => ipcRenderer.invoke("native-audio:load", request),
+  prepareNextNativeAudio: (request) => ipcRenderer.invoke("native-audio:prepare-next", request),
+  cancelPreparedNativeAudio: (preparedId) =>
+    ipcRenderer.invoke("native-audio:cancel-prepared", preparedId),
+  transitionToPreparedNativeAudio: (request) =>
+    ipcRenderer.invoke("native-audio:transition-to-prepared", request),
+  analyzeNativeAudioTail: (startMs, endMs) =>
+    ipcRenderer.invoke("native-audio:analyze-tail", startMs, endMs),
   playNativeAudio: () => ipcRenderer.invoke("native-audio:play"),
   pauseNativeAudio: () => ipcRenderer.invoke("native-audio:pause"),
   stopNativeAudio: () => ipcRenderer.invoke("native-audio:stop"),

@@ -20,6 +20,8 @@ function createFakePlayer() {
   let duration = 0;
 
   const port: NativeAudioPlayerPort = {
+    analyzeTail: vi.fn(async () => 176.5),
+    cancelPrepared: vi.fn(),
     getOutputDevices: vi.fn(() => [
       { id: "default", name: "Built-in Output", isDefault: true },
       { id: "dac-1", name: "USB DAC", isDefault: false },
@@ -69,6 +71,7 @@ function createFakePlayer() {
     play: vi.fn(async () => {
       state = "playing";
     }),
+    prepareNext: vi.fn(async () => true),
     reinitOutput: vi.fn(async () => {}),
     seek: vi.fn(async (sec: number) => {
       position = sec;
@@ -98,6 +101,13 @@ function createFakePlayer() {
     }),
     stopDeviceWatcher: vi.fn(),
     supportsDeviceWatcher: vi.fn(() => true),
+    transitionToPrepared: vi.fn(async () => {
+      generation += 1;
+      duration = 210;
+      position = 0;
+      state = "playing";
+      return { duration, preparedPosition: 0.25 };
+    }),
   };
 
   return {
@@ -263,5 +273,132 @@ describe("createNativeAudioHost", () => {
 
     // When Rust reports isFinished=true with state="playing", host must expose phase="ended".
     expect(host.getSnapshot().phase).toBe("ended");
+  });
+
+  it("handles prepareNext, transitionToPrepared, cancelPrepared, analyzeTail, and transition-changed without leaking paths", async () => {
+    const fake = createFakePlayer();
+    const resolveSourcePath = vi.fn(async () => "/secret/cache/songs/next-track.flac");
+    const host = createNativeAudioHost({
+      loader: createFakeLoader(fake.port),
+      resolveSourcePath,
+    });
+    const events: NativeAudioEvent[] = [];
+    host.subscribe((event) => events.push(event));
+
+    // Rejects remote HTTP sources for prepareNext.
+    const httpRejected = await host.prepareNext({
+      preparedId: "prep-http",
+      source: { kind: "remote", url: "https://cdn.example.com/next.flac" },
+    });
+    expect(httpRejected.status).toBe("rejected");
+
+    // Accepts scopify-cache:// and resolves to local path inside Main only.
+    const prepared = await host.prepareNext({
+      preparedId: "prep-1",
+      source: { kind: "remote", url: "scopify-cache://songs/next-track.flac" },
+      startPositionMs: 1_500,
+    });
+    expect(prepared).toEqual({ status: "accepted", prepared: true, preparedId: "prep-1" });
+    expect(fake.port.prepareNext).toHaveBeenCalledWith(
+      "prep-1",
+      "/secret/cache/songs/next-track.flac",
+      1.5,
+      null,
+    );
+
+    // Emit transitionChanged start while transitionToPrepared is in flight.
+    fake.port.transitionToPrepared = vi.fn(async () => {
+      fake.emit({
+        type: "transitionChanged",
+        generation: 2,
+        transitionActive: true,
+        transitionMode: "crossfade",
+        transitionReason: "quiet",
+        transitionFadeSeconds: 3.6,
+      });
+      fake.emit({
+        type: "transitionChanged",
+        generation: 2,
+        transitionActive: false,
+      });
+      return { duration: 210, preparedPosition: 0.25 };
+    });
+
+    const transition = await host.transitionToPrepared({
+      gapless: false,
+      preference: "balanced",
+      preparedId: "prep-1",
+      remainingMs: 4_000,
+      source: { kind: "remote", url: "scopify-cache://songs/next-track.flac" },
+    });
+    expect(transition.status).toBe("accepted");
+    if (transition.status === "accepted") {
+      expect(transition.completed).toBe(true);
+      expect(transition.durationMs).toBe(210_000);
+      expect(transition.preparedPositionMs).toBe(250);
+    }
+
+    const transitionEvents = events.filter((event) => event.type === "transition-changed");
+    expect(transitionEvents).toHaveLength(2);
+    expect(transitionEvents[0]).toMatchObject({
+      active: true,
+      fadeSeconds: 3.6,
+      mode: "crossfade",
+      preparedId: "prep-1",
+      reason: "quiet",
+      type: "transition-changed",
+    });
+    expect(transitionEvents[1]).toMatchObject({
+      active: false,
+      preparedId: "prep-1",
+      type: "transition-changed",
+    });
+    expect(JSON.stringify(transitionEvents)).not.toContain("/secret/cache/songs/next-track.flac");
+    expect(JSON.stringify(transitionEvents)).not.toContain("scopify-cache://");
+
+    const tail = await host.analyzeTail(0, 180_000);
+    expect(tail).toEqual({ status: "accepted", tailEndMs: 176_500 });
+    expect(fake.port.analyzeTail).toHaveBeenCalledWith(0, 180);
+
+    const cancelled = await host.cancelPrepared("prep-1");
+    expect(cancelled.status).toBe("accepted");
+    expect(fake.port.cancelPrepared).toHaveBeenCalledWith("prep-1");
+  });
+
+  it("rejects out-of-bounds AutoMix plans and sanitizes local paths from errors", async () => {
+    const fake = createFakePlayer();
+    fake.port.prepareNext = vi.fn(async () => {
+      throw new Error("failed to open /private/songs/track.flac from https://cdn.example.com/a");
+    });
+    const host = createNativeAudioHost({ loader: createFakeLoader(fake.port) });
+
+    const invalidPlan = await host.transitionToPrepared({
+      automix: {
+        durationSeconds: 20,
+        envelopes: [],
+        inStartSeconds: 0,
+        levelRatio: 1,
+        outStartSeconds: 100,
+        outgoingRate: 1,
+      },
+      preference: "balanced",
+      preparedId: "prep-bad",
+      remainingMs: 5_000,
+      source: { kind: "file", path: "/private/songs/track.flac" },
+    });
+    expect(invalidPlan.status).toBe("rejected");
+    if (invalidPlan.status === "rejected") {
+      expect(invalidPlan.reason).toBe("invalid-automix-plan");
+    }
+
+    const failedPrepare = await host.prepareNext({
+      preparedId: "prep-err",
+      source: { kind: "file", path: "/private/songs/track.flac" },
+    });
+    expect(failedPrepare.status).toBe("rejected");
+    if (failedPrepare.status === "rejected") {
+      expect(failedPrepare.diagnostic).not.toContain("/private/songs/track.flac");
+      expect(failedPrepare.diagnostic).not.toContain("https://cdn.example.com/a");
+    }
   });
 });

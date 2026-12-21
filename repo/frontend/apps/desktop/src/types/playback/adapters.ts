@@ -17,8 +17,19 @@ export interface PlaybackMediaEvent {
   type: PlaybackMediaEventType;
 }
 
+export interface AdoptTransitionMetadata {
+  durationMs?: number;
+  loadId?: string | null;
+  positionMs?: number;
+}
+
 /** Sole renderer-side playback engine contract backed by the Main/Rust `audio-engine`. */
 export interface PlaybackEngineAdapter {
+  adoptTransitionSource(
+    sourceUrl: string,
+    revision: number,
+    metadata?: AdoptTransitionMetadata,
+  ): void;
   clearSource(revision?: number): void;
   dispose(): Promise<void>;
   getMediaSample(): PlaybackMediaSample;

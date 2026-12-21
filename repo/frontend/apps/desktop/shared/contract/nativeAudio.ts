@@ -1,10 +1,45 @@
 export type NativeAudioSource = { kind: "file"; path: string } | { kind: "remote"; url: string };
 
+export type NativeAudioTransitionPreference = "balanced" | "conservative" | "eager";
+export type NativeAudioTransitionMode = "automix" | "crossfade" | "gapless";
+export type NativeAudioTransitionReason = "deadline" | "eof" | "planned" | "quiet";
+
+export interface NativeAudioAutoMixEnvelope {
+  endSeconds: number;
+  startSeconds: number;
+}
+
+export interface NativeAudioAutoMixPlan {
+  durationSeconds: number;
+  envelopes: NativeAudioAutoMixEnvelope[];
+  inStartSeconds: number;
+  levelRatio: number;
+  outStartSeconds: number;
+  outgoingRate: number;
+}
+
 export interface NativeAudioLoadRequest {
   autoPlay?: boolean;
   loadId: string;
   source: NativeAudioSource;
   startPositionMs?: number;
+}
+
+export interface NativeAudioPrepareNextRequest {
+  preparedId: string;
+  source: NativeAudioSource;
+  startPositionMs?: number;
+}
+
+export interface NativeAudioTransitionRequest {
+  automix?: NativeAudioAutoMixPlan;
+  currentEndMs?: number;
+  gapless?: boolean;
+  nextEndMs?: number;
+  preference: NativeAudioTransitionPreference;
+  preparedId: string;
+  remainingMs: number;
+  source: NativeAudioSource;
 }
 
 export type NativeAudioPhase =
@@ -72,6 +107,24 @@ export type NativeAudioOperationResult =
   | { snapshot: NativeAudioSnapshot; status: "accepted" }
   | { diagnostic: string; reason: string; status: "rejected" | "unavailable" };
 
+export type NativeAudioPrepareResult =
+  | { prepared: boolean; preparedId: string; status: "accepted" }
+  | { diagnostic: string; reason: string; status: "rejected" | "unavailable" };
+
+export type NativeAudioTransitionResult =
+  | {
+      completed: boolean;
+      durationMs: number;
+      preparedPositionMs: number | null;
+      snapshot: NativeAudioSnapshot;
+      status: "accepted";
+    }
+  | { diagnostic: string; reason: string; status: "rejected" | "unavailable" };
+
+export type NativeAudioTailAnalysisResult =
+  | { status: "accepted"; tailEndMs: number | null }
+  | { diagnostic: string; reason: string; status: "rejected" | "unavailable" };
+
 export type NativeAudioEvent =
   | {
       snapshot: NativeAudioSnapshot;
@@ -88,6 +141,15 @@ export type NativeAudioEvent =
       reason: string;
       snapshot: NativeAudioSnapshot;
       type: "output-fallback";
+    }
+  | {
+      active: boolean;
+      fadeSeconds?: number;
+      mode?: NativeAudioTransitionMode;
+      preparedId?: string;
+      reason?: NativeAudioTransitionReason;
+      snapshot: NativeAudioSnapshot;
+      type: "transition-changed";
     }
   | {
       defaultChanged: boolean;

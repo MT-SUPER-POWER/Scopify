@@ -1,15 +1,23 @@
 import type {
+  NativeAudioAutoMixPlan,
   NativeAudioAvailability,
   NativeAudioDevice,
   NativeAudioEvent,
   NativeAudioFftData,
   NativeAudioLoadRequest,
   NativeAudioOperationResult,
+  NativeAudioPrepareNextRequest,
+  NativeAudioPrepareResult,
   NativeAudioSnapshot,
   NativeAudioStreamInfo,
+  NativeAudioTailAnalysisResult,
+  NativeAudioTransitionRequest,
+  NativeAudioTransitionResult,
 } from "@shared/contract/nativeAudio";
 
 export type {
+  NativeAudioAutoMixEnvelope,
+  NativeAudioAutoMixPlan,
   NativeAudioAvailability,
   NativeAudioDevice,
   NativeAudioEvent,
@@ -19,12 +27,22 @@ export type {
   NativeAudioLoadRequest,
   NativeAudioOperationResult,
   NativeAudioPhase,
+  NativeAudioPrepareNextRequest,
+  NativeAudioPrepareResult,
   NativeAudioSnapshot,
   NativeAudioSource,
   NativeAudioStreamInfo,
+  NativeAudioTailAnalysisResult,
+  NativeAudioTransitionMode,
+  NativeAudioTransitionPreference,
+  NativeAudioTransitionReason,
+  NativeAudioTransitionRequest,
+  NativeAudioTransitionResult,
 } from "@shared/contract/nativeAudio";
 
 export interface NativeAudioHost {
+  analyzeTail(startMs: number, endMs: number): Promise<NativeAudioTailAnalysisResult>;
+  cancelPrepared(preparedId: string): Promise<NativeAudioOperationResult>;
   dispose(): Promise<void>;
   getAvailability(): NativeAudioAvailability;
   getOutputDevices(): NativeAudioDevice[];
@@ -33,6 +51,7 @@ export interface NativeAudioHost {
   load(request: NativeAudioLoadRequest): Promise<NativeAudioOperationResult>;
   pause(): Promise<NativeAudioOperationResult>;
   play(): Promise<NativeAudioOperationResult>;
+  prepareNext(request: NativeAudioPrepareNextRequest): Promise<NativeAudioPrepareResult>;
   reinitOutput(): Promise<NativeAudioOperationResult>;
   seek(positionMs: number): Promise<NativeAudioOperationResult>;
   setEqualizerBands(gainsDb: number[]): Promise<NativeAudioOperationResult>;
@@ -51,10 +70,13 @@ export interface NativeAudioHost {
   stop(): Promise<NativeAudioOperationResult>;
   subscribe(listener: (event: NativeAudioEvent) => void): () => void;
   subscribeFft(listener: (data: NativeAudioFftData) => void): () => void;
+  transitionToPrepared(request: NativeAudioTransitionRequest): Promise<NativeAudioTransitionResult>;
 }
 
 /** Shape received from the generated NAPI declaration of `@scopify/audio-engine`. */
 export interface NativeAudioPlayerPort {
+  analyzeTail?(startSeconds: number, endSeconds: number): Promise<number | null>;
+  cancelPrepared?(id: string): void;
   getOutputDevices(): unknown;
   getPlaybackGeneration(): number;
   getSpeed(): number;
@@ -71,6 +93,12 @@ export interface NativeAudioPlayerPort {
   onEvent(callback: (event: unknown) => void): void;
   pause(): void;
   play(): Promise<void>;
+  prepareNext?(
+    id: string,
+    source: string,
+    startPosition?: number | null,
+    stems?: { frames: number; path: string; startSeconds: number } | null,
+  ): Promise<boolean>;
   reinitOutput(): Promise<void>;
   seek(position: number): Promise<void>;
   setCoverCacheDir(dir: string): void;
@@ -89,6 +117,16 @@ export interface NativeAudioPlayerPort {
   stop(): void;
   stopDeviceWatcher?(): void;
   supportsDeviceWatcher?(): boolean;
+  transitionToPrepared?(
+    id: string,
+    source: string,
+    remainingSeconds: number,
+    preference: string,
+    nextEndSeconds?: number | null,
+    currentEndSeconds?: number | null,
+    automix?: NativeAudioAutoMixPlan | null,
+    gapless?: boolean | null,
+  ): Promise<unknown>;
 }
 
 export interface NativeAudioModulePort {

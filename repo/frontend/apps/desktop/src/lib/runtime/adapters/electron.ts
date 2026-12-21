@@ -223,6 +223,8 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
       setPlaying: (isPlaying) => bridge.setPlayerPlaying(isPlaying),
     },
     nativeAudio: {
+      analyzeTail: (startMs, endMs) => bridge.analyzeNativeAudioTail(startMs, endMs),
+      cancelPrepared: (preparedId) => bridge.cancelPreparedNativeAudio(preparedId),
       getAvailability: () => bridge.getNativeAudioAvailability(),
       getOutputDevices: () => bridge.getNativeAudioOutputDevices(),
       getSnapshot: () => bridge.getNativeAudioSnapshot(),
@@ -232,6 +234,7 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
       onFftData: (callback) => bridge.onNativeAudioFftData(callback),
       pause: () => bridge.pauseNativeAudio(),
       play: () => bridge.playNativeAudio(),
+      prepareNext: (request) => bridge.prepareNextNativeAudio(request),
       reinitOutput: () => bridge.reinitNativeAudioOutput(),
       seek: (positionMs) => bridge.seekNativeAudio(positionMs),
       setEqualizerBands: (gainsDb) => bridge.setNativeAudioEqualizerBands(gainsDb),
@@ -247,6 +250,7 @@ export function createElectronRuntime(bridge: ScopifyDesktopBridge): WebRuntime 
       setSpeed: (speed) => bridge.setNativeAudioSpeed(speed),
       setVolume: (volume) => bridge.setNativeAudioVolume(volume),
       stop: () => bridge.stopNativeAudio(),
+      transitionToPrepared: (request) => bridge.transitionToPreparedNativeAudio(request),
     },
     navigation: {
       navigateMainWindow: (path) => {

@@ -102,8 +102,11 @@ export function createCacheHost(options: CacheHostOptions) {
         now: options.now,
         log: options.log,
         maxConcurrent: options.maxConcurrent,
-        getMaxSizeMB: (bucket) =>
-          bucket === "motion-covers" ? (config.motionCover?.maxSizeMB ?? 300) : 300,
+        getMaxSizeMB: (bucket) => {
+          if (bucket === "motion-covers") return config.motionCover?.maxSizeMB ?? 300;
+          if (bucket === "songs") return config.songs?.maxSizeMB ?? 1024;
+          return 300;
+        },
       });
       return { db, kv, blobs };
     } catch (error) {

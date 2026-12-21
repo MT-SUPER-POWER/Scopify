@@ -204,6 +204,47 @@ export function mergePersistedPlayerState(
 export const usePlayerStore = create<PlayerStore>()(
   persist(
     (set, get) => ({
+      adoptTransitionTrack: (track, sourceUrl) => {
+        const state = get();
+        const snapshot = createPlayerQueueSnapshot(state);
+        const transition = playbackQueue.playNext(
+          snapshot,
+          { currentTrack: state.currentTrack },
+          "ended",
+        );
+        const queueUpdates =
+          transition.effect.type === "play" && isSamePlayerTrack(transition.effect.track, track)
+            ? selectPlayerQueueState(transition.snapshot)
+            : {};
+
+        const neteaseSong = toNeteaseSongDetail(track);
+        if (neteaseSong) {
+          void enrichSongStatsById(
+            neteaseSong.id,
+            {
+              likedCount: neteaseSong.likedCount,
+              commentCount: neteaseSong.commentCount,
+            },
+            neteaseSong.voiceId,
+          );
+        }
+
+        useTimeStore.getState().setCurrentTime(0);
+        useTimeStore.getState().setBufferedTime(0);
+        useTimeStore.getState().setTotalTime(track.durationMs);
+        set({
+          ...queueUpdates,
+          currentReplayGain: null,
+          currentSongUrl: sourceUrl,
+          currentTrack: track,
+          isPlaying: true,
+          lyric: null,
+          playbackFailureCount: 0,
+          playbackLoadRevision: state.playbackLoadRevision + 1,
+          playbackSessionRevision: state.playbackSessionRevision + 1,
+          sourceChangeMode: "adopt-transition",
+        });
+      },
       appendQueueItems: (songs) => {
         const snapshot = createPlayerQueueSnapshot(get());
         const transition = playbackQueue.appendQueueItems(snapshot, songs);

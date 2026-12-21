@@ -5,6 +5,7 @@ import type { NativeAudioHostOptions } from "@/types/service/audio/native";
 export type { NativeAudioHostOptions } from "@/types/service/audio/native";
 
 import type {
+  NativeAudioAutoMixPlan,
   NativeAudioAvailability,
   NativeAudioDevice,
   NativeAudioEvent,
@@ -16,11 +17,20 @@ import type {
   NativeAudioOperationResult,
   NativeAudioPhase,
   NativeAudioPlayerPort,
+  NativeAudioPrepareNextRequest,
+  NativeAudioPrepareResult,
   NativeAudioSnapshot,
   NativeAudioStreamInfo,
+  NativeAudioTailAnalysisResult,
+  NativeAudioTransitionMode,
+  NativeAudioTransitionReason,
+  NativeAudioTransitionRequest,
+  NativeAudioTransitionResult,
 } from "@/types/nativeAudio";
 
 export type {
+  NativeAudioAutoMixEnvelope,
+  NativeAudioAutoMixPlan,
   NativeAudioAvailability,
   NativeAudioDevice,
   NativeAudioEvent,
@@ -31,9 +41,17 @@ export type {
   NativeAudioLoadRequest,
   NativeAudioOperationResult,
   NativeAudioPhase,
+  NativeAudioPrepareNextRequest,
+  NativeAudioPrepareResult,
   NativeAudioSnapshot,
   NativeAudioSource,
   NativeAudioStreamInfo,
+  NativeAudioTailAnalysisResult,
+  NativeAudioTransitionMode,
+  NativeAudioTransitionPreference,
+  NativeAudioTransitionReason,
+  NativeAudioTransitionRequest,
+  NativeAudioTransitionResult,
 } from "@/types/nativeAudio";
 
 const VOLUME_SCALE = 100;
@@ -69,6 +87,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
   let activeGeneration = 0;
   let requestRevision = 0;
   let inFlightLoadRevision: number | null = null;
+  let preparedId: string | null = null;
+  let activeTransitionPreparedId: string | null = null;
   let snapshot: NativeAudioSnapshot = { ...INITIAL_SNAPSHOT };
   const listeners = new Set<(event: NativeAudioEvent) => void>();
   const fftListeners = new Set<(data: NativeAudioFftData) => void>();
@@ -150,7 +170,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
 
   function requirePlayer():
     | { ok: true; player: NativeAudioPlayerPort }
-    | { ok: false; result: NativeAudioOperationResult } {
+    | { ok: false; result: { diagnostic: string; reason: string; status: "unavailable" } } {
     const status = getAvailability();
     if (!status.available || !player) {
       return {
@@ -207,6 +227,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
 
     const revision = ++requestRevision;
     inFlightLoadRevision = revision;
+    preparedId = null;
+    activeTransitionPreparedId = null;
     const autoPlay = Boolean(request.autoPlay);
     const startPositionSec =
       typeof request.startPositionMs === "number" &&
@@ -301,6 +323,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     if (!active.ok) return active.result;
     requestRevision += 1;
     inFlightLoadRevision = null;
+    preparedId = null;
+    activeTransitionPreparedId = null;
     try {
       active.player.stop();
       activeGeneration = Math.max(activeGeneration, safeGeneration(active.player));
@@ -528,6 +552,235 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     }
   }
 
+  async function resolveLocalOnlySource(
+    request: Pick<NativeAudioPrepareNextRequest, "preparedId" | "source">,
+  ): Promise<string | null> {
+    const resolved = await resolveLoadSource({
+      loadId: request.preparedId,
+      source: request.source,
+    });
+    if (!resolved) return null;
+    if (resolved.startsWith("http://") || resolved.startsWith("https://")) return null;
+    return resolved;
+  }
+
+  async function prepareNext(
+    request: NativeAudioPrepareNextRequest,
+  ): Promise<NativeAudioPrepareResult> {
+    const nextId = request.preparedId?.trim();
+    if (!nextId) {
+      return rejected("invalid-prepared-id", "A non-empty preparedId is required.");
+    }
+    if (
+      request.startPositionMs !== undefined &&
+      (!Number.isFinite(request.startPositionMs) || request.startPositionMs < 0)
+    ) {
+      return rejected("invalid-position", "Start position must be a finite non-negative number.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    if (typeof active.player.prepareNext !== "function") {
+      return {
+        diagnostic: "The loaded native audio module does not support prepareNext.",
+        reason: "transition-unsupported",
+        status: "unavailable",
+      };
+    }
+
+    const resolvedSource = await resolveLocalOnlySource({
+      preparedId: nextId,
+      source: request.source,
+    });
+    if (!resolvedSource) {
+      return rejected(
+        "unsupported-source",
+        "Preload transitions require a local or cached audio file.",
+      );
+    }
+
+    const startPositionSec =
+      typeof request.startPositionMs === "number" && request.startPositionMs > 0
+        ? request.startPositionMs / 1_000
+        : null;
+    preparedId = nextId;
+    try {
+      const prepared = await active.player.prepareNext(
+        nextId,
+        resolvedSource,
+        startPositionSec,
+        null,
+      );
+      if (disposed) {
+        return {
+          diagnostic: "The native audio host was disposed during prepareNext.",
+          reason: "disposed",
+          status: "unavailable",
+        };
+      }
+      if (!prepared && preparedId === nextId) {
+        preparedId = null;
+      }
+      return { status: "accepted", prepared: Boolean(prepared), preparedId: nextId };
+    } catch (error) {
+      if (preparedId === nextId) preparedId = null;
+      return rejected("prepare-failed", sanitizeDiagnostic(describeError(error), resolvedSource));
+    }
+  }
+
+  async function cancelPrepared(id: string): Promise<NativeAudioOperationResult> {
+    const targetId = id?.trim();
+    if (!targetId) {
+      return rejected("invalid-prepared-id", "A non-empty preparedId is required.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    if (preparedId === targetId) preparedId = null;
+    if (activeTransitionPreparedId === targetId) activeTransitionPreparedId = null;
+    try {
+      active.player.cancelPrepared?.(targetId);
+      return accepted();
+    } catch (error) {
+      return rejected("cancel-prepared-failed", sanitizeDiagnostic(describeError(error)));
+    }
+  }
+
+  async function transitionToPrepared(
+    request: NativeAudioTransitionRequest,
+  ): Promise<NativeAudioTransitionResult> {
+    const targetId = request.preparedId?.trim();
+    if (!targetId) {
+      return rejected("invalid-prepared-id", "A non-empty preparedId is required.");
+    }
+    if (!Number.isFinite(request.remainingMs) || request.remainingMs < 0) {
+      return rejected("invalid-remaining", "Remaining duration must be finite and non-negative.");
+    }
+    if (!parseTransitionPreference(request.preference)) {
+      return rejected("invalid-preference", "Unsupported transition preference.");
+    }
+    if (request.automix && !isValidAutoMixPlan(request.automix)) {
+      return rejected("invalid-automix-plan", "AutoMix plan violates native engine bounds.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    if (typeof active.player.transitionToPrepared !== "function") {
+      return {
+        diagnostic: "The loaded native audio module does not support transitionToPrepared.",
+        reason: "transition-unsupported",
+        status: "unavailable",
+      };
+    }
+
+    const resolvedSource = await resolveLocalOnlySource({
+      preparedId: targetId,
+      source: request.source,
+    });
+    if (!resolvedSource) {
+      return rejected("unsupported-source", "Transitions require a local or cached audio file.");
+    }
+
+    const nextEndSec =
+      typeof request.nextEndMs === "number" && Number.isFinite(request.nextEndMs)
+        ? request.nextEndMs / 1_000
+        : null;
+    const currentEndSec =
+      typeof request.currentEndMs === "number" && Number.isFinite(request.currentEndMs)
+        ? request.currentEndMs / 1_000
+        : null;
+
+    activeTransitionPreparedId = targetId;
+    try {
+      const metadata = await active.player.transitionToPrepared(
+        targetId,
+        resolvedSource,
+        request.remainingMs / 1_000,
+        request.preference,
+        nextEndSec,
+        currentEndSec,
+        request.automix ?? null,
+        request.gapless ?? false,
+      );
+      if (disposed) {
+        return {
+          diagnostic: "The native audio host was disposed during transition.",
+          reason: "disposed",
+          status: "unavailable",
+        };
+      }
+      if (activeTransitionPreparedId === targetId) activeTransitionPreparedId = null;
+      if (metadata === null || metadata === undefined) {
+        return {
+          completed: false,
+          durationMs: 0,
+          preparedPositionMs: null,
+          snapshot: cloneSnapshot(snapshot),
+          status: "accepted",
+        };
+      }
+      if (preparedId === targetId) preparedId = null;
+      activeGeneration = Math.max(activeGeneration, safeGeneration(active.player));
+      const durationMs = parseMetadataDurationMs(metadata);
+      const preparedPositionMs = parseMetadataPreparedPositionMs(metadata);
+      snapshot = {
+        ...readPlayerSnapshot(active.player, snapshot),
+        durationMs: durationMs > 0 ? durationMs : snapshot.durationMs,
+        error: null,
+        generation: activeGeneration,
+        phase: "playing",
+      };
+      return {
+        completed: true,
+        durationMs,
+        preparedPositionMs,
+        snapshot: cloneSnapshot(snapshot),
+        status: "accepted",
+      };
+    } catch (error) {
+      if (activeTransitionPreparedId === targetId) activeTransitionPreparedId = null;
+      if (preparedId === targetId) preparedId = null;
+      return rejected(
+        "transition-failed",
+        sanitizeDiagnostic(describeError(error), resolvedSource),
+      );
+    }
+  }
+
+  async function analyzeTail(
+    startMs: number,
+    endMs: number,
+  ): Promise<NativeAudioTailAnalysisResult> {
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || startMs < 0 || endMs <= startMs) {
+      return rejected("invalid-range", "Tail analysis range must satisfy 0 <= startMs < endMs.");
+    }
+    const active = requirePlayer();
+    if (!active.ok) return active.result;
+    if (typeof active.player.analyzeTail !== "function") {
+      return {
+        diagnostic: "The loaded native audio module does not support analyzeTail.",
+        reason: "transition-unsupported",
+        status: "unavailable",
+      };
+    }
+    try {
+      const tailEndSeconds = await active.player.analyzeTail(startMs / 1_000, endMs / 1_000);
+      if (disposed) {
+        return {
+          diagnostic: "The native audio host was disposed during analyzeTail.",
+          reason: "disposed",
+          status: "unavailable",
+        };
+      }
+      return {
+        status: "accepted",
+        tailEndMs:
+          typeof tailEndSeconds === "number" && Number.isFinite(tailEndSeconds)
+            ? tailEndSeconds * 1_000
+            : null,
+      };
+    } catch (error) {
+      return rejected("analyze-tail-failed", sanitizeDiagnostic(describeError(error)));
+    }
+  }
+
   function getStreamInfo(): NativeAudioStreamInfo | null {
     const active = requirePlayer();
     if (!active.ok) return null;
@@ -620,6 +873,31 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         notify({ type: "output-fallback", reason, snapshot: cloneSnapshot(snapshot) });
         return;
       }
+      case "transitionChanged": {
+        const active = Boolean(raw.transitionActive);
+        const mode = parseTransitionMode(raw.transitionMode);
+        const reason = parseTransitionReason(raw.transitionReason);
+        const fadeSeconds =
+          typeof raw.transitionFadeSeconds === "number" &&
+          Number.isFinite(raw.transitionFadeSeconds) &&
+          raw.transitionFadeSeconds >= 0
+            ? raw.transitionFadeSeconds
+            : undefined;
+        const eventPreparedId = activeTransitionPreparedId ?? preparedId ?? undefined;
+        if (!active) {
+          activeTransitionPreparedId = null;
+        }
+        notify({
+          active,
+          ...(fadeSeconds !== undefined ? { fadeSeconds } : {}),
+          ...(mode ? { mode } : {}),
+          ...(eventPreparedId ? { preparedId: eventPreparedId } : {}),
+          ...(reason ? { reason } : {}),
+          snapshot: cloneSnapshot(snapshot),
+          type: "transition-changed",
+        });
+        return;
+      }
       default:
         return;
     }
@@ -629,7 +907,10 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     return { status: "accepted", snapshot: cloneSnapshot(snapshot) };
   }
 
-  function rejected(reason: string, diagnostic: string): NativeAudioOperationResult {
+  function rejected(
+    reason: string,
+    diagnostic: string,
+  ): { diagnostic: string; reason: string; status: "rejected" } {
     return { status: "rejected", reason, diagnostic };
   }
 
@@ -643,6 +924,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       disposed = true;
       requestRevision += 1;
       inFlightLoadRevision = null;
+      preparedId = null;
+      activeTransitionPreparedId = null;
       const active = player;
       player = null;
       listeners.clear();
@@ -660,6 +943,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         // Ignore teardown failures if the output device is already gone.
       }
     },
+    analyzeTail,
+    cancelPrepared,
     getAvailability,
     getOutputDevices,
     getSnapshot() {
@@ -672,6 +957,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     load,
     pause,
     play,
+    prepareNext,
     reinitOutput,
     seek,
     setEqualizerBands,
@@ -700,6 +986,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         fftListeners.delete(listener);
       };
     },
+    transitionToPrepared,
   };
 }
 
@@ -762,6 +1049,70 @@ function parseMetadataDurationMs(metadata: unknown): number {
   return typeof duration === "number" && Number.isFinite(duration) && duration >= 0
     ? duration * 1_000
     : 0;
+}
+
+function parseMetadataPreparedPositionMs(metadata: unknown): number | null {
+  if (!isRecord(metadata)) return null;
+  const preparedPosition = metadata.preparedPosition;
+  return typeof preparedPosition === "number" &&
+    Number.isFinite(preparedPosition) &&
+    preparedPosition >= 0
+    ? preparedPosition * 1_000
+    : null;
+}
+
+function parseTransitionPreference(value: unknown): boolean {
+  return value === "balanced" || value === "conservative" || value === "eager";
+}
+
+function parseTransitionMode(value: unknown): NativeAudioTransitionMode | undefined {
+  if (value === "gapless" || value === "crossfade" || value === "automix") return value;
+  return undefined;
+}
+
+function parseTransitionReason(value: unknown): NativeAudioTransitionReason | undefined {
+  if (value === "quiet" || value === "planned" || value === "eof" || value === "deadline") {
+    return value;
+  }
+  return undefined;
+}
+
+function isValidAutoMixPlan(plan: NativeAudioAutoMixPlan): boolean {
+  if (
+    !Number.isFinite(plan.durationSeconds) ||
+    plan.durationSeconds < 1 ||
+    plan.durationSeconds > 18 ||
+    !Number.isFinite(plan.outgoingRate) ||
+    plan.outgoingRate < 0.92 ||
+    plan.outgoingRate > 1.08 ||
+    !Number.isFinite(plan.levelRatio) ||
+    plan.levelRatio < 0.5 ||
+    plan.levelRatio > 2 ||
+    !Number.isFinite(plan.outStartSeconds) ||
+    plan.outStartSeconds < 0 ||
+    !Number.isFinite(plan.inStartSeconds) ||
+    plan.inStartSeconds < 0 ||
+    !Array.isArray(plan.envelopes) ||
+    plan.envelopes.length !== 8
+  ) {
+    return false;
+  }
+  return plan.envelopes.every(
+    (span) =>
+      Number.isFinite(span.startSeconds) &&
+      Number.isFinite(span.endSeconds) &&
+      span.startSeconds >= 0 &&
+      span.endSeconds > span.startSeconds &&
+      span.endSeconds <= plan.durationSeconds,
+  );
+}
+
+function sanitizeDiagnostic(message: string, secret?: string | null): string {
+  let sanitized = message;
+  if (secret) {
+    sanitized = sanitized.split(secret).join("[source]");
+  }
+  return sanitized.replace(/https?:\/\/[^\s"'<>]+/gi, "[url]");
 }
 
 function parsePhase(value: unknown): NativeAudioPhase | null {

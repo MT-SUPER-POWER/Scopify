@@ -7,6 +7,7 @@ import type {
   NativeAudioSnapshot,
 } from "@shared/contract/nativeAudio";
 import { createNativeAudioEngineAdapter } from "@/lib/player/adapters/nativeAudioEngineAdapter";
+import { shouldTriggerLookaheadTransition } from "@/hooks/player/useAutoMixTransition";
 import type { RuntimeNativeAudio } from "@/lib/runtime/types";
 import type { PlaybackMediaEventType } from "@/types/playback/adapters";
 
@@ -24,6 +25,8 @@ function createFakeNativeRuntime() {
   };
 
   const runtime: RuntimeNativeAudio = {
+    analyzeTail: vi.fn(async () => ({ status: "accepted" as const, tailEndMs: null })),
+    cancelPrepared: vi.fn(async () => ({ status: "accepted" as const, snapshot: { ...snapshot } })),
     getAvailability: vi.fn(async () => ({ available: true as const, modulePath: "/mock.node" })),
     getOutputDevices: vi.fn(async () => []),
     getSnapshot: vi.fn(async () => ({ ...snapshot })),
@@ -55,6 +58,11 @@ function createFakeNativeRuntime() {
       snapshot = { ...snapshot, phase: "playing" };
       return { status: "accepted" as const, snapshot: { ...snapshot } };
     }),
+    prepareNext: vi.fn(async (req) => ({
+      prepared: true,
+      preparedId: req.preparedId,
+      status: "accepted" as const,
+    })),
     reinitOutput: vi.fn(async () => ({ status: "accepted" as const, snapshot: { ...snapshot } })),
     seek: vi.fn(async (positionMs) => {
       snapshot = { ...snapshot, positionMs };
@@ -100,6 +108,13 @@ function createFakeNativeRuntime() {
       snapshot = { ...snapshot, durationMs: 0, loadId: null, phase: "stopped", positionMs: 0 };
       return { status: "accepted" as const, snapshot: { ...snapshot } };
     }),
+    transitionToPrepared: vi.fn(async () => ({
+      completed: true,
+      durationMs: 210_000,
+      preparedPositionMs: 0,
+      snapshot: { ...snapshot, durationMs: 210_000, phase: "playing" as const, positionMs: 0 },
+      status: "accepted" as const,
+    })),
   };
 
   return {
@@ -233,5 +248,83 @@ describe("createNativeAudioEngineAdapter", () => {
     expect(fake.runtime.seek).toHaveBeenCalledWith(15_000);
     expect(adapter.getMediaSample().positionMs).toBe(15_000);
     expect(seen.indexOf("time-update")).toBeLessThan(seen.indexOf("can-play"));
+  });
+
+  it("adopts a transitioned source without triggering a second load or stop and keeps activeLoadId aligned", async () => {
+    const fake = createFakeNativeRuntime();
+    const adapter = createNativeAudioEngineAdapter(fake.runtime);
+    const seen: PlaybackMediaEventType[] = [];
+    adapter.subscribeMedia((event) => seen.push(event.type));
+
+    adapter.setRemoteSource("scopify-cache://songs/track-1.flac", 1);
+    await adapter.waitForSource("scopify-cache://songs/track-1.flac", () => true);
+    await adapter.play();
+    expect(fake.runtime.load).toHaveBeenCalledTimes(1);
+    expect(fake.runtime.stop).not.toHaveBeenCalled();
+
+    seen.length = 0;
+    fake.emit({
+      active: true,
+      fadeSeconds: 3.6,
+      mode: "crossfade",
+      preparedId: "prep-1",
+      reason: "quiet",
+      snapshot: fake.getSnapshot(),
+      type: "transition-changed",
+    });
+
+    adapter.adoptTransitionSource("scopify-cache://songs/track-2.flac", 2, {
+      durationMs: 240_000,
+      positionMs: 500,
+    });
+
+    // Zero double load and zero stop.
+    expect(fake.runtime.load).toHaveBeenCalledTimes(1);
+    expect(fake.runtime.stop).not.toHaveBeenCalled();
+    expect(adapter.isCurrentSource("scopify-cache://songs/track-2.flac")).toBe(true);
+    expect(adapter.isSourceLoading()).toBe(false);
+    expect(adapter.getMediaSample().paused).toBe(false);
+    expect(adapter.getMediaSample().durationMs).toBe(240_000);
+    expect(adapter.getMediaSample().positionMs).toBe(500);
+    expect(seen).toContain("duration-change");
+    expect(seen).toContain("can-play");
+    expect(seen).toContain("playing");
+
+    // Subsequent events still carrying the original Main loadId must not be dropped.
+    fake.emit({
+      type: "position",
+      snapshot: {
+        ...fake.getSnapshot(),
+        durationMs: 240_000,
+        loadId: "native-rev-1",
+        phase: "playing",
+        positionMs: 12_000,
+      },
+    });
+    expect(adapter.getMediaSample().positionMs).toBe(12_000);
+  });
+
+  it("gates lookahead transitions on mode, repeat-one, speed, pitch, and remaining time", () => {
+    const base = {
+      durationMs: 180_000,
+      enabled: true,
+      lookaheadMs: 35_000,
+      mode: "crossfade" as const,
+      paused: false,
+      pitchSemitones: 0,
+      playbackRate: 1,
+      positionMs: 150_000,
+      repeatMode: "off",
+    };
+
+    expect(shouldTriggerLookaheadTransition(base)).toBe(true);
+    expect(shouldTriggerLookaheadTransition({ ...base, mode: "gapless" })).toBe(true);
+    expect(shouldTriggerLookaheadTransition({ ...base, mode: "off" })).toBe(false);
+    expect(shouldTriggerLookaheadTransition({ ...base, mode: "automix" })).toBe(false);
+    expect(shouldTriggerLookaheadTransition({ ...base, positionMs: 100_000 })).toBe(false);
+    expect(shouldTriggerLookaheadTransition({ ...base, repeatMode: "one" })).toBe(false);
+    expect(shouldTriggerLookaheadTransition({ ...base, playbackRate: 1.25 })).toBe(false);
+    expect(shouldTriggerLookaheadTransition({ ...base, pitchSemitones: 2 })).toBe(false);
+    expect(shouldTriggerLookaheadTransition({ ...base, paused: true })).toBe(false);
   });
 });

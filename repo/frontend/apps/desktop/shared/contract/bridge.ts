@@ -58,8 +58,13 @@ import type {
   NativeAudioFftData,
   NativeAudioLoadRequest,
   NativeAudioOperationResult,
+  NativeAudioPrepareNextRequest,
+  NativeAudioPrepareResult,
   NativeAudioSnapshot,
   NativeAudioStreamInfo,
+  NativeAudioTailAnalysisResult,
+  NativeAudioTransitionRequest,
+  NativeAudioTransitionResult,
 } from "./nativeAudio";
 import type {
   AiModelDeleteResult,
@@ -265,6 +270,12 @@ export interface DesktopBridge<TLyrics = unknown> {
   getNativeAudioSnapshot(): Promise<NativeAudioSnapshot>;
   getNativeAudioStreamInfo(): Promise<NativeAudioStreamInfo | null>;
   loadNativeAudio(request: NativeAudioLoadRequest): Promise<NativeAudioOperationResult>;
+  prepareNextNativeAudio(request: NativeAudioPrepareNextRequest): Promise<NativeAudioPrepareResult>;
+  cancelPreparedNativeAudio(preparedId: string): Promise<NativeAudioOperationResult>;
+  transitionToPreparedNativeAudio(
+    request: NativeAudioTransitionRequest,
+  ): Promise<NativeAudioTransitionResult>;
+  analyzeNativeAudioTail(startMs: number, endMs: number): Promise<NativeAudioTailAnalysisResult>;
   playNativeAudio(): Promise<NativeAudioOperationResult>;
   pauseNativeAudio(): Promise<NativeAudioOperationResult>;
   stopNativeAudio(): Promise<NativeAudioOperationResult>;

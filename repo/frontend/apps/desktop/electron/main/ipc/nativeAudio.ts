@@ -1,6 +1,10 @@
 import { ipcMain, type BrowserWindow } from "electron";
 
-import type { NativeAudioLoadRequest } from "@shared/contract/nativeAudio";
+import type {
+  NativeAudioLoadRequest,
+  NativeAudioPrepareNextRequest,
+  NativeAudioTransitionRequest,
+} from "@shared/contract/nativeAudio";
 import type { NativeAudioHost } from "@/types/nativeAudio";
 import { isMainRenderer } from "./sender";
 
@@ -27,6 +31,16 @@ export function registerNativeAudioIpc(
   handle("native-audio:get-snapshot", () => host.getSnapshot());
   handle("native-audio:get-stream-info", () => host.getStreamInfo());
   handle("native-audio:load", (request: NativeAudioLoadRequest) => host.load(request));
+  handle("native-audio:prepare-next", (request: NativeAudioPrepareNextRequest) =>
+    host.prepareNext(request),
+  );
+  handle("native-audio:cancel-prepared", (preparedId: string) => host.cancelPrepared(preparedId));
+  handle("native-audio:transition-to-prepared", (request: NativeAudioTransitionRequest) =>
+    host.transitionToPrepared(request),
+  );
+  handle("native-audio:analyze-tail", (startMs: number, endMs: number) =>
+    host.analyzeTail(startMs, endMs),
+  );
   handle("native-audio:play", () => host.play());
   handle("native-audio:pause", () => host.pause());
   handle("native-audio:stop", () => host.stop());

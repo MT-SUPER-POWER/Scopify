@@ -12,7 +12,7 @@ export type PlaybackFailureSource = "url" | "audio";
 export type PlaybackNextSource = "manual" | "ended";
 export type RepeatMode = "off" | "all" | "one";
 export type ReplayGainMode = "off" | "track" | "album";
-export type SourceChangeMode = "new-track" | "preserve-position";
+export type SourceChangeMode = "adopt-transition" | "new-track" | "preserve-position";
 
 /**
  * A queue entry: interface metadata, plus the NetEase-only fields when it came from NetEase.
@@ -39,6 +39,7 @@ export interface PlayTrackOptions {
 export type PlayQueueIndexOptions = PlayTrackOptions;
 
 export interface PlayerStore {
+  adoptTransitionTrack: (track: PlayerTrack, sourceUrl: string) => void;
   appendQueueItems: (songs: PlayerTrack[]) => void;
   currentTrack: PlayerTrack | null;
   /** ReplayGain the platform reported with the current source; null when unknown. */

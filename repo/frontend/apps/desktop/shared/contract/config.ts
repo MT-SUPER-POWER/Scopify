@@ -4,6 +4,14 @@ import type { MotionCoverSource } from "./motionCover";
 export type DesktopCloseAction = 0 | 1 | 2;
 export type DesktopLogLevel = "debug" | "error" | "info" | "warn";
 export type DesktopProxyMode = "custom" | "direct" | "system";
+export type DesktopAutoMixMode = "automix" | "crossfade" | "gapless" | "off";
+export type DesktopCrossfadePreference = "balanced" | "conservative" | "eager";
+
+export interface DesktopAutoMixConfig {
+  allowZeroModelFallback: boolean;
+  crossfadePreference: DesktopCrossfadePreference;
+  mode: DesktopAutoMixMode;
+}
 
 export interface DesktopBackendConfig {
   autoStart: boolean;
@@ -20,6 +28,8 @@ export interface DesktopHostConfig {
     devTools: boolean;
     gpuAcceleration: boolean;
   };
+  /** Optional until P2.3/P2.4 config schema normalization lands; defaults to automix/balanced/true. */
+  automix?: DesktopAutoMixConfig;
   /** Local music APIs hosted by Desktop, one entry per platform. */
   backend: {
     netease: DesktopBackendConfig;
@@ -44,6 +54,10 @@ export interface DesktopHostConfig {
     motionCover: {
       maxSizeMB: number;
       source: MotionCoverSource;
+    };
+    /** Optional for backward compatibility with older configs; defaults to 1024 MB. */
+    songs?: {
+      maxSizeMB: number;
     };
   };
   discord: {

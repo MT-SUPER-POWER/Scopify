@@ -42,6 +42,12 @@ cache:
   motionCover:
     source: amFirst
     maxSizeMB: 300
+  songs:
+    maxSizeMB: 1024
+automix:
+  mode: automix
+  crossfadePreference: balanced
+  allowZeroModelFallback: true
 discord:
   enabled: true
   applicationId: "1536959813114658836"

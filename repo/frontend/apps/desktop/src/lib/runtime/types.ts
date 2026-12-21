@@ -40,8 +40,13 @@ import type {
   NativeAudioFftData,
   NativeAudioLoadRequest,
   NativeAudioOperationResult,
+  NativeAudioPrepareNextRequest,
+  NativeAudioPrepareResult,
   NativeAudioSnapshot,
   NativeAudioStreamInfo,
+  NativeAudioTailAnalysisResult,
+  NativeAudioTransitionRequest,
+  NativeAudioTransitionResult,
   PageCacheStats,
   PlaybackTransportPayload,
   PlaybackTransportRole,
@@ -285,6 +290,8 @@ export interface RuntimePlaybackTransport<TLyrics = LyricData> {
 }
 
 export interface RuntimeNativeAudio {
+  analyzeTail(startMs: number, endMs: number): Promise<NativeAudioTailAnalysisResult>;
+  cancelPrepared(preparedId: string): Promise<NativeAudioOperationResult>;
   getAvailability(): Promise<NativeAudioAvailability>;
   getOutputDevices(): Promise<NativeAudioDevice[]>;
   getSnapshot(): Promise<NativeAudioSnapshot>;
@@ -294,6 +301,7 @@ export interface RuntimeNativeAudio {
   onFftData(callback: (data: NativeAudioFftData) => void): RuntimeUnsubscribe;
   pause(): Promise<NativeAudioOperationResult>;
   play(): Promise<NativeAudioOperationResult>;
+  prepareNext(request: NativeAudioPrepareNextRequest): Promise<NativeAudioPrepareResult>;
   reinitOutput(): Promise<NativeAudioOperationResult>;
   seek(positionMs: number): Promise<NativeAudioOperationResult>;
   setEqualizerBands(gainsDb: number[]): Promise<NativeAudioOperationResult>;
@@ -309,6 +317,7 @@ export interface RuntimeNativeAudio {
   setSpeed(speed: number): Promise<NativeAudioOperationResult>;
   setVolume(volume: number): Promise<NativeAudioOperationResult>;
   stop(): Promise<NativeAudioOperationResult>;
+  transitionToPrepared(request: NativeAudioTransitionRequest): Promise<NativeAudioTransitionResult>;
 }
 
 export interface RuntimeNavigation {

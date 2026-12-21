@@ -3,6 +3,7 @@ import type { NativeAudioEvent, NativeAudioSnapshot } from "@shared/contract/nat
 
 import type { RuntimeNativeAudio } from "@/lib/runtime/types";
 import type {
+  AdoptTransitionMetadata,
   PlaybackEngineAdapter,
   PlaybackMediaEvent,
   PlaybackMediaEventType,
@@ -74,6 +75,41 @@ class DefaultNativeAudioEngineAdapter implements PlaybackEngineAdapter {
         volume: clampVolume(snapshot.volume),
       };
     });
+  }
+
+  adoptTransitionSource(
+    sourceUrl: string,
+    revision: number,
+    metadata?: AdoptTransitionMetadata,
+  ): void {
+    if (this.disposed) return;
+    this.revision = revision;
+    this.currentSourceUrl = sourceUrl;
+    if (metadata?.loadId !== undefined) {
+      this.activeLoadId = metadata.loadId;
+    }
+    this.sourceLoading = false;
+    this.lastEmittedPaused = false;
+    this.pendingSeekMs = null;
+    this.pendingSeekInFlight = false;
+    const durationMs =
+      metadata?.durationMs !== undefined
+        ? finiteNonNegative(metadata.durationMs)
+        : this.sample.durationMs;
+    const positionMs =
+      metadata?.positionMs !== undefined ? finiteNonNegative(metadata.positionMs) : 0;
+    this.sample = {
+      ...this.sample,
+      durationMs,
+      ended: false,
+      errorMessage: null,
+      paused: false,
+      positionMs,
+    };
+    if (durationMs > 0) this.emitMedia("duration-change");
+    this.emitMedia("can-play");
+    this.emitMedia("playing");
+    this.emitMedia("time-update");
   }
 
   clearSource(revision = this.revision + 1): void {
@@ -285,7 +321,7 @@ class DefaultNativeAudioEngineAdapter implements PlaybackEngineAdapter {
 
   private handleNativeEvent(event: NativeAudioEvent): void {
     if (this.disposed) return;
-    if (event.type === "device-change") return;
+    if (event.type === "device-change" || event.type === "transition-changed") return;
 
     const { snapshot } = event;
     if (
