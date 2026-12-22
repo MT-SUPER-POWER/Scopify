@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useAutoMixTransition } from "@/hooks/player/useAutoMixTransition";
 import { useNativeAudioRuntime } from "@/hooks/player/useNativeAudioRuntime";
+import { useNextTrackPrefetch } from "@/hooks/player/useNextTrackPrefetch";
 import { usePlaybackMediaEvents } from "@/hooks/player/usePlaybackMediaEvents";
 import { usePlaybackMediaSource } from "@/hooks/player/usePlaybackMediaSource";
 import { createNativeAudioEngineAdapter } from "@/lib/player/adapters/nativeAudioEngineAdapter";
@@ -73,6 +74,7 @@ export function PlaybackMediaRuntimeProvider({ children }: PlaybackMediaRuntimeP
   }, [isAvailable]);
 
   useNativeAudioRuntime(isAvailable);
+  useNextTrackPrefetch();
   const source = usePlaybackMediaSource(audioEngine);
   usePlaybackMediaEvents(source, audioEngine);
   useAutoMixTransition({
