@@ -16,7 +16,11 @@ import type { NowPlayingOverviewProps } from "@/types/player/nowPlayingComponent
 const FLOATING_HEADER_HEIGHT = 56;
 
 /** 面板的「正在播放」视图：大封面与一列信息卡片。 */
-export function NowPlayingOverview({ song, onCoverVisibleChange }: NowPlayingOverviewProps) {
+export function NowPlayingOverview({
+  song,
+  onCoverVisibleChange,
+  isVisible = true,
+}: NowPlayingOverviewProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,7 +46,7 @@ export function NowPlayingOverview({ song, onCoverVisibleChange }: NowPlayingOve
       viewportClassName="[&>div]:!block [&>div]:!min-w-0 [&>div]:!w-full"
     >
       <div className="flex flex-col gap-4 px-4 pb-4">
-        <NowPlayingHero song={song} />
+        <NowPlayingHero song={song} isVisible={isVisible} />
         <NowPlayingLyricsPreview artworkUrl={resolveCoverUrl(song.al?.picUrl, song.al?.coverUrl)} />
         {song.ar?.[0] && (
           <NowPlayingArtistCard

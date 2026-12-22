@@ -10,6 +10,7 @@ export type NowPlayingPanelView = NowPlayingPanelTab | "queue";
 
 export interface NowPlayingSectionProps {
   song: SongDetail;
+  isVisible?: boolean;
 }
 
 export interface NowPlayingCardProps {

@@ -21,7 +21,7 @@ import type { NowPlayingPanelView } from "@/types/player/nowPlayingComponents";
  * 主布局右栏：在正在播放信息、滚动歌词与播放队列之间切换。
  * 正在播放视图下顶栏浮在封面上（与 Spotify 一致，不再单独占一条），滚过封面后变为实色。
  */
-export function NowPlayingPanel() {
+export function NowPlayingPanel({ isVisible = true }: { isVisible?: boolean } = {}) {
   const { t } = useTranslation();
   const track = usePlayerStore((s) => s.currentTrack);
   // The overview and lyrics views are NetEase-only; other platforms get title and artists.
@@ -74,7 +74,11 @@ export function NowPlayingPanel() {
         view === "lyrics" ? (
           <NowPlayingLyricsView artworkUrl={resolveCoverUrl(song.al?.picUrl, song.al?.coverUrl)} />
         ) : (
-          <NowPlayingOverview song={song} onCoverVisibleChange={setIsOverCover} />
+          <NowPlayingOverview
+            song={song}
+            isVisible={isVisible}
+            onCoverVisibleChange={setIsOverCover}
+          />
         )
       ) : track ? (
         view === "lyrics" ? (

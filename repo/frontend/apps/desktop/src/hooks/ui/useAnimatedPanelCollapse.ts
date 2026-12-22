@@ -120,7 +120,9 @@ export function useAnimatedPanelCollapse({
         element.style.transition = `flex-grow ${PANEL_TRANSITION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
         element.style.willChange = "flex-grow";
       }
-      clearTransitionTimeout = window.setTimeout(clearTransition, PANEL_TRANSITION_MS);
+      // 强制提交过渡起点，避免浏览器将设置 transition 与修改 flex-grow 合并成一次计算而跳过动画
+      void panelElement?.offsetWidth;
+      clearTransitionTimeout = window.setTimeout(clearTransition, PANEL_TRANSITION_MS + 50);
     }
 
     const retryFrame = syncCollapsed(panel, collapsed, expanded);

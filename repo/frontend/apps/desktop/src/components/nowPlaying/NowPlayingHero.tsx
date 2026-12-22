@@ -29,7 +29,7 @@ const ACTION_BTN =
  * 面板顶部通栏的沉浸式封面：有动态封面时播放视频，底部渐隐到面板底色，标题与操作叠在其上。
  * 歌曲有 MV 时可在同一媒体位切换为 16:9 的 MV 播放器，标题随之移到画面下方。
  */
-export function NowPlayingHero({ song }: NowPlayingSectionProps) {
+export function NowPlayingHero({ song, isVisible = true }: NowPlayingSectionProps) {
   const { t } = useTranslation();
   const acrylicEnabled = useAcrylicUiStore(selectIsAcrylicActive);
   const playback = usePlaybackProjection();
@@ -85,6 +85,7 @@ export function NowPlayingHero({ song }: NowPlayingSectionProps) {
                 durationMs: Number.isFinite(song.dt) ? song.dt : null,
               }}
               isPlaying={playback.isPlaying}
+              isVisible={isVisible}
             />
             {!acrylicEnabled && (
               <div

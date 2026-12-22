@@ -224,7 +224,18 @@ function DashboardShell({ children }: { children: ReactNode }) {
                   }
                   className="overflow-hidden"
                 >
-                  {nowPlayingPanel.isOpen ? <NowPlayingPanel /> : <NowPlayingCollapsedRail />}
+                  <div className="relative size-full overflow-hidden">
+                    <div
+                      aria-hidden={!nowPlayingPanel.isOpen}
+                      className={cn(
+                        "size-full",
+                        !nowPlayingPanel.isOpen && "pointer-events-none invisible absolute inset-0",
+                      )}
+                    >
+                      <NowPlayingPanel isVisible={nowPlayingPanel.isOpen} />
+                    </div>
+                    {!nowPlayingPanel.isOpen && <NowPlayingCollapsedRail />}
+                  </div>
                 </ResizablePanel>
               </>
             )}
