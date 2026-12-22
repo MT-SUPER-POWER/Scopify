@@ -1,6 +1,7 @@
 use std::sync::OnceLock;
 
 use napi::{
+    bindgen_prelude::Buffer,
     threadsafe_function::{ThreadsafeFunction, ThreadsafeFunctionCallMode, UnknownReturnValue},
     Status,
 };
@@ -12,18 +13,47 @@ pub type MediaCommandCallback =
     ThreadsafeFunction<String, UnknownReturnValue, String, Status, true, true>;
 
 #[napi(object)]
-#[derive(Debug, Clone, PartialEq)]
 pub struct MediaCtrlMetadata {
     pub title: String,
     pub artist: String,
     pub album: String,
     pub cover_url: Option<String>,
+    pub cover_data: Option<Buffer>,
     pub duration_ms: Option<f64>,
 }
 
+/// Send + Sync internal metadata converted from NAPI input so platforms like Windows
+/// can safely move it onto background WinRT threads.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SystemMediaMetadata {
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub cover_url: Option<String>,
+    pub cover_data: Option<Vec<u8>>,
+    pub duration_ms: Option<f64>,
+}
+
+impl MediaCtrlMetadata {
+    pub fn into_system_metadata(self) -> SystemMediaMetadata {
+        SystemMediaMetadata {
+            title: self.title,
+            artist: self.artist,
+            album: self.album,
+            cover_url: self.cover_url,
+            cover_data: self.cover_data.map(|buffer| buffer.to_vec()),
+            duration_ms: self.duration_ms,
+        }
+    }
+}
+
 pub(crate) fn emit_command(callback: Option<&MediaCommandCallback>, command: &'static str) {
+    emit_command_string(callback, command.to_string());
+}
+
+pub(crate) fn emit_command_string(callback: Option<&MediaCommandCallback>, command: String) {
     if let Some(tsfn) = callback {
-        let _ = tsfn.call(Ok(command.to_string()), ThreadsafeFunctionCallMode::NonBlocking);
+        let _ = tsfn.call(Ok(command), ThreadsafeFunctionCallMode::NonBlocking);
     }
 }
 
@@ -37,7 +67,7 @@ pub(crate) fn clamp_non_negative_ms(value: f64) -> f64 {
 
 pub trait SystemMediaControls: Send + Sync {
     fn init(&self, on_command: Option<MediaCommandCallback>) -> bool;
-    fn set_metadata(&self, meta: MediaCtrlMetadata);
+    fn set_metadata(&self, meta: SystemMediaMetadata);
     fn set_playback_state(&self, is_playing: bool);
     fn set_timeline(&self, position_ms: f64, duration_ms: f64);
     fn clear(&self);
@@ -81,7 +111,7 @@ impl SystemMediaControls for NoOpMediaControls {
     fn init(&self, _on_command: Option<MediaCommandCallback>) -> bool {
         false
     }
-    fn set_metadata(&self, _meta: MediaCtrlMetadata) {}
+    fn set_metadata(&self, _meta: SystemMediaMetadata) {}
     fn set_playback_state(&self, _is_playing: bool) {}
     fn set_timeline(&self, _position_ms: f64, _duration_ms: f64) {}
     fn clear(&self) {}

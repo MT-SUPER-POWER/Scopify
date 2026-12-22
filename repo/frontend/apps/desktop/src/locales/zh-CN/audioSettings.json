@@ -6,6 +6,7 @@
   "outputTitle": "音频输出设备",
   "outputDescription": "选择耳机、音箱或虚拟声卡作为当前播放器的输出。",
   "outputDefault": "系统默认设备",
+  "outputDefaultWithName": "系统默认设备（{{name}}）",
   "outputRefresh": "刷新设备列表",
   "outputLoadFailed": "无法读取音频输出设备。",
   "outputSelectFailed": "无法切换到所选音频设备。",

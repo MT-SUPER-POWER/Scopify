@@ -109,8 +109,11 @@ export interface NativeAudioHost {
 export interface NativeAudioPlayerPort {
   analyzeTail?(startSeconds: number, endSeconds: number): Promise<number | null>;
   cancelPrepared?(id: string): void;
+  getDefaultDeviceId?(): string | null;
+  getDefaultDeviceName?(): string | null;
   getOutputDevices(): unknown;
   getPlaybackGeneration(): number;
+  getSelectedDeviceName?(): string | null;
   getSpeed(): number;
   getStatus(): unknown;
   getStreamInfo(): unknown;

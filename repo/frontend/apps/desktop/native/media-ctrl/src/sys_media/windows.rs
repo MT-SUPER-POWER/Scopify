@@ -15,7 +15,10 @@ use windows::{
     Storage::Streams::RandomAccessStreamReference,
 };
 
-use super::{clamp_non_negative_ms, emit_command, MediaCommandCallback, MediaCtrlMetadata, SystemMediaControls};
+use super::{
+    clamp_non_negative_ms, emit_command, MediaCommandCallback, SystemMediaControls,
+    SystemMediaMetadata,
+};
 
 const HNS_PER_MS: f64 = 10_000.0;
 
@@ -92,7 +95,7 @@ fn build_thumbnail_from_url(url: Option<&str>) -> Option<RandomAccessStreamRefer
     RandomAccessStreamReference::CreateFromUri(&uri).ok()
 }
 
-fn apply_metadata(ctx: &SmtcContext, meta: &MediaCtrlMetadata) -> Result<()> {
+fn apply_metadata(ctx: &SmtcContext, meta: &SystemMediaMetadata) -> Result<()> {
     let smtc = ctx.smtc()?;
     smtc.SetIsEnabled(true)?;
 
@@ -198,7 +201,7 @@ impl SystemMediaControls for WindowsMediaControls {
         self.init_inner(on_command).is_ok()
     }
 
-    fn set_metadata(&self, meta: MediaCtrlMetadata) {
+    fn set_metadata(&self, meta: SystemMediaMetadata) {
         winrt_runtime().spawn(async move {
             let guard = CTX.lock();
             if let Some(ctx) = guard.as_ref() {

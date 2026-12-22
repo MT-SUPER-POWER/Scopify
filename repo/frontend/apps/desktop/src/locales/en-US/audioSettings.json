@@ -6,6 +6,7 @@
   "outputTitle": "Audio output device",
   "outputDescription": "Choose headphones, speakers, or a virtual audio device for playback.",
   "outputDefault": "System default",
+  "outputDefaultWithName": "System default ({{name}})",
   "outputRefresh": "Refresh device list",
   "outputLoadFailed": "Could not load audio output devices.",
   "outputSelectFailed": "Could not switch to the selected audio device.",

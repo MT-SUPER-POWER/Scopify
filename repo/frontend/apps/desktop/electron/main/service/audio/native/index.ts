@@ -80,6 +80,8 @@ const EQ_MIN_DB = -15;
 const EQ_MAX_DB = 15;
 const PREAMP_MIN_DB = -12;
 const PREAMP_MAX_DB = 12;
+const DEVICE_CHANGE_DEBOUNCE_MS = 200;
+const DEVICE_REINIT_DELAY_MS = 300;
 
 const INITIAL_SNAPSHOT: NativeAudioSnapshot = {
   durationMs: 0,
@@ -118,6 +120,134 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
   const fftListeners = new Set<(data: NativeAudioFftData) => void>();
   const fftConsumers = new Set<string>();
   let fftActive = false;
+  let selectedOutputDeviceId: string | null = null;
+  let lastDefaultDeviceId: string | null | undefined = undefined;
+  let outputBroken = false;
+  let deviceDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  let reinitRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  let reinitInFlight: Promise<void> | null = null;
+  let pendingDeviceReinit = false;
+  let pendingDefaultChanged = false;
+
+  function cancelPendingDeviceReinit() {
+    if (deviceDebounceTimer !== null) {
+      clearTimeout(deviceDebounceTimer);
+      deviceDebounceTimer = null;
+    }
+    if (reinitRetryTimer !== null) {
+      clearTimeout(reinitRetryTimer);
+      reinitRetryTimer = null;
+    }
+    pendingDeviceReinit = false;
+    pendingDefaultChanged = false;
+  }
+
+  function isFollowingSystemDefault(activePlayer: NativeAudioPlayerPort): boolean {
+    if (selectedOutputDeviceId !== null) return false;
+    const selectedFromNative = safeReadSelectedDeviceName(activePlayer);
+    return selectedFromNative === null || selectedFromNative === "default";
+  }
+
+  function hasActivePlaybackSession(): boolean {
+    return (
+      snapshot.loadId !== null &&
+      snapshot.phase !== "idle" &&
+      snapshot.phase !== "stopped" &&
+      snapshot.phase !== "ended"
+    );
+  }
+
+  function runAutoReinit(activePlayer: NativeAudioPlayerPort, attempt: number) {
+    const startedDefaultId = safeReadDefaultDeviceId(activePlayer);
+    reinitInFlight = activePlayer
+      .reinitOutput()
+      .then(() => {
+        if (disposed || player !== activePlayer) return;
+        outputBroken = false;
+        snapshot = readPlayerSnapshot(activePlayer, snapshot);
+        notify({ type: "state-changed", snapshot: cloneSnapshot(snapshot) });
+        notify({ type: "device-change", defaultChanged: true });
+      })
+      .catch(() => {
+        if (disposed || player !== activePlayer) return;
+        if (attempt === 0) {
+          reinitRetryTimer = setTimeout(() => {
+            reinitRetryTimer = null;
+            pendingDeviceReinit = false;
+            if (!disposed && player === activePlayer) {
+              runAutoReinit(activePlayer, attempt + 1);
+            }
+          }, DEVICE_REINIT_DELAY_MS);
+          return;
+        }
+        outputBroken = true;
+      })
+      .finally(() => {
+        reinitInFlight = null;
+        if (disposed || player !== activePlayer || reinitRetryTimer !== null) return;
+        const shouldFollowUp = pendingDeviceReinit;
+        pendingDeviceReinit = false;
+        if (!shouldFollowUp) return;
+        const currentDefaultId = safeReadDefaultDeviceId(activePlayer);
+        if (
+          isFollowingSystemDefault(activePlayer) &&
+          (outputBroken || currentDefaultId !== startedDefaultId)
+        ) {
+          requestAutoReinit(activePlayer);
+        }
+      });
+  }
+
+  function requestAutoReinit(activePlayer: NativeAudioPlayerPort) {
+    if (disposed || player !== activePlayer) return;
+    if (reinitInFlight !== null || reinitRetryTimer !== null) {
+      pendingDeviceReinit = true;
+      return;
+    }
+    reinitRetryTimer = setTimeout(() => {
+      reinitRetryTimer = null;
+      if (!disposed && player === activePlayer) {
+        runAutoReinit(activePlayer, 0);
+      }
+    }, DEVICE_REINIT_DELAY_MS);
+  }
+
+  function handleDebouncedDeviceChange(
+    activePlayer: NativeAudioPlayerPort,
+    defaultChanged: boolean,
+  ) {
+    if (disposed || player !== activePlayer) return;
+    const hasDefaultIdApi = typeof activePlayer.getDefaultDeviceId === "function";
+    const currentDefaultId = safeReadDefaultDeviceId(activePlayer);
+    const defaultSwitched = hasDefaultIdApi
+      ? lastDefaultDeviceId !== undefined && lastDefaultDeviceId !== currentDefaultId
+      : defaultChanged;
+    if (hasDefaultIdApi) {
+      lastDefaultDeviceId = currentDefaultId;
+    }
+
+    if (!isFollowingSystemDefault(activePlayer)) return;
+    if (!hasActivePlaybackSession() && !outputBroken) return;
+
+    const deviceAvailable = !hasDefaultIdApi || currentDefaultId !== null;
+    if ((defaultSwitched || outputBroken) && deviceAvailable) {
+      requestAutoReinit(activePlayer);
+    }
+  }
+
+  function scheduleDeviceChangeReinit(
+    activePlayer: NativeAudioPlayerPort,
+    defaultChanged: boolean,
+  ) {
+    pendingDefaultChanged ||= defaultChanged;
+    if (deviceDebounceTimer !== null) clearTimeout(deviceDebounceTimer);
+    deviceDebounceTimer = setTimeout(() => {
+      deviceDebounceTimer = null;
+      const mergedDefaultChanged = pendingDefaultChanged;
+      pendingDefaultChanged = false;
+      handleDebouncedDeviceChange(activePlayer, mergedDefaultChanged);
+    }, DEVICE_CHANGE_DEBOUNCE_MS);
+  }
 
   function syncFftDemand(target: NativeAudioPlayerPort | null = player) {
     const nextActive = fftConsumers.size > 0;
@@ -172,11 +302,15 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       if (candidate.supportsDeviceWatcher?.() && typeof candidate.onDeviceChange === "function") {
         candidate.onDeviceChange((defaultChanged) => {
           if (disposed) return;
-          notify({ type: "device-change", defaultChanged: Boolean(defaultChanged) });
+          const isDefaultChange = Boolean(defaultChanged);
+          notify({ type: "device-change", defaultChanged: isDefaultChange });
+          scheduleDeviceChangeReinit(candidate, isDefaultChange);
         });
       }
       player = candidate;
       nativeModule = module;
+      lastDefaultDeviceId = safeReadDefaultDeviceId(candidate);
+      outputBroken = false;
       fftActive = false;
       syncFftDemand(candidate);
       activeGeneration = safeGeneration(candidate);
@@ -252,6 +386,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
 
     const revision = ++requestRevision;
     inFlightLoadRevision = revision;
+    cancelPendingDeviceReinit();
     preparedId = null;
     activeTransitionPreparedId = null;
     activeTransitionStartGeneration = null;
@@ -287,6 +422,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       }
       const nextGeneration = safeGeneration(active.player);
       activeGeneration = Math.max(activeGeneration, nextGeneration);
+      outputBroken = false;
       const durationMs = parseMetadataDurationMs(metadata);
       snapshot = {
         ...readPlayerSnapshot(active.player, snapshot),
@@ -349,6 +485,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     if (!active.ok) return active.result;
     requestRevision += 1;
     inFlightLoadRevision = null;
+    cancelPendingDeviceReinit();
+    outputBroken = false;
     preparedId = null;
     activeTransitionPreparedId = null;
     activeTransitionStartGeneration = null;
@@ -548,9 +686,12 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
   async function setOutputDevice(deviceId: string | null): Promise<NativeAudioOperationResult> {
     const active = requirePlayer();
     if (!active.ok) return active.result;
+    cancelPendingDeviceReinit();
     try {
       const normalized = deviceId && deviceId !== "default" ? deviceId : null;
       await active.player.setOutputDevice(normalized);
+      selectedOutputDeviceId = normalized;
+      outputBroken = false;
       return accepted();
     } catch (error) {
       return rejected("output-device-failed", describeError(error));
@@ -1159,12 +1300,17 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
           message: typeof raw.reason === "string" ? raw.reason : "Native audio output failed.",
           retryable: true,
         };
+        outputBroken = true;
         snapshot = { ...snapshot, error: failure, generation, phase: "error" };
         notify({ type: "output-failed", snapshot: cloneSnapshot(snapshot) });
         return;
       }
       case "outputStalled": {
+        outputBroken = true;
         notify({ type: "output-stalled", snapshot: cloneSnapshot(snapshot) });
+        if (player && snapshot.phase === "playing" && isFollowingSystemDefault(player)) {
+          requestAutoReinit(player);
+        }
         return;
       }
       case "outputFallback": {
@@ -1244,6 +1390,10 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       disposed = true;
       requestRevision += 1;
       inFlightLoadRevision = null;
+      cancelPendingDeviceReinit();
+      selectedOutputDeviceId = null;
+      lastDefaultDeviceId = undefined;
+      outputBroken = false;
       preparedId = null;
       activeTransitionPreparedId = null;
       activeTransitionStartGeneration = null;
@@ -1328,6 +1478,26 @@ function safeGeneration(player: NativeAudioPlayerPort): number {
     return typeof value === "number" && Number.isFinite(value) ? value : 0;
   } catch {
     return 0;
+  }
+}
+
+function safeReadDefaultDeviceId(player: NativeAudioPlayerPort): string | null {
+  try {
+    if (typeof player.getDefaultDeviceId !== "function") return null;
+    const value = player.getDefaultDeviceId();
+    return typeof value === "string" && value.length > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeReadSelectedDeviceName(player: NativeAudioPlayerPort): string | null {
+  try {
+    if (typeof player.getSelectedDeviceName !== "function") return null;
+    const value = player.getSelectedDeviceName();
+    return typeof value === "string" && value.length > 0 ? value : null;
+  } catch {
+    return null;
   }
 }
 

@@ -13,8 +13,8 @@ use objc2::{
 use objc2_app_kit::NSImage;
 use objc2_foundation::{NSData, NSMutableDictionary, NSNumber, NSSize, NSString};
 use objc2_media_player::{
-    MPMediaItemArtwork, MPMediaItemPropertyAlbumTitle, MPMediaItemPropertyArtist,
-    MPMediaItemPropertyArtwork, MPMediaItemPropertyPersistentID,
+    MPChangePlaybackPositionCommandEvent, MPMediaItemArtwork, MPMediaItemPropertyAlbumTitle,
+    MPMediaItemPropertyArtist, MPMediaItemPropertyArtwork, MPMediaItemPropertyPersistentID,
     MPMediaItemPropertyPlaybackDuration, MPMediaItemPropertyTitle, MPNowPlayingInfoCenter,
     MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackRate,
     MPNowPlayingPlaybackState, MPRemoteCommand, MPRemoteCommandCenter, MPRemoteCommandEvent,
@@ -22,8 +22,8 @@ use objc2_media_player::{
 };
 
 use super::{
-    clamp_non_negative_ms, emit_command, MediaCommandCallback, MediaCtrlMetadata,
-    SystemMediaControls,
+    clamp_non_negative_ms, emit_command, emit_command_string, MediaCommandCallback,
+    SystemMediaControls, SystemMediaMetadata,
 };
 
 pub struct MacosMediaControls {
@@ -83,6 +83,31 @@ impl MacosMediaControls {
         }
     }
 
+    fn add_seek_handler(&self) {
+        let command = unsafe { self.cmd_ctr.changePlaybackPositionCommand() };
+        let handler_arc = Arc::clone(&self.event_handler);
+        let block = RcBlock::new(
+            move |event: NonNull<MPRemoteCommandEvent>| -> MPRemoteCommandHandlerStatus {
+                let seek_evt = unsafe { Retained::retain(event.as_ptr()) }
+                    .and_then(|e| e.downcast::<MPChangePlaybackPositionCommandEvent>().ok());
+                if let Some(e) = seek_evt {
+                    let position_ms = unsafe { e.positionTime() } * 1000.0;
+                    if position_ms.is_finite() && position_ms >= 0.0 {
+                        if let Ok(guard) = handler_arc.lock() {
+                            emit_command_string(guard.as_ref(), format!("seek:{position_ms:.0}"));
+                        }
+                    }
+                }
+                MPRemoteCommandHandlerStatus::Success
+            },
+        );
+        unsafe {
+            command.setEnabled(true);
+            let token = command.addTargetWithHandler(&block);
+            self.store_token(&command, token);
+        }
+    }
+
     fn set_commands_enabled(&self, enabled: bool) {
         unsafe {
             self.cmd_ctr.playCommand().setEnabled(enabled);
@@ -91,6 +116,9 @@ impl MacosMediaControls {
             self.cmd_ctr.nextTrackCommand().setEnabled(enabled);
             self.cmd_ctr.previousTrackCommand().setEnabled(enabled);
             self.cmd_ctr.stopCommand().setEnabled(enabled);
+            self.cmd_ctr
+                .changePlaybackPositionCommand()
+                .setEnabled(enabled);
         }
     }
 
@@ -104,11 +132,21 @@ impl MacosMediaControls {
             self.add_handler(&self.cmd_ctr.nextTrackCommand(), "next");
             self.add_handler(&self.cmd_ctr.stopCommand(), "stop");
         }
+        self.add_seek_handler();
     }
 
     fn load_local_cover_bytes(cover_url: Option<&str>) -> Option<Vec<u8>> {
         let trimmed = cover_url?.trim();
-        let path = trimmed.strip_prefix("file://")?;
+        if trimmed.is_empty() {
+            return None;
+        }
+        let path = if let Some(stripped) = trimmed.strip_prefix("file://") {
+            stripped
+        } else if trimmed.starts_with('/') {
+            trimmed
+        } else {
+            return None;
+        };
         std::fs::read(path).ok()
     }
 }
@@ -131,7 +169,7 @@ impl SystemMediaControls for MacosMediaControls {
         true
     }
 
-    fn set_metadata(&self, meta: MediaCtrlMetadata) {
+    fn set_metadata(&self, meta: SystemMediaMetadata) {
         let Ok(info) = self.info.lock() else { return };
         unsafe {
             info.setObject_forKey(
@@ -146,10 +184,15 @@ impl SystemMediaControls for MacosMediaControls {
                 &NSString::from_str(&meta.album),
                 ProtocolObject::from_ref(MPMediaItemPropertyAlbumTitle),
             );
-            info.setObject_forKey(
-                &NSNumber::new_f64(0.0),
-                ProtocolObject::from_ref(MPNowPlayingInfoPropertyElapsedPlaybackTime),
-            );
+            if info
+                .objectForKey(MPNowPlayingInfoPropertyElapsedPlaybackTime)
+                .is_none()
+            {
+                info.setObject_forKey(
+                    &NSNumber::new_f64(0.0),
+                    ProtocolObject::from_ref(MPNowPlayingInfoPropertyElapsedPlaybackTime),
+                );
+            }
 
             let persistent_id = SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -174,7 +217,10 @@ impl SystemMediaControls for MacosMediaControls {
                 info.removeObjectForKey(MPMediaItemPropertyPlaybackDuration);
             }
 
-            if let Some(data) = Self::load_local_cover_bytes(meta.cover_url.as_deref()) {
+            if let Some(data) = meta
+                .cover_data
+                .or_else(|| Self::load_local_cover_bytes(meta.cover_url.as_deref()))
+            {
                 let ns_data = NSData::from_vec(data);
                 let img = NSImage::alloc();
                 if let Some(img) = NSImage::initWithData(img, &ns_data) {

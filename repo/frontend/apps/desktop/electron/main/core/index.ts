@@ -275,6 +275,12 @@ function configureChromium() {
     const current = app.commandLine.getSwitchValue("enable-features");
     const feature = "ReleaseVideoSourceProviderIfNotInUse";
     app.commandLine.appendSwitch("enable-features", current ? `${current},${feature}` : feature);
+    const disabled = app.commandLine.getSwitchValue("disable-features");
+    const disabledFeature = "HardwareMediaKeyHandling";
+    app.commandLine.appendSwitch(
+      "disable-features",
+      disabled ? `${disabled},${disabledFeature}` : disabledFeature,
+    );
   }
   if (!desktopConfig.app.gpuAcceleration) {
     app.disableHardwareAcceleration();

@@ -280,3 +280,4 @@ export const discordLog = log.scope("discord");
 export const sessionLog = log.scope("session");
 export const proxyLog = log.scope("proxy");
 export const desktopIconsLog = log.scope("desktop-icons");
+export const mediaLog = log.scope("media");

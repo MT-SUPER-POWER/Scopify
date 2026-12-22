@@ -61,8 +61,12 @@ export function AudioOutputDevicePanel() {
     );
   }
 
+  const defaultDevice = devices.find((device) => device.isDefault) ?? null;
+  const defaultOutputLabel = defaultDevice
+    ? t("audioSettings.outputDefaultWithName", { name: defaultDevice.name })
+    : t("audioSettings.outputDefault");
   const outputItems = devices
-    .filter((device) => !device.isDefault)
+    .filter((device) => device.id && device.id !== "default")
     .map((device) => ({ id: device.id, label: device.name }));
 
   return (
@@ -81,7 +85,7 @@ export function AudioOutputDevicePanel() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="start" className="z-2001" position="popper">
-              <SelectItem value="default">{t("audioSettings.outputDefault")}</SelectItem>
+              <SelectItem value="default">{defaultOutputLabel}</SelectItem>
               {outputItems.map((device) => (
                 <SelectItem key={device.id} value={device.id}>
                   {device.label}

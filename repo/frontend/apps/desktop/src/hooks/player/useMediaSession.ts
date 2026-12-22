@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { runtime } from "@/lib/runtime";
 import { usePersonalFmStore } from "@/store/module/personalFm";
 import { usePlayerStore } from "@/store/module/player";
 import type { UseMediaSessionOptions } from "@/types/player/model";
@@ -20,8 +21,14 @@ function buildArtwork(src: string | null | undefined): MediaImage[] {
  * with the browser Media Session API (and OS media transport controls like Windows SMTC).
  */
 export function useMediaSession({ audioEngine, currentTrack, isPlaying }: UseMediaSessionOptions) {
+  const usesNativeMediaControls = runtime.capabilities.has("native-audio");
+
   useEffect(() => {
-    if (typeof window === "undefined" || !("mediaSession" in navigator)) {
+    if (
+      usesNativeMediaControls ||
+      typeof window === "undefined" ||
+      !("mediaSession" in navigator)
+    ) {
       return;
     }
 
@@ -89,10 +96,14 @@ export function useMediaSession({ audioEngine, currentTrack, isPlaying }: UseMed
       setActionHandlerSafely("seekbackward", null);
       setActionHandlerSafely("seekforward", null);
     };
-  }, [audioEngine]);
+  }, [audioEngine, usesNativeMediaControls]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("mediaSession" in navigator)) {
+    if (
+      usesNativeMediaControls ||
+      typeof window === "undefined" ||
+      !("mediaSession" in navigator)
+    ) {
       return;
     }
 
@@ -125,10 +136,14 @@ export function useMediaSession({ audioEngine, currentTrack, isPlaying }: UseMed
     } catch (error) {
       console.warn("[MediaSession] Failed to update metadata", error);
     }
-  }, [currentTrack]);
+  }, [currentTrack, usesNativeMediaControls]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("mediaSession" in navigator)) {
+    if (
+      usesNativeMediaControls ||
+      typeof window === "undefined" ||
+      !("mediaSession" in navigator)
+    ) {
       return;
     }
 
@@ -141,10 +156,11 @@ export function useMediaSession({ audioEngine, currentTrack, isPlaying }: UseMed
     } catch (error) {
       console.warn("[MediaSession] Failed to update playback state", error);
     }
-  }, [currentTrack, isPlaying]);
+  }, [currentTrack, isPlaying, usesNativeMediaControls]);
 
   useEffect(() => {
     if (
+      usesNativeMediaControls ||
       typeof window === "undefined" ||
       !("mediaSession" in navigator) ||
       !("setPositionState" in navigator.mediaSession) ||
@@ -187,5 +203,5 @@ export function useMediaSession({ audioEngine, currentTrack, isPlaying }: UseMed
         updateFromEngine();
       }
     });
-  }, [audioEngine, currentTrack]);
+  }, [audioEngine, currentTrack, usesNativeMediaControls]);
 }

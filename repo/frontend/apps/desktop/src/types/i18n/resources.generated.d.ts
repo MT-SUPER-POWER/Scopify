@@ -202,6 +202,7 @@ export default interface Resources {
     nativeEngineUnavailable: "当前不可用：{{reason}}";
     open: "打开音频设置";
     outputDefault: "系统默认设备";
+    outputDefaultWithName: "系统默认设备（{{name}}）";
     outputDescription: "选择耳机、音箱或虚拟声卡作为当前播放器的输出。";
     outputLoadFailed: "无法读取音频输出设备。";
     outputRefresh: "刷新设备列表";

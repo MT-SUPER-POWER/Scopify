@@ -85,8 +85,12 @@ export function AudioDeviceSettingsSection() {
     setIsTestingInput(false);
   };
 
+  const defaultDevice = devices.find((device) => device.isDefault) ?? null;
+  const defaultOutputLabel = defaultDevice
+    ? t("audioSettings.outputDefaultWithName", { name: defaultDevice.name })
+    : t("audioSettings.outputDefault");
   const outputItems = devices
-    .filter((device) => !device.isDefault)
+    .filter((device) => device.id && device.id !== "default")
     .map((device) => ({ id: device.id, label: device.name }));
   const busy = isLoading || isRefreshingOutput;
 
@@ -148,7 +152,7 @@ export function AudioDeviceSettingsSection() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper">
-              <SelectItem value="default">{t("audioSettings.outputDefault")}</SelectItem>
+              <SelectItem value="default">{defaultOutputLabel}</SelectItem>
               {outputItems.map((device) => (
                 <SelectItem key={device.id} value={device.id}>
                   {device.label}

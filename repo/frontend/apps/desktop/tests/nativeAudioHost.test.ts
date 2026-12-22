@@ -826,4 +826,69 @@ describe("createNativeAudioHost", () => {
       snapshot: { durationMs: 210_000, generation: nextGen, positionMs: 800 },
     });
   });
+
+  it("auto-reinits output when system default device switches during active playback", async () => {
+    vi.useFakeTimers();
+    try {
+      const fake = createFakePlayer();
+      let defaultId = "coreaudio:BuiltInSpeakerDevice";
+      let selectedDevice: string | null = null;
+      fake.port.getDefaultDeviceId = vi.fn(() => defaultId);
+      fake.port.getSelectedDeviceName = vi.fn(() => selectedDevice);
+      fake.port.setOutputDevice = vi.fn(async (deviceId?: string | null) => {
+        selectedDevice = deviceId ?? null;
+      });
+      const host = createNativeAudioHost({ loader: createFakeLoader(fake.port) });
+
+      await host.load({
+        autoPlay: true,
+        loadId: "track-1",
+        source: { kind: "remote", url: "https://example.com/song.mp3" },
+      });
+
+      defaultId = "coreaudio:0C-E4-41-D8-B8-74:output";
+      fake.emitDeviceChange(true);
+      await vi.advanceTimersByTimeAsync(200);
+      expect(fake.port.reinitOutput).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(300);
+      expect(fake.port.reinitOutput).toHaveBeenCalledTimes(1);
+
+      await host.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not auto-reinit output on default device change when a specific device is pinned", async () => {
+    vi.useFakeTimers();
+    try {
+      const fake = createFakePlayer();
+      let defaultId = "coreaudio:BuiltInSpeakerDevice";
+      let selectedDevice: string | null = null;
+      fake.port.getDefaultDeviceId = vi.fn(() => defaultId);
+      fake.port.getSelectedDeviceName = vi.fn(() => selectedDevice);
+      fake.port.setOutputDevice = vi.fn(async (deviceId?: string | null) => {
+        selectedDevice = deviceId ?? null;
+      });
+      const host = createNativeAudioHost({ loader: createFakeLoader(fake.port) });
+
+      await host.load({
+        autoPlay: true,
+        loadId: "track-1",
+        source: { kind: "remote", url: "https://example.com/song.mp3" },
+      });
+      await host.setOutputDevice("coreaudio:BuiltInSpeakerDevice");
+      vi.mocked(fake.port.reinitOutput).mockClear();
+
+      defaultId = "coreaudio:0C-E4-41-D8-B8-74:output";
+      fake.emitDeviceChange(true);
+      await vi.advanceTimersByTimeAsync(600);
+      expect(fake.port.reinitOutput).not.toHaveBeenCalled();
+
+      await host.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

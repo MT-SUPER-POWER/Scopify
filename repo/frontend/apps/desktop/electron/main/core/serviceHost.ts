@@ -6,7 +6,10 @@ import { createAutoMixService, type AutoMixService } from "@main/service/audio/a
 import { initializeAudioFeatureBrokerIpc } from "@main/service/audio/featureBroker/ipc";
 import { createNativeAudioHost, type NativeAudioHost } from "@main/service/audio/native";
 import { resolveCacheProtocolFilePath } from "@main/service/cache/protocol";
-import { createNativeModuleLoader } from "@main/service/nativeModules/loader";
+import {
+  createNativeModuleLoader,
+  type NativeModuleLoader,
+} from "@main/service/nativeModules/loader";
 import {
   createElectronMcpCredentialStore,
   createMcpRuntime,
@@ -30,10 +33,12 @@ import { bindPlaybackBrokerIpc } from "@main/service/playback/broker/ipc";
 import type { PlaybackBrokerIpcBinding } from "@/types/service/playback/broker/ipc";
 import { createPlaybackGateway } from "@main/service/playback/gateway";
 import type { PlaybackGateway } from "@/types/service/playback/gateway";
+import { initializeSystemMediaControlsService } from "@main/service/playback/systemMediaControls";
+import type { SystemMediaControlsService } from "@/types/service/playback/systemMediaControls";
 import { initializeTaskbarProgressService } from "@main/service/playback/taskbarProgress";
 import type { TaskbarProgressService } from "@/types/service/playback/taskbarProgress";
 import { desktopConfig } from "@main/constants";
-import { brokerLog, wallpaperLog } from "@main/utils/logger";
+import { brokerLog, mediaLog, wallpaperLog } from "@main/utils/logger";
 import { initThumbarButtons } from "@main/utils/thumbarButtons";
 import { registerIpcHandlers } from "@main/ipc";
 import { initializeUpdater } from "@main/service/updates";
@@ -58,6 +63,8 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
   let playbackBrokerIpc: PlaybackBrokerIpcBinding | null = null;
   let playbackGateway: PlaybackGateway | null = null;
   let taskbarProgress: TaskbarProgressService | null = null;
+  let systemMediaControls: SystemMediaControlsService | null = null;
+  let nativeModuleLoader: NativeModuleLoader | null = null;
   let mcpRuntime: McpRuntime | null = null;
   let audioFeatureBroker: ReturnType<typeof initializeAudioFeatureBrokerIpc> | null = null;
   let unsubscribePlaybackIdentity: (() => void) | null = null;
@@ -103,18 +110,27 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
     });
     initThumbarButtons(window, () => !wallpaperDriver?.isWallpaperActive());
 
+    nativeModuleLoader ??= createNativeModuleLoader({
+      context: () => ({
+        appPath: app.getAppPath(),
+        arch: process.arch,
+        isPackaged: app.isPackaged,
+        platform: process.platform,
+        resourcesPath: process.resourcesPath,
+      }),
+    });
+    systemMediaControls ??= initializeSystemMediaControlsService({
+      getPlaybackAnchor: () => playbackBroker?.getBootstrap()?.anchor ?? null,
+      loader: nativeModuleLoader,
+      log: mediaLog,
+      playback: playbackGateway,
+      resolveLocalCoverPath: (url) =>
+        resolveCacheProtocolFilePath(url, () => options.cacheHost.getRootDir()),
+    });
     nativeAudioHost ??= createNativeAudioHost({
       coverCacheDir: join(options.cacheHost.getRootDir(), "covers"),
       isDev: !app.isPackaged,
-      loader: createNativeModuleLoader({
-        context: () => ({
-          appPath: app.getAppPath(),
-          arch: process.arch,
-          isPackaged: app.isPackaged,
-          platform: process.platform,
-          resourcesPath: process.resourcesPath,
-        }),
-      }),
+      loader: nativeModuleLoader,
       logDir: app.getPath("logs"),
       resolveSourcePath: (url) =>
         resolveCacheProtocolFilePath(url, () => options.cacheHost.getRootDir()),
@@ -228,6 +244,9 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
       await activeMcpRuntime?.dispose();
       taskbarProgress?.dispose();
       taskbarProgress = null;
+      systemMediaControls?.dispose();
+      systemMediaControls = null;
+      nativeModuleLoader = null;
       playbackGateway?.dispose();
       playbackGateway = null;
       playbackBroker?.dispose();

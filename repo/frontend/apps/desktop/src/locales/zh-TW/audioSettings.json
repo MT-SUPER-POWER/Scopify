@@ -6,6 +6,7 @@
   "outputTitle": "音訊輸出裝置",
   "outputDescription": "選擇耳機、喇叭或虛擬音效卡作為目前播放器的輸出。",
   "outputDefault": "系統預設裝置",
+  "outputDefaultWithName": "系統預設裝置（{{name}}）",
   "outputRefresh": "重新整理裝置清單",
   "outputLoadFailed": "無法讀取音訊輸出裝置。",
   "outputSelectFailed": "無法切換到所選音訊裝置。",

@@ -40,7 +40,7 @@ pub fn media_ctrl_init(on_command: Option<MediaCommandCallback>) -> bool {
 
 #[napi]
 pub fn media_ctrl_set_metadata(meta: MediaCtrlMetadata) {
-    sys_media::get_platform_controls().set_metadata(meta);
+    sys_media::get_platform_controls().set_metadata(meta.into_system_metadata());
 }
 
 #[napi]
