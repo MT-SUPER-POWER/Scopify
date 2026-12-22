@@ -3,20 +3,44 @@ import type { PanelImperativeHandle } from "react-resizable-panels";
 
 const PANEL_TRANSITION_MS = 220;
 
+type ExpandedPanelOptions = {
+  elementRef: RefObject<HTMLDivElement | null>;
+  minWidth?: number;
+  defaultSize?: string | number;
+};
+
 /**
  * 面板刚挂载时，面板组可能还没登记它的尺寸约束，此时 collapse/expand 会抛错并让整个布局进入错误边界；
  * 失败时下一帧再试一次，仍失败就放弃（面板保持默认尺寸，下次状态变化会再同步）。
+ * 展开后若持久化宽度因窗口缩放或舍入未严格等于 collapsedSize，导致 expand() 静默跳过而仍偏窄，
+ * 则回退到默认展开尺寸（由面板组自动钳制到 minSize/maxSize）。
  */
 function syncCollapsed(
   panel: PanelImperativeHandle,
   collapsed: boolean,
+  expanded?: ExpandedPanelOptions,
   retry = true,
 ): number | undefined {
   try {
-    if (collapsed) panel.collapse();
-    else panel.expand();
+    if (collapsed) {
+      panel.collapse();
+    } else {
+      panel.expand();
+      if (expanded?.minWidth !== undefined && expanded.defaultSize !== undefined) {
+        const groupWidth =
+          expanded.elementRef.current?.parentElement?.getBoundingClientRect().width;
+        if (groupWidth && groupWidth > 0) {
+          const nextWidth = (panel.getSize().asPercentage / 100) * groupWidth;
+          if (nextWidth < expanded.minWidth - 1) {
+            panel.resize(expanded.defaultSize);
+          }
+        }
+      }
+    }
   } catch {
-    if (retry) return requestAnimationFrame(() => void syncCollapsed(panel, collapsed, false));
+    if (retry) {
+      return requestAnimationFrame(() => void syncCollapsed(panel, collapsed, expanded, false));
+    }
   }
   return undefined;
 }
@@ -30,11 +54,17 @@ export function useAnimatedPanelCollapse({
   elementRef,
   collapsed,
   enabled = true,
+  minExpandedWidth,
+  defaultExpandedSize,
 }: {
   panelRef: RefObject<PanelImperativeHandle | null>;
   elementRef: RefObject<HTMLDivElement | null>;
   collapsed: boolean;
   enabled?: boolean;
+  /** 展开后的最小合理宽度（px）；配合 `defaultExpandedSize` 兜底防止 expand() 静默失败后卡在窄条宽度。 */
+  minExpandedWidth?: number;
+  /** expand() 未能恢复到最小宽度时回退使用的默认尺寸。 */
+  defaultExpandedSize?: string | number;
 }) {
   const hasInitializedRef = useRef(false);
 
@@ -45,6 +75,12 @@ export function useAnimatedPanelCollapse({
       return;
     }
 
+    const expanded: ExpandedPanelOptions = {
+      elementRef,
+      minWidth: minExpandedWidth,
+      defaultSize: defaultExpandedSize,
+    };
+
     if (!hasInitializedRef.current) {
       hasInitializedRef.current = true;
       // 推迟到下一帧，等面板组登记完新挂载面板的约束
@@ -52,7 +88,7 @@ export function useAnimatedPanelCollapse({
       let hasSynced = false;
       const frame = requestAnimationFrame(() => {
         hasSynced = true;
-        retryFrame = syncCollapsed(panel, collapsed);
+        retryFrame = syncCollapsed(panel, collapsed, expanded);
       });
       return () => {
         cancelAnimationFrame(frame);
@@ -87,7 +123,7 @@ export function useAnimatedPanelCollapse({
       clearTransitionTimeout = window.setTimeout(clearTransition, PANEL_TRANSITION_MS);
     }
 
-    const retryFrame = syncCollapsed(panel, collapsed);
+    const retryFrame = syncCollapsed(panel, collapsed, expanded);
 
     return () => {
       if (retryFrame !== undefined) cancelAnimationFrame(retryFrame);
@@ -96,5 +132,5 @@ export function useAnimatedPanelCollapse({
       }
       clearTransition();
     };
-  }, [collapsed, enabled, elementRef, panelRef]);
+  }, [collapsed, defaultExpandedSize, enabled, elementRef, minExpandedWidth, panelRef]);
 }

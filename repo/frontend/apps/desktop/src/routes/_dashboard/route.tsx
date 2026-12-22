@@ -118,6 +118,8 @@ function DashboardShell({ children }: { children: ReactNode }) {
     elementRef: nowPlayingPanelElementRef,
     collapsed: !nowPlayingPanel.isOpen,
     enabled: isMounted && nowPlayingPanel.canShow,
+    minExpandedWidth: NOW_PLAYING_PANEL_MIN_WIDTH,
+    defaultExpandedSize: `${NOW_PLAYING_PANEL_DEFAULT_SIZE_PERCENT}%`,
   });
 
   const wallpaper = useDesktopPlaybackWallpaperPresentation();
