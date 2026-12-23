@@ -16,14 +16,14 @@ use objc2_media_player::{
     MPChangePlaybackPositionCommandEvent, MPMediaItemArtwork, MPMediaItemPropertyAlbumTitle,
     MPMediaItemPropertyArtist, MPMediaItemPropertyArtwork, MPMediaItemPropertyPersistentID,
     MPMediaItemPropertyPlaybackDuration, MPMediaItemPropertyTitle, MPNowPlayingInfoCenter,
-    MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackRate,
-    MPNowPlayingPlaybackState, MPRemoteCommand, MPRemoteCommandCenter, MPRemoteCommandEvent,
-    MPRemoteCommandHandlerStatus,
+    MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyElapsedPlaybackTime,
+    MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingPlaybackState, MPRemoteCommand,
+    MPRemoteCommandCenter, MPRemoteCommandEvent, MPRemoteCommandHandlerStatus,
 };
 
 use super::{
-    clamp_non_negative_ms, emit_command, emit_command_string, MediaCommandCallback,
-    SystemMediaControls, SystemMediaMetadata,
+    clamp_non_negative_ms, emit_command, emit_command_string, resolve_playback_rate,
+    MediaCommandCallback, SystemMediaControls, SystemMediaMetadata,
 };
 
 pub struct MacosMediaControls {
@@ -245,13 +245,13 @@ impl SystemMediaControls for MacosMediaControls {
         }
     }
 
-    fn set_playback_state(&self, is_playing: bool) {
+    fn set_playback_state(&self, is_playing: bool, playback_rate: Option<f64>) {
         let state = if is_playing {
             MPNowPlayingPlaybackState::Playing
         } else {
             MPNowPlayingPlaybackState::Paused
         };
-        let rate = if is_playing { 1.0 } else { 0.0 };
+        let rate = resolve_playback_rate(is_playing, playback_rate);
 
         unsafe {
             self.np_info_ctr.setPlaybackState(state);
@@ -262,6 +262,10 @@ impl SystemMediaControls for MacosMediaControls {
                 info.setObject_forKey(
                     &NSNumber::new_f64(rate),
                     ProtocolObject::from_ref(MPNowPlayingInfoPropertyPlaybackRate),
+                );
+                info.setObject_forKey(
+                    &NSNumber::new_f64(1.0),
+                    ProtocolObject::from_ref(MPNowPlayingInfoPropertyDefaultPlaybackRate),
                 );
                 self.np_info_ctr.setNowPlayingInfo(Some(&*info));
             }

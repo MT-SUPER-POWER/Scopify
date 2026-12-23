@@ -2,27 +2,41 @@ use std::sync::{Arc, OnceLock};
 
 use anyhow::Result;
 use parking_lot::Mutex;
-use tokio::runtime::Runtime;
+use tokio::{runtime::Runtime, sync::mpsc};
 use windows::{
     core::{Ref, HSTRING},
     Foundation::{TimeSpan, TypedEventHandler, Uri},
     Media::{
         MediaPlaybackStatus, MediaPlaybackType, Playback::MediaPlayer,
-        SystemMediaTransportControls, SystemMediaTransportControlsButton,
-        SystemMediaTransportControlsButtonPressedEventArgs,
+        PlaybackPositionChangeRequestedEventArgs, SystemMediaTransportControls,
+        SystemMediaTransportControlsButton, SystemMediaTransportControlsButtonPressedEventArgs,
         SystemMediaTransportControlsTimelineProperties,
     },
-    Storage::Streams::RandomAccessStreamReference,
+    Storage::Streams::{DataWriter, InMemoryRandomAccessStream, RandomAccessStreamReference},
 };
 
 use super::{
-    clamp_non_negative_ms, emit_command, MediaCommandCallback, SystemMediaControls,
-    SystemMediaMetadata,
+    clamp_non_negative_ms, emit_command, emit_command_string, resolve_playback_rate,
+    MediaCommandCallback, SystemMediaControls, SystemMediaMetadata,
 };
 
 const HNS_PER_MS: f64 = 10_000.0;
 
+enum SmtcCommand {
+    SetMetadata(SystemMediaMetadata),
+    SetPlaybackState {
+        is_playing: bool,
+        playback_rate: Option<f64>,
+    },
+    SetTimeline {
+        position_ms: f64,
+        duration_ms: f64,
+    },
+    Clear,
+}
+
 static WINRT_RT: OnceLock<Runtime> = OnceLock::new();
+static SMTC_TX: OnceLock<mpsc::UnboundedSender<SmtcCommand>> = OnceLock::new();
 
 fn ensure_mta() {
     unsafe {
@@ -30,20 +44,30 @@ fn ensure_mta() {
     }
 }
 
-fn winrt_runtime() -> &'static Runtime {
-    WINRT_RT.get_or_init(|| {
-        tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(2)
+fn enqueue_command(command: SmtcCommand) {
+    let tx = SMTC_TX.get_or_init(|| {
+        let (tx, mut rx) = mpsc::unbounded_channel::<SmtcCommand>();
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
             .enable_all()
             .on_thread_start(ensure_mta)
             .build()
-            .expect("Failed to initialize Windows SMTC runtime")
-    })
+            .expect("Failed to initialize Windows SMTC runtime");
+        runtime.spawn(async move {
+            while let Some(cmd) = rx.recv().await {
+                process_command(cmd).await;
+            }
+        });
+        let _ = WINRT_RT.set(runtime);
+        tx
+    });
+    let _ = tx.send(command);
 }
 
 struct SmtcContext {
     player: MediaPlayer,
     button_pressed_token: i64,
+    seek_requested_token: i64,
     callback: Option<Arc<MediaCommandCallback>>,
 }
 
@@ -56,6 +80,7 @@ impl SmtcContext {
 impl Drop for SmtcContext {
     fn drop(&mut self) {
         if let Ok(smtc) = self.smtc() {
+            let _ = smtc.RemovePlaybackPositionChangeRequested(self.seek_requested_token);
             let _ = smtc.RemoveButtonPressed(self.button_pressed_token);
             let _ = smtc.SetIsEnabled(false);
         }
@@ -86,16 +111,62 @@ fn dispatch_button(button: SystemMediaTransportControlsButton) {
     emit_command(callback.as_deref(), command);
 }
 
+fn dispatch_seek(position_ms: f64) {
+    if !position_ms.is_finite() || position_ms < 0.0 {
+        return;
+    }
+    let callback = CTX
+        .lock()
+        .as_ref()
+        .and_then(|ctx| ctx.callback.clone());
+
+    emit_command_string(callback.as_deref(), format!("seek:{position_ms:.0}"));
+}
+
 fn build_thumbnail_from_url(url: Option<&str>) -> Option<RandomAccessStreamReference> {
     let trimmed = url?.trim();
     if trimmed.is_empty() {
+        return None;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if !lower.starts_with("http://") && !lower.starts_with("https://") {
         return None;
     }
     let uri = Uri::CreateUri(&HSTRING::from(trimmed)).ok()?;
     RandomAccessStreamReference::CreateFromUri(&uri).ok()
 }
 
-fn apply_metadata(ctx: &SmtcContext, meta: &SystemMediaMetadata) -> Result<()> {
+async fn build_thumbnail_from_bytes(bytes: &[u8]) -> Option<RandomAccessStreamReference> {
+    if bytes.is_empty() {
+        return None;
+    }
+    let result: windows::core::Result<RandomAccessStreamReference> = async {
+        let stream = InMemoryRandomAccessStream::new()?;
+        let writer = DataWriter::CreateDataWriter(&stream)?;
+        writer.WriteBytes(bytes)?;
+        writer.StoreAsync()?.await?;
+        writer.DetachStream()?;
+        stream.Seek(0)?;
+        RandomAccessStreamReference::CreateFromStream(&stream)
+    }
+    .await;
+    result.ok()
+}
+
+async fn build_thumbnail(meta: &SystemMediaMetadata) -> Option<RandomAccessStreamReference> {
+    if let Some(bytes) = meta.cover_data.as_deref() {
+        if let Some(thumb) = build_thumbnail_from_bytes(bytes).await {
+            return Some(thumb);
+        }
+    }
+    build_thumbnail_from_url(meta.cover_url.as_deref())
+}
+
+fn apply_metadata(
+    ctx: &SmtcContext,
+    meta: &SystemMediaMetadata,
+    thumb: Option<&RandomAccessStreamReference>,
+) -> Result<()> {
     let smtc = ctx.smtc()?;
     smtc.SetIsEnabled(true)?;
 
@@ -107,16 +178,8 @@ fn apply_metadata(ctx: &SmtcContext, meta: &SystemMediaMetadata) -> Result<()> {
     props.SetArtist(&HSTRING::from(meta.artist.as_str()))?;
     props.SetAlbumTitle(&HSTRING::from(meta.album.as_str()))?;
 
-    let thumb = build_thumbnail_from_url(meta.cover_url.as_deref());
-    updater.SetThumbnail(thumb.as_ref())?;
+    updater.SetThumbnail(thumb)?;
     updater.Update()?;
-
-    if let Some(duration_ms) = meta.duration_ms {
-        let clamped_duration = clamp_non_negative_ms(duration_ms);
-        if clamped_duration > 0.0 {
-            let _ = apply_timeline(ctx, 0.0, clamped_duration);
-        }
-    }
 
     Ok(())
 }
@@ -165,6 +228,9 @@ impl WindowsMediaControls {
         }
 
         let player = MediaPlayer::new()?;
+        if let Ok(command_manager) = player.CommandManager() {
+            let _ = command_manager.SetIsEnabled(false);
+        }
         let smtc = player.SystemMediaTransportControls()?;
 
         smtc.SetIsEnabled(true)?;
@@ -185,9 +251,22 @@ impl WindowsMediaControls {
         );
         let button_pressed_token = smtc.ButtonPressed(&btn_handler)?;
 
+        let seek_handler = TypedEventHandler::new(
+            move |_: Ref<SystemMediaTransportControls>,
+                  args: Ref<PlaybackPositionChangeRequestedEventArgs>| {
+                if let Some(args) = args.as_ref() {
+                    let pos_ms = (args.RequestedPlaybackPosition()?.Duration as f64) / HNS_PER_MS;
+                    dispatch_seek(pos_ms);
+                }
+                Ok(())
+            },
+        );
+        let seek_requested_token = smtc.PlaybackPositionChangeRequested(&seek_handler)?;
+
         let context = SmtcContext {
             player,
             button_pressed_token,
+            seek_requested_token,
             callback,
         };
 
@@ -196,47 +275,43 @@ impl WindowsMediaControls {
     }
 }
 
-impl SystemMediaControls for WindowsMediaControls {
-    fn init(&self, on_command: Option<MediaCommandCallback>) -> bool {
-        self.init_inner(on_command).is_ok()
-    }
-
-    fn set_metadata(&self, meta: SystemMediaMetadata) {
-        winrt_runtime().spawn(async move {
+async fn process_command(command: SmtcCommand) {
+    match command {
+        SmtcCommand::SetMetadata(meta) => {
+            let thumb = build_thumbnail(&meta).await;
             let guard = CTX.lock();
             if let Some(ctx) = guard.as_ref() {
-                let _ = apply_metadata(ctx, &meta);
+                let _ = apply_metadata(ctx, &meta, thumb.as_ref());
             }
-        });
-    }
-
-    fn set_playback_state(&self, is_playing: bool) {
-        let status = if is_playing {
-            MediaPlaybackStatus::Playing
-        } else {
-            MediaPlaybackStatus::Paused
-        };
-        winrt_runtime().spawn(async move {
+        }
+        SmtcCommand::SetPlaybackState {
+            is_playing,
+            playback_rate,
+        } => {
+            let status = if is_playing {
+                MediaPlaybackStatus::Playing
+            } else {
+                MediaPlaybackStatus::Paused
+            };
+            let rate = resolve_playback_rate(is_playing, playback_rate);
             let guard = CTX.lock();
             if let Some(ctx) = guard.as_ref() {
                 if let Ok(smtc) = ctx.smtc() {
                     let _ = smtc.SetPlaybackStatus(status);
+                    let _ = smtc.SetPlaybackRate(rate);
                 }
             }
-        });
-    }
-
-    fn set_timeline(&self, position_ms: f64, duration_ms: f64) {
-        winrt_runtime().spawn(async move {
+        }
+        SmtcCommand::SetTimeline {
+            position_ms,
+            duration_ms,
+        } => {
             let guard = CTX.lock();
             if let Some(ctx) = guard.as_ref() {
                 let _ = apply_timeline(ctx, position_ms, duration_ms);
             }
-        });
-    }
-
-    fn clear(&self) {
-        winrt_runtime().spawn(async move {
+        }
+        SmtcCommand::Clear => {
             let guard = CTX.lock();
             if let Some(ctx) = guard.as_ref() {
                 if let Ok(smtc) = ctx.smtc() {
@@ -247,7 +322,35 @@ impl SystemMediaControls for WindowsMediaControls {
                     let _ = smtc.SetPlaybackStatus(MediaPlaybackStatus::Stopped);
                 }
             }
+        }
+    }
+}
+
+impl SystemMediaControls for WindowsMediaControls {
+    fn init(&self, on_command: Option<MediaCommandCallback>) -> bool {
+        self.init_inner(on_command).is_ok()
+    }
+
+    fn set_metadata(&self, meta: SystemMediaMetadata) {
+        enqueue_command(SmtcCommand::SetMetadata(meta));
+    }
+
+    fn set_playback_state(&self, is_playing: bool, playback_rate: Option<f64>) {
+        enqueue_command(SmtcCommand::SetPlaybackState {
+            is_playing,
+            playback_rate,
         });
+    }
+
+    fn set_timeline(&self, position_ms: f64, duration_ms: f64) {
+        enqueue_command(SmtcCommand::SetTimeline {
+            position_ms,
+            duration_ms,
+        });
+    }
+
+    fn clear(&self) {
+        enqueue_command(SmtcCommand::Clear);
     }
 
     fn shutdown(&self) {

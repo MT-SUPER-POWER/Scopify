@@ -16,7 +16,7 @@ export interface SystemMediaControlsNativeClient {
   mediaCtrlClear(): void;
   mediaCtrlInit(onCommand?: (err: Error | null, command: string) => void): boolean;
   mediaCtrlSetMetadata(meta: SystemMediaControlsNativeMetadata): void;
-  mediaCtrlSetPlaybackState(isPlaying: boolean): void;
+  mediaCtrlSetPlaybackState(isPlaying: boolean, playbackRate?: number): void;
   mediaCtrlSetTimeline(positionMs: number, durationMs: number): void;
   mediaCtrlShutdown(): void;
 }

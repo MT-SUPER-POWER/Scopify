@@ -65,10 +65,20 @@ pub(crate) fn clamp_non_negative_ms(value: f64) -> f64 {
     }
 }
 
+pub(crate) fn resolve_playback_rate(is_playing: bool, playback_rate: Option<f64>) -> f64 {
+    if !is_playing {
+        return 0.0;
+    }
+    match playback_rate {
+        Some(rate) if rate.is_finite() && rate > 0.0 => rate,
+        _ => 1.0,
+    }
+}
+
 pub trait SystemMediaControls: Send + Sync {
     fn init(&self, on_command: Option<MediaCommandCallback>) -> bool;
     fn set_metadata(&self, meta: SystemMediaMetadata);
-    fn set_playback_state(&self, is_playing: bool);
+    fn set_playback_state(&self, is_playing: bool, playback_rate: Option<f64>);
     fn set_timeline(&self, position_ms: f64, duration_ms: f64);
     fn clear(&self);
     fn shutdown(&self);
@@ -112,7 +122,7 @@ impl SystemMediaControls for NoOpMediaControls {
         false
     }
     fn set_metadata(&self, _meta: SystemMediaMetadata) {}
-    fn set_playback_state(&self, _is_playing: bool) {}
+    fn set_playback_state(&self, _is_playing: bool, _playback_rate: Option<f64>) {}
     fn set_timeline(&self, _position_ms: f64, _duration_ms: f64) {}
     fn clear(&self) {}
     fn shutdown(&self) {}
@@ -128,5 +138,17 @@ mod tests {
         assert_eq!(clamp_non_negative_ms(-100.0), 0.0);
         assert_eq!(clamp_non_negative_ms(f64::NAN), 0.0);
         assert_eq!(clamp_non_negative_ms(f64::INFINITY), 0.0);
+    }
+
+    #[test]
+    fn resolve_playback_rate_normalizes_state_and_invalid_rates() {
+        assert_eq!(resolve_playback_rate(true, None), 1.0);
+        assert_eq!(resolve_playback_rate(true, Some(1.5)), 1.5);
+        assert_eq!(resolve_playback_rate(true, Some(0.0)), 1.0);
+        assert_eq!(resolve_playback_rate(true, Some(-0.5)), 1.0);
+        assert_eq!(resolve_playback_rate(true, Some(f64::NAN)), 1.0);
+        assert_eq!(resolve_playback_rate(true, Some(f64::INFINITY)), 1.0);
+        assert_eq!(resolve_playback_rate(false, None), 0.0);
+        assert_eq!(resolve_playback_rate(false, Some(1.5)), 0.0);
     }
 }

@@ -19,7 +19,7 @@ export type {
   SystemMediaControlsServiceOptions,
 } from "@/types/service/playback/systemMediaControls";
 
-const MACOS_COVER_SIZE = 512;
+const COVER_ARTWORK_SIZE = 512;
 const SEEK_COMMAND_PREFIX = "seek:";
 const nodeRequire = createRequire(import.meta.url);
 
@@ -47,7 +47,7 @@ function normalizeRemoteCoverUrl(url: string): string | null {
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
     if (parsed.hostname.endsWith("music.126.net")) {
       parsed.protocol = "https:";
-      parsed.searchParams.set("param", `${MACOS_COVER_SIZE}y${MACOS_COVER_SIZE}`);
+      parsed.searchParams.set("param", `${COVER_ARTWORK_SIZE}y${COVER_ARTWORK_SIZE}`);
     }
     return parsed.toString();
   } catch {
@@ -84,6 +84,12 @@ function computePositionMs(
     return Math.min(safePosition, snapshot.durationMs);
   }
   return safePosition;
+}
+
+function resolvePlaybackRate(isPlaying: boolean, anchor: PlaybackClockAnchor | null): number {
+  if (!isPlaying) return 0;
+  if (anchor && Number.isFinite(anchor.rate) && anchor.rate > 0) return anchor.rate;
+  return 1;
 }
 
 function buildMetadata(
@@ -149,6 +155,7 @@ export function initializeSystemMediaControlsService(
   let wasActive = false;
   let lastTrackKey: string | null = null;
   let lastIsPlaying: boolean | null = null;
+  let lastPlaybackRate: number | null = null;
   let lastTimelineRevision: number | null = null;
   let lastDurationMs: number | null = null;
   let coverCache: { data: Buffer | null; url: string } | null = null;
@@ -184,8 +191,7 @@ export function initializeSystemMediaControlsService(
     }
   }
 
-  function ensureMacosCover(rawUrl: string | undefined) {
-    if (platform !== "darwin") return;
+  function ensureCoverArtwork(rawUrl: string | undefined) {
     if (!rawUrl) {
       coverCache = null;
       pendingCoverUrl = null;
@@ -208,11 +214,13 @@ export function initializeSystemMediaControlsService(
         if (!metadata) return;
         const durationMs =
           Number.isFinite(snapshot.durationMs) && snapshot.durationMs > 0 ? snapshot.durationMs : 0;
-        const positionMs = computePositionMs(snapshot, options.getPlaybackAnchor(), now());
+        const anchor = options.getPlaybackAnchor();
+        const positionMs = computePositionMs(snapshot, anchor, now());
+        const playbackRate = resolvePlaybackRate(snapshot.isPlaying, anchor);
         try {
           client.mediaCtrlSetMetadata(metadata);
           client.mediaCtrlSetTimeline(positionMs, durationMs);
-          client.mediaCtrlSetPlaybackState(snapshot.isPlaying);
+          client.mediaCtrlSetPlaybackState(snapshot.isPlaying, playbackRate);
         } catch (error) {
           options.log?.warn("[system-media] failed to apply cover artwork", error);
         }
@@ -256,6 +264,7 @@ export function initializeSystemMediaControlsService(
     wasActive = false;
     lastTrackKey = null;
     lastIsPlaying = null;
+    lastPlaybackRate = null;
     lastTimelineRevision = null;
     lastDurationMs = null;
     coverCache = null;
@@ -293,9 +302,9 @@ export function initializeSystemMediaControlsService(
     ]);
     const anchor = options.getPlaybackAnchor();
     const positionMs = computePositionMs(snapshot, anchor, now());
+    const playbackRate = resolvePlaybackRate(snapshot.isPlaying, anchor);
 
-    const activeCoverData =
-      platform === "darwin" && coverUrl && coverCache?.url === coverUrl ? coverCache.data : null;
+    const activeCoverData = coverUrl && coverCache?.url === coverUrl ? coverCache.data : null;
 
     if (trackKey !== lastTrackKey) {
       const metadata = buildMetadata(snapshot, activeCoverData);
@@ -303,16 +312,17 @@ export function initializeSystemMediaControlsService(
       wasActive = true;
       lastTrackKey = trackKey;
       lastIsPlaying = snapshot.isPlaying;
+      lastPlaybackRate = playbackRate;
       lastTimelineRevision = anchor?.timelineRevision ?? null;
       lastDurationMs = durationMs;
       try {
         client.mediaCtrlSetMetadata(metadata);
         client.mediaCtrlSetTimeline(positionMs, durationMs);
-        client.mediaCtrlSetPlaybackState(snapshot.isPlaying);
+        client.mediaCtrlSetPlaybackState(snapshot.isPlaying, playbackRate);
       } catch (error) {
         options.log?.warn("[system-media] failed to update metadata", error);
       }
-      ensureMacosCover(coverUrl);
+      ensureCoverArtwork(coverUrl);
       return;
     }
 
@@ -320,8 +330,9 @@ export function initializeSystemMediaControlsService(
     const timelineChanged =
       timelineRevision !== lastTimelineRevision || durationMs !== lastDurationMs;
     const playingChanged = snapshot.isPlaying !== lastIsPlaying;
+    const rateChanged = playbackRate !== lastPlaybackRate;
 
-    if (timelineChanged || playingChanged) {
+    if (timelineChanged || playingChanged || rateChanged) {
       lastTimelineRevision = timelineRevision;
       lastDurationMs = durationMs;
       try {
@@ -330,15 +341,16 @@ export function initializeSystemMediaControlsService(
         options.log?.warn("[system-media] failed to update timeline", error);
       }
     }
-    if (playingChanged) {
+    if (playingChanged || rateChanged) {
       lastIsPlaying = snapshot.isPlaying;
+      lastPlaybackRate = playbackRate;
       try {
-        client.mediaCtrlSetPlaybackState(snapshot.isPlaying);
+        client.mediaCtrlSetPlaybackState(snapshot.isPlaying, playbackRate);
       } catch (error) {
         options.log?.warn("[system-media] failed to update playback state", error);
       }
     }
-    ensureMacosCover(coverUrl);
+    ensureCoverArtwork(coverUrl);
   }
 
   let initialized = false;

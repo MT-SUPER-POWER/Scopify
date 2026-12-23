@@ -44,8 +44,8 @@ pub fn media_ctrl_set_metadata(meta: MediaCtrlMetadata) {
 }
 
 #[napi]
-pub fn media_ctrl_set_playback_state(is_playing: bool) {
-    sys_media::get_platform_controls().set_playback_state(is_playing);
+pub fn media_ctrl_set_playback_state(is_playing: bool, playback_rate: Option<f64>) {
+    sys_media::get_platform_controls().set_playback_state(is_playing, playback_rate);
 }
 
 #[napi]
