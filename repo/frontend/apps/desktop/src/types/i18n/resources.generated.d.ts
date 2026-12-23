@@ -1436,6 +1436,7 @@ export default interface Resources {
     "options.wenflashTextCustom": "自定义";
     "options.wenflashTextInvert": "反色";
     "options.wenflashVignette": "暗角";
+    "panel.automix": "自动混音";
     "panel.controls": "控制";
     "panel.cover": "封面";
     "panel.equalizer": "音频效果器";
@@ -2966,9 +2967,6 @@ export default interface Resources {
     "experimental.models.download": "下载";
     "experimental.models.downloadGroup": "下载本类";
     "experimental.models.downloadSelected": "下载所选";
-    "experimental.models.entryEmpty": "尚未下载任何模型";
-    "experimental.models.entryLabel": "管理模型文件";
-    "experimental.models.entrySummary": "已就绪 {{ready}}/{{total}} 个，共 {{size}}";
     "experimental.models.fileCount": "{{count}} 个文件";
     "experimental.models.group.automix.description": "可选的离线分析增强模型，不下载也可使用完整纯 DSP 过渡与智能混音。";
     "experimental.models.group.automix.title": "AutoMix 增强模型";
@@ -2976,7 +2974,6 @@ export default interface Resources {
     "experimental.models.group.runtime.title": "运行时组件";
     "experimental.models.groupSummaryIdle": "共 {{total}} 项 · 约 {{size}}";
     "experimental.models.groupSummaryInstalled": "已就绪 {{ready}}/{{total}} 项 · {{size}}";
-    "experimental.models.manage": "管理模型";
     "experimental.models.name.beat_this": "Beat This! 节拍模型";
     "experimental.models.name.mdx_vocal": "UVR MDX-Net 人声检测";
     "experimental.models.name.onnx_runtime": "ONNX Runtime 运行库";

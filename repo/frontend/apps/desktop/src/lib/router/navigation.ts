@@ -1,5 +1,6 @@
 import { useRouter as useTanstackRouter, useRouterState } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { useUiStore } from "@/store/module/ui";
 
 /**
  * 把站内相对地址解析成「路径 + 查询串 + 哈希」。
@@ -14,6 +15,22 @@ export function resolveInternalHref(href: string): string {
 /** 是否为应用内导航目标：以 / ? # 开头，或相对路径。 */
 export function isInternalHref(href: string): boolean {
   return !/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(href) && !href.startsWith("//");
+}
+
+/** 判断目标地址是否指向设置页（`/setting` 及其子路由）。 */
+export function isSettingsHref(href: string): boolean {
+  const normalized = href.trim();
+  const pathname = (
+    typeof window !== "undefined" ? resolveInternalHref(normalized) : normalized
+  ).split(/[?#]/, 1)[0];
+  return pathname === "/setting" || pathname.startsWith("/setting/");
+}
+
+function closeLyricsForSettingsNavigation(resolvedHref: string): void {
+  if (!isSettingsHref(resolvedHref)) return;
+  const ui = useUiStore.getState();
+  if (ui.isLyricsOpen) ui.setIsLyricsOpen(false);
+  if (ui.isCenterLyricsOpen) ui.setIsCenterLyricsOpen(false);
 }
 
 export function usePathname(): string {
@@ -37,8 +54,16 @@ export function useRouter(): AppRouter {
   const router = useTanstackRouter();
   return useMemo<AppRouter>(
     () => ({
-      push: (href) => router.history.push(resolveInternalHref(href)),
-      replace: (href) => router.history.replace(resolveInternalHref(href)),
+      push: (href) => {
+        const resolved = resolveInternalHref(href);
+        closeLyricsForSettingsNavigation(resolved);
+        router.history.push(resolved);
+      },
+      replace: (href) => {
+        const resolved = resolveInternalHref(href);
+        closeLyricsForSettingsNavigation(resolved);
+        router.history.replace(resolved);
+      },
       back: () => router.history.back(),
       forward: () => router.history.forward(),
     }),

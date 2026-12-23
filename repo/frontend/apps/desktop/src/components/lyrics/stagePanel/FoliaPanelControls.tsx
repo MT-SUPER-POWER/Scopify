@@ -1,4 +1,5 @@
 import {
+  Blend,
   Loader2,
   Repeat,
   Repeat1,
@@ -21,6 +22,7 @@ import { FoliaPanelAppearance } from "@/components/lyrics/stagePanel/FoliaPanelA
 import { FoliaPanelTheme } from "@/components/lyrics/stagePanel/FoliaPanelTheme";
 import { useFoliaPanelControls } from "@/hooks/player/useFoliaPanelControls";
 import { useAudioEqualizerStore } from "@/store/module/audioEqualizer";
+import { useAutoMixStore } from "@/store/module/automix";
 import { useTranslation } from "react-i18next";
 
 import type { FoliaPanelControlsProps } from "@/types/lyrics/components";
@@ -32,6 +34,7 @@ import type { FoliaPanelControlsProps } from "@/types/lyrics/components";
 export function FoliaPanelControls({
   assets,
   onClosePanel,
+  onOpenAutoMix,
   onOpenEqualizer,
   onOpenSettings,
   onOpenThemeLibrary,
@@ -40,6 +43,7 @@ export function FoliaPanelControls({
   const { t } = useTranslation();
   const model = useFoliaPanelControls();
   const isEqualizerOn = useAudioEqualizerStore((state) => state.settings.enabled);
+  const isAutoMixOn = useAutoMixStore((state) => state.mode !== "off");
   const volume = model.volume / 100;
   const percent = `${Math.round(model.volume)}%`;
   const LoopIcon =
@@ -76,7 +80,7 @@ export function FoliaPanelControls({
         </span>
       </div>
 
-      <div className="mt-2 grid grid-cols-3 gap-2">
+      <div className="mt-2 grid grid-cols-2 gap-2">
         <FoliaQuickTile
           kind="toggle"
           icon={<LoopIcon size={18} />}
@@ -115,6 +119,13 @@ export function FoliaPanelControls({
           label={t("folia.panel.equalizer")}
           lit={isEqualizerOn}
           onClick={onOpenEqualizer}
+        />
+        <FoliaQuickTile
+          kind="open"
+          icon={<Blend size={18} />}
+          label={t("folia.panel.automix")}
+          lit={isAutoMixOn}
+          onClick={onOpenAutoMix}
         />
       </div>
 

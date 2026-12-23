@@ -864,6 +864,7 @@
   "panel.quality": "音质",
   "panel.shuffle": "随机播放",
   "panel.equalizer": "音频效果器",
+  "panel.automix": "自动混音",
   "panel.loopOff": "关闭循环",
   "panel.loopAll": "列表循环",
   "panel.loopOne": "单曲循环",

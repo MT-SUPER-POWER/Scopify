@@ -864,6 +864,7 @@
   "panel.quality": "Quality",
   "panel.shuffle": "Shuffle",
   "panel.equalizer": "Audio effects",
+  "panel.automix": "AutoMix",
   "panel.loopOff": "Loop off",
   "panel.loopAll": "Loop all",
   "panel.loopOne": "Loop one",

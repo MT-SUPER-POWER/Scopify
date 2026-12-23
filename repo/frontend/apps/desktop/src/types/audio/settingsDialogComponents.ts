@@ -12,3 +12,11 @@ export interface AudioEffectsModalProps {
   colors?: FoliaPanelColors;
   returnFocusRef?: RefObject<HTMLElement | null>;
 }
+
+export interface AutoMixModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  daylight: boolean;
+  colors?: FoliaPanelColors;
+  returnFocusRef?: RefObject<HTMLElement | null>;
+}

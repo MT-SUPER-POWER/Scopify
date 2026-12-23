@@ -20,6 +20,7 @@ import {
 } from "@scopify/ui/scopify/components/folia-panel/panel-shell";
 
 import { AudioEffectsModal } from "@/components/player/AudioEffectsModal";
+import { AutoMixModal } from "@/components/player/AutoMixModal";
 import { FoliaLyricMatchDialog } from "@/components/lyrics/lyricMatch/FoliaLyricMatchDialog";
 import { ShortcutHint } from "@/components/shortcuts/ShortcutHint";
 import {
@@ -68,6 +69,7 @@ export function FoliaStageSettings({
   const [activeTab, setActiveTab] = useState<FoliaPanelTab>("controls");
   const [isLyricMatchOpen, setIsLyricMatchOpen] = useState(false);
   const [isEqualizerOpen, setIsEqualizerOpen] = useState(false);
+  const [isAutoMixOpen, setIsAutoMixOpen] = useState(false);
   useEffect(() => {
     if (!isPersonalFm && activeTab === "fm") setActiveTab("queue");
     if (isPersonalFm && activeTab === "queue") setActiveTab("fm");
@@ -188,6 +190,7 @@ export function FoliaStageSettings({
           <FoliaPanelControls
             assets={assets}
             onClosePanel={() => onOpenChange(false)}
+            onOpenAutoMix={() => setIsAutoMixOpen(true)}
             onOpenEqualizer={() => setIsEqualizerOpen(true)}
             onOpenSettings={openSettings}
             onOpenThemeLibrary={() => {
@@ -205,6 +208,13 @@ export function FoliaStageSettings({
       <AudioEffectsModal
         open={isEqualizerOpen}
         onOpenChange={setIsEqualizerOpen}
+        daylight={isDaylight}
+        colors={theme}
+      />
+
+      <AutoMixModal
+        open={isAutoMixOpen}
+        onOpenChange={setIsAutoMixOpen}
         daylight={isDaylight}
         colors={theme}
       />
