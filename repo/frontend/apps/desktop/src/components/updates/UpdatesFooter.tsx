@@ -4,17 +4,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@scopify/ui/shadcn/components/select";
+} from "@/components/ui/select";
 import { UPDATES, UPDATES_UNRELEASED_KEY } from "@/constants/updates";
 import { useTranslation } from "react-i18next";
 
 import type { UpdatesFooterProps } from "@/types/updates/model";
 import { cn } from "@/lib/utils";
-import {
-  UPDATES_DOC_FONTS_STYLE,
-  UPDATES_DOC_THEME_CLASS,
-  UPDATES_FOCUS_CLASS,
-} from "./updatesDocStyles";
+import { UPDATES_DOC_FONTS_STYLE, UPDATES_FOCUS_CLASS } from "./updatesDocStyles";
 
 export function UpdatesFooter({ releaseKey, onReleaseChange, onClose }: UpdatesFooterProps) {
   const { t } = useTranslation();
@@ -30,7 +26,7 @@ export function UpdatesFooter({ releaseKey, onReleaseChange, onClose }: UpdatesF
             <SelectValue />
           </SelectTrigger>
           <SelectContent
-            className={cn(UPDATES_DOC_THEME_CLASS, "z-262 font-(family-name:--doc-font-ui)")}
+            className="z-262 max-h-[min(16rem,var(--radix-select-content-available-height))] font-(family-name:--doc-font-ui)"
             style={UPDATES_DOC_FONTS_STYLE}
             side="top"
             position="popper"
