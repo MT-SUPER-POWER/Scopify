@@ -62,11 +62,11 @@
     },
     "typecheck": {
       "dependsOn": ["typecheck:transit"],
-      "outputs": [".cache/typecheck.tsbuildinfo"]
+      "outputs": [".cache/*.tsbuildinfo"]
     },
     "@scopify/docs#typecheck": {
       "dependsOn": ["typecheck:transit", "@scopify/desktop#typecheck:transit"],
-      "outputs": [".cache/typecheck.tsbuildinfo"]
+      "outputs": [".cache/*.tsbuildinfo"]
     }
   }
 }

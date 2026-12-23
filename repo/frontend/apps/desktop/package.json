@@ -44,7 +44,7 @@
     "check:runtime-bundle": "bun scripts/build/check-bundle.ts",
     "check:runtime-bundle:prebuilt": "bun scripts/build/check-bundle.ts",
     "build": "bun scripts/native/build.ts && pnpm run build:host && bun scripts/build/prepare-app.ts",
-    "typecheck": "pnpm run i18n:types && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "typecheck": "pnpm run i18n:types && tsc -p tsconfig.node.json --noEmit --incremental --tsBuildInfoFile .cache/typecheck-node.tsbuildinfo && tsc -p tsconfig.web.json --noEmit --incremental --tsBuildInfoFile .cache/typecheck-web.tsbuildinfo",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
     "package:win": "electron-builder --config electron-builder.config.ts --win --x64 --publish never",

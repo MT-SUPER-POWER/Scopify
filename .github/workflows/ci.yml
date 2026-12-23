@@ -58,8 +58,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            repo/frontend/apps/*/.cache/typecheck.tsbuildinfo
-            repo/frontend/packages/*/.cache/typecheck.tsbuildinfo
+            repo/frontend/apps/*/.cache/*.tsbuildinfo
+            repo/frontend/packages/*/.cache/*.tsbuildinfo
           key: ${{ runner.os }}-typecheck-incremental-v1-${{ hashFiles('pnpm-lock.yaml', 'repo/frontend/apps/*/tsconfig*.json', 'repo/frontend/packages/*/tsconfig*.json') }}-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-typecheck-incremental-v1-${{ hashFiles('pnpm-lock.yaml', 'repo/frontend/apps/*/tsconfig*.json', 'repo/frontend/packages/*/tsconfig*.json') }}-
