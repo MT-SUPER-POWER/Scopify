@@ -556,7 +556,7 @@ export class PlaybackAuthority<TLyrics = unknown> {
     this.publish(message);
   }
 
-  private publishClockAnchor(): void {
+  publishClockAnchor(): void {
     if (!this.started) return;
 
     const sample = this.sampleMedia();

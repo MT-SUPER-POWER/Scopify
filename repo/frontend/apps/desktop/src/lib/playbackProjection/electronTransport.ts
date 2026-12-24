@@ -133,7 +133,11 @@ export function createElectronPlaybackAuthorityTransport<TLyrics = unknown>({
     if (!activeBinding) return;
     if (isPlaybackTransportControl(payload)) {
       try {
-        activeBinding.requestBootstrap();
+        if (payload.type === "request-clock-anchor") {
+          activeBinding.requestClockAnchor?.();
+        } else {
+          activeBinding.requestBootstrap();
+        }
       } catch {
         // The next health message or Replica reconnect will request it again.
       }

@@ -20,6 +20,7 @@ export type {
 } from "@/types/service/playback/broker";
 import type {
   PlaybackBootstrapRequest,
+  PlaybackClockAnchorRequest,
   PlaybackBootstrap,
   PlaybackCommandReceipt,
   PlaybackMessage,
@@ -35,6 +36,9 @@ import type { PlaybackBrokerPort } from "@/types/service/playback/broker/port";
 const MAXIMUM_REMEMBERED_COMMAND_IDS = 2_048;
 const DEFAULT_COMMAND_RECEIPT_TIMEOUT_MS = 20_000;
 const MAXIMUM_COMMAND_RECEIPT_TIMEOUT_MS = 60_000;
+/** 主窗口隐藏并关闭后台渲染后，渲染层 setInterval 可能被 Chromium 节流；由主进程按需补发锚点请求保活。 */
+const CLOCK_ANCHOR_KEEPALIVE_INTERVAL_MS = 1_000;
+const CLOCK_ANCHOR_KEEPALIVE_STALE_MS = 1_500;
 
 export function createPlaybackBroker<TLyrics = unknown>(
   options: PlaybackBrokerOptions = {},
@@ -57,6 +61,8 @@ export function createPlaybackBroker<TLyrics = unknown>(
   let bootstrap: PlaybackBootstrap<TLyrics> | null = null;
   let bootstrapRequested = false;
   let disposed = false;
+  let lastAuthorityMessageAtMs: number | null = null;
+  let clockAnchorKeepaliveTimer: ReturnType<typeof setInterval> | null = null;
   let lastSequence: number | null = null;
   let lastRejection: PlaybackBrokerRejection | null = null;
 
@@ -98,6 +104,7 @@ export function createPlaybackBroker<TLyrics = unknown>(
       closeConnection(connection, true);
       throw error;
     }
+    syncClockAnchorKeepalive();
 
     return once(() => disconnectAuthority(connection, "disconnected", true));
   }
@@ -122,6 +129,7 @@ export function createPlaybackBroker<TLyrics = unknown>(
       disconnectReplica(connection, "transport-error", true);
       throw error;
     }
+    syncClockAnchorKeepalive();
 
     return once(() => disconnectReplica(connection, "disconnected", true));
   }
@@ -178,6 +186,7 @@ export function createPlaybackBroker<TLyrics = unknown>(
     }
 
     lastSequence = acceptedMessage.sequence;
+    lastAuthorityMessageAtMs = Date.now();
     counters.acceptedMessages += 1;
     if (acceptedMessage.type === "bootstrap") {
       bootstrapRequested = false;
@@ -307,8 +316,10 @@ export function createPlaybackBroker<TLyrics = unknown>(
     activeSessionId = null;
     bootstrap = null;
     bootstrapRequested = false;
+    lastAuthorityMessageAtMs = null;
     lastSequence = null;
     closeConnection(connection, closePort);
+    syncClockAnchorKeepalive();
 
     if (reason === "replaced") counters.authorityReplacements += 1;
     else counters.authorityDisconnects += 1;
@@ -336,6 +347,7 @@ export function createPlaybackBroker<TLyrics = unknown>(
     replicas.delete(connection.id);
     closeConnection(connection, closePort);
     clearPendingCommandsForReplica(connection);
+    syncClockAnchorKeepalive();
     if (reason === "replaced") counters.replicaReplacements += 1;
     else counters.replicaDisconnects += 1;
   }
@@ -372,6 +384,39 @@ export function createPlaybackBroker<TLyrics = unknown>(
       return;
     }
     disconnectAuthority(authority, "transport-error", true);
+  }
+
+  function requestClockAnchor() {
+    if (!authority || !bootstrap) return;
+    const request = { type: "request-clock-anchor" } satisfies PlaybackClockAnchorRequest;
+    if (postToConnection(authority, request)) return;
+    disconnectAuthority(authority, "transport-error", true);
+  }
+
+  function syncClockAnchorKeepalive() {
+    const shouldRun = !disposed && authority !== null && replicas.size > 0;
+    if (!shouldRun) {
+      if (clockAnchorKeepaliveTimer !== null) {
+        clearInterval(clockAnchorKeepaliveTimer);
+        clockAnchorKeepaliveTimer = null;
+      }
+      return;
+    }
+    if (clockAnchorKeepaliveTimer !== null) return;
+    const timer = setInterval(() => {
+      if (!authority || !bootstrap || replicas.size === 0) return;
+      if (
+        lastAuthorityMessageAtMs !== null &&
+        Date.now() - lastAuthorityMessageAtMs < CLOCK_ANCHOR_KEEPALIVE_STALE_MS
+      ) {
+        return;
+      }
+      requestClockAnchor();
+    }, CLOCK_ANCHOR_KEEPALIVE_INTERVAL_MS);
+    if (typeof timer === "object" && timer && "unref" in timer) {
+      (timer as { unref(): void }).unref();
+    }
+    clockAnchorKeepaliveTimer = timer;
   }
 
   function postUnavailable(connection: PortConnection, commandId: string, reason: string) {
@@ -417,6 +462,7 @@ export function createPlaybackBroker<TLyrics = unknown>(
   function dispose() {
     if (disposed) return;
     disposed = true;
+    syncClockAnchorKeepalive();
     if (authority) disconnectAuthority(authority, "disposed", true);
     else failPendingCommands("playback-broker-disposed");
     for (const replica of [...replicas.values()]) {
