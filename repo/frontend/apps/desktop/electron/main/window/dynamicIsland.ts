@@ -58,6 +58,8 @@ let ipcRegistered = false;
 const cachedSize = { width: MAX_WIDTH, height: INITIAL_HEIGHT };
 /** 胶囊当前宽度：透明两侧不参与命中和悬停判定。 */
 let shapeWidth: number | null = null;
+/** 上次实际下发给系统的裁剪区域键，避免 Windows 下重复 setShape 触发 DWM 重建。 */
+let appliedShapeKey: string | null = null;
 let broadcastMode: DynamicIslandMode | null = null;
 let cursorInside = false;
 let cursorPollTimer: ReturnType<typeof setInterval> | null = null;
@@ -198,13 +200,17 @@ function applyShape() {
   // macOS 透明像素天然不参与命中，setShape 也只支持 Windows/Linux。
   if (!isWindowAlive(islandWindow) || process.platform === "darwin") return;
   if (shapeWidth === null || shapeWidth >= cachedSize.width) {
+    if (appliedShapeKey === "full") return;
+    appliedShapeKey = "full";
     islandWindow.setShape([]);
     return;
   }
   const width = Math.max(1, Math.round(shapeWidth));
-  islandWindow.setShape([
-    { x: Math.round((cachedSize.width - width) / 2), y: 0, width, height: cachedSize.height },
-  ]);
+  const x = Math.round((cachedSize.width - width) / 2);
+  const nextKey = `${x}:${width}:${cachedSize.height}`;
+  if (appliedShapeKey === nextKey) return;
+  appliedShapeKey = nextKey;
+  islandWindow.setShape([{ x, y: 0, width, height: cachedSize.height }]);
 }
 
 function isCursorInsideShape(window: BrowserWindow) {
@@ -321,6 +327,7 @@ function showDynamicIslandWindow() {
   cachedSize.width = computeWindowWidth(display);
   cachedSize.height = Math.round(INITIAL_HEIGHT * getPreferences().scale);
   shapeWidth = null;
+  appliedShapeKey = null;
   broadcastMode = null;
   cursorInside = false;
   const position = resolveInitialPosition(display);
@@ -344,6 +351,7 @@ function showDynamicIslandWindow() {
     skipTaskbar: true,
     transparent: true,
     webPreferences: {
+      backgroundThrottling: false,
       contextIsolation: true,
       nodeIntegration: false,
       preload: __preloadScript,
@@ -376,6 +384,7 @@ function showDynamicIslandWindow() {
 
   window.on("closed", () => {
     if (islandWindow === window) islandWindow = null;
+    appliedShapeKey = null;
     stopCursorPolling();
     notifyPreferencesChanged();
   });
@@ -390,6 +399,7 @@ function closeDynamicIslandWindow() {
   if (!isWindowAlive(islandWindow)) return false;
   islandWindow.destroy();
   islandWindow = null;
+  appliedShapeKey = null;
   stopCursorPolling();
   return true;
 }
@@ -545,10 +555,13 @@ function registerIpcHandlers() {
       case "set-dynamic-island-height":
         applyHeight(command.height);
         return;
-      case "set-dynamic-island-shape":
-        shapeWidth = command.width;
+      case "set-dynamic-island-shape": {
+        const nextWidth = Math.max(1, Math.round(command.width));
+        if (shapeWidth === nextWidth) return;
+        shapeWidth = nextWidth;
         applyShape();
         return;
+      }
       case "move-dynamic-island-window":
         moveIsland(command.x, command.y);
         return;

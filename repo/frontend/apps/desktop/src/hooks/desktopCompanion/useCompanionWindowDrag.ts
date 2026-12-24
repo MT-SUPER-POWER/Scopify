@@ -22,6 +22,10 @@ export function useCompanionWindowDrag({
 
   useEffect(() => () => cleanupRef.current?.(), []);
 
+  useEffect(() => {
+    if (disabled) cleanupRef.current?.();
+  }, [disabled]);
+
   return useCallback((event: ReactPointerEvent<HTMLElement>) => {
     const options = optionsRef.current;
     if (options.disabled || event.button !== 0) return;
