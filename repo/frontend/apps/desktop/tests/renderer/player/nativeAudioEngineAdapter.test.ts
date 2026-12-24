@@ -255,6 +255,42 @@ describe("createNativeAudioEngineAdapter", () => {
     expect(seen.indexOf("time-update")).toBeLessThan(seen.indexOf("can-play"));
   });
 
+  it("clears a queued nonzero seek when seek(0) arrives while loading", async () => {
+    const fake = createFakeNativeRuntime();
+    let resolveLoad!: (value: NativeAudioOperationResult) => void;
+    const baseLoad = fake.runtime.load;
+    fake.runtime.load = vi.fn(
+      (req: NativeAudioLoadRequest) =>
+        new Promise<NativeAudioOperationResult>((resolve) => {
+          resolveLoad = (value) => resolve(value);
+          void baseLoad(req);
+        }),
+    );
+
+    const adapter = createNativeAudioEngineAdapter(fake.runtime);
+    adapter.setRemoteSource("https://cdn.example.com/reset.flac", 6);
+    await adapter.seek(15_000);
+    await adapter.seek(0);
+    expect(adapter.getMediaSample().positionMs).toBe(0);
+
+    const waitPromise = adapter.waitForSource("https://cdn.example.com/reset.flac", () => true);
+    resolveLoad({
+      status: "accepted",
+      snapshot: {
+        ...fake.getSnapshot(),
+        durationMs: 200_000,
+        loadId: "native-rev-6",
+        phase: "paused",
+        positionMs: 0,
+      },
+    });
+    const ready = await waitPromise;
+
+    expect(ready).toBe(true);
+    expect(fake.runtime.seek).not.toHaveBeenCalled();
+    expect(adapter.getMediaSample().positionMs).toBe(0);
+  });
+
   it("adopts a transitioned source without triggering a second load or stop and keeps activeLoadId aligned", async () => {
     const fake = createFakeNativeRuntime();
     const adapter = createNativeAudioEngineAdapter(fake.runtime);

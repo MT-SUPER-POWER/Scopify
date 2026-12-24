@@ -40,24 +40,33 @@ export function useDynamicIslandLayout(shown: DynamicIslandContent, metrics: Dyn
     shown.main || shown.sub ? Math.max(1, Math.min(textWidth + TEXT_GUARD, maxSlotWidth)) : 0;
   const pillWidth = chromeWidth + slotWidth;
   const height = metrics.rowHeight + (shown.sub ? metrics.subRowHeight : 0);
+  const reportedHeightRef = useRef(0);
   const reportedShapeRef = useRef(0);
 
   useEffect(() => {
-    runtime.dynamicIsland.sendCommand({ type: "set-dynamic-island-height", height });
+    const nextHeight = Math.round(height);
+    if (reportedHeightRef.current === nextHeight) return;
+    reportedHeightRef.current = nextHeight;
+    runtime.dynamicIsland.sendCommand({ type: "set-dynamic-island-height", height: nextHeight });
   }, [height]);
 
   useEffect(() => {
+    const targetWidth = Math.min(viewportWidth, Math.ceil(pillWidth));
     const report = (width: number) => {
-      reportedShapeRef.current = Math.ceil(width);
+      const rounded = Math.max(1, Math.min(viewportWidth, Math.ceil(width)));
+      if (reportedShapeRef.current === rounded) return;
+      reportedShapeRef.current = rounded;
       runtime.dynamicIsland.sendCommand({
         type: "set-dynamic-island-shape",
-        width: reportedShapeRef.current,
+        width: rounded,
       });
     };
-    report(Math.max(reportedShapeRef.current, pillWidth * SHAPE_OVERSHOOT));
-    const timer = window.setTimeout(() => report(pillWidth), SHAPE_SETTLE_MS);
+    if (targetWidth > reportedShapeRef.current) {
+      report(pillWidth * SHAPE_OVERSHOOT);
+    }
+    const timer = window.setTimeout(() => report(targetWidth), SHAPE_SETTLE_MS);
     return () => window.clearTimeout(timer);
-  }, [pillWidth]);
+  }, [pillWidth, viewportWidth]);
 
   return { slotWidth, height };
 }

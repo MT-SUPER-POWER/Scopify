@@ -198,6 +198,9 @@ class DefaultNativeAudioEngineAdapter implements PlaybackEngineAdapter {
       if (positionMs > 0) {
         this.pendingSeekMs = positionMs;
         this.sample = { ...this.sample, ended: false, positionMs };
+      } else {
+        this.pendingSeekMs = null;
+        this.sample = { ...this.sample, ended: false, positionMs: 0 };
       }
       return;
     }
