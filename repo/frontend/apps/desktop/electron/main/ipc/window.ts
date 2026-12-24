@@ -3,10 +3,14 @@ import { ipcLog } from "@main/utils/logger";
 import { loginWindow } from "@main/window/login";
 import { MAIN_WINDOW_TITLE_BAR_HEIGHT } from "@main/window/mainWindow";
 import { presentMainWindow } from "@main/window/presentMainWindow";
+import { hideTrayWindow } from "@main/window/tray";
 import { isMainRenderer } from "./sender";
 
 /** 注册主窗口导航、外观和登录完成后的窗口协调命令。 */
-export function registerWindowIpc(mainWindow: BrowserWindow | null) {
+export function registerWindowIpc(
+  mainWindow: BrowserWindow | null,
+  onMainWindowRequested?: () => Promise<void> | void,
+) {
   ipcMain.handle("window:get-display-refresh-rate", (event) => {
     if (!isMainRenderer(event, mainWindow) || !mainWindow) return null;
     const hz = screen.getDisplayMatching(mainWindow.getBounds()).displayFrequency;
@@ -35,7 +39,17 @@ export function registerWindowIpc(mainWindow: BrowserWindow | null) {
   ipcMain.on("main-window-minimize", () => mainWindow?.minimize());
   ipcMain.on("navigate-main-window", (_event, path) => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
-    presentMainWindow(mainWindow);
-    mainWindow.webContents.send("navigate-to", path);
+    hideTrayWindow();
+    const reveal = onMainWindowRequested
+      ? Promise.resolve(onMainWindowRequested())
+      : Promise.resolve(presentMainWindow(mainWindow));
+    void reveal
+      .then(() => {
+        if (mainWindow.isDestroyed() || mainWindow.webContents.isDestroyed()) return;
+        mainWindow.webContents.send("navigate-to", path);
+      })
+      .catch((error) => {
+        ipcLog.error("[IPC] failed to reveal main window for navigation", error);
+      });
   });
 }
