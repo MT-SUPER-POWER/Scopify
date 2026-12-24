@@ -141,6 +141,13 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
       initialConfig: desktopConfig.automix,
       nativeAudioHost,
     });
+    const revealMainWindow = async () => {
+      if (wallpaperDriver?.isWallpaperActive()) {
+        await wallpaperService?.configure({ enabled: false });
+        return;
+      }
+      presentMainWindow(window);
+    };
     disposeNativeAudioIpc?.();
     disposeNativeAudioIpc = registerIpcHandlers(
       window,
@@ -148,6 +155,7 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
       mcpRuntime,
       nativeAudioHost,
       autoMixService,
+      revealMainWindow,
     );
     initializeDesktopIconVisibilityService(window, {
       getControllerWindow: controllerWindow.getWindow,
@@ -205,13 +213,6 @@ export function createWindowServiceHost(options: WindowServiceHostOptions) {
     });
     initializeUpdater(window, desktopConfig.updater);
 
-    const revealMainWindow = async () => {
-      if (wallpaperDriver?.isWallpaperActive()) {
-        await wallpaperService?.configure({ enabled: false });
-        return;
-      }
-      presentMainWindow(window);
-    };
     if (process.platform === "darwin") {
       initMacTray({
         playback: playbackGateway,

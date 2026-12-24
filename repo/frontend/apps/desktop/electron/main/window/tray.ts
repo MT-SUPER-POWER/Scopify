@@ -26,6 +26,15 @@ export function getTrayWindow(): BrowserWindow | null {
   return trayWindow && !trayWindow.isDestroyed() ? trayWindow : null;
 }
 
+/** 隐藏托盘面板并取消待处理的失焦计时器与打开锚点。 */
+export function hideTrayWindow(): void {
+  if (panelController) {
+    panelController.hide();
+    return;
+  }
+  getTrayWindow()?.hide();
+}
+
 /**
  * 创建托盘窗口
  */
@@ -49,7 +58,7 @@ function createTrayWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       devTools: false, // 是否启用开发者工具
-      backgroundThrottling: true, // 是否开启后台运行时保持活跃
+      backgroundThrottling: false, // 后台保持活跃，避免托盘窗口被 Chromium 节流
     },
   });
 

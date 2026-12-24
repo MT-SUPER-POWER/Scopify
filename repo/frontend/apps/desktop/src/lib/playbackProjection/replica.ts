@@ -67,7 +67,9 @@ export class PlaybackReplica<TLyrics = unknown> implements PlaybackProjectionSou
 
   async dispatch(command: PlaybackCommand): Promise<PlaybackCommandReceipt> {
     const snapshot = this.getSnapshot();
-    if (snapshot.connection !== "connected" || !snapshot.canControl) {
+    // 心跳软超时时底层 MessagePort 仍可能存活（waitingForBootstrap 为 false），
+    // 仍允许将控制命令转发给 PlaybackBroker，由 Broker 在真正断连时明确返回 unavailable。
+    if ((snapshot.connection !== "connected" && this.waitingForBootstrap) || !snapshot.canControl) {
       return {
         commandId: command.commandId,
         reason: "playback-authority-unavailable",

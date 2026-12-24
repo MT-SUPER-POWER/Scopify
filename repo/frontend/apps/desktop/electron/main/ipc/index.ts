@@ -37,6 +37,7 @@ export function registerIpcHandlers(
   mcpRuntime: McpRuntime,
   nativeAudioHost: NativeAudioHost,
   autoMixService: AutoMixService,
+  onMainWindowRequested?: () => Promise<void> | void,
 ): () => void {
   const {
     aiModels,
@@ -82,7 +83,7 @@ export function registerIpcHandlers(
   registerMotionCoverIpc(mainWindow, motionCoverService);
   const disposeNativeAudioIpc = registerNativeAudioIpc(mainWindow, nativeAudioHost);
   const disposeAutoMixIpc = registerAutoMixIpc(mainWindow, autoMixService);
-  registerWindowIpc(mainWindow);
+  registerWindowIpc(mainWindow, onMainWindowRequested);
   registerAuthenticationIpc();
   return () => {
     disposeAutoMixIpc();
