@@ -125,6 +125,7 @@ export function usePlaybackAuthority<TLyrics = unknown>({
     const disconnectAuthority = transport.connectAuthority({
       dispatch: (command) => authority.dispatch(command),
       requestBootstrap: () => authority.publishBootstrap(),
+      requestClockAnchor: () => authority.publishClockAnchor(),
     });
 
     activeSessionKeyRef.current = sessionKeyRef.current;

@@ -102,7 +102,11 @@ export interface PlaybackBootstrapRequest {
   type: "request-bootstrap";
 }
 
-export type PlaybackTransportControl = PlaybackBootstrapRequest;
+export interface PlaybackClockAnchorRequest {
+  type: "request-clock-anchor";
+}
+
+export type PlaybackTransportControl = PlaybackBootstrapRequest | PlaybackClockAnchorRequest;
 
 export type PlaybackTransportPayload<TLyrics = unknown> =
   PlaybackCommand | PlaybackCommandReceipt | PlaybackMessage<TLyrics> | PlaybackTransportControl;
@@ -315,5 +319,7 @@ export function isPlaybackCommandReceipt(value: unknown): value is PlaybackComma
 }
 
 export function isPlaybackTransportControl(value: unknown): value is PlaybackTransportControl {
-  return isRecord(value) && value.type === "request-bootstrap";
+  return (
+    isRecord(value) && (value.type === "request-bootstrap" || value.type === "request-clock-anchor")
+  );
 }

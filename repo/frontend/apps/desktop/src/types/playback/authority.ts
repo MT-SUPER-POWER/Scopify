@@ -90,6 +90,7 @@ export interface PlaybackSessionStartOptions {
 export interface PlaybackAuthorityBinding {
   dispatch(command: PlaybackCommand): Promise<PlaybackCommandReceipt>;
   requestBootstrap(): void;
+  requestClockAnchor?(): void;
 }
 
 export interface InProcessProjectionConnection<
