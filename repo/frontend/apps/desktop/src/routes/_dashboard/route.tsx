@@ -64,9 +64,12 @@ const RESIZE_HANDLE_CLASS = cn(
 function DashboardLayout() {
   return (
     <NavigationScrollProvider>
-      <DashboardShell>
-        <DashboardRouteContent />
-      </DashboardShell>
+      {/* 播放运行时挂在壁纸与常规界面共同的父级，切换音乐桌面时不会卸载并重新起播 */}
+      <PlaybackMediaRuntimeProvider>
+        <DashboardShell>
+          <DashboardRouteContent />
+        </DashboardShell>
+      </PlaybackMediaRuntimeProvider>
     </NavigationScrollProvider>
   );
 }
@@ -136,127 +139,121 @@ function DashboardShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <PlaybackMediaRuntimeProvider>
+    <div
+      data-startup-ready=""
+      data-acrylic-shell={acrylicEnabled ? "true" : undefined}
+      style={
+        acrylicEnabled
+          ? ({
+              "--scopify-shell-panel-alpha": `${panelOpacity / 100}`,
+              "--scopify-shell-panel-blur": `${glassBlur}px`,
+            } as CSSProperties)
+          : undefined
+      }
+      className={cn(
+        "flex h-screen flex-1 flex-col gap-2 overflow-hidden p-2 font-sans text-content",
+        acrylicEnabled ? "relative isolate bg-transparent" : "bg-surface-elevated dark:bg-surface",
+      )}
+    >
+      {acrylicEnabled ? <DashboardAmbientBackdrop /> : null}
+      <CommandWorkspaceModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      <KeyboardShortcutHelp />
+      <WhatsNewModal />
+      <FoliaVisualizerPrewarm />
+      {isQueueWallOpen && <PlaybackQueueWall />}
+      <AnimatePresence>
+        {isScratchpadWorkspaceOpen && <ScratchpadWorkspace key="scratchpad" />}
+      </AnimatePresence>
+      <ScratchpadSaveToPlaylistDialog />
+
+      {/* 顶栏行连同外边距一起作为桌面端窗口拖拽区（系统标题栏已隐藏） */}
       <div
-        data-startup-ready=""
-        data-acrylic-shell={acrylicEnabled ? "true" : undefined}
-        style={
-          acrylicEnabled
-            ? ({
-                "--scopify-shell-panel-alpha": `${panelOpacity / 100}`,
-                "--scopify-shell-panel-blur": `${glassBlur}px`,
-              } as CSSProperties)
-            : undefined
-        }
-        className={cn(
-          "flex h-screen flex-1 flex-col gap-2 overflow-hidden p-2 font-sans text-content",
-          acrylicEnabled
-            ? "relative isolate bg-transparent"
-            : "bg-surface-elevated dark:bg-surface",
-        )}
+        data-track-drag-chrome
+        data-under-lyric-stage
+        className="relative z-30 -mx-2 -mt-2 px-2 pt-2 [-webkit-app-region:drag]"
       >
-        {acrylicEnabled ? <DashboardAmbientBackdrop /> : null}
-        <CommandWorkspaceModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
-        <KeyboardShortcutHelp />
-        <WhatsNewModal />
-        <FoliaVisualizerPrewarm />
-        {isQueueWallOpen && <PlaybackQueueWall />}
-        <AnimatePresence>
-          {isScratchpadWorkspaceOpen && <ScratchpadWorkspace key="scratchpad" />}
-        </AnimatePresence>
-        <ScratchpadSaveToPlaylistDialog />
-
-        {/* 顶栏行连同外边距一起作为桌面端窗口拖拽区（系统标题栏已隐藏） */}
-        <div
-          data-track-drag-chrome
-          data-under-lyric-stage
-          className="relative z-30 -mx-2 -mt-2 px-2 pt-2 [-webkit-app-region:drag]"
-        >
-          <Header />
-        </div>
-
-        <ConnectionBanner />
-
-        <main data-under-lyric-stage className="relative z-10 min-h-0 w-full flex-1">
-          <ResizablePanelGroup
-            orientation="horizontal"
-            defaultLayout={defaultLayout}
-            onLayoutChanged={onLayoutChanged}
-            className="size-full"
-          >
-            <ResizablePanel
-              id={DASHBOARD_PANEL_IDS.sidebar}
-              panelRef={sidebarPanelRef}
-              elementRef={sidebarPanelElementRef}
-              defaultSize={`${SIDEBAR_DEFAULT_SIZE_PERCENT}%`}
-              minSize="15%"
-              maxSize="40%"
-              collapsible
-              collapsedSize={SIDEBAR_COLLAPSED_WIDTH}
-              onResize={() => setIsCollapsed(sidebarPanelRef.current?.isCollapsed() ?? false)}
-              className={
-                acrylicEnabled ? "overflow-hidden rounded-xl" : "overflow-hidden rounded-lg"
-              }
-            >
-              <Sidebar />
-            </ResizablePanel>
-
-            <ResizableHandle className={RESIZE_HANDLE_CLASS} />
-
-            <ResizablePanel id={DASHBOARD_PANEL_IDS.main}>
-              <DashboardMain className="size-full">{main}</DashboardMain>
-            </ResizablePanel>
-
-            {nowPlayingPanel.canShow && (
-              <>
-                <ResizableHandle className={RESIZE_HANDLE_CLASS} />
-                <ResizablePanel
-                  id={DASHBOARD_PANEL_IDS.nowPlaying}
-                  panelRef={nowPlayingPanelRef}
-                  elementRef={nowPlayingPanelElementRef}
-                  defaultSize={`${NOW_PLAYING_PANEL_DEFAULT_SIZE_PERCENT}%`}
-                  minSize={NOW_PLAYING_PANEL_MIN_WIDTH}
-                  maxSize={NOW_PLAYING_PANEL_MAX_WIDTH}
-                  collapsible
-                  collapsedSize={NOW_PLAYING_PANEL_RAIL_WIDTH}
-                  onResize={() =>
-                    setIsNowPlayingPanelOpen(!(nowPlayingPanelRef.current?.isCollapsed() ?? false))
-                  }
-                  className="overflow-hidden"
-                >
-                  <div className="relative size-full overflow-hidden">
-                    <div
-                      aria-hidden={!nowPlayingPanel.isOpen}
-                      className={cn(
-                        "size-full",
-                        !nowPlayingPanel.isOpen && "pointer-events-none invisible absolute inset-0",
-                      )}
-                    >
-                      <NowPlayingPanel isVisible={nowPlayingPanel.isOpen} />
-                    </div>
-                    {!nowPlayingPanel.isOpen && <NowPlayingCollapsedRail />}
-                  </div>
-                </ResizablePanel>
-              </>
-            )}
-          </ResizablePanelGroup>
-        </main>
-
-        <footer
-          data-track-drag-chrome
-          data-under-lyric-stage
-          hidden={isPlayerBarHidden}
-          className="relative z-10"
-        >
-          <PlayerBar bgClass={acrylicEnabled ? "bg-transparent" : undefined} />
-        </footer>
-
-        {/* Electron 按 DOM 顺序合并窗口拖拽区。歌词舞台要排在顶栏之后，
-            否则被遮住的搜索框和导航按钮仍会从舞台顶部扣掉可拖拽区域。 */}
-        <LyricStageMount />
-        <FoliaSettingsMount />
+        <Header />
       </div>
-    </PlaybackMediaRuntimeProvider>
+
+      <ConnectionBanner />
+
+      <main data-under-lyric-stage className="relative z-10 min-h-0 w-full flex-1">
+        <ResizablePanelGroup
+          orientation="horizontal"
+          defaultLayout={defaultLayout}
+          onLayoutChanged={onLayoutChanged}
+          className="size-full"
+        >
+          <ResizablePanel
+            id={DASHBOARD_PANEL_IDS.sidebar}
+            panelRef={sidebarPanelRef}
+            elementRef={sidebarPanelElementRef}
+            defaultSize={`${SIDEBAR_DEFAULT_SIZE_PERCENT}%`}
+            minSize="15%"
+            maxSize="40%"
+            collapsible
+            collapsedSize={SIDEBAR_COLLAPSED_WIDTH}
+            onResize={() => setIsCollapsed(sidebarPanelRef.current?.isCollapsed() ?? false)}
+            className={acrylicEnabled ? "overflow-hidden rounded-xl" : "overflow-hidden rounded-lg"}
+          >
+            <Sidebar />
+          </ResizablePanel>
+
+          <ResizableHandle className={RESIZE_HANDLE_CLASS} />
+
+          <ResizablePanel id={DASHBOARD_PANEL_IDS.main}>
+            <DashboardMain className="size-full">{main}</DashboardMain>
+          </ResizablePanel>
+
+          {nowPlayingPanel.canShow && (
+            <>
+              <ResizableHandle className={RESIZE_HANDLE_CLASS} />
+              <ResizablePanel
+                id={DASHBOARD_PANEL_IDS.nowPlaying}
+                panelRef={nowPlayingPanelRef}
+                elementRef={nowPlayingPanelElementRef}
+                defaultSize={`${NOW_PLAYING_PANEL_DEFAULT_SIZE_PERCENT}%`}
+                minSize={NOW_PLAYING_PANEL_MIN_WIDTH}
+                maxSize={NOW_PLAYING_PANEL_MAX_WIDTH}
+                collapsible
+                collapsedSize={NOW_PLAYING_PANEL_RAIL_WIDTH}
+                onResize={() =>
+                  setIsNowPlayingPanelOpen(!(nowPlayingPanelRef.current?.isCollapsed() ?? false))
+                }
+                className="overflow-hidden"
+              >
+                <div className="relative size-full overflow-hidden">
+                  <div
+                    aria-hidden={!nowPlayingPanel.isOpen}
+                    className={cn(
+                      "size-full",
+                      !nowPlayingPanel.isOpen && "pointer-events-none invisible absolute inset-0",
+                    )}
+                  >
+                    <NowPlayingPanel isVisible={nowPlayingPanel.isOpen} />
+                  </div>
+                  {!nowPlayingPanel.isOpen && <NowPlayingCollapsedRail />}
+                </div>
+              </ResizablePanel>
+            </>
+          )}
+        </ResizablePanelGroup>
+      </main>
+
+      <footer
+        data-track-drag-chrome
+        data-under-lyric-stage
+        hidden={isPlayerBarHidden}
+        className="relative z-10"
+      >
+        <PlayerBar bgClass={acrylicEnabled ? "bg-transparent" : undefined} />
+      </footer>
+
+      {/* Electron 按 DOM 顺序合并窗口拖拽区。歌词舞台要排在顶栏之后，
+            否则被遮住的搜索框和导航按钮仍会从舞台顶部扣掉可拖拽区域。 */}
+      <LyricStageMount />
+      <FoliaSettingsMount />
+    </div>
   );
 }
 
