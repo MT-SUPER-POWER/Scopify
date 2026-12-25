@@ -72,6 +72,7 @@ export function prefetchNextTrackAssets(
           artists,
           album: track.album?.title ?? null,
           durationMs: Number.isFinite(track.durationMs) ? track.durationMs : null,
+          prefetch: true,
         })
         .catch(() => {});
     }

@@ -13,7 +13,8 @@ function isTrackQuery(value: unknown): value is MotionCoverTrackQuery {
     Array.isArray(query.artists) &&
     query.artists.every((artist) => typeof artist === "string" && artist.trim().length > 0) &&
     (query.album == null || typeof query.album === "string") &&
-    (query.durationMs == null || (Number.isFinite(query.durationMs) && query.durationMs >= 0))
+    (query.durationMs == null || (Number.isFinite(query.durationMs) && query.durationMs >= 0)) &&
+    (query.prefetch == null || typeof query.prefetch === "boolean")
   );
 }
 

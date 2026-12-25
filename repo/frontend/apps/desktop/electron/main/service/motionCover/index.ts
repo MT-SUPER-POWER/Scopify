@@ -35,6 +35,12 @@ interface Lookup {
 
 const EMPTY: MotionCoverResolveResult = { url: null, source: null };
 
+interface Slot {
+  task: Lookup;
+  result: Promise<MotionCoverResolveResult>;
+  done: Promise<void>;
+}
+
 export function createMotionCoverService(options: MotionCoverOptions): MotionCoverService {
   const { cacheHost, getBackendOrigin, getSource, backendFetch, log } = options;
   const prepareAppleMusic = createAppleMusicResolver({
@@ -42,8 +48,9 @@ export function createMotionCoverService(options: MotionCoverOptions): MotionCov
     fetchImpl: options.netFetch,
     itunesIntervalMs: options.itunesIntervalMs,
   });
-  let active:
-    { task: Lookup; result: Promise<MotionCoverResolveResult>; done: Promise<void> } | undefined;
+  let active: Slot | undefined;
+  // 下一首的预热单独占一格，避免打断正在播放曲目的查询与后台下载。
+  let prefetched: Slot | undefined;
   let disposed = false;
 
   async function run(
@@ -79,32 +86,55 @@ export function createMotionCoverService(options: MotionCoverOptions): MotionCov
     return url && !signal.aborted ? { url, source: "am" } : EMPTY;
   }
 
-  function resolve(query: MotionCoverTrackQuery): Promise<MotionCoverResolveResult> {
-    if (disposed) return Promise.resolve(EMPTY);
-    const source = getSource();
-    if (source === "off" || !query.title.trim() || !query.artists.length) {
-      active?.task.controller.abort();
-      return Promise.resolve(EMPTY);
-    }
+  /** 同一曲目与来源且未取消的槽位可直接复用 */
+  function matches(slot: Slot | undefined, trackKey: string, source: MotionCoverSource) {
+    return (
+      slot !== undefined &&
+      slot.task.trackKey === trackKey &&
+      slot.task.source === source &&
+      !slot.task.controller.signal.aborted
+    );
+  }
 
-    const trackKey = buildTrackKey(query);
-    if (
-      active?.task.trackKey === trackKey &&
-      active.task.source === source &&
-      !active.task.controller.signal.aborted
-    ) {
-      return active.result;
-    }
-
-    active?.task.controller.abort();
+  function start(query: MotionCoverTrackQuery, trackKey: string, source: MotionCoverSource): Slot {
     const task: Lookup = { trackKey, source, controller: new AbortController() };
     const result = run(task, query);
     const done = result.then(async () => {
       if (task.background) await task.background;
       if (active?.task === task) active = undefined;
+      if (prefetched?.task === task) prefetched = undefined;
     });
-    active = { task, result, done };
-    return result;
+    return { task, result, done };
+  }
+
+  function resolve(query: MotionCoverTrackQuery): Promise<MotionCoverResolveResult> {
+    if (disposed) return Promise.resolve(EMPTY);
+    const source = getSource();
+    if (source === "off" || !query.title.trim() || !query.artists.length) {
+      if (source === "off") prefetched?.task.controller.abort();
+      if (!query.prefetch) active?.task.controller.abort();
+      return Promise.resolve(EMPTY);
+    }
+
+    const trackKey = buildTrackKey(query);
+    if (matches(active, trackKey, source)) return active!.result;
+
+    if (query.prefetch) {
+      if (matches(prefetched, trackKey, source)) return prefetched!.result;
+      prefetched?.task.controller.abort();
+      prefetched = start(query, trackKey, source);
+      return prefetched.result;
+    }
+
+    active?.task.controller.abort();
+    if (matches(prefetched, trackKey, source)) {
+      // 预热的下一首已轮到播放，沿用它进行中的查询和下载。
+      active = prefetched;
+      prefetched = undefined;
+      return active!.result;
+    }
+    active = start(query, trackKey, source);
+    return active.result;
   }
 
   return {
@@ -116,7 +146,8 @@ export function createMotionCoverService(options: MotionCoverOptions): MotionCov
     async dispose() {
       disposed = true;
       active?.task.controller.abort();
-      await active?.done;
+      prefetched?.task.controller.abort();
+      await Promise.all([active?.done, prefetched?.done]);
     },
   };
 }

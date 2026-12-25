@@ -133,9 +133,17 @@ function parseAlbumPage(html: string): string | null {
   )?.[1];
   if (!json) throw new Error("Missing Apple Music serialized data");
 
-  const data = JSON.parse(json) as { data?: { sections?: AlbumSection[] } }[];
-  const sections = data?.[0]?.data?.sections;
-  const header = sections?.find((section) => section?.id?.startsWith("album-detail-header"));
+  const parsed = JSON.parse(json) as unknown;
+  // 页面数据曾是顶层数组，现在包在 `{ data: [...] }` 对象里，两种都要接受。
+  const entries: { data?: { sections?: AlbumSection[] } }[] = Array.isArray(parsed)
+    ? parsed
+    : parsed && typeof parsed === "object" && Array.isArray((parsed as { data?: unknown }).data)
+      ? (parsed as { data: { data?: { sections?: AlbumSection[] } }[] }).data
+      : [];
+  const sections = entries.flatMap((entry) =>
+    Array.isArray(entry?.data?.sections) ? entry.data.sections : [],
+  );
+  const header = sections.find((section) => section?.id?.startsWith("album-detail-header"));
   const item = Array.isArray(header?.items) ? header.items[0] : undefined;
   if (!item || typeof item !== "object" || Array.isArray(item)) {
     throw new Error("Invalid Apple Music album header");

@@ -129,6 +129,15 @@ function serializedPage(sections: unknown[]) {
   );
 }
 
+function wrappedAlbumPage(video: string | null = masterUrl) {
+  const item = video ? { videoArtwork: { dictionary: { motionDetailSquare: { video } } } } : {};
+  const sections = [{ id: "album-detail-header-section - 42", items: [item] }];
+  const data = JSON.stringify({ data: [{ intent: {}, data: { sections } }], userTokenHash: "x" });
+  return new Response(
+    `<script type="application/json" id="serialized-server-data">\n${data}\n</script>`,
+  );
+}
+
 function albumPage(video: string | null = masterUrl) {
   const item = video ? { videoArtwork: { dictionary: { motionDetailSquare: { video } } } } : {};
   return serializedPage([{ id: "other" }, { id: "album-detail-header-42", items: [item] }]);
@@ -459,6 +468,58 @@ describe("motion cover source selection", () => {
   });
 });
 
+describe("Apple Music page shapes", () => {
+  it("reads the object-wrapped serialized data", async () => {
+    const found = setup("am", mockApple({ page: async () => wrappedAlbumPage() }));
+    expect(await found.service.resolve(track)).toEqual(amResult);
+    expect(found.log).not.toHaveBeenCalled();
+
+    const missing = setup("am", mockApple({ page: async () => wrappedAlbumPage(null) }));
+    expect(await missing.service.resolve(track)).toEqual(none);
+    expect(missing.log).not.toHaveBeenCalled();
+    expect(missing.category.stats().entryCount).toBe(3);
+  });
+});
+
+describe("motion cover prefetch", () => {
+  it("does not abort the playing track's lookup", async () => {
+    const started = Promise.withResolvers<AbortSignal>();
+    const video = Promise.withResolvers<Response>();
+    const { service } = setup(
+      "am",
+      mockApple({
+        video: (_url, init) => {
+          started.resolve(init.signal as AbortSignal);
+          return video.promise;
+        },
+      }),
+    );
+    const playing = service.resolve(track);
+    const signal = await started.promise;
+
+    const next = { ...track, title: "夜曲", album: "另一张", prefetch: true };
+    expect(await service.resolve(next)).toEqual(none);
+    expect(signal.aborted).toBe(false);
+
+    video.resolve(videoResponse());
+    expect(await playing).toEqual(amResult);
+  });
+
+  it("hands an in-flight prefetch to the track once it starts playing", async () => {
+    const video = Promise.withResolvers<Response>();
+    const { service, netFetch } = setup("am", mockApple({ video: () => video.promise }));
+    const other = { ...track, title: "发如雪演唱会", album: "精选" };
+
+    const prefetching = service.resolve({ ...other, prefetch: true });
+    await vi.waitFor(() =>
+      expect(netFetch.mock.calls.some(([url]) => url === videoUrl)).toBe(true),
+    );
+    expect(service.resolve(other)).toBe(prefetching);
+
+    video.resolve(videoResponse());
+    expect(await prefetching).toEqual(amResult);
+  });
+});
 describe("motion cover cancellation", () => {
   it("drops aborted queued requests without consuming an interval", async () => {
     vi.useFakeTimers();
@@ -556,6 +617,7 @@ it("only accepts well-formed IPC messages from the main renderer", async () => {
     { ...track, artists: [1] },
     { ...track, durationMs: NaN },
     { ...track, id: {} },
+    { ...track, prefetch: "yes" },
   ]) {
     expect(await resolve(main, input)).toEqual(none);
   }
