@@ -3,7 +3,11 @@ import { resolveThemeFontStack } from "@/components/lyrics/folia/src/utils/fontS
 import { extractCoverColorsFromUrl } from "@/lib/lyrics/zilux/coverColors";
 import { drawMessageMotif, lineMotifs } from "@/lib/lyrics/zilux/huayuMessageMotifs";
 import { splitHuayuLine } from "@/lib/lyrics/zilux/huayuSplit";
-import { buildHuayuShapeSequence, normalizeHuayuTuning } from "@/lib/lyrics/zilux/huayuTuning";
+import {
+  buildHuayuShapeSequence,
+  DEFAULT_HUAYU_TUNING,
+  normalizeHuayuTuning,
+} from "@/lib/lyrics/zilux/huayuTuning";
 import type {
   BubbleLayout,
   EnterKind,
@@ -25,6 +29,8 @@ import type {
 import type { ZiluxLineTiming, ZiluxSongInput } from "@/types/lyrics/zilux/song";
 
 const FADE_TOP_RATIO = 0.14;
+/** 右侧头像未自定义时使用的 Scopify 圆标，与 ScopifyBrand 共用同一份静态资源 */
+const DEFAULT_RIGHT_AVATAR_IMAGE = "/brand-kits/ivory/icon-128.png";
 const DEFAULT_FONT_STACK = '"PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
 const SKIN_ORDER: SkinId[] = ["jelly", "cream", "ink"];
 const ENTER_ORDER: EnterKind[] = ["hop", "stretch", "swing"];
@@ -1173,7 +1179,8 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
       return hit.complete && hit.naturalWidth > 0 ? hit : null;
     }
     const image = new Image();
-    image.crossOrigin = "anonymous";
+    // 同源的静态资源不需要跨域头，加上反而可能被自定义协议拒绝
+    if (!src.startsWith("/")) image.crossOrigin = "anonymous";
     image.decoding = "async";
     image.referrerPolicy = "no-referrer";
     image.onload = () => {
@@ -1246,7 +1253,16 @@ export function createHuayuScene(options: HuayuSceneOptions = {}): HuayuSceneHan
     ctx.globalAlpha = alpha;
 
     const custom = site === "left" ? cfg.avatarLeftImage : cfg.avatarRightImage;
-    const src = custom || (site === "left" ? (song?.coverUrl ?? "") : "");
+    // 右侧头像文字保持默认值时用 Scopify 圆标，改过文字则仍显示用户自己的文字
+    const useDefaultRightLogo =
+      !custom && site === "right" && cfg.avatarRightText === DEFAULT_HUAYU_TUNING.avatarRightText;
+    const src =
+      custom ||
+      (site === "left"
+        ? (song?.coverUrl ?? "")
+        : useDefaultRightLogo
+          ? DEFAULT_RIGHT_AVATAR_IMAGE
+          : "");
     const picture = avatarImageOf(src);
     if (picture) {
       ctx.save();
