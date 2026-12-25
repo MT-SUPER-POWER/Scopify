@@ -54,3 +54,4 @@ export const qqClient = createApiClient<QqRequestConfig>({
 });
 
 export const getQqBaseUrl = qqClient.getBaseUrl;
+export const resolveQqBaseUrl = qqClient.resolveBaseUrl;

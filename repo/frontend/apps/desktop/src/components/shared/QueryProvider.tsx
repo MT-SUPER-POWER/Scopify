@@ -21,7 +21,7 @@ import { openLoginWindowOrFallback } from "@/lib/runtime/login";
 import { reportFailure } from "@/lib/web/errorTracking";
 import { getMusicSessionCredential } from "@/lib/web/musicSessionCredential";
 import { syncUserSessionFromCookie } from "@/lib/web/sessionHydration";
-import { getNeteaseBaseUrl } from "@/lib/providers/netease/client";
+import { resolveNeteaseBaseUrl } from "@/lib/providers/netease/client";
 import { usePlayerStore } from "@/store/module/player";
 import { useUserStore } from "@/store/module/user";
 import { useActiveProviderStore } from "@/store/module/provider";
@@ -38,7 +38,9 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const credential = getMusicSessionCredential();
     if (credential) {
-      void runtime.auth.importMusicSession(credential, getNeteaseBaseUrl()).catch(() => undefined);
+      void resolveNeteaseBaseUrl()
+        .then((origin) => runtime.auth.importMusicSession(credential, origin))
+        .catch(() => undefined);
       void syncUserSessionFromCookie();
     }
   }, []);

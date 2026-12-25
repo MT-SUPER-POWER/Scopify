@@ -54,6 +54,7 @@ export const neteaseClient = createApiClient<NeteaseRequestConfig>({
 const neteaseRequest = neteaseClient.instance;
 
 export const getNeteaseBaseUrl = neteaseClient.getBaseUrl;
+export const resolveNeteaseBaseUrl = neteaseClient.resolveBaseUrl;
 export const requestData = neteaseClient.requestData;
 export const requestConfig = neteaseClient.requestConfig;
 

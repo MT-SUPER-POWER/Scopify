@@ -1,4 +1,5 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
+import type { DesktopBackendState, DesktopBackendStatus } from "@shared/contract";
 
 import type { RuntimeBackend } from "@/lib/runtime/types";
 import type { ApiRequestConfig } from "@/types/network/model";
@@ -37,6 +38,11 @@ export interface ApiClient<C extends ApiRequestConfig> {
   readonly instance: AxiosInstance;
   /** The base URL requests currently go to. */
   getBaseUrl(): string;
+  /**
+   * The base URL once the Desktop-managed API has settled: waits while it is still starting
+   * so an early request never goes to the stored fallback address.
+   */
+  resolveBaseUrl(signal?: AbortSignal): Promise<string>;
   /** Sends a request and returns only the response body. */
   requestData<T>(config: C): Promise<T>;
   /** Types a request config for this client without sending it. */
@@ -110,13 +116,28 @@ function reportRequestError(provider: string, error: ApiError) {
   });
 }
 
+/** How long a request waits for a still-starting Desktop API before using the configured address. */
+const DESKTOP_BACKEND_SETTLE_TIMEOUT_MS = 5_000;
+
 /**
  * Tracks where one platform's requests go: the configured address, replaced by the
  * Desktop-managed API's origin while that API runs.
+ *
+ * `resolveBaseUrl` additionally waits for the Desktop API's first status and, while it is
+ * still starting, for it to settle, because the status arrives over IPC after the client exists.
  */
-function createBaseUrlSource(platform: BackendPlatform, desktopBackend?: RuntimeBackend) {
+function createBaseUrlSource(
+  platform: BackendPlatform,
+  desktopBackend?: RuntimeBackend,
+  onOriginChanged?: (url: string) => void,
+) {
   let configured = loadStoredBackendAddress(platform) ?? webConfig.backend[platform];
   let desktopOrigin: string | null = null;
+  let backendState: DesktopBackendState | null = null;
+  const settledWaiters = new Set<() => void>();
+  let initialStatusReady: Promise<void> = Promise.resolve();
+
+  const getBaseUrl = () => desktopOrigin ?? buildBackendBaseUrl(configured);
 
   if (typeof window !== "undefined") {
     window.addEventListener("app-config-updated", (event) => {
@@ -127,26 +148,73 @@ function createBaseUrlSource(platform: BackendPlatform, desktopBackend?: Runtime
     });
 
     if (desktopBackend) {
-      const track = (status: Awaited<ReturnType<RuntimeBackend["getStatus"]>> | null) => {
+      const track = (status: DesktopBackendStatus | null) => {
+        const previousUrl = getBaseUrl();
+        backendState = status?.state ?? null;
         // Only a disabled API hands requests back to the configured address; a restart keeps the origin.
         if (status?.state === "disabled") desktopOrigin = null;
         if (status?.state === "running" && status.origin) desktopOrigin = status.origin;
+        const nextUrl = getBaseUrl();
+        if (nextUrl !== previousUrl) onOriginChanged?.(nextUrl);
+        if (status === null || status.state !== "starting") {
+          for (const notify of [...settledWaiters]) notify();
+        }
       };
-      void Promise.resolve(desktopBackend.getStatus())
-        .then(track)
-        .catch(() => {});
+      // Subscribe first so no transition between the snapshot and the subscription is missed.
       desktopBackend.onStatusChanged(track);
+      initialStatusReady = Promise.resolve(desktopBackend.getStatus()).then(track, () => {});
     }
   }
 
-  return () => desktopOrigin ?? buildBackendBaseUrl(configured);
+  /** 等待托管后端从 starting/stopped 进入稳定状态，超时或取消后按当前地址继续 */
+  async function resolveBaseUrl(signal?: AbortSignal): Promise<string> {
+    if (!desktopBackend) return getBaseUrl();
+    await initialStatusReady;
+    const isPending = () =>
+      desktopOrigin === null && (backendState === "starting" || backendState === "stopped");
+    if (!isPending()) return getBaseUrl();
+
+    await new Promise<void>((resolve, reject) => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const finish = () => {
+        settledWaiters.delete(onSettled);
+        signal?.removeEventListener("abort", onAbort);
+        if (timer !== undefined) clearTimeout(timer);
+      };
+      const onSettled = () => {
+        finish();
+        resolve();
+      };
+      const onAbort = () => {
+        finish();
+        reject(signal?.reason);
+      };
+      settledWaiters.add(onSettled);
+      timer = setTimeout(onSettled, DESKTOP_BACKEND_SETTLE_TIMEOUT_MS);
+      if (signal?.aborted) onAbort();
+      else signal?.addEventListener("abort", onAbort, { once: true });
+    });
+    return getBaseUrl();
+  }
+
+  return { getBaseUrl, resolveBaseUrl, whenInitialStatusReady: () => initialStatusReady };
 }
 
 /** One axios client per platform backend: shared transport behaviour plus the platform's own rules. */
 export function createApiClient<C extends ApiRequestConfig>(
   options: ApiClientOptions<C>,
 ): ApiClient<C> {
-  const getBaseUrl = createBaseUrlSource(options.platform, options.desktopBackend);
+  let lastLoggedUrl: string | null = null;
+  const logBackendUrl = (url: string) => {
+    if (url === lastLoggedUrl) return;
+    lastLoggedUrl = url;
+    console.info(`[${options.platform}] request backend URL is`, url);
+  };
+  const source = createBaseUrlSource(options.platform, options.desktopBackend, (url) => {
+    instance.defaults.baseURL = url;
+    logBackendUrl(url);
+  });
+  const { getBaseUrl, resolveBaseUrl } = source;
 
   const instance = axios.create({
     baseURL: getBaseUrl(),
@@ -154,11 +222,16 @@ export function createApiClient<C extends ApiRequestConfig>(
     withCredentials: options.withCredentials ?? true,
   });
 
-  console.info(`[${options.platform}] request backend URL is`, getBaseUrl());
+  // The Desktop API's address only arrives over IPC, so log once it is known.
+  if (options.desktopBackend)
+    void source.whenInitialStatusReady().then(() => logBackendUrl(getBaseUrl()));
+  else logBackendUrl(getBaseUrl());
 
-  instance.interceptors.request.use((raw) => {
+  instance.interceptors.request.use(async (raw) => {
     const config = raw as InternalAxiosRequestConfig & C;
-    const baseURL = getBaseUrl();
+    const baseURL = await resolveBaseUrl(
+      config.signal instanceof AbortSignal ? config.signal : undefined,
+    );
     if (!baseURL) throw new Error(`${options.platform} backend URL is not configured.`);
 
     const settings = getRequestSettings();
@@ -203,6 +276,7 @@ export function createApiClient<C extends ApiRequestConfig>(
   return {
     instance,
     getBaseUrl,
+    resolveBaseUrl,
     async requestData<T>(config: C) {
       const response = await instance.request<T>(config);
       return response.data;

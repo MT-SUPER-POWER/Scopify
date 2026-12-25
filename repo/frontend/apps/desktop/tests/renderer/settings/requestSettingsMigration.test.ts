@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 
 import {
   LEGACY_WEB_SETTINGS_KEYS,
@@ -109,4 +109,48 @@ test("reads a legacy app-config-updated payload in the per-platform shape", () =
     network: { timeout: 5000 },
     netease: { randomCNIP: "true" },
   });
+});
+
+const deprecatedAddress = { host: "scopify-api.vercel.app", port: 443, protocol: "https" } as const;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
+
+test("drops a retired hosted backend while migrating the legacy keys", () => {
+  const storage = memoryStorage({
+    [LEGACY_WEB_SETTINGS_KEYS.backend]: deprecatedAddress,
+    [LEGACY_WEB_SETTINGS_KEYS.qqBackend]: qqAddress,
+  });
+
+  migrateLegacyRequestSettings(storage);
+
+  expect(migrated(storage)).toEqual({ backend: { qq: qqAddress } });
+  expect(storage.getItem(LEGACY_WEB_SETTINGS_KEYS.backend)).toBeNull();
+});
+
+test("writes nothing when the only legacy address was a retired hosted backend", () => {
+  const storage = memoryStorage({ [LEGACY_WEB_SETTINGS_KEYS.backend]: deprecatedAddress });
+
+  migrateLegacyRequestSettings(storage);
+
+  expect(storage.getItem(WEB_REQUEST_SETTINGS_KEY)).toBeNull();
+  expect(storage.getItem(LEGACY_WEB_SETTINGS_KEYS.backend)).toBeNull();
+});
+
+test("ignores and scrubs a retired hosted backend that is already saved", async () => {
+  const storage = memoryStorage({
+    [WEB_REQUEST_SETTINGS_KEY]: {
+      backend: { netease: deprecatedAddress, qq: qqAddress },
+      network: { timeout: 8000 },
+    },
+  });
+  vi.stubGlobal("window", {});
+  vi.stubGlobal("localStorage", storage);
+  const { loadStoredBackendAddress } = await import("@/lib/web/http/storedSettings");
+
+  expect(loadStoredBackendAddress("netease")).toBeNull();
+  expect(loadStoredBackendAddress("qq")).toEqual(qqAddress);
+  expect(migrated(storage)).toEqual({ backend: { qq: qqAddress }, network: { timeout: 8000 } });
 });
