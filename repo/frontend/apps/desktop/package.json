@@ -1,6 +1,6 @@
 {
   "name": "@scopify/desktop",
-  "version": "5.2.0",
+  "version": "5.3.1-beta.2",
   "private": true,
   "description": "Scopify Electron desktop application",
   "author": {
