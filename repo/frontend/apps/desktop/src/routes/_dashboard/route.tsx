@@ -37,6 +37,7 @@ import {
   NOW_PLAYING_PANEL_RAIL_WIDTH,
   SIDEBAR_COLLAPSED_WIDTH,
   SIDEBAR_DEFAULT_SIZE_PERCENT,
+  SIDEBAR_MIN_SIZE_PERCENT,
 } from "@/constants/layout";
 import { useBackendTakeover, useQueryRecoveryRuntime } from "@/hooks/core/useQueryRecovery";
 import { useDesktopPlaybackWallpaperPresentation } from "@/hooks/desktopWallpaper/useDesktopPlaybackWallpaperPresentation";
@@ -114,6 +115,8 @@ function DashboardShell({ children }: { children: ReactNode }) {
     elementRef: sidebarPanelElementRef,
     collapsed: isCollapsed,
     enabled: isMounted,
+    minExpandedPercent: SIDEBAR_MIN_SIZE_PERCENT,
+    defaultExpandedSize: `${SIDEBAR_DEFAULT_SIZE_PERCENT}%`,
   });
   useAnimatedPanelCollapse({
     panelRef: nowPlayingPanelRef,
@@ -206,7 +209,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
             panelRef={sidebarPanelRef}
             elementRef={sidebarPanelElementRef}
             defaultSize={`${SIDEBAR_DEFAULT_SIZE_PERCENT}%`}
-            minSize="15%"
+            minSize={`${SIDEBAR_MIN_SIZE_PERCENT}%`}
             maxSize="40%"
             collapsible
             collapsedSize={SIDEBAR_COLLAPSED_WIDTH}

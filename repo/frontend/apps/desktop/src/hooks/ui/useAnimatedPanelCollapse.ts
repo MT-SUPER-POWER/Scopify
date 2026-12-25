@@ -6,14 +6,29 @@ const PANEL_TRANSITION_MS = 220;
 type ExpandedPanelOptions = {
   elementRef: RefObject<HTMLDivElement | null>;
   minWidth?: number;
+  minPercent?: number;
   defaultSize?: string | number;
+  lastExpandedSize?: string | null;
+  onBeforeCollapse?: (sizePct: number) => void;
 };
+
+function isExpandedWidthValid(sizePct: number, expanded?: ExpandedPanelOptions): boolean {
+  if (sizePct <= 0) return false;
+  if (expanded?.minPercent !== undefined && sizePct < expanded.minPercent - 0.1) return false;
+  if (expanded?.minWidth !== undefined) {
+    const groupWidth = expanded.elementRef.current?.parentElement?.getBoundingClientRect().width;
+    if (groupWidth && groupWidth > 0 && (sizePct / 100) * groupWidth < expanded.minWidth - 1) {
+      return false;
+    }
+  }
+  return true;
+}
 
 /**
  * 面板刚挂载时，面板组可能还没登记它的尺寸约束，此时 collapse/expand 会抛错并让整个布局进入错误边界；
  * 失败时下一帧再试一次，仍失败就放弃（面板保持默认尺寸，下次状态变化会再同步）。
- * 展开后若持久化宽度因窗口缩放或舍入未严格等于 collapsedSize，导致 expand() 静默跳过而仍偏窄，
- * 则回退到默认展开尺寸（由面板组自动钳制到 minSize/maxSize）。
+ * react-resizable-panels 在 collapse() 时会按 3 位小数取整，而 expand() 对 collapsedSize 做严格 === 比较，
+ * 像素换算百分比后容易静默跳过；这里记录折叠前宽度并在展开后校验，异常时回退到上次宽度或默认尺寸。
  */
 function syncCollapsed(
   panel: PanelImperativeHandle,
@@ -23,17 +38,20 @@ function syncCollapsed(
 ): number | undefined {
   try {
     if (collapsed) {
-      panel.collapse();
+      if (!panel.isCollapsed()) {
+        const currentPct = panel.getSize().asPercentage;
+        if (isExpandedWidthValid(currentPct, expanded)) {
+          expanded?.onBeforeCollapse?.(currentPct);
+        }
+        panel.collapse();
+      }
     } else {
       panel.expand();
-      if (expanded?.minWidth !== undefined && expanded.defaultSize !== undefined) {
-        const groupWidth =
-          expanded.elementRef.current?.parentElement?.getBoundingClientRect().width;
-        if (groupWidth && groupWidth > 0) {
-          const nextWidth = (panel.getSize().asPercentage / 100) * groupWidth;
-          if (nextWidth < expanded.minWidth - 1) {
-            panel.resize(expanded.defaultSize);
-          }
+      const nextPct = panel.getSize().asPercentage;
+      if (panel.isCollapsed() || !isExpandedWidthValid(nextPct, expanded)) {
+        const fallback = expanded?.lastExpandedSize ?? expanded?.defaultSize;
+        if (fallback !== undefined) {
+          panel.resize(fallback);
         }
       }
     }
@@ -55,6 +73,7 @@ export function useAnimatedPanelCollapse({
   collapsed,
   enabled = true,
   minExpandedWidth,
+  minExpandedPercent,
   defaultExpandedSize,
 }: {
   panelRef: RefObject<PanelImperativeHandle | null>;
@@ -63,10 +82,13 @@ export function useAnimatedPanelCollapse({
   enabled?: boolean;
   /** 展开后的最小合理宽度（px）；配合 `defaultExpandedSize` 兜底防止 expand() 静默失败后卡在窄条宽度。 */
   minExpandedWidth?: number;
+  /** 展开后的最小合理宽度（%）；配合 `defaultExpandedSize` 兜底防止 expand() 静默失败后卡在窄条宽度。 */
+  minExpandedPercent?: number;
   /** expand() 未能恢复到最小宽度时回退使用的默认尺寸。 */
   defaultExpandedSize?: string | number;
 }) {
   const hasInitializedRef = useRef(false);
+  const lastExpandedSizeRef = useRef<string | null>(null);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -78,7 +100,12 @@ export function useAnimatedPanelCollapse({
     const expanded: ExpandedPanelOptions = {
       elementRef,
       minWidth: minExpandedWidth,
+      minPercent: minExpandedPercent,
       defaultSize: defaultExpandedSize,
+      lastExpandedSize: lastExpandedSizeRef.current,
+      onBeforeCollapse: (sizePct) => {
+        lastExpandedSizeRef.current = `${sizePct}%`;
+      },
     };
 
     if (!hasInitializedRef.current) {
@@ -134,5 +161,13 @@ export function useAnimatedPanelCollapse({
       }
       clearTransition();
     };
-  }, [collapsed, defaultExpandedSize, enabled, elementRef, minExpandedWidth, panelRef]);
+  }, [
+    collapsed,
+    defaultExpandedSize,
+    enabled,
+    elementRef,
+    minExpandedPercent,
+    minExpandedWidth,
+    panelRef,
+  ]);
 }

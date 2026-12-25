@@ -5,6 +5,8 @@ export const DASHBOARD_MAIN_STICKY_TOP = 0;
 export const DASHBOARD_LAYOUT_GROUP_ID = "music-player-layout";
 /** Sidebar panel width (percent of the dashboard) before the user resizes it. */
 export const SIDEBAR_DEFAULT_SIZE_PERCENT = 18;
+/** Sidebar panel minimum expanded width (percent of the dashboard). */
+export const SIDEBAR_MIN_SIZE_PERCENT = 15;
 /** Collapsed sidebar keeps an icon rail of this width (react-resizable-panels `collapsedSize`). */
 export const SIDEBAR_COLLAPSED_WIDTH = 74;
 
