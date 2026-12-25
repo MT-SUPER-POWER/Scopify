@@ -5,13 +5,14 @@ import { loadDesktopHostConfig } from "@main/store";
 import { rendererLog } from "@main/utils/logger";
 import { showAppCloseWindow } from "@main/window/appCloseWindow";
 import { createMainWindowRenderingPolicy } from "@main/window/mainWindowRendering";
+import { MAIN_WINDOW_TITLE_BAR_HEIGHT } from "@main/window/mainWindowTitleBarOverlay";
+
+export { MAIN_WINDOW_TITLE_BAR_HEIGHT };
 
 /** 合并页面标题连续变更的等待时间，足以覆盖路由标题被渲染层改回的间隔。 */
 const TITLE_SYNC_DELAY_MS = 120;
 /** 首次打开的窗口尺寸（16:9），小屏幕上收敛到可用工作区内。 */
 const DEFAULT_WINDOW_SIZE = { height: 900, width: 1690 } as const;
-/** 隐藏系统标题栏后，窗口按钮叠加在渲染层顶栏上；高度与顶栏行（外边距 8px + 顶栏 48px）对齐。 */
-export const MAIN_WINDOW_TITLE_BAR_HEIGHT = 56;
 const renderingPolicies = new WeakMap<BrowserWindow, MainWindowRenderingPolicy>();
 
 /** Create the main window and keep all BrowserWindow-specific policy local to this module. */

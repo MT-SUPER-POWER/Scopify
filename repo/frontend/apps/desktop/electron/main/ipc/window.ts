@@ -1,7 +1,7 @@
 import { ipcMain, nativeTheme, screen, type BrowserWindow } from "electron";
 import { ipcLog } from "@main/utils/logger";
 import { loginWindow } from "@main/window/login";
-import { MAIN_WINDOW_TITLE_BAR_HEIGHT } from "@main/window/mainWindow";
+import { setMainWindowTitleBarSymbolColor } from "@main/window/mainWindowTitleBarOverlay";
 import { presentMainWindow } from "@main/window/presentMainWindow";
 import { hideTrayWindow } from "@main/window/tray";
 import { isMainRenderer } from "./sender";
@@ -25,13 +25,8 @@ export function registerWindowIpc(
     if (typeof color !== "string") return;
     const isDark = color.toLowerCase() === "#ffffff" || color.toLowerCase() === "white";
     nativeTheme.themeSource = isDark ? "dark" : "light";
-    // setTitleBarOverlay 仅 Windows / Linux 支持；macOS 红绿灯明暗外观由 nativeTheme 同步
-    if (process.platform === "darwin") return;
-    mainWindow?.setTitleBarOverlay({
-      color: "rgba(0,0,0,0)",
-      height: MAIN_WINDOW_TITLE_BAR_HEIGHT,
-      symbolColor: color,
-    });
+    // macOS 红绿灯明暗外观由 nativeTheme 同步，叠加层按钮颜色只在 Windows / Linux 更新
+    if (mainWindow) setMainWindowTitleBarSymbolColor(mainWindow, color);
   });
   ipcMain.on("window-enter-full-screen", () => mainWindow?.setFullScreen(true));
   ipcMain.on("window-exit-full-screen", () => mainWindow?.setFullScreen(false));

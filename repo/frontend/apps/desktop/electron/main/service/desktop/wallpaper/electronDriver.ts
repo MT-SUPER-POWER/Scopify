@@ -15,6 +15,7 @@ import type {
   SystemWallpaperFallbackOperationResult,
 } from "@/types/systemWallpaperFallback";
 import { wallpaperLog } from "@main/utils/logger";
+import { setMainWindowTitleBarOverlayVisible } from "@main/window/mainWindowTitleBarOverlay";
 import type { DesktopPlaybackWallpaperDriver } from "@/types/service/desktop/wallpaper/service";
 import { shouldUseDesktopPlaybackWallpaperSystemFallback } from "./fallbackPolicy";
 import { createNativeWallpaperHost } from "./nativeWallpaperHost";
@@ -82,6 +83,7 @@ function createWindowsDriver(
     if (!window) return { changed: false, success: true } as const;
 
     window.setSkipTaskbar(false);
+    setMainWindowTitleBarOverlayVisible(window, true);
     if (state) {
       window.setAlwaysOnTop(state.alwaysOnTop);
       window.setMovable(state.movable);
@@ -213,6 +215,7 @@ function createWindowsDriver(
       window.setMinimumSize(0, 0);
       window.setMovable(false);
       window.setResizable(false);
+      setMainWindowTitleBarOverlayVisible(window, false);
       window.setBounds(nextProfile.bounds);
 
       try {
