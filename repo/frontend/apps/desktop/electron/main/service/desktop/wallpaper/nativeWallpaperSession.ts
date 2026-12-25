@@ -93,6 +93,12 @@ export function createNativeWallpaperSession(
         resolve(success);
       };
       pendingDetach = finish;
+      // 等确认期间改用更短的轮询间隔，退出壁纸不必再多等一个常规轮询周期
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = setInterval(poll, Math.min(options.pollIntervalMs ?? 50, 10));
+        pollTimer.unref?.();
+      }
       try {
         native.detach();
         poll();

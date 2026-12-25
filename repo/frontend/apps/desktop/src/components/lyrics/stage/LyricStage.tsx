@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { buildAppStyle } from "@/components/lyrics/folia/src/components/app/presentation/buildAppStyle";
 import FloatingPlayerControls from "@/components/lyrics/folia/src/components/FloatingPlayerControls";
@@ -20,8 +20,13 @@ import { FoliaPresentationSurface } from "./FoliaPresentationSurface";
 import { FoliaStageSettings } from "../stagePanel/FoliaStageSettings";
 import { playbackTrackId } from "@/lib/player/trackIdentity";
 
+const BACKGROUND_CAPTURE_EVENT = "desktop-playback-wallpaper:capture-background";
+const DEFAULT_WALLPAPER_LAYERS = { background: true, lyrics: true };
+
 /** Scopify host for Folia's pinned playback-stage presentation runtime. */
-export function LyricStage({ hasEntered, onClose }: LyricStageProps) {
+export function LyricStage({ hasEntered, onClose, wallpaperModel = null }: LyricStageProps) {
+  // 桌面壁纸与应用内舞台共用同一棵树：进出壁纸只切换外壳形态，着色器与画布不重建。
+  const isWallpaper = wallpaperModel !== null;
   const {
     isBorderVisible,
     isCursorHidden,
@@ -29,13 +34,15 @@ export function LyricStage({ hasEntered, onClose }: LyricStageProps) {
     isSettingsOpen,
     isTransparent,
     setIsSettingsOpen,
-  } = useFoliaStageControls({ onClose });
-  useLyricStageCover(hasEntered && !isTransparent);
+  } = useFoliaStageControls({ enabled: !isWallpaper, onClose });
+  useLyricStageCover(!isWallpaper && hasEntered && !isTransparent);
   const isSettingsModalOpen = useFoliaSettingsStore(
     (state) => state.visualSection !== null || state.themeLibraryOpen,
   );
   const isWindowVisible = useRuntimeWindowVisibility();
-  const isMainSurfaceActive = !isSettingsModalOpen && isWindowVisible;
+  // 壁纸接管时主窗口会被藏起来再挂到桌面上，这期间不能把画面卸掉
+  const isSurfaceVisible = isWallpaper || isWindowVisible;
+  const isMainSurfaceActive = isWallpaper || (!isSettingsModalOpen && isWindowVisible);
   const appearance = useFoliaPresentationAppearance();
   const bridge = useFoliaPlaybackBridge(isMainSurfaceActive);
   const playback = usePlaybackProjection();
@@ -43,8 +50,29 @@ export function LyricStage({ hasEntered, onClose }: LyricStageProps) {
   const currentSong = usePlayerStore((state) => state.currentTrack);
   const currentSongUrl = usePlayerStore((state) => state.currentSongUrl);
   const repeatMode = usePlayerStore((state) => state.repeatMode);
-  usePlaybackWakeLock(bridge.isPlaying && isWindowVisible);
+  usePlaybackWakeLock(!isWallpaper && bridge.isPlaying && isWindowVisible);
   const { isDaylight, settings, theme } = appearance;
+  const [captureBackgroundOnly, setCaptureBackgroundOnly] = useState(false);
+
+  useEffect(() => {
+    if (!isWallpaper) {
+      setCaptureBackgroundOnly(false);
+      return;
+    }
+    document.documentElement.classList.add("desktop-playback-wallpaper-html");
+    document.body.classList.add("desktop-playback-wallpaper-body");
+    const onCaptureBackground = (event: Event) => {
+      const detail = (event as CustomEvent<{ enabled?: unknown }>).detail;
+      if (typeof detail?.enabled === "boolean") setCaptureBackgroundOnly(detail.enabled);
+    };
+    window.addEventListener(BACKGROUND_CAPTURE_EVENT, onCaptureBackground);
+    return () => {
+      window.removeEventListener(BACKGROUND_CAPTURE_EVENT, onCaptureBackground);
+      document.documentElement.classList.remove("desktop-playback-wallpaper-html");
+      document.body.classList.remove("desktop-playback-wallpaper-body");
+    };
+  }, [isWallpaper]);
+
   const stageStyle = useMemo(
     () =>
       buildAppStyle({
@@ -53,9 +81,9 @@ export function LyricStage({ hasEntered, onClose }: LyricStageProps) {
         defaultTheme: theme,
         isDaylight,
         theme,
-        transparentBackground: isTransparent,
+        transparentBackground: isTransparent || isWallpaper,
       }),
-    [isDaylight, isTransparent, theme],
+    [isDaylight, isTransparent, isWallpaper, theme],
   );
 
   const playerState = bridge.isPlaying ? PlayerState.PLAYING : PlayerState.PAUSED;
@@ -73,60 +101,86 @@ export function LyricStage({ hasEntered, onClose }: LyricStageProps) {
     [commands, playback.isPlaying, seekToSeconds],
   );
 
+  const wallpaperLayers = captureBackgroundOnly
+    ? { background: true, lyrics: false }
+    : (wallpaperModel?.preferences.layers ?? DEFAULT_WALLPAPER_LAYERS);
+  const hasWallpaperLayer = wallpaperLayers.background || wallpaperLayers.lyrics;
+  const stageTrack = isWallpaper
+    ? playback.track
+      ? { ...playback.track, durationMs: playback.durationMs }
+      : null
+    : currentSong
+      ? {
+          albumTitle: currentSong.album?.title,
+          artistNames: currentSong.artists.map((artist) => artist.name),
+          artworkUrl: currentSong.album?.coverUrl ?? undefined,
+          durationMs: playback.durationMs,
+          id: playbackTrackId(currentSong),
+          title: currentSong.title,
+        }
+      : null;
+
   return (
     <section
       aria-label="Lyrics"
+      data-desktop-playback-wallpaper-root={isWallpaper ? "" : undefined}
+      data-desktop-playback-wallpaper-capture-background={
+        isWallpaper ? (captureBackgroundOnly ? "true" : "false") : undefined
+      }
+      data-desktop-playback-wallpaper-content-ready={isWallpaper ? "true" : undefined}
       className={`fixed inset-0 z-100 overflow-hidden text-white ${
-        isTransparent ? "bg-transparent" : ""
-      } ${isBorderVisible ? "border border-white/30" : ""}`}
-      style={stageStyle}
+        isTransparent || isWallpaper ? "bg-transparent" : ""
+      } ${isBorderVisible && !isWallpaper ? "border border-white/30" : ""}`}
+      style={isWallpaper ? undefined : stageStyle}
     >
       {/* Reclaim the full title bar before stage controls opt out of window dragging. */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-14 [-webkit-app-region:drag]" />
+      {isWallpaper ? null : (
+        <div aria-hidden className="absolute inset-x-0 top-0 h-14 [-webkit-app-region:drag]" />
+      )}
 
-      {isWindowVisible ? (
+      {isSurfaceVisible ? (
         // Only the visual layer hides the pointer; controls and settings stay outside this scope.
         <div
           className={
-            isCursorHidden ? "folia-cursor-auto-hidden absolute inset-0" : "absolute inset-0"
+            isCursorHidden && !isWallpaper
+              ? "folia-cursor-auto-hidden absolute inset-0"
+              : "absolute inset-0"
           }
         >
           <CinemaSceneSurface
             accentColor={theme.accentColor}
-            active={isMainSurfaceActive}
+            active={!isWallpaper && isMainSurfaceActive}
             artworkUrl={currentSong?.album?.coverUrl ?? null}
             bridge={bridge}
-            isChromeHidden={isPlayerChromeHidden}
+            disabled={isWallpaper}
+            isChromeHidden={isWallpaper || isPlayerChromeHidden}
             onBack={onClose}
             preserveScreenDrag={settings.mode === "machi" || settings.mode === "nebbia"}
           >
-            {(projected) => (
-              <FoliaPresentationSurface
-                appearance={appearance}
-                bridge={bridge}
-                isPlayerChromeHidden={isPlayerChromeHidden}
-                layers={{ background: projected || !isTransparent, lyrics: true }}
-                onBack={projected ? undefined : onClose}
-                onLyricLineSeek={settings.mode === "monet" ? seekToAndResume : undefined}
-                track={
-                  currentSong
-                    ? {
-                        albumTitle: currentSong.album?.title,
-                        artistNames: currentSong.artists.map((artist) => artist.name),
-                        artworkUrl: currentSong.album?.coverUrl ?? undefined,
-                        durationMs: playback.durationMs,
-                        id: playbackTrackId(currentSong),
-                        title: currentSong.title,
-                      }
-                    : null
-                }
-              />
-            )}
+            {(projected) =>
+              isWallpaper && !hasWallpaperLayer ? null : (
+                <FoliaPresentationSurface
+                  appearance={appearance}
+                  bridge={bridge}
+                  isPlayerChromeHidden={isWallpaper || isPlayerChromeHidden}
+                  layers={
+                    isWallpaper
+                      ? wallpaperLayers
+                      : { background: projected || !isTransparent, lyrics: true }
+                  }
+                  onBack={isWallpaper || projected ? undefined : onClose}
+                  onLyricLineSeek={
+                    !isWallpaper && settings.mode === "monet" ? seekToAndResume : undefined
+                  }
+                  track={stageTrack}
+                />
+              )
+            }
           </CinemaSceneSurface>
         </div>
       ) : null}
 
-      {isWindowVisible ? (
+      {!isWallpaper && isWindowVisible ? (
         <FloatingPlayerControls
           currentSong={currentSong ? { name: currentSong.title } : null}
           playerState={playerState}
@@ -151,7 +205,7 @@ export function LyricStage({ hasEntered, onClose }: LyricStageProps) {
         />
       ) : null}
 
-      {isWindowVisible ? (
+      {!isWallpaper && isWindowVisible ? (
         <FoliaStageSettings
           assets={appearance.assets}
           isChromeHidden={isPlayerChromeHidden}

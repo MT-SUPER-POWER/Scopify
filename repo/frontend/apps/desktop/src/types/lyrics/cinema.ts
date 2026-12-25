@@ -36,6 +36,8 @@ export interface CinemaSceneInputs {
 }
 
 export interface CinemaSceneSurfaceProps extends Omit<CinemaSceneInputs, "reducedMotion"> {
+  /** 桌面壁纸接管舞台时关闭影院投影，但保持子树位置不变。 */
+  disabled?: boolean;
   isChromeHidden: boolean;
   preserveScreenDrag: boolean;
   onBack: () => void;

@@ -15,13 +15,15 @@ export function CinemaSceneSurface({
   artworkUrl,
   accentColor,
   bridge,
+  disabled = false,
   isChromeHidden,
   preserveScreenDrag,
   onBack,
   children,
 }: CinemaSceneSurfaceProps) {
   const { t } = useTranslation();
-  const enabled = useCinemaSceneStore((state) => state.enabled);
+  const storeEnabled = useCinemaSceneStore((state) => state.enabled);
+  const enabled = !disabled && storeEnabled;
   const reducedMotion = useReducedMotion() ?? false;
   const containerRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);

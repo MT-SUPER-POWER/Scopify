@@ -425,7 +425,7 @@ pub unsafe fn detach_window(hwnd: HWND) -> Result<(), String> {
             state.bounds.top,
             state.bounds.right - state.bounds.left,
             state.bounds.bottom - state.bounds.top,
-            SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW,
+            SWP_FRAMECHANGED | SWP_NOACTIVATE,
         )
         .map_err(|err| format!("SetWindowPos restore failed: {err}"))?;
     } else {
@@ -438,12 +438,12 @@ pub unsafe fn detach_window(hwnd: HWND) -> Result<(), String> {
 /// destroyed while still parented (app exit racing the detach) otherwise leaves its last frame
 /// stuck on the desktop layer until something else happens to invalidate that region.
 pub unsafe fn invalidate_window(hwnd: HWND) {
-    use windows::Win32::Graphics::Gdi::{InvalidateRect, UpdateWindow};
+    use windows::Win32::Graphics::Gdi::{RedrawWindow, RDW_ERASE, RDW_INVALIDATE};
     if !IsWindow(Some(hwnd)).as_bool() {
         return;
     }
-    let _ = InvalidateRect(Some(hwnd), None, true);
-    let _ = UpdateWindow(hwnd);
+    // 只登记重绘、不等 Explorer 画完：同步的 UpdateWindow 会跨进程阻塞退出壁纸的整条链路
+    let _ = RedrawWindow(Some(hwnd), None, None, RDW_INVALIDATE | RDW_ERASE);
 }
 
 /// Runs `f` with the calling thread switched to per-monitor-DPI-aware context and restores

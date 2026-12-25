@@ -6,7 +6,6 @@ import { usePathname } from "@/lib/router/navigation";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels";
 import { DashboardAmbientBackdrop } from "./-components/DashboardAmbientBackdrop";
-import { WallpaperSurface, useWallpaperPreload } from "./-components/WallpaperSurface";
 import Header from "@/components/Header";
 import { PlayerBar } from "@/components/PlayBar";
 import { Sidebar } from "@/components/Sidebar";
@@ -14,7 +13,7 @@ import { CommandWorkspaceModal } from "@/components/commandWorkspace/CommandWork
 import { CenterLyricsView } from "@/components/lyrics/surfaces/CenterLyricsView";
 import { FoliaSettingsMount } from "@/components/lyrics/visualSettings/FoliaSettingsMount";
 import { FoliaVisualizerPrewarm } from "@/components/lyrics/stage/FoliaVisualizerPrewarm";
-import { LyricStageMount } from "@/components/lyrics/stage/LyricStageMount";
+import { LyricStageMount, preloadLyricStage } from "@/components/lyrics/stage/LyricStageMount";
 import { NowPlayingCollapsedRail } from "@/components/nowPlaying/NowPlayingCollapsedRail";
 import { BackendUnavailableTakeover } from "@/components/network/BackendUnavailableTakeover";
 import { ConnectionBanner } from "@/components/network/ConnectionBanner";
@@ -126,8 +125,20 @@ function DashboardShell({ children }: { children: ReactNode }) {
   });
 
   const wallpaper = useDesktopPlaybackWallpaperPresentation();
-  useWallpaperPreload(wallpaper.model?.preferences.enabled ?? false);
-  if (wallpaper.active && wallpaper.model) return <WallpaperSurface model={wallpaper.model} />;
+  const wallpaperPreferred = wallpaper.model?.preferences.enabled ?? false;
+  useEffect(() => {
+    if (wallpaperPreferred) void preloadLyricStage();
+  }, [wallpaperPreferred]);
+  // 壁纸形态下常规界面只隐藏不卸载，退出壁纸时整棵树原样恢复，歌词舞台也沿用同一份画布
+  const wallpaperModel = wallpaper.active && wallpaper.model ? wallpaper.model : null;
+  const isWallpaper = wallpaperModel !== null;
+  useEffect(() => {
+    if (!isWallpaper) return;
+    document.documentElement.dataset.desktopPlaybackWallpaper = "";
+    return () => {
+      delete document.documentElement.dataset.desktopPlaybackWallpaper;
+    };
+  }, [isWallpaper]);
 
   const main = (
     <>
@@ -152,10 +163,14 @@ function DashboardShell({ children }: { children: ReactNode }) {
       }
       className={cn(
         "flex h-screen flex-1 flex-col gap-2 overflow-hidden p-2 font-sans text-content",
-        acrylicEnabled ? "relative isolate bg-transparent" : "bg-surface-elevated dark:bg-surface",
+        isWallpaper
+          ? "bg-transparent"
+          : acrylicEnabled
+            ? "relative isolate bg-transparent"
+            : "bg-surface-elevated dark:bg-surface",
       )}
     >
-      {acrylicEnabled ? <DashboardAmbientBackdrop /> : null}
+      {acrylicEnabled && !isWallpaper ? <DashboardAmbientBackdrop /> : null}
       <CommandWorkspaceModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
       <KeyboardShortcutHelp />
       <WhatsNewModal />
@@ -175,7 +190,9 @@ function DashboardShell({ children }: { children: ReactNode }) {
         <Header />
       </div>
 
-      <ConnectionBanner />
+      <div data-wallpaper-hidden="" className="contents">
+        <ConnectionBanner />
+      </div>
 
       <main data-under-lyric-stage className="relative z-10 min-h-0 w-full flex-1">
         <ResizablePanelGroup
@@ -251,7 +268,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
 
       {/* Electron 按 DOM 顺序合并窗口拖拽区。歌词舞台要排在顶栏之后，
             否则被遮住的搜索框和导航按钮仍会从舞台顶部扣掉可拖拽区域。 */}
-      <LyricStageMount />
+      <LyricStageMount wallpaperModel={wallpaperModel} />
       <FoliaSettingsMount />
     </div>
   );

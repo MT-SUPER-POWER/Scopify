@@ -260,6 +260,12 @@
     content-visibility: hidden;
   }
 
+  /* 桌面壁纸接管主窗口时隐藏常规界面：保留 React 树以便退出时瞬时恢复，同时避免透出底色。 */
+  html[data-desktop-playback-wallpaper] [data-under-lyric-stage],
+  html[data-desktop-playback-wallpaper] [data-wallpaper-hidden] {
+    display: none !important;
+  }
+
   /* 给 ShadCN 的 DropdownMenu Label 使用的浅色文字样式 */
   .dropdown-menu-label-momo {
     color: var(--muted-foreground);

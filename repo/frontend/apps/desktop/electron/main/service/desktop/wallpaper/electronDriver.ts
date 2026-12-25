@@ -72,11 +72,15 @@ function createWindowsDriver(
     const window = getWindow();
     const wasAttached = nativeHost.isAttached();
     const state = normalWindowState;
+    const restoreStartedAt = Date.now();
+    // 先藏起来再脱离桌面：样式恢复和缩回原尺寸都在看不见的状态下完成，不会露出一帧铺满全屏的画面
+    if (window && wasAttached) window.hide();
     if (!(await nativeHost.detach(signal))) {
       const error = "The native wallpaper helper could not detach the main window.";
       wallpaperLog.error(`[desktop-playback-wallpaper] ${error}`);
       return { error, success: false } as const;
     }
+    const detachMs = Date.now() - restoreStartedAt;
 
     activeProfile = null;
     normalWindowState = null;
@@ -105,6 +109,13 @@ function createWindowsDriver(
       // A disabled wallpaper also reconciles on startup. Hiding the unpainted
       // window then can suspend its first frame before Electron emits ready-to-show.
       window.hide();
+    }
+    if (wasAttached) {
+      wallpaperLog.info("[desktop-playback-wallpaper] main window restored from Windows desktop", {
+        bounds: state?.bounds ?? null,
+        detachMs,
+        totalMs: Date.now() - restoreStartedAt,
+      });
     }
     return { changed: wasAttached, success: true } as const;
   };

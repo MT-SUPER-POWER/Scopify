@@ -113,12 +113,19 @@ export function createDesktopPlaybackWallpaperService({
         update,
       );
       preferencesRepository.save(nextPreferences);
+      const leavingWallpaper =
+        !getInactiveDesktopPlaybackWallpaperStatus(model.preferences) &&
+        Boolean(getInactiveDesktopPlaybackWallpaperStatus(nextPreferences));
       model = transitionDesktopPlaybackWallpaper(model, {
         preferences: nextPreferences,
         type: "preferences-updated",
       });
-      notify();
-      return reconcile("configure");
+      // 退出壁纸时先让窗口回到普通尺寸，再通知渲染层切回常规界面，避免在全屏尺寸下重构页面
+      if (!leavingWallpaper) notify();
+      const settled = await reconcile("configure");
+      if (leavingWallpaper && getInactiveDesktopPlaybackWallpaperStatus(model.preferences))
+        notify();
+      return settled;
     },
 
     async dispose() {

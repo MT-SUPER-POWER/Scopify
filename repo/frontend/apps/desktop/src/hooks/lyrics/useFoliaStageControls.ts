@@ -9,7 +9,10 @@ import type { DesktopLyricCommand } from "@/types/desktop/lyric";
 
 const keepAutoHideEnabled = () => undefined;
 
-export function useFoliaStageControls({ onClose }: Pick<LyricStageProps, "onClose">) {
+export function useFoliaStageControls({
+  enabled = true,
+  onClose,
+}: Pick<LyricStageProps, "onClose"> & { enabled?: boolean }) {
   const router = useRouter();
   const [isBorderVisible, setIsBorderVisible] = useState(false);
   const [isPlayerChromeHidden, setIsPlayerChromeHidden] = useState(false);
@@ -39,6 +42,8 @@ export function useFoliaStageControls({ onClose }: Pick<LyricStageProps, "onClos
     autoHideCursorWithChrome && playerChromeVisibilityMode === "auto-hide" && isPlayerChromeHidden;
 
   useEffect(() => {
+    // 桌面壁纸接管舞台时不响应舞台快捷键和桌面歌词命令
+    if (!enabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
       // Stage owns bare keys only; combinations belong to global shortcuts.
       if (
@@ -110,6 +115,7 @@ export function useFoliaStageControls({ onClose }: Pick<LyricStageProps, "onClos
     };
   }, [
     cyclePlayerChromeVisibilityMode,
+    enabled,
     onClose,
     router,
     setIsSettingsOpen,

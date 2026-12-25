@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useMemo, useRef } from "react";
+import type { PaperShaderElement } from "@paper-design/shaders";
 import {
   FlutedGlass,
   HalftoneDots,
@@ -6,6 +7,10 @@ import {
   LensDistortion,
   PaperTexture,
 } from "@paper-design/shaders-react";
+import {
+  createPaperShaderReleaseRef,
+  PAPER_SHADER_CONTEXT_ATTRIBUTES,
+} from "@/lib/lyrics/folia/paperShaderContext";
 import {
   DEFAULT_NOMAND_BACKGROUND_TUNING,
   type MonetBackgroundImage,
@@ -39,6 +44,9 @@ const NomandBackgroundLayer: React.FC<NomandBackgroundLayerProps> = ({
   theme,
   isDaylight,
 }) => {
+  const shaderRef = useRef<PaperShaderElement | null>(null);
+  // 卸载时把 WebGL 上下文还给 GPU，来回切换背景不会越堆越多
+  const releaseRef = useMemo(() => createPaperShaderReleaseRef(shaderRef), []);
   const tuning = { ...DEFAULT_NOMAND_BACKGROUND_TUNING, ...tuningOverride };
   const sourceUrl =
     tuning.imageSource === "uploaded-global"
@@ -57,6 +65,8 @@ const NomandBackgroundLayer: React.FC<NomandBackgroundLayerProps> = ({
       width: "100%" as const,
       height: "100%" as const,
       image: sourceUrl,
+      ref: releaseRef,
+      webGlContextAttributes: PAPER_SHADER_CONTEXT_ATTRIBUTES,
       fit: "cover" as const,
       minPixelRatio: 1,
       maxPixelCount: 1920 * 1080,

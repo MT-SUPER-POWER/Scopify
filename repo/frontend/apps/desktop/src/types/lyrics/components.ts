@@ -1,4 +1,5 @@
 import type { Theme } from "@/components/lyrics/folia/src/types";
+import type { DesktopPlaybackWallpaperModel } from "@shared/contract";
 import type { ChangeEvent, DragEvent, ReactNode, RefObject } from "react";
 import type { FoliaStageAssets } from "@/types/lyrics/folia/assets";
 import type { LyricDisplayLine, LyricMatchCandidate } from "@/types/lyrics/model";
@@ -109,6 +110,8 @@ export interface FoliaLyricMatchPreviewProps {
 }
 
 export interface LyricStageProps {
+  /** 桌面壁纸接管主窗口时传入，舞台切成无交互的壁纸形态。 */
+  wallpaperModel?: DesktopPlaybackWallpaperModel | null;
   /** Whether the stage has finished sliding in and still covers the page. */
   hasEntered: boolean;
   onClose: () => void;
