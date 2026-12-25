@@ -65,7 +65,7 @@ function TrayPage() {
       <Acrylic
         elevation="none"
         radius="panel"
-        className="relative flex size-full flex-col overflow-hidden border border-acrylic-border bg-[color-mix(in_srgb,var(--scopify-acrylic-surface)_86%,var(--background))] p-2 font-sans text-[13px] font-medium text-acrylic-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.75),0_6px_16px_rgb(0_0_0/0.2)] dark:bg-[color-mix(in_srgb,var(--scopify-acrylic-surface)_82%,rgb(16_16_20))] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_8px_18px_rgb(0_0_0/0.52)]"
+        className="relative flex size-full flex-col overflow-hidden border border-acrylic-border bg-[color-mix(in_srgb,var(--scopify-acrylic-surface)_50%,var(--background))] p-2 font-sans text-[13px] font-medium text-acrylic-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.75),0_6px_16px_rgb(0_0_0/0.2)] dark:bg-[color-mix(in_srgb,var(--scopify-acrylic-surface)_50%,rgb(22_22_26))] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_8px_18px_rgb(0_0_0/0.52)]"
       >
         <div
           aria-hidden="true"
