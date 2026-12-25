@@ -84,7 +84,12 @@ export function getPlaylistAllTracks(
 ) {
   return request.get<NeteasePlaylistTracksDto>(
     "/playlist/track/all",
-    requestConfig({ params: { id, limit, offset }, requiresMusicSession, signal }),
+    requestConfig({
+      params: { id, limit, offset },
+      requiresMusicSession,
+      signal,
+      expectedBusinessCodes: [200],
+    }),
   );
 }
 
@@ -233,7 +238,7 @@ export function getPersonalizePlaylists(limit = 100) {
 export function getPlaylsitDetail({ id, requiresMusicSession }: NeteasePlaylistDetailParams) {
   return request.get<NeteasePlaylistDetailDto>(
     "/playlist/detail",
-    requestConfig({ params: { id }, requiresMusicSession }),
+    requestConfig({ params: { id }, requiresMusicSession, expectedBusinessCodes: [200] }),
   );
 }
 
@@ -265,7 +270,11 @@ export function getHistoricalDailyRecommendations() {
 export function getHistoricalDailyRecommendationDetail(date: string) {
   return request.get<HistoricalDailyRecommendationDetailResponse>(
     "/history/recommend/songs/detail",
-    requestConfig({ params: { date }, requiresMusicSession: true }),
+    requestConfig({
+      params: { date },
+      requiresMusicSession: true,
+      expectedBusinessCodes: [200],
+    }),
   );
 }
 

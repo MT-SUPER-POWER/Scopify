@@ -64,7 +64,10 @@ export async function updatePlaylistTrack({
  * 获取推荐歌曲
  */
 export function getRecommendedSongs() {
-  return request.get("/recommend/songs", requestConfig({ requiresMusicSession: true }));
+  return request.get(
+    "/recommend/songs",
+    requestConfig({ requiresMusicSession: true, expectedBusinessCodes: [200] }),
+  );
 }
 
 /**
