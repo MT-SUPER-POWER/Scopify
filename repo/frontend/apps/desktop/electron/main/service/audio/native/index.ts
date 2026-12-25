@@ -284,7 +284,8 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     if (!module) {
       availability = {
         available: false,
-        diagnostic: "The loaded native audio module does not expose AudioPlayer.",
+        diagnostic:
+          "The loaded native audio module does not expose AudioPlayer (the binary may be outdated). Run `pnpm --filter @scopify/desktop run audio:build`.",
         reason: "invalid-native-module",
       };
       return { ...availability };

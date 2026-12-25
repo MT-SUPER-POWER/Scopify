@@ -38,9 +38,17 @@ export function PlaybackMediaRuntimeProvider({ children }: PlaybackMediaRuntimeP
     let cancelled = false;
     void runtime.nativeAudio.getAvailability().then(
       (result) => {
+        if (!result.available) {
+          console.error(
+            "[audio] Native audio engine unavailable:",
+            result.reason,
+            result.diagnostic,
+          );
+        }
         if (!cancelled) setAvailability(result);
       },
       (error: unknown) => {
+        console.error("[audio] Failed to probe native audio engine:", error);
         if (!cancelled) {
           setAvailability({
             available: false,
