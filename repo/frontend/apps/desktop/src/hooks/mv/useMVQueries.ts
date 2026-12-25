@@ -53,6 +53,7 @@ export function useMvStreamQuery(
     },
     staleTime: 0,
     gcTime: 0,
+    refetchOnReconnect: false,
     meta: { persist: false, scope: "account" },
   });
 }

@@ -31,8 +31,9 @@ export function NowPlayingPanel({ isVisible = true }: { isVisible?: boolean } = 
   const setIsOpen = useUiStore((s) => s.setIsNowPlayingPanelOpen);
   const acrylicEnabled = useAcrylicUiStore(selectIsAcrylicActive);
   const view: NowPlayingPanelView = isQueueOpen ? "queue" : tab;
+  const isOverviewActive = view === "overview";
   const [isOverCover, setIsOverCover] = useState(true);
-  const isFloating = view === "overview" && Boolean(song);
+  const isFloating = isOverviewActive && Boolean(song);
   const isOverlay = isFloating && isOverCover;
 
   const panelBody = (
@@ -66,6 +67,24 @@ export function NowPlayingPanel({ isVisible = true }: { isVisible?: boolean } = 
         </button>
       </header>
 
+      {/* 正在播放视图常驻挂载，切到歌词/队列/速记簿时仅隐藏，保留内嵌 MV 的播放与暂停状态及滚动位置 */}
+      {song && (
+        <div
+          aria-hidden={!isOverviewActive}
+          inert={!isOverviewActive}
+          className={cn(
+            "flex min-h-0 flex-1 flex-col",
+            !isOverviewActive && "pointer-events-none invisible absolute inset-0 opacity-0",
+          )}
+        >
+          <NowPlayingOverview
+            song={song}
+            isVisible={isVisible && isOverviewActive}
+            onCoverVisibleChange={setIsOverCover}
+          />
+        </div>
+      )}
+
       {view === "queue" ? (
         <NowPlayingQueueView />
       ) : view === "scratchpad" ? (
@@ -73,13 +92,7 @@ export function NowPlayingPanel({ isVisible = true }: { isVisible?: boolean } = 
       ) : song ? (
         view === "lyrics" ? (
           <NowPlayingLyricsView artworkUrl={resolveCoverUrl(song.al?.picUrl, song.al?.coverUrl)} />
-        ) : (
-          <NowPlayingOverview
-            song={song}
-            isVisible={isVisible}
-            onCoverVisibleChange={setIsOverCover}
-          />
-        )
+        ) : null
       ) : track ? (
         view === "lyrics" ? (
           <NowPlayingLyricsView artworkUrl={resolveCoverUrl(track.album?.coverUrl ?? undefined)} />
