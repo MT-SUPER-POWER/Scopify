@@ -1,5 +1,5 @@
 import { __iconTray, __preloadScript, desktopConfig, RENDERER_SCHEME } from "@main/constants";
-import { app, BrowserWindow, nativeTheme, screen, Tray } from "electron";
+import { app, BrowserWindow, screen, Tray } from "electron";
 import { createTrayPanelController } from "./trayPanel";
 import { presentMainWindow } from "./presentMainWindow";
 import type { TrayOptions } from "@/types/tray";
@@ -7,9 +7,9 @@ import { trayLog } from "@main/utils/logger";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ CONSTANTS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-// 默认 TrayWindow 大小
-const TRAY_WIDTH = 240;
-const TRAY_HEIGHT = 520;
+// 默认 TrayWindow 大小（四周各留 10px 透明边距给圆角与投影）
+const TRAY_WIDTH = 260;
+const TRAY_HEIGHT = 540;
 
 // Electron 原生对象必须保留强引用，否则垃圾回收会让托盘和窗口提前失效。
 export let trayWindow: BrowserWindow | null = null;
@@ -45,14 +45,12 @@ function createTrayWindow() {
     show: false,
     frame: false,
     fullscreenable: false,
-    transparent: false,
-    // 关闭 Windows 原生边框动效，消除显隐与关闭时的系统过渡残影
-    thickFrame: false,
+    transparent: true,
     hasShadow: false,
     alwaysOnTop: true,
     resizable: false,
     skipTaskbar: true,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#18181b" : "#ffffff",
+    backgroundColor: "#00000000",
     webPreferences: {
       preload: __preloadScript,
       nodeIntegration: false,

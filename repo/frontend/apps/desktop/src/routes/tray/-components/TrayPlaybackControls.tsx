@@ -16,7 +16,7 @@ export function TrayPlaybackControls({
   return (
     <div className="flex shrink-0 items-center justify-between px-4 py-1">
       <button
-        className="rounded-full p-1.5 text-content-muted transition-all hover:bg-surface-elevated hover:text-content"
+        className="rounded-full p-1.5 text-acrylic-muted-foreground transition-all hover:bg-content/10 hover:text-acrylic-foreground"
         onClick={onPrevious}
         title={t("tray.previous")}
       >
@@ -24,7 +24,7 @@ export function TrayPlaybackControls({
       </button>
 
       <button
-        className="rounded-full p-2 text-content-muted transition-all hover:bg-surface-elevated hover:text-content"
+        className="rounded-full p-2 text-acrylic-muted-foreground transition-all hover:bg-content/10 hover:text-acrylic-foreground"
         onClick={onTogglePlay}
         title={isPlaying ? t("tray.pause") : t("tray.play")}
       >
@@ -37,14 +37,14 @@ export function TrayPlaybackControls({
       </button>
 
       <button
-        className="rounded-full p-1.5 text-content-muted transition-all hover:bg-surface-elevated hover:text-content"
+        className="rounded-full p-1.5 text-acrylic-muted-foreground transition-all hover:bg-content/10 hover:text-acrylic-foreground"
         onClick={onNext}
         title={t("tray.next")}
       >
         <SkipForward className="size-5 fill-current" />
       </button>
       <button
-        className={`rounded-full p-1.5 transition-all ${liked ? "text-brand" : "text-content-muted hover:bg-surface-elevated hover:text-content"}`}
+        className={`rounded-full p-1.5 transition-all ${liked ? "text-brand" : "text-acrylic-muted-foreground hover:bg-content/10 hover:text-acrylic-foreground"}`}
         onClick={onToggleLike}
         title={liked ? t("tray.unlike") : t("tray.like")}
       >

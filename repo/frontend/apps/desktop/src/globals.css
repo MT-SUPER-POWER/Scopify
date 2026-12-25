@@ -328,6 +328,11 @@ img,
   background: transparent !important;
 }
 
+.tray-window-html,
+.tray-window-body {
+  background: transparent !important;
+}
+
 .desktop-playback-controller-shell {
   --desktop-controller-background: var(--background);
   --desktop-controller-primary: var(--foreground);

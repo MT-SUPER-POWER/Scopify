@@ -11,7 +11,7 @@ export function TraySwitchRow({
 }: TraySwitchRowProps) {
   return (
     <div
-      className="flex h-9 w-full cursor-pointer items-center justify-between rounded-md px-3 font-normal text-content-muted transition-colors hover:bg-surface-elevated hover:text-content"
+      className="flex h-9 w-full cursor-pointer items-center justify-between rounded-lg px-3 font-normal text-acrylic-muted-foreground transition-colors hover:bg-content/10 hover:text-acrylic-foreground"
       onClick={() => {
         if (!disabled) onToggle();
       }}

@@ -29,8 +29,8 @@ export function SongTitle({ title }: { title: string }) {
   }, []);
 
   return (
-    <div className="group flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-md p-2.5 text-content-muted transition-colors hover:bg-surface-elevated">
-      <IoMusicalNotesOutline className="size-4 shrink-0" />
+    <div className="group flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg p-2.5 text-acrylic-foreground transition-colors hover:bg-content/10">
+      <IoMusicalNotesOutline className="size-4 shrink-0 text-acrylic-muted-foreground" />
 
       {/* 限制宽度的容器 */}
       <div ref={containerRef} className="relative h-5 flex-1 overflow-hidden whitespace-nowrap">
