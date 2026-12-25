@@ -9,8 +9,11 @@ import { CollapsibleSection } from "../CollapsibleSection";
 import { SectionPagination } from "../SectionPagination";
 import {
   HOME_SHORTCUT_COLLAPSED_HEIGHT,
+  HOME_SHORTCUT_GAP,
   HOME_SHORTCUT_GRID_CLASS_NAME,
+  HOME_SHORTCUT_MIN_COLUMN_WIDTH,
 } from "@/constants/homeLayout";
+import { useFluidGridColumns } from "@/hooks/home/useFluidGridColumns";
 import { useSuspenseFeaturedPlaylistsQuery } from "@/hooks/home/useHomeQueries";
 import { useActiveAccount } from "@/hooks/auth/useProviderAccounts";
 import { useProviderCapability } from "@/hooks/provider/useActiveProvider";
@@ -32,6 +35,12 @@ export function HomeGreeting() {
   const [isOpen, setIsOpen] = useState(false);
   const [page, setPage] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
+  // 用回调 ref 绑定：AnimatePresence mode="wait" 换页后新容器挂载时会立刻重新测量
+  const [gridNode, setGridNode] = useState<HTMLDivElement | null>(null);
+  const columns = useFluidGridColumns(gridNode, {
+    minColumnWidth: HOME_SHORTCUT_MIN_COLUMN_WIDTH,
+    gap: HOME_SHORTCUT_GAP,
+  });
 
   // The first page reserves one slot for daily recommendations.
   const page0PlaylistCount = Math.max(1, PAGE_SIZE - 1);
@@ -84,16 +93,21 @@ export function HomeGreeting() {
         }
         collapsedRows={2}
         collapsedHeight={HOME_SHORTCUT_COLLAPSED_HEIGHT}
+        showTrigger={isOpen || pageCount > 1 ? true : undefined}
       >
         <div className="relative overflow-hidden">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
+              ref={setGridNode}
               key={isOpen ? page : "collapsed"}
               initial={{ opacity: 0, x: direction * 16 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -direction * 16 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
               className={HOME_SHORTCUT_GRID_CLASS_NAME}
+              style={
+                columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined
+              }
             >
               {showDaily && (page === 0 || !isOpen) && (
                 <HomeDailyRecommendation dateInfo={dateInfo} />
@@ -108,7 +122,7 @@ export function HomeGreeting() {
                       `/playlist/?id=${encodeURIComponent(item.ref.id)}&isRecommend=true`,
                     )
                   }
-                  className="group acrylic-shortcut-card acrylic-shortcut-card-interactive relative flex cursor-pointer items-center overflow-hidden rounded-md bg-surface-elevated pr-4 transition-colors hover:bg-surface-sunken dark:bg-content/10 dark:hover:bg-content/20 [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200"
+                  className="group acrylic-shortcut-card acrylic-shortcut-card-interactive relative flex cursor-pointer items-center overflow-hidden rounded-md bg-surface-elevated pr-4 transition-colors hover:bg-surface-sunken dark:bg-content/10 dark:hover:bg-content/20 [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:transition-[background-color,box-shadow] [[data-acrylic-shell=true]_&]:duration-200"
                 >
                   {item.coverUrl ? (
                     <Image

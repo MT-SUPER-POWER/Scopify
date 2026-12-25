@@ -18,6 +18,8 @@ export function useSectionCollapse(
 
     const update = () => {
       const contentRect = content.getBoundingClientRect();
+      // 容器被隐藏（display: none）时量不出尺寸，不能拿 0 覆盖已有的折叠高度
+      if (contentRect.width === 0 && contentRect.height === 0) return;
       let limit = Number.parseFloat(collapsedHeight);
       const items = Array.from(content.querySelectorAll<HTMLElement>("[data-section-item]"));
       if (collapsedRows && items.length) {

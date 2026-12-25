@@ -11,7 +11,7 @@ export function HomeDailyRecommendation({ dateInfo }: HomeDailyRecommendationPro
     <div
       data-section-item
       onClick={() => smartRouter.push("/playlist/?isDailyRecommend=true")}
-      className="group acrylic-shortcut-card acrylic-shortcut-card-interactive relative flex cursor-pointer items-center overflow-hidden rounded-md bg-surface-elevated pr-4 transition-colors hover:bg-surface-sunken dark:bg-content/10 dark:hover:bg-content/20 [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:transition-all [[data-acrylic-shell=true]_&]:duration-200"
+      className="group acrylic-shortcut-card acrylic-shortcut-card-interactive relative flex cursor-pointer items-center overflow-hidden rounded-md bg-surface-elevated pr-4 transition-colors hover:bg-surface-sunken dark:bg-content/10 dark:hover:bg-content/20 [[data-acrylic-shell=true]_&]:rounded-lg [[data-acrylic-shell=true]_&]:transition-[background-color,box-shadow] [[data-acrylic-shell=true]_&]:duration-200"
     >
       <div className="z-10 flex aspect-square h-full shrink-0 flex-col overflow-hidden rounded-l-md border-r border-black/[0.06] bg-calendar-surface select-none dark:border-r-0 dark:shadow-calendar [[data-acrylic-shell=true]_&]:rounded-l-lg [[data-acrylic-shell=true]_&]:border-r-0 [[data-acrylic-shell=true]_&]:shadow-none">
         <div className="flex h-6 items-center justify-center border-b border-calendar-divider bg-linear-to-b from-calendar-accent to-calendar-accent-hover">

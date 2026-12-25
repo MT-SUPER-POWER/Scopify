@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Collapsible, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
@@ -21,9 +21,16 @@ export function CollapsibleSection({
   showTrigger,
 }: CollapsibleSectionProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  // 只在展开/收起时播高度动画；缩放窗口导致的高度变化直接到位，不再拖出一段伸缩
+  const [shouldAnimate, setShouldAnimate] = useState(false);
+  const animateTimerRef = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(animateTimerRef.current), []);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : uncontrolledOpen;
   const handleOpenChange = (nextOpen: boolean) => {
+    setShouldAnimate(true);
+    window.clearTimeout(animateTimerRef.current);
+    animateTimerRef.current = window.setTimeout(() => setShouldAnimate(false), 450);
     if (!isControlled) {
       setUncontrolledOpen(nextOpen);
     }
@@ -37,6 +44,8 @@ export function CollapsibleSection({
   );
   const { t } = useTranslation();
   const isTriggerVisible = showTrigger ?? (isOpen || hasCollapsedOverflow);
+  // 按行折叠的栏目收起时始终锁在测量出的行高上，不因为暂时能全部放进两行就切成 auto
+  const targetHeight = isOpen || (!collapsedRows && !hasCollapsedOverflow) ? "auto" : height;
 
   return (
     <Collapsible open={isOpen} onOpenChange={handleOpenChange} className="space-y-4">
@@ -70,8 +79,8 @@ export function CollapsibleSection({
         <div className="relative overflow-hidden">
           <motion.div
             initial={false}
-            animate={{ height: isOpen || !hasCollapsedOverflow ? "auto" : height }}
-            transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+            animate={{ height: targetHeight }}
+            transition={shouldAnimate ? { duration: 0.4, ease: [0.4, 0, 0.2, 1] } : { duration: 0 }}
             className="relative"
           >
             <div ref={contentRef}>{children}</div>
