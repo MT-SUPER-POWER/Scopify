@@ -1,7 +1,6 @@
 import dynamic from "@/lib/dynamic";
 import { useEffect } from "react";
 import type { DesktopPlaybackWallpaperModel } from "@shared/contract";
-import { PlaybackMediaRuntimeProvider } from "@/components/player/PlaybackMediaRuntimeProvider";
 
 // The wallpaper renderer brings the entire Folia visualizer graph into the
 // bundle. It is only used by the dedicated desktop-wallpaper window, so keep
@@ -19,17 +18,15 @@ const Renderer = dynamic(loadRenderer, {
   ),
 });
 
-/** 桌面壁纸窗口：整个主界面被替换成只有壁纸渲染器的一层。 */
+/** 桌面壁纸窗口：整个主界面被替换成只有壁纸渲染器的一层；播放运行时由 _dashboard 布局统一持有。 */
 export function WallpaperSurface({ model }: { model: DesktopPlaybackWallpaperModel }) {
   return (
-    <PlaybackMediaRuntimeProvider>
-      <main
-        data-desktop-playback-wallpaper-root
-        className="relative h-screen w-screen overflow-hidden bg-transparent"
-      >
-        <Renderer model={model} />
-      </main>
-    </PlaybackMediaRuntimeProvider>
+    <main
+      data-desktop-playback-wallpaper-root
+      className="relative h-screen w-screen overflow-hidden bg-transparent"
+    >
+      <Renderer model={model} />
+    </main>
   );
 }
 
