@@ -15,7 +15,6 @@ import { useActiveAccount } from "@/hooks/auth/useProviderAccounts";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { selectFallbackSource, toFallbackSource } from "@/lib/query/fallbackSource";
 import { getSizedImageUrl } from "@/lib/music/imageUrl";
-import { formatPlayCount } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
 const PAGE_SIZE = 10;
@@ -99,7 +98,6 @@ export function PersonalizedPlaylists() {
                   name={playlist.title}
                   coverUrl={getSizedImageUrl(playlist.coverUrl, 300)}
                   subtitle={t("home.playlistSummary", {
-                    plays: formatPlayCount(playlist.playCount ?? 0),
                     count: playlist.trackCount,
                   })}
                   playCount={playlist.playCount ?? undefined}

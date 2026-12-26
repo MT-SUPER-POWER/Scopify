@@ -1,67 +1,22 @@
+import { readdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "@x18n/cli";
+import { MUSIC_CAPABILITIES } from "./repo/frontend/packages/music-domain/src/capability";
 
-const NAMESPACES = [
-  "album",
-  "appClose",
-  "appearance",
-  "artist",
-  "audioEqualizer",
-  "audioSettings",
-  "comments",
-  "common",
-  "contextMenu",
-  "desktopLyrics",
-  "desktopPlaybackController",
-  "devices",
-  "dynamicIsland",
-  "errorPage",
-  "folia",
-  "home",
-  "layout",
-  "library",
-  "login",
-  "lyrics",
-  "mv",
-  "network",
-  "notifications",
-  "nowPlaying",
-  "personalFm",
-  "playbar",
-  "playerBar",
-  "playlist",
-  "privateMessages",
-  "profile",
-  "queue",
-  "search",
-  "settings",
-  "shortcuts",
-  "sidebar",
-  "social",
-  "song",
-  "songResources",
-  "subtitleControl",
-  "subtitlePalette",
-  "subtitlePreview",
-  "subtitleSystem",
-  "taskbarLyric",
-  "themeEditor",
-  "trackPreview",
-  "tray",
-  "ui",
-  "updates",
-  "vipSign",
-] as const;
+const rootDir = dirname(fileURLToPath(import.meta.url));
+const sourceLocaleDir = resolve(rootDir, "repo/frontend/apps/desktop/src/locales/zh-CN");
 
-const CAPABILITY_EXCLUDES = [
-  String.raw`playlist\.(?:read|manage|reorder)`,
-  String.raw`library\.playlists`,
-  String.raw`artist\.(?:read|follow)`,
-  String.raw`album\.(?:read|subscribe)`,
-  String.raw`home\.banners`,
-  String.raw`mv\.interact`,
-  String.raw`comments\.(?:read|write|replies)`,
-  String.raw`search\.(?:overview|lyrics|match)`,
-] as const;
+// 从源语言目录自动读取命名空间，避免新增 JSON 后与手写列表漂移。
+const NAMESPACES = readdirSync(sourceLocaleDir)
+  .filter((file) => file.endsWith(".json"))
+  .map((file) => file.slice(0, -".json".length))
+  .sort();
+
+// 从领域包能力表自动派生排除规则，避免能力名被误判为缺失的文案键。
+const CAPABILITY_EXCLUDES = MUSIC_CAPABILITIES.filter((name) => name.includes(".")).map((name) =>
+  name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+);
 
 const usageKeyPattern = [
   String.raw`(?<!operation: )(?<!event: )(?<!Symbol.for\()(?<!reportActionFailure\()["']`,
@@ -72,10 +27,11 @@ const usageKeyPattern = [
 export default defineConfig({
   sourceLocale: "zh-CN",
   locales: ["zh-CN", "zh-TW", "en-US"],
-  presets: [],
+  presets: ["react-i18next"],
   keyStyle: "flat",
   namespace: {
     separator: ".",
+    default: "common",
   },
   resources: [
     {
@@ -83,7 +39,9 @@ export default defineConfig({
     },
   ],
   checks: {
+    // 平铺键结构下存在合法的前缀复用（如 playbar.quality.immerse 与 playbar.quality.immerse.c51）。
     "key-conflict": "off",
+    // zh-TW 与 zh-CN 存在大量合法同形文案。
     "identical-to-source": "off",
   },
   extract: {
@@ -113,18 +71,14 @@ export default defineConfig({
       "repo/frontend/packages/ui/folia/**/*.{ts,tsx}",
     ],
     exclude: [
-      "repo/frontend/apps/desktop/tests/renderer/**",
-      "repo/frontend/apps/desktop/scripts/**",
       "repo/frontend/apps/desktop/src/types/**",
       "repo/frontend/apps/desktop/src/routeTree.gen.ts",
     ],
     calls: [
       {
-        callee: "t",
-      },
-      {
         callee: "translate",
         key: 1,
+        params: { arg: 2 },
       },
     ],
     regex: [
