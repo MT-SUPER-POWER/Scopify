@@ -22,6 +22,7 @@ const NETEASE_CAPABILITIES: ReadonlySet<MusicCapability> = new Set<MusicCapabili
   "search",
   "search.overview",
   "search.lyrics",
+  "search.audioMatch",
   "track.sheet",
   "playlist.read",
   "playlist.manage",

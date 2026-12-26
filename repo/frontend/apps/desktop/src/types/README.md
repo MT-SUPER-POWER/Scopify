@@ -58,6 +58,7 @@
 | `player/` | 播放器、播放条、正在播放、曲目预览 |
 | `playback/` | 播放权威、副本投影、媒体端口与传输协议 |
 | `audio/` | 均衡器、输出设备、音频特征发布 |
+| `audioRecognition/` | 听歌识曲状态、结果与历史记录 |
 | `personalFm/` | 私人 FM |
 | `tracklist/` | 曲目列表列配置、拖拽、可排序列表 |
 | `lyrics/` | 歌词数据与歌词页、字幕预览、视频导出；`folia/` 歌词舞台，`rhine/`、`facet/` 背景 |

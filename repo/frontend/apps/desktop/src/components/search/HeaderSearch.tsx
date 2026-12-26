@@ -3,6 +3,7 @@ import { acrylicVariants } from "@scopify/ui/scopify/components/acrylic";
 import { Clock, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { HeaderAudioRecognitionButton } from "@/components/audioRecognition/HeaderAudioRecognitionButton";
 import { getCommandWorkspaceSearchFilterForCategory } from "@/lib/commandWorkspace/search";
 import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
@@ -281,6 +282,8 @@ export default function HeaderSearch() {
             <span>K</span>
           </div>
         )}
+
+        <HeaderAudioRecognitionButton />
       </div>
 
       {/* ── 下坠面板 ── */}
