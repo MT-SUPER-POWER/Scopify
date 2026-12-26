@@ -891,4 +891,82 @@ describe("createNativeAudioHost", () => {
       vi.useRealTimers();
     }
   });
+
+  it("suppresses stale position and ended events while load is in flight", async () => {
+    const fake = createFakePlayer();
+    let resolveLoad!: (value: { duration: number }) => void;
+    fake.port.load = vi.fn(
+      () =>
+        new Promise<{ duration: number }>((resolve) => {
+          resolveLoad = resolve;
+        }),
+    );
+
+    const host = createNativeAudioHost({ loader: createFakeLoader(fake.port) });
+    const events: NativeAudioEvent[] = [];
+    host.subscribe((event) => events.push(event));
+
+    const loadPromise = host.load({
+      autoPlay: false,
+      loadId: "track-b",
+      source: { kind: "remote", url: "https://cdn.example.com/track-b.flac" },
+    });
+    await Promise.resolve();
+
+    fake.emit({ type: "position", generation: 2, position: 23, duration: 180 });
+    fake.emit({ type: "ended", generation: 2 });
+
+    expect(events.filter((e) => e.type === "position")).toHaveLength(0);
+    expect(events.filter((e) => e.type === "ended")).toHaveLength(0);
+    expect(host.getSnapshot().positionMs).toBe(0);
+
+    resolveLoad({ duration: 68 });
+    const result = await loadPromise;
+    expect(result.status).toBe("accepted");
+    await host.dispose();
+  });
+
+  it("ignores superseded play and seek completions after stop", async () => {
+    const fake = createFakePlayer();
+    let resolvePlay!: () => void;
+    let resolveSeek!: () => void;
+    fake.port.play = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolvePlay = resolve;
+        }),
+    );
+    fake.port.seek = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveSeek = resolve;
+        }),
+    );
+
+    const host = createNativeAudioHost({ loader: createFakeLoader(fake.port) });
+    const events: NativeAudioEvent[] = [];
+    host.subscribe((event) => events.push(event));
+
+    await host.load({
+      autoPlay: false,
+      loadId: "track-a",
+      source: { kind: "remote", url: "https://cdn.example.com/track-a.flac" },
+    });
+
+    const playPromise = host.play();
+    const seekPromise = host.seek(23_000);
+    events.length = 0;
+
+    await host.stop();
+    const countAfterStop = events.length;
+
+    resolvePlay();
+    resolveSeek();
+    await Promise.all([playPromise, seekPromise]);
+
+    expect(events.length).toBe(countAfterStop);
+    expect(host.getSnapshot().phase).toBe("stopped");
+    expect(host.getSnapshot().positionMs).toBe(0);
+    await host.dispose();
+  });
 });
