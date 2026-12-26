@@ -6,6 +6,8 @@ import type {
   NativeAudioOperationResult,
   NativeAudioSnapshot,
 } from "@shared/contract/nativeAudio";
+import { PlaybackAuthority } from "@/lib/playbackProjection/authority";
+import { createPlaybackReplica } from "@/lib/playbackProjection/replica";
 import {
   createNativeAudioEngineAdapter,
   createPlaybackMediaPort,
@@ -402,5 +404,173 @@ describe("createNativeAudioEngineAdapter", () => {
     await adapter.seek(20_000);
     expect(forwarded).not.toContain("seeked");
     expect(forwarded).not.toContain("time-update");
+  });
+
+  it("drops stale Track A IPC responses and events during track switch so PlaybackReplica never latches at 23s", async () => {
+    const fake = createFakeNativeRuntime();
+    let resolvePause!: (value: NativeAudioOperationResult) => void;
+    let resolveSeek!: (value: NativeAudioOperationResult) => void;
+    fake.runtime.pause = vi.fn(
+      () =>
+        new Promise<NativeAudioOperationResult>((resolve) => {
+          resolvePause = resolve;
+        }),
+    );
+    fake.runtime.seek = vi.fn(
+      () =>
+        new Promise<NativeAudioOperationResult>((resolve) => {
+          resolveSeek = resolve;
+        }),
+    );
+
+    let nowMs = 1_000;
+    const clock = { nowMs: () => nowMs };
+    const adapter = createNativeAudioEngineAdapter(fake.runtime);
+    const replica = createPlaybackReplica({ clock });
+    replica.connect();
+    const authority = new PlaybackAuthority({
+      clock,
+      media: createPlaybackMediaPort(adapter),
+      publish: (message) => {
+        replica.receive(message);
+      },
+      scheduler: {
+        clearInterval: () => {},
+        setInterval: () => 1,
+      },
+    });
+
+    adapter.setRemoteSource("https://cdn.example.com/track-a.flac", 1);
+    await adapter.waitForSource("https://cdn.example.com/track-a.flac", () => true);
+    await adapter.play();
+    fake.emit({
+      type: "position",
+      snapshot: {
+        ...fake.getSnapshot(),
+        durationMs: 180_000,
+        loadId: "native-rev-1",
+        phase: "playing",
+        positionMs: 23_000,
+      },
+    });
+    authority.start({
+      canControl: true,
+      durationMs: 180_000,
+      liked: false,
+      lyrics: null,
+      lyricsVersion: null,
+      phase: "playing",
+      track: { artistNames: ["A"], id: "track-a", title: "Track A" },
+      volume: 100,
+    });
+    expect(replica.getSnapshot().positionMs).toBe(23_000);
+
+    // Track switch sequence: child usePlaybackAuthority runs beginSession first,
+    // then parent usePlaybackMediaSource runs clearSource before IPC resolves.
+    authority.beginSession(
+      {
+        canControl: true,
+        durationMs: 68_000,
+        liked: false,
+        lyrics: null,
+        lyricsVersion: null,
+        phase: "loading",
+        track: { artistNames: ["B"], id: "track-b", title: "Track B" },
+        volume: 100,
+      },
+      { positionMs: 0, reason: "track-change" },
+    );
+    adapter.clearSource(2);
+
+    // Stale Track A IPC responses and events arrive after clearSource.
+    resolvePause({
+      status: "accepted",
+      snapshot: {
+        ...fake.getSnapshot(),
+        durationMs: 180_000,
+        loadId: "native-rev-1",
+        phase: "paused",
+        positionMs: 23_000,
+      },
+    });
+    resolveSeek({
+      status: "accepted",
+      snapshot: {
+        ...fake.getSnapshot(),
+        durationMs: 180_000,
+        loadId: "native-rev-1",
+        phase: "paused",
+        positionMs: 23_000,
+      },
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    fake.emit({
+      type: "position",
+      snapshot: {
+        ...fake.getSnapshot(),
+        durationMs: 180_000,
+        loadId: "native-rev-1",
+        phase: "playing",
+        positionMs: 23_000,
+      },
+    });
+    fake.emit({
+      type: "state-changed",
+      snapshot: {
+        ...fake.getSnapshot(),
+        durationMs: 180_000,
+        loadId: "native-rev-1",
+        phase: "playing",
+        positionMs: 23_000,
+      },
+    });
+
+    expect(adapter.getMediaSample().positionMs).toBe(0);
+    nowMs = 2_000;
+    authority.publishClockAnchor();
+    expect(replica.getSnapshot().positionMs).toBe(0);
+
+    // Delayed stopped event with loadId: null must not clobber Track B's newly started load.
+    adapter.setRemoteSource("https://cdn.example.com/track-b.flac", 2);
+    fake.emit({
+      type: "state-changed",
+      snapshot: {
+        ...fake.getSnapshot(),
+        durationMs: 0,
+        loadId: null,
+        phase: "stopped",
+        positionMs: 23_000,
+      },
+    });
+    expect(adapter.getMediaSample().positionMs).toBe(0);
+
+    await adapter.waitForSource("https://cdn.example.com/track-b.flac", () => true);
+    fake.emit({
+      type: "position",
+      snapshot: {
+        ...fake.getSnapshot(),
+        durationMs: 68_000,
+        loadId: "native-rev-2",
+        phase: "playing",
+        positionMs: 0,
+      },
+    });
+    nowMs = 3_000;
+    await adapter.play();
+    nowMs = 6_000;
+    expect(replica.getSnapshot().positionMs).toBe(3_000);
+
+    authority.stop();
+  });
+
+  it("records seek position locally without calling nativeAudio.seek when no source is loaded", async () => {
+    const fake = createFakeNativeRuntime();
+    const adapter = createNativeAudioEngineAdapter(fake.runtime);
+
+    await adapter.seek(18_500);
+    expect(fake.runtime.seek).not.toHaveBeenCalled();
+    expect(adapter.getMediaSample().positionMs).toBe(18_500);
   });
 });

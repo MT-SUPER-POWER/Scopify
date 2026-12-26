@@ -173,8 +173,17 @@ class DefaultNativeAudioEngineAdapter implements PlaybackEngineAdapter {
   async pause(): Promise<void> {
     if (this.disposed) return;
     this.sample = { ...this.sample, paused: true };
-    if (this.sourceLoading) return;
+    if (this.sourceLoading || !this.currentSourceUrl) return;
+    const expectedRevision = this.revision;
+    const expectedLoadId = this.activeLoadId;
     const result = await this.nativeAudio.pause();
+    if (
+      this.disposed ||
+      this.revision !== expectedRevision ||
+      this.activeLoadId !== expectedLoadId
+    ) {
+      return;
+    }
     if (result.status === "accepted") {
       this.syncFromSnapshot(result.snapshot);
       this.emitPlayPauseTransition(this.sample.paused);
@@ -183,7 +192,16 @@ class DefaultNativeAudioEngineAdapter implements PlaybackEngineAdapter {
 
   async play(): Promise<void> {
     if (this.disposed || !this.currentSourceUrl) return;
+    const expectedRevision = this.revision;
+    const expectedLoadId = this.activeLoadId;
     const result = await this.nativeAudio.play();
+    if (
+      this.disposed ||
+      this.revision !== expectedRevision ||
+      this.activeLoadId !== expectedLoadId
+    ) {
+      return;
+    }
     if (result.status === "accepted") {
       this.syncFromSnapshot(result.snapshot);
       this.emitPlayPauseTransition(this.sample.paused);
@@ -194,6 +212,11 @@ class DefaultNativeAudioEngineAdapter implements PlaybackEngineAdapter {
 
   async seek(positionMs: number): Promise<void> {
     if (this.disposed || !Number.isFinite(positionMs) || positionMs < 0) return;
+    if (!this.currentSourceUrl) {
+      this.pendingSeekMs = null;
+      this.sample = { ...this.sample, ended: false, positionMs };
+      return;
+    }
     if (this.sourceLoading) {
       if (positionMs > 0) {
         this.pendingSeekMs = positionMs;
@@ -207,7 +230,16 @@ class DefaultNativeAudioEngineAdapter implements PlaybackEngineAdapter {
     const clamped =
       this.sample.durationMs > 0 ? Math.min(positionMs, this.sample.durationMs) : positionMs;
     this.sample = { ...this.sample, ended: false, positionMs: clamped };
+    const expectedRevision = this.revision;
+    const expectedLoadId = this.activeLoadId;
     const result = await this.nativeAudio.seek(clamped);
+    if (
+      this.disposed ||
+      this.revision !== expectedRevision ||
+      this.activeLoadId !== expectedLoadId
+    ) {
+      return;
+    }
     if (result.status === "accepted") {
       this.syncFromSnapshot(result.snapshot);
       this.emitMedia("seeked");
@@ -327,18 +359,18 @@ class DefaultNativeAudioEngineAdapter implements PlaybackEngineAdapter {
     if (this.disposed) return;
     if (event.type === "device-change") return;
     if (event.type === "transition-changed") {
-      if (!event.active && event.completed === true) {
+      if (!event.active && event.completed === true && this.activeLoadId !== null) {
         this.syncFromSnapshot(event.snapshot);
       }
       return;
     }
 
     const { snapshot } = event;
-    if (
-      snapshot.loadId !== null &&
-      this.activeLoadId !== null &&
-      snapshot.loadId !== this.activeLoadId
-    ) {
+    if (this.activeLoadId === null || snapshot.loadId !== this.activeLoadId) {
+      return;
+    }
+
+    if (this.sourceLoading && (event.type === "position" || event.type === "ended")) {
       return;
     }
 
