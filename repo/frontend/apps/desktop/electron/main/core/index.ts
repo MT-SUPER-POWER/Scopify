@@ -28,6 +28,7 @@ import { createMotionCoverService, type MotionCoverService } from "@main/service
 import { createDesktopRendererHost } from "@main/service/renderer";
 import { registerExternalLinkHandling } from "@main/service/externalLinks";
 import { registerImageSampling } from "@main/service/imageSampling";
+import { registerSystemAudioLoopback } from "@main/service/audio/systemLoopback";
 import { createUserDataStore, type UserDataStore } from "@main/service/userData";
 import { migrateLegacyPlaybackLyricOverrides } from "@main/service/userData/legacyMigration";
 import { loadDesktopHostConfig } from "@main/store";
@@ -254,6 +255,7 @@ async function prepareApplication() {
     proxyLog.error("[proxy] failed to apply startup proxy config", error);
   });
   registerImageSampling();
+  registerSystemAudioLoopback(renderer.baseUrl);
   await createApplicationWindow().catch((error) => {
     windowLog.error("[window] failed to create the main window", error);
   });

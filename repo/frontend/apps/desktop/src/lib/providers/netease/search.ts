@@ -5,6 +5,7 @@ import type {
   MusicSearchSource,
 } from "@scopify/music-domain/search";
 
+import { adaptNeteaseAudioMatchResponse } from "@/lib/providers/netease/adapters/audioMatch";
 import {
   adaptNeteaseSearchAlbum,
   adaptNeteaseSearchArtist,
@@ -13,6 +14,7 @@ import {
   adaptNeteaseSearchSong,
   adaptNeteaseSuggestion,
 } from "@/lib/providers/netease/adapters/search";
+import { matchAudioFingerprint } from "@/lib/providers/netease/api/audioMatch";
 import {
   searchAlbums,
   searchArtists,
@@ -126,5 +128,10 @@ export const neteaseSearchSource: MusicSearchSource = {
   async searchOverview(keyword, signal) {
     const { data } = await searchComplex(keyword, signal);
     return adaptNeteaseSearchOverview(data);
+  },
+
+  async matchAudio({ fingerprint, durationSec }, signal) {
+    const { data } = await matchAudioFingerprint(fingerprint, durationSec, signal);
+    return adaptNeteaseAudioMatchResponse(data);
   },
 };

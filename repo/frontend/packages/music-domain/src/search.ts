@@ -91,6 +91,21 @@ export interface MusicSearchOverview {
   playlists: MusicPlaylist[];
 }
 
+/** An audio fingerprint query for song recognition (`search.audioMatch`). */
+export interface MusicAudioMatchRequest {
+  /** Base64-encoded acoustic fingerprint produced for the platform's recognizer. */
+  fingerprint: string;
+  /** Length of the sampled audio segment in seconds. */
+  durationSec: number;
+}
+
+/** One candidate track returned by audio recognition, ordered by confidence. */
+export interface MusicAudioMatchCandidate {
+  track: MusicTrack;
+  /** Matched offset within the track in milliseconds, when reported by the platform. */
+  startTimeMs: number | null;
+}
+
 /**
  * Keyword search, implemented by every platform with the `search` capability. The overview is
  * optional and present with `search.overview`: platforms without it get their overview page
@@ -111,4 +126,12 @@ export interface MusicSearchSource {
    * a time (`search.match`); null when the keyword matches nothing outright.
    */
   getSearchBestMatch?(keyword: string, signal?: AbortSignal): Promise<MusicSearchBestMatch | null>;
+  /**
+   * Identifies tracks from an acoustic fingerprint (`search.audioMatch`).
+   * Returns candidates ordered from highest to lowest confidence.
+   */
+  matchAudio?(
+    request: MusicAudioMatchRequest,
+    signal?: AbortSignal,
+  ): Promise<MusicAudioMatchCandidate[]>;
 }

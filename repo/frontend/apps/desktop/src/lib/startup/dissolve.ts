@@ -36,7 +36,7 @@ export function dissolveRadius(progress: number) {
 
 // The smallest wave is several pixels across. Sample every other pixel and interpolate
 // the front to keep the one-time noise calculation small on fast launches.
-function createFront(width: number, height: number) {
+export function createDissolveFront(width: number, height: number, roughness = 1) {
   const noise = createNoise();
   const stride = Math.ceil(width / 2) + 1;
   const rows = Math.ceil(height / 2) + 1;
@@ -59,7 +59,7 @@ function createFront(width: number, height: number) {
         0.016 * noise(46 * u, 40 * v) +
         0.009 * noise(97 * u, 88 * v) +
         0.006 * noise(192 * u, 184 * v);
-      samples[y * stride + x] = SCALE * (radius + grain * smooth(radius * 9));
+      samples[y * stride + x] = SCALE * (radius + roughness * grain * smooth(radius * 9));
     }
   }
 
@@ -92,7 +92,7 @@ function createGlow() {
 export function createDissolve(columns: number, rows: number, pitch: number, grain: Float32Array) {
   const width = columns * pitch;
   const height = rows * pitch;
-  const front = createFront(width, height);
+  const front = createDissolveFront(width, height);
   const distance = new Int16Array(width * height);
   const first = new Int16Array(columns * rows).fill(32767);
   const last = new Int16Array(columns * rows).fill(-32768);

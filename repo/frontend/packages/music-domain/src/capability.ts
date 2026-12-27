@@ -12,6 +12,7 @@ export const MUSIC_CAPABILITIES = [
   "search.overview",
   "search.match",
   "search.lyrics",
+  "search.audioMatch",
   "track.sheet",
   "playlist.read",
   "playlist.manage",

@@ -21,6 +21,7 @@ repo/frontend/apps/desktop/native/*/index.d.ts
 repo/frontend/apps/desktop/config/app.config.yml
 repo/frontend/apps/desktop/src/routeTree.gen.ts
 repo/frontend/apps/desktop/src/public/data/
+repo/frontend/apps/desktop/src/public/audio-recognition/vendor/
 
 # isolated submodules & external apps
 repo/backend/
