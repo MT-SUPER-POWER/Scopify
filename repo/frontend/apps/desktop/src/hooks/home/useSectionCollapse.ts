@@ -1,59 +1,60 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-/** Measure complete grid rows instead of cutting through covers with a fixed height. */
-export function useSectionCollapse(
-  collapsedHeight: string,
-  collapsedRows: number | undefined,
-  isOpen: boolean,
-  disabled = false,
-) {
+/** CSS 直接限制可见行数。这里仅同步展开入口与键盘可访问性，不回写布局高度。 */
+export function useSectionCollapse(collapsedRows: number | undefined, isOpen: boolean) {
   const contentRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState(collapsedHeight);
-  const [hasCollapsedOverflow, setHasCollapsedOverflow] = useState(true);
+  const [hasCollapsedOverflow, setHasCollapsedOverflow] = useState(false);
 
   useLayoutEffect(() => {
-    if (disabled) return;
     const content = contentRef.current;
-    if (!content) return;
+    if (!content || !collapsedRows) return;
 
-    const update = () => {
-      const contentRect = content.getBoundingClientRect();
-      // 容器被隐藏（display: none）时量不出尺寸，不能拿 0 覆盖已有的折叠高度
-      if (contentRect.width === 0 && contentRect.height === 0) return;
-      let limit = Number.parseFloat(collapsedHeight);
-      const items = Array.from(content.querySelectorAll<HTMLElement>("[data-section-item]"));
-      if (collapsedRows && items.length) {
-        let row = 0;
-        let previousTop = -Infinity;
-        limit = 0;
-        for (const item of items) {
-          const rect = item.getBoundingClientRect();
-          const top = rect.top - contentRect.top;
-          if (Math.abs(top - previousTop) > 1) {
-            row += 1;
-            previousTop = top;
-          }
-          if (row <= collapsedRows) limit = Math.max(limit, rect.bottom - contentRect.top);
-          item.inert = !isOpen && row > collapsedRows;
+    let previousColumns: number | undefined;
+    const update = (resizeOnly = false) => {
+      const grid = content.querySelector<HTMLElement>("[data-section-grid]");
+      if (!grid || grid.clientWidth === 0) return;
+
+      // auto-fill 保留空列。直接读取浏览器排好的列，避免重复计算 clamp 和列间距。
+      const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+      if (resizeOnly && previousColumns === columns) return;
+
+      const limit = columns * collapsedRows;
+      const items = grid.querySelectorAll<HTMLElement>(":scope > [data-section-item]");
+      const firstMoved =
+        previousColumns !== undefined && previousColumns !== columns
+          ? Math.min(previousColumns, columns)
+          : Infinity;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      items.forEach((item, index) => {
+        const hidden = !isOpen && index >= limit;
+        const revealed = item.inert && !hidden;
+        if (item.inert !== hidden) item.inert = hidden;
+        if (!reduceMotion && !hidden && (revealed || index >= firstMoved)) {
+          item.animate?.([{ opacity: 0.78 }, { opacity: 1 }], {
+            duration: 150,
+            easing: "ease-out",
+          });
         }
-      }
-      setHeight(`${limit}px`);
-      setHasCollapsedOverflow(contentRect.height > limit + 1);
+      });
+      previousColumns = columns;
+      setHasCollapsedOverflow(items.length > limit);
     };
 
     update();
-    const resizeObserver = new ResizeObserver(update);
+    const resizeObserver = new ResizeObserver(() => update(true));
     resizeObserver.observe(content);
-    const mutationObserver = new MutationObserver(update);
-    mutationObserver.observe(content, { childList: true, subtree: true });
+    const mutationObserver = new MutationObserver(() => update());
+    // 快捷区防抖后才切换列数，此时外层两行的尺寸可能完全没变。
+    mutationObserver.observe(content, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["data-section-grid"],
+    });
     return () => {
       resizeObserver.disconnect();
       mutationObserver.disconnect();
-      content.querySelectorAll<HTMLElement>("[data-section-item]").forEach((item) => {
-        item.inert = false;
-      });
     };
-  }, [collapsedHeight, collapsedRows, isOpen, disabled]);
+  }, [collapsedRows, isOpen]);
 
-  return { contentRef, hasCollapsedOverflow, height };
+  return { contentRef, hasCollapsedOverflow };
 }

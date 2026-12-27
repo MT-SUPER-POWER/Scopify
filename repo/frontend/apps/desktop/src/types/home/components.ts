@@ -72,9 +72,7 @@ export interface CollapsibleSectionProps {
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  collapsedHeight?: string;
-  collapsedRows?: number;
-  disableHeightCollapse?: boolean;
+  collapsedRows?: 1 | 2;
   showTrigger?: boolean;
 }
 

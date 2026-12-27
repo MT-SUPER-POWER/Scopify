@@ -71,7 +71,6 @@ export function NewSongsSection() {
             />
           ) : null
         }
-        disableHeightCollapse
         showTrigger={pageCount > 1}
       >
         <div className="relative overflow-hidden">

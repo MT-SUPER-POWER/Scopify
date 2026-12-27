@@ -88,7 +88,6 @@ export function RecommendedVoiceLists() {
             />
           ) : null
         }
-        disableHeightCollapse
         showTrigger={pageCount > 1}
       >
         <div className="relative overflow-hidden [--voice-preview-cover-size:4.5rem]">
