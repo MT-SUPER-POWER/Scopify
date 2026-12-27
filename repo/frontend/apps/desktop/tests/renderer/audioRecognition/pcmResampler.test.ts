@@ -6,6 +6,7 @@ import {
   computeRms,
   downsampleToTargetRate,
   extractFileRecognitionClip,
+  extractRecognitionClips,
 } from "@/lib/audioRecognition/pcmResampler";
 
 describe("pcmResampler", () => {
@@ -50,5 +51,28 @@ describe("pcmResampler", () => {
     const clip = extractFileRecognitionClip([tenSeconds], sampleRate);
     expect(clip.length).toBe(AFP_CLIP_SAMPLE_COUNT);
     expect(computeRms(clip)).toBeGreaterThan(0.75);
+  });
+
+  it("extracts a single zero-padded clip when recording is shorter than 3 seconds", () => {
+    const shortClip = new Float32Array(8_000).fill(0.3);
+    const clips = extractRecognitionClips(shortClip, 3);
+    expect(clips).toHaveLength(1);
+    expect(clips[0].length).toBe(AFP_CLIP_SAMPLE_COUNT);
+    expect(clips[0][0]).toBeCloseTo(0.3, 5);
+    expect(clips[0][8_000]).toBe(0);
+  });
+
+  it("extracts spaced highest-energy clips from a 12-second recording", () => {
+    const twelveSeconds = new Float32Array(AFP_SAMPLE_RATE * 12);
+    // 0..3s = 0.85, 5..8s = 0.9, 9..12s = 0.7; every overlapping window >= 2s away has RMS <= 0.66
+    twelveSeconds.fill(0.85, 0, AFP_SAMPLE_RATE * 3);
+    twelveSeconds.fill(0.9, AFP_SAMPLE_RATE * 5, AFP_SAMPLE_RATE * 8);
+    twelveSeconds.fill(0.7, AFP_SAMPLE_RATE * 9, AFP_SAMPLE_RATE * 12);
+
+    const clips = extractRecognitionClips(twelveSeconds, 3);
+    expect(clips).toHaveLength(3);
+    expect(computeRms(clips[0])).toBeCloseTo(0.9, 2);
+    expect(computeRms(clips[1])).toBeCloseTo(0.85, 2);
+    expect(computeRms(clips[2])).toBeCloseTo(0.7, 2);
   });
 });

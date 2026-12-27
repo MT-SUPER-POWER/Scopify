@@ -1,479 +1,501 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@scopify/ui/shadcn/components/dialog";
-import {
-  AlertCircle,
-  AudioLines,
-  FileAudio,
-  ListPlus,
-  Loader2,
-  Mic,
-  MonitorSpeaker,
-  Play,
-  RotateCcw,
-  Square,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  PiArrowCounterClockwiseBold,
+  PiCheckBold,
+  PiClockCounterClockwiseBold,
+  PiFileAudioBold,
+  PiFingerprintBold,
+  PiMicrophoneFill,
+  PiMusicNotesBold,
+  PiPlayFill,
+  PiTrashBold,
+  PiUploadSimpleBold,
+  PiWarningCircleBold,
+  PiXBold,
+} from "react-icons/pi";
+import { toast } from "sonner";
 
+import { AudioRippleCanvas } from "@/components/audioRecognition/AudioRippleCanvas";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useSmartRouter } from "@/hooks/core/useSmartRouter";
 import { useAudioRecognition } from "@/hooks/audioRecognition/useAudioRecognition";
-import { cn, formatDuration } from "@/lib/utils";
+import { buildSearchUrl } from "@/lib/search/searchCategory";
+import { cn } from "@/lib/utils";
 import { usePlayerStore } from "@/store/module/player";
-import type { AudioRecognitionDialogProps } from "@/types/audioRecognition/components";
-import type { AudioRecognitionInputMode } from "@/types/audioRecognition/model";
+import { useSearchStore } from "@/store/module/search";
+import { headerStyles } from "@/styles";
+import type {
+  AudioRecognitionDialogProps,
+  AudioRippleCanvasHandle,
+} from "@/types/audioRecognition/components";
 import type { PlayerTrack } from "@/types/player/model";
 
-const INPUT_MODES: readonly {
-  id: AudioRecognitionInputMode;
-  icon: typeof MonitorSpeaker;
-  labelKey:
-    | "search.audioMatch.mode.system"
-    | "search.audioMatch.mode.microphone"
-    | "search.audioMatch.mode.file";
-}[] = [
-  { id: "system", icon: MonitorSpeaker, labelKey: "search.audioMatch.mode.system" },
-  { id: "microphone", icon: Mic, labelKey: "search.audioMatch.mode.microphone" },
-  { id: "file", icon: FileAudio, labelKey: "search.audioMatch.mode.file" },
-];
+const RING_RADIUS = 50;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 function formatArtists(track: PlayerTrack): string {
   return track.artists.map((artist) => artist.name).join(" / ");
 }
 
-/**
- * 听歌识曲弹窗：支持系统声音内录、麦克风收音、本地音频文件导入，以及最近识曲记录展示。
- */
-export function AudioRecognitionDialog({ open, onOpenChange }: AudioRecognitionDialogProps) {
+function buildTrackKeyword(track: PlayerTrack): string {
+  const artist = track.artists[0]?.name?.trim();
+  return artist ? `${track.title} ${artist}` : track.title;
+}
+
+function WaveSamplerScene({ onOpenChange }: Pick<AudioRecognitionDialogProps, "onOpenChange">) {
   const { t } = useTranslation();
+  const smartRouter = useSmartRouter();
   const recognition = useAudioRecognition();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const {
+    phase,
+    elapsedMs,
+    maxDurationMs,
+    minDurationMs,
+    history,
+    results,
+    canConfirm,
+    errorCode,
+    silenceWarning,
+  } = recognition;
+
   const [isDragOver, setIsDragOver] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const rippleRef = useRef<AudioRippleCanvasHandle>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const redirectedIdRef = useRef<string | null>(null);
 
-  const isBusy = recognition.phase === "listening" || recognition.phase === "matching";
-  const topResult = recognition.results[0] ?? null;
-  const otherResults = recognition.results.slice(1);
-  const pulseScale = 1 + recognition.audioLevel * 0.45;
-  const ringOpacity = 0.2 + recognition.audioLevel * 0.55;
-
-  const stopRef = useRef(recognition.stop);
-  stopRef.current = recognition.stop;
+  const navigateToSearch = (track: PlayerTrack, withToast: boolean) => {
+    const keyword = buildTrackKeyword(track);
+    useSearchStore.getState().setQuery(keyword);
+    useSearchStore.getState().addRecent({ category: "All", keyword });
+    if (withToast) {
+      toast.success(t("search.audioMatch.toast.matchedRedirect", { title: track.title }));
+    }
+    onOpenChange(false);
+    smartRouter.push(buildSearchUrl(keyword, "All"));
+  };
 
   useEffect(() => {
-    if (!open) {
-      stopRef.current(false);
+    if (phase !== "matched") {
+      redirectedIdRef.current = null;
+      return;
     }
-  }, [open]);
+    const top = results[0]?.track;
+    if (!top) return;
+    const key = `${top.ref.provider}:${top.ref.id}`;
+    if (redirectedIdRef.current === key) return;
+    redirectedIdRef.current = key;
+    navigateToSearch(top, true);
+  });
 
   const handlePlayTrack = (track: PlayerTrack) => {
     void usePlayerStore.getState().playTrack(track);
     onOpenChange(false);
   };
 
-  const handleAddToQueue = (track: PlayerTrack) => {
-    usePlayerStore.getState().appendQueueItems([track]);
-  };
-
-  const handleFilePick = (file: File | null | undefined) => {
+  const handleFilePick = (file?: File) => {
     if (!file) return;
+    setShowHistory(false);
     void recognition.recognizeFile(file);
   };
 
-  const handleDrop = (event: DragEvent<HTMLButtonElement>) => {
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.dataTransfer.dropEffect = "copy";
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    const target = event.relatedTarget;
+    if (target instanceof Node && event.currentTarget.contains(target)) return;
+    setIsDragOver(false);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setIsDragOver(false);
-    const file = event.dataTransfer.files[0];
-    handleFilePick(file);
+    handleFilePick(event.dataTransfer.files[0]);
   };
 
-  const renderPrimaryStage = () => {
-    if (recognition.phase === "matched" && topResult) {
-      return (
-        <div className="space-y-4">
-          <div className="flex items-center gap-4 rounded-xl border border-border bg-surface-raised/80 p-4">
-            <div className="size-20 shrink-0 overflow-hidden rounded-lg bg-surface-sunken">
-              {topResult.track.album?.coverUrl ? (
-                <img
-                  src={topResult.track.album.coverUrl}
-                  alt={topResult.track.title}
-                  className="size-full object-cover"
-                />
-              ) : (
-                <div className="flex size-full items-center justify-center text-content-subtle">
-                  <AudioLines className="size-8" />
-                </div>
-              )}
-            </div>
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="truncate text-base font-semibold text-content">
-                {topResult.track.title}
-              </div>
-              <div className="truncate text-sm text-content-muted">
-                {formatArtists(topResult.track)}
-              </div>
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                {topResult.track.album?.title ? (
-                  <span className="truncate text-xs text-content-subtle">
-                    {topResult.track.album.title}
-                  </span>
-                ) : null}
-                {topResult.startTimeMs !== null ? (
-                  <span className="rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-medium text-brand tabular-nums">
-                    {t("search.audioMatch.matchOffset", {
-                      time: formatDuration(topResult.startTimeMs),
-                    })}
-                  </span>
-                ) : null}
-              </div>
-            </div>
-          </div>
+  const failed = phase === "no-match" || phase === "error";
+  const progress = Math.min(1, elapsedMs / maxDurationMs);
+  const strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+  const minAngle = (minDurationMs / maxDurationMs) * Math.PI * 2 - Math.PI / 2;
+  const tickX1 = 56 + Math.cos(minAngle) * (RING_RADIUS - 4);
+  const tickY1 = 56 + Math.sin(minAngle) * (RING_RADIUS - 4);
+  const tickX2 = 56 + Math.cos(minAngle) * (RING_RADIUS + 4);
+  const tickY2 = 56 + Math.sin(minAngle) * (RING_RADIUS + 4);
+  const remainingSec = Math.max(1, Math.ceil((minDurationMs - elapsedMs) / 1000));
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handlePlayTrack(topResult.track)}
-              className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-brand px-4 text-sm font-medium text-brand-foreground transition-colors hover:bg-brand-hover"
-            >
-              <Play className="size-4 fill-current" />
-              {t("search.audioMatch.action.playNow")}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAddToQueue(topResult.track)}
-              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface-raised px-4 text-sm font-medium text-content transition-colors hover:bg-accent"
-            >
-              <ListPlus className="size-4" />
-              {t("search.audioMatch.action.addToQueue")}
-            </button>
-            <button
-              type="button"
-              onClick={() => recognition.reset()}
-              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface-raised px-4 text-sm font-medium text-content-muted transition-colors hover:bg-accent hover:text-content"
-            >
-              <RotateCcw className="size-4" />
-              {t("search.audioMatch.action.retry")}
-            </button>
-          </div>
+  const statusLabel = {
+    idle: t("search.audioMatch.badge.preparing"),
+    listening: t("search.audioMatch.badge.listening"),
+    captured: t("search.audioMatch.badge.captured"),
+    matching: t("search.audioMatch.badge.matching"),
+    matched: t("search.audioMatch.badge.matched"),
+    "no-match": t("search.audioMatch.badge.noMatch"),
+    error: t("search.audioMatch.badge.error"),
+  }[phase];
 
-          {otherResults.length > 0 ? (
-            <div className="space-y-1.5">
-              <div className="text-xs font-medium text-content-subtle">
-                {t("search.audioMatch.otherResults")}
-              </div>
-              <div className="space-y-1">
-                {otherResults.slice(0, 4).map((item) => (
-                  <div
-                    key={item.track.ref.id}
-                    className="flex items-center gap-3 rounded-lg border border-border/70 bg-surface-sunken/50 px-3 py-2"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium text-content">
-                        {item.track.title}
-                      </div>
-                      <div className="truncate text-xs text-content-muted">
-                        {formatArtists(item.track)}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label={t("search.audioMatch.action.playNow")}
-                      onClick={() => handlePlayTrack(item.track)}
-                      className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-content-muted transition-colors hover:bg-accent hover:text-content"
-                    >
-                      <Play className="size-3.5 fill-current" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </div>
-      );
+  const hintText = (() => {
+    switch (phase) {
+      case "error":
+        return t(`search.audioMatch.error.${errorCode ?? "network-failed"}`);
+      case "no-match":
+        return t("search.audioMatch.status.noMatch");
+      case "matching":
+        return t("search.audioMatch.status.matchingClip");
+      case "captured":
+        return t("search.audioMatch.status.capturedReady", {
+          seconds: Math.round(elapsedMs / 100) / 10,
+        });
+      case "listening":
+        if (silenceWarning) return t("search.audioMatch.status.silenceHint");
+        if (canConfirm) {
+          return t("search.audioMatch.status.readyToConfirm", { seconds: maxDurationMs / 1000 });
+        }
+        return t("search.audioMatch.status.listeningHint", { seconds: minDurationMs / 1000 });
+      default:
+        return t("search.audioMatch.status.listeningHint", { seconds: minDurationMs / 1000 });
     }
+  })();
 
-    if (recognition.phase === "no-match" || recognition.phase === "error") {
-      const message =
-        recognition.phase === "no-match"
-          ? t("search.audioMatch.status.noMatch")
-          : t(`search.audioMatch.error.${recognition.errorCode ?? "network-failed"}`);
-      const canSwitchToMic =
-        recognition.phase === "error" &&
-        (recognition.errorCode === "loopback-unavailable" ||
-          recognition.errorCode === "permission-denied") &&
-        recognition.inputMode === "system";
-
-      return (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-surface-sunken/40 px-6 py-8 text-center">
-          <div className="flex size-12 items-center justify-center rounded-full bg-destructive/12 text-destructive">
-            <AlertCircle className="size-6" />
-          </div>
-          <p className="max-w-sm text-sm text-content-muted">{message}</p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {canSwitchToMic ? (
-              <button
-                type="button"
-                onClick={() => void recognition.start("microphone")}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-medium text-brand-foreground transition-colors hover:bg-brand-hover"
-              >
-                <Mic className="size-4" />
-                {t("search.audioMatch.action.switchMic")}
-              </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={() =>
-                recognition.inputMode === "file" ? recognition.reset() : void recognition.start()
-              }
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface-raised px-4 text-sm font-medium text-content transition-colors hover:bg-accent"
-            >
-              <RotateCcw className="size-4" />
-              {t("search.audioMatch.action.retry")}
-            </button>
-          </div>
-        </div>
-      );
-    }
-
-    if (recognition.inputMode === "file") {
-      return (
-        <div className="space-y-3">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="audio/*"
-            className="hidden"
-            onChange={(event) => {
-              handleFilePick(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-          <button
-            type="button"
-            disabled={isBusy}
-            onClick={() => fileInputRef.current?.click()}
-            onDragOver={(event) => {
-              event.preventDefault();
-              setIsDragOver(true);
-            }}
-            onDragLeave={() => setIsDragOver(false)}
-            onDrop={handleDrop}
-            className={cn(
-              "flex w-full cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-              isDragOver
-                ? "border-brand bg-brand/10"
-                : "border-border bg-surface-sunken/40 hover:border-brand/60 hover:bg-surface-sunken/70",
-            )}
-          >
-            {isBusy ? (
-              <Loader2 className="size-9 animate-spin text-brand" />
-            ) : (
-              <Upload className="size-9 text-content-muted" />
-            )}
-            <span className="text-sm font-medium text-content">
-              {isBusy
-                ? t("search.audioMatch.status.matching", {
-                    attempt: 1,
-                    max: 1,
-                  })
-                : t("search.audioMatch.action.pickFile")}
-            </span>
-            <span className="max-w-sm text-xs text-content-subtle">
-              {t("search.audioMatch.fileHint")}
-            </span>
-          </button>
-        </div>
-      );
-    }
-
-    const ActiveIcon = recognition.inputMode === "microphone" ? Mic : AudioLines;
-    const statusText =
-      recognition.phase === "matching"
-        ? t("search.audioMatch.status.matching", {
-            attempt: recognition.attempt,
-            max: recognition.maxAttempts,
-          })
-        : recognition.phase === "listening"
-          ? t("search.audioMatch.status.listening", {
-              attempt: Math.max(1, recognition.attempt + 1),
-              max: recognition.maxAttempts,
-            })
-          : recognition.inputMode === "microphone"
-            ? t("search.audioMatch.status.idleMicrophone")
-            : t("search.audioMatch.status.idleSystem");
-
-    return (
-      <div className="flex flex-col items-center gap-5 rounded-xl border border-border bg-surface-sunken/35 px-6 py-8">
-        <div className="relative flex size-28 items-center justify-center">
-          {isBusy ? (
-            <>
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-full bg-brand/25 transition-transform duration-100"
-                style={{
-                  opacity: ringOpacity,
-                  transform: `scale(${pulseScale.toFixed(3)})`,
-                }}
-              />
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-2 animate-ping rounded-full bg-brand/20"
-              />
-            </>
-          ) : null}
-          <button
-            type="button"
-            aria-label={t(
-              isBusy ? "search.audioMatch.action.stop" : "search.audioMatch.action.start",
-            )}
-            onClick={() => (isBusy ? recognition.stop(false) : void recognition.start())}
-            className={cn(
-              "relative z-10 flex size-20 cursor-pointer items-center justify-center rounded-full shadow-lg transition-all hover:scale-105",
-              isBusy
-                ? "bg-brand text-brand-foreground"
-                : "bg-surface-raised text-content ring-1 ring-border hover:bg-brand hover:text-brand-foreground",
-            )}
-          >
-            {recognition.phase === "matching" ? (
-              <Loader2 className="size-8 animate-spin" />
-            ) : (
-              <ActiveIcon className="size-8" />
-            )}
-          </button>
-        </div>
-
-        <div className="space-y-1.5 text-center">
-          <div className="text-sm font-medium text-content">{statusText}</div>
-          {recognition.silenceWarning && isBusy ? (
-            <div className="text-xs text-amber-500">
-              {t("search.audioMatch.status.silenceWarning")}
-            </div>
-          ) : null}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => (isBusy ? recognition.stop(false) : void recognition.start())}
-          className={cn(
-            "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-5 text-sm font-medium transition-colors",
-            isBusy
-              ? "border border-border bg-surface-raised text-content hover:bg-accent"
-              : "bg-brand text-brand-foreground hover:bg-brand-hover",
-          )}
-        >
-          {isBusy ? (
-            <>
-              <Square className="size-3.5 fill-current" />
-              {t("search.audioMatch.action.stop")}
-            </>
-          ) : (
-            <>
-              <AudioLines className="size-4" />
-              {t("search.audioMatch.action.start")}
-            </>
-          )}
-        </button>
-      </div>
-    );
-  };
+  const CoreIcon =
+    phase === "matching"
+      ? PiFingerprintBold
+      : phase === "captured"
+        ? PiCheckBold
+        : PiMicrophoneFill;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-border bg-surface-overlay text-content sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base">
-            <AudioLines className="size-4 text-brand" />
-            {t("search.audioMatch.title")}
-          </DialogTitle>
-          <DialogDescription className="text-xs text-content-muted">
-            {t("search.audioMatch.description")}
-          </DialogDescription>
-        </DialogHeader>
+    <div
+      className="relative size-full overflow-hidden text-[#eefbf7]"
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      {/* 铺满整个视口的 3D+2D 音频驱动波浪场景 */}
+      <AudioRippleCanvas
+        ref={rippleRef}
+        history={recognition.soundHistory}
+        phase={phase}
+        className="absolute inset-0"
+      />
 
-        <div className="grid grid-cols-3 rounded-lg bg-content/8 p-1">
-          {INPUT_MODES.map((mode) => {
-            const Icon = mode.icon;
-            const active = recognition.inputMode === mode.id;
-            return (
+      {/* 右上角状态指示与可选历史记录入口 */}
+      <div
+        className={cn(headerStyles.noDrag, "fixed top-14 right-6 z-202 flex items-center gap-2")}
+      >
+        <span className="inline-flex h-10 items-center gap-2 rounded-full bg-black/30 px-4 text-xs font-medium tracking-wide text-white/85 ring-1 ring-white/12 backdrop-blur-md">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "size-2 rounded-full",
+              phase === "listening" && "animate-pulse bg-[#5ef2d6] shadow-[0_0_10px_#5ef2d6]",
+              phase === "captured" && "bg-[#5ef2d6]",
+              phase === "matching" && "animate-pulse bg-amber-300 shadow-[0_0_10px_#fcd34d]",
+              failed && "bg-red-400",
+              phase === "idle" && "bg-white/45",
+            )}
+          />
+          {statusLabel}
+        </span>
+
+        {history.length > 0 ? (
+          <button
+            type="button"
+            aria-expanded={showHistory}
+            onClick={() => setShowHistory((visible) => !visible)}
+            className={cn(
+              "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-medium ring-1 backdrop-blur-md transition-colors",
+              showHistory
+                ? "bg-white/20 text-white ring-white/25"
+                : "bg-black/30 text-white/80 ring-white/12 hover:bg-white/14 hover:text-white",
+            )}
+          >
+            <PiClockCounterClockwiseBold className="size-4" />
+            <span>{t("search.audioMatch.action.history")}</span>
+          </button>
+        ) : null}
+      </div>
+
+      {/* 中央极简交互核心：点击可向全屏波浪注入水花 */}
+      <div className="pointer-events-none fixed inset-0 z-201 flex flex-col items-center justify-center px-6 text-center">
+        {failed ? (
+          <div className="pointer-events-auto flex max-w-md flex-col items-center gap-5 rounded-3xl bg-black/38 px-8 py-8 ring-1 ring-white/12 backdrop-blur-xl">
+            <div className="grid size-14 place-items-center rounded-full bg-red-500/18 text-red-300 ring-1 ring-red-400/30">
+              <PiWarningCircleBold className="size-7" />
+            </div>
+            <p className="text-sm leading-relaxed text-white/85">{hintText}</p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
-                key={mode.id}
                 type="button"
-                onClick={() => recognition.changeInputMode(mode.id)}
-                className={cn(
-                  "flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors",
-                  active
-                    ? "bg-surface-raised text-content shadow-sm"
-                    : "text-content-muted hover:text-content",
-                )}
+                onClick={recognition.startCapture}
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[#1ed760] px-5 text-sm font-semibold text-black transition-transform hover:scale-[1.02] active:scale-[0.98]"
               >
-                <Icon className="size-3.5" />
-                {t(mode.labelKey)}
+                <PiArrowCounterClockwiseBold className="size-4" />
+                {t("search.audioMatch.action.rerecord")}
               </button>
-            );
-          })}
-        </div>
-
-        {renderPrimaryStage()}
-
-        {!isBusy && recognition.history.length > 0 ? (
-          <div className="space-y-2 border-t border-border pt-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-content-subtle">
-                {t("search.audioMatch.recentHistory")}
-              </span>
               <button
                 type="button"
-                onClick={() => recognition.clearHistory()}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs text-content-subtle transition-colors hover:text-content-muted"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-white/12 px-4 text-sm font-medium text-white ring-1 ring-white/16 transition-colors hover:bg-white/20"
               >
-                <Trash2 className="size-3" />
-                {t("search.audioMatch.action.clearHistory")}
+                <PiUploadSimpleBold className="size-4" />
+                {t("search.audioMatch.action.uploadFile")}
               </button>
             </div>
-            <ScrollArea className="max-h-40 pr-2">
-              <div className="space-y-1">
-                {recognition.history.slice(0, 5).map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-accent"
-                  >
-                    <div className="size-8 shrink-0 overflow-hidden rounded bg-surface-sunken">
-                      {entry.track.album?.coverUrl ? (
-                        <img
-                          src={entry.track.album.coverUrl}
-                          alt={entry.track.title}
-                          className="size-full object-cover"
-                        />
-                      ) : null}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-xs font-medium text-content">
-                        {entry.track.title}
-                      </div>
-                      <div className="truncate text-[11px] text-content-muted">
-                        {formatArtists(entry.track)}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label={t("search.audioMatch.action.playNow")}
-                      onClick={() => handlePlayTrack(entry.track)}
-                      className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-content-muted transition-colors hover:bg-surface-raised hover:text-content"
-                    >
-                      <Play className="size-3.5 fill-current" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </ScrollArea>
           </div>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+        ) : (
+          <div className="flex flex-col items-center gap-5">
+            <div className="relative flex size-[112px] items-center justify-center">
+              <svg
+                viewBox="0 0 112 112"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 size-full -rotate-90"
+              >
+                <circle
+                  cx="56"
+                  cy="56"
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.16)"
+                  strokeWidth="2"
+                />
+                <line
+                  x1={tickX1}
+                  y1={tickY1}
+                  x2={tickX2}
+                  y2={tickY2}
+                  stroke="rgba(255,255,255,0.45)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx="56"
+                  cy="56"
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="#5ef2d6"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={strokeDashoffset}
+                  className="transition-[stroke-dashoffset] duration-100 ease-linear"
+                />
+              </svg>
+
+              <button
+                type="button"
+                aria-label={t("search.audioMatch.action.pulseWave")}
+                onClick={() => rippleRef.current?.pulseCenter()}
+                className="pointer-events-auto grid size-[82px] cursor-pointer place-items-center rounded-full bg-[#061c21]/55 text-[#eefbf7] shadow-[0_0_40px_-8px_rgba(94,242,214,0.45)] ring-1 ring-white/22 backdrop-blur-xl transition-transform hover:scale-105 active:scale-95"
+              >
+                <CoreIcon
+                  className={cn(
+                    "size-8",
+                    phase === "matching" && "animate-pulse text-[#5ef2d6]",
+                    phase === "captured" && "text-[#5ef2d6]",
+                  )}
+                />
+              </button>
+            </div>
+
+            {phase !== "matching" ? (
+              <div className="font-mono text-3xl font-light tracking-wider text-white tabular-nums drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+                {(elapsedMs / 1000).toFixed(1).padStart(4, "0")}
+                <span className="ml-1.5 text-sm font-normal text-white/55">
+                  / {(maxDurationMs / 1000).toFixed(0)}s
+                </span>
+              </div>
+            ) : null}
+
+            <p className="max-w-md text-sm text-white/78 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
+              {hintText}
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* 底部极简操作坞 */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="audio/*"
+        className="hidden"
+        onChange={(event) => {
+          handleFilePick(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+
+      {!failed ? (
+        <div
+          className={cn(
+            headerStyles.noDrag,
+            "fixed bottom-10 left-1/2 z-202 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/36 p-1.5 ring-1 ring-white/14 backdrop-blur-xl",
+          )}
+        >
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-medium text-white/80 transition-colors hover:bg-white/12 hover:text-white"
+          >
+            <PiUploadSimpleBold className="size-4" />
+            <span>{t("search.audioMatch.action.uploadFile")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={recognition.startCapture}
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-medium text-white/80 transition-colors hover:bg-white/12 hover:text-white"
+          >
+            <PiArrowCounterClockwiseBold className="size-4" />
+            <span>{t("search.audioMatch.action.rerecord")}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!canConfirm || phase === "matching"}
+            onClick={recognition.confirmCapture}
+            className={cn(
+              "inline-flex h-10 min-w-[116px] items-center justify-center gap-1.5 rounded-full px-5 text-xs font-semibold transition-all",
+              canConfirm && phase !== "matching"
+                ? "cursor-pointer bg-[#5ef2d6] text-[#04181a] shadow-[0_0_24px_-4px_rgba(94,242,214,0.65)] hover:bg-[#7ff6df] active:scale-[0.97]"
+                : "cursor-not-allowed bg-white/10 text-white/45",
+            )}
+          >
+            {phase === "matching" ? (
+              <>
+                <PiFingerprintBold className="size-4 animate-pulse" />
+                <span>{t("search.audioMatch.badge.matching")}</span>
+              </>
+            ) : canConfirm ? (
+              <>
+                <PiCheckBold className="size-4" />
+                <span>{t("search.audioMatch.action.confirm")}</span>
+              </>
+            ) : (
+              <span>{t("search.audioMatch.action.waitSeconds", { seconds: remainingSec })}</span>
+            )}
+          </button>
+        </div>
+      ) : null}
+
+      {/* 右上角可选历史记录浮层：点击条目直接跳转搜索页 */}
+      {showHistory && history.length > 0 ? (
+        <aside
+          className={cn(
+            headerStyles.noDrag,
+            "fixed top-27 right-6 z-203 flex max-h-[min(420px,calc(100dvh-160px))] w-[min(340px,calc(100vw-48px))] flex-col overflow-hidden rounded-2xl bg-[#061318]/88 ring-1 ring-white/14 backdrop-blur-2xl",
+          )}
+        >
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+            <span className="text-xs font-semibold tracking-wide text-white/90">
+              {t("search.audioMatch.recentHistory")}
+            </span>
+            <button
+              type="button"
+              onClick={recognition.clearHistory}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[11px] text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <PiTrashBold className="size-3.5" />
+              {t("search.audioMatch.action.clearHistory")}
+            </button>
+          </div>
+          <ScrollArea className="flex-1 p-2">
+            <div className="space-y-1">
+              {history.map((entry) => (
+                <div
+                  key={entry.id}
+                  onClick={() => navigateToSearch(entry.track, false)}
+                  className="flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-white/10"
+                >
+                  <div className="size-9 shrink-0 overflow-hidden rounded-lg bg-white/10">
+                    {entry.track.album?.coverUrl ? (
+                      <img
+                        src={entry.track.album.coverUrl}
+                        alt={entry.track.title}
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center text-white/45">
+                        <PiMusicNotesBold className="size-4" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-medium text-white/92">
+                      {entry.track.title}
+                    </div>
+                    <div className="truncate text-[11px] text-white/55">
+                      {formatArtists(entry.track)}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={t("search.audioMatch.action.playNow")}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      handlePlayTrack(entry.track);
+                    }}
+                    className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full bg-white/8 text-white/80 transition-colors hover:bg-[#5ef2d6] hover:text-[#04181a]"
+                  >
+                    <PiPlayFill className="size-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        </aside>
+      ) : null}
+
+      {/* 拖拽上传音频提示 */}
+      {isDragOver ? (
+        <div className="pointer-events-none fixed inset-6 z-204 grid place-content-center justify-items-center gap-3 rounded-3xl border-2 border-dashed border-[#5ef2d6]/80 bg-[#041217]/82 text-center backdrop-blur-xl">
+          <PiFileAudioBold className="size-11 text-[#5ef2d6]" />
+          <span className="text-base font-medium text-white">
+            {t("search.audioMatch.status.dropFile")}
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * 全视口听歌识曲波浪模态页：打开即开启麦克风实时采录，以 3D+2D 声波着色器铺满屏幕，
+ * 识别命中后自动关闭并跳转到搜索结果页。
+ */
+export function AudioRecognitionDialog({ open, onOpenChange }: AudioRecognitionDialogProps) {
+  const { t } = useTranslation();
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-200 bg-[#02070a]/85 backdrop-blur-md" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          className="fixed inset-0 z-201 outline-none"
+        >
+          <Dialog.Title className="sr-only">{t("search.audioMatch.title")}</Dialog.Title>
+
+          <Dialog.Close
+            aria-label={t("common.action.close")}
+            className={cn(
+              headerStyles.noDrag,
+              "pointer-events-auto fixed top-14 left-6 z-202 grid size-10 cursor-pointer place-items-center rounded-full bg-white/10 text-[#f7f0e2] ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-white/18 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#73977d]",
+            )}
+          >
+            <PiXBold className="size-5" />
+          </Dialog.Close>
+
+          <WaveSamplerScene onOpenChange={onOpenChange} />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

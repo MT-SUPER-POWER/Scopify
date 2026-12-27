@@ -1,19 +1,15 @@
-import { AFP_SAMPLE_RATE, downsampleToTargetRate } from "@/lib/audioRecognition/pcmResampler";
-import { AudioRecognitionError } from "@/types/audioRecognition/model";
-
-interface WorkletPcmMessage {
-  chunk?: Float32Array;
-  rms?: number;
-}
-
-export interface PcmCaptureHandlers {
-  onLevel: (rms: number) => void;
-  onSamples: (samples8k: Float32Array) => void;
-}
-
-export interface PcmCaptureSession {
-  stop: () => Promise<void>;
-}
+import { FRAME_RATE, HISTORY_ROWS } from "@/lib/audioRecognition/audioHistory";
+import {
+  AFP_SAMPLE_RATE,
+  downsampleToTargetRate,
+  mixChannelsToMono,
+} from "@/lib/audioRecognition/pcmResampler";
+import {
+  AudioRecognitionError,
+  type PcmCaptureHandlers,
+  type PcmCaptureSession,
+  type WorkletPcmMessage,
+} from "@/types/audioRecognition/model";
 
 function resolveWorkletUrl(): URL {
   if (window.location.protocol === "file:") {
@@ -40,6 +36,26 @@ function mapMediaError(error: unknown, mode: "system" | "microphone"): AudioReco
 function stopStreamTracks(stream: MediaStream): void {
   for (const track of stream.getTracks()) {
     track.stop();
+  }
+}
+
+/** 文件只扫描前 30 秒，解码完成后立即释放音频上下文。 */
+export async function decodeRecognitionFile(file: File, signal: AbortSignal) {
+  const buffer = await file.arrayBuffer();
+  signal.throwIfAborted();
+  const context = new AudioContext();
+  const close = () => void context.close().catch(() => {});
+  signal.addEventListener("abort", close, { once: true });
+  try {
+    const audio = await context.decodeAudioData(buffer);
+    signal.throwIfAborted();
+    const channels = Array.from({ length: audio.numberOfChannels }, (_, channel) =>
+      audio.getChannelData(channel).subarray(0, 30 * audio.sampleRate),
+    );
+    return downsampleToTargetRate(mixChannelsToMono(channels), audio.sampleRate);
+  } finally {
+    signal.removeEventListener("abort", close);
+    if (!signal.aborted) close();
   }
 }
 
@@ -93,59 +109,77 @@ export async function acquireAudioStream(mode: "system" | "microphone"): Promise
   }
 }
 
-/**
- * 通过 AudioWorklet 将音频流实时重采样为 8kHz 单声道 PCM，并回调实时 RMS 电平。
- */
+/** 同一条静音输出的采集链路，Worklet 提供识曲 PCM，分析器保留原采样率的细节。 */
 export async function startPcmCapture(
   stream: MediaStream,
-  handlers: PcmCaptureHandlers,
+  { signal, onFrame, onEnded }: PcmCaptureHandlers,
 ): Promise<PcmCaptureSession> {
-  const audioContext = new AudioContext();
-  let sourceNode: MediaStreamAudioSourceNode | null = null;
-  let workletNode: AudioWorkletNode | null = null;
+  let context: AudioContext | undefined;
+  let source: MediaStreamAudioSourceNode | undefined;
+  let analyser: AnalyserNode | undefined;
+  let worklet: AudioWorkletNode | undefined;
   let stopped = false;
 
   const stop = async () => {
     if (stopped) return;
     stopped = true;
-    try {
-      workletNode?.port.close();
-    } catch {
-      // 忽略已关闭的端口
-    }
-    try {
-      sourceNode?.disconnect();
-      workletNode?.disconnect();
-    } catch {
-      // 忽略断开异常
+    signal.removeEventListener("abort", stop);
+    for (const track of stream.getAudioTracks()) {
+      track.removeEventListener("ended", onEnded);
     }
     stopStreamTracks(stream);
-    try {
-      await audioContext.close();
-    } catch {
-      // 忽略重复关闭异常
+    if (worklet) {
+      worklet.port.onmessage = null;
+      worklet.port.close();
+      worklet.onprocessorerror = null;
+      worklet.disconnect();
     }
+    source?.disconnect();
+    analyser?.disconnect();
+    await context?.close().catch(() => {});
   };
 
   try {
-    await audioContext.audioWorklet.addModule(resolveWorkletUrl().href);
-    await audioContext.resume();
-    sourceNode = audioContext.createMediaStreamSource(stream);
-    workletNode = new AudioWorkletNode(audioContext, "scopify-pcm-recorder");
-    workletNode.port.onmessage = (event: MessageEvent<WorkletPcmMessage>) => {
-      if (stopped) return;
-      const { chunk, rms } = event.data ?? {};
-      if (typeof rms === "number" && Number.isFinite(rms)) {
-        handlers.onLevel(rms);
-      }
-      if (chunk instanceof Float32Array && chunk.length > 0) {
-        handlers.onSamples(downsampleToTargetRate(chunk, audioContext.sampleRate, AFP_SAMPLE_RATE));
-      }
+    signal.throwIfAborted();
+    signal.addEventListener("abort", stop, { once: true });
+    context = new AudioContext();
+    await context.audioWorklet.addModule(resolveWorkletUrl().href);
+    signal.throwIfAborted();
+    await context.resume();
+    signal.throwIfAborted();
+
+    const rate = context.sampleRate;
+    const frameSize = Math.round(rate / FRAME_RATE);
+    source = context.createMediaStreamSource(stream);
+    analyser = context.createAnalyser();
+    // 取能覆盖一帧的最小二次幂，48 kHz 下为 2048 个时域点和 1024 个频率格。
+    analyser.fftSize = Math.min(32768, 2 ** Math.ceil(Math.log2(frameSize)));
+    analyser.smoothingTimeConstant = 0.46;
+    analyser.minDecibels = -90;
+    analyser.maxDecibels = -16;
+    const wave = new Float32Array(analyser.fftSize);
+    const spectrum = new Uint8Array(analyser.frequencyBinCount);
+    worklet = new AudioWorkletNode(context, "scopify-pcm-recorder", {
+      processorOptions: { frameSize, frameCount: HISTORY_ROWS },
+    });
+    worklet.port.onmessage = ({ data }: MessageEvent<WorkletPcmMessage>) => {
+      if (stopped || !analyser) return;
+      analyser.getFloatTimeDomainData(wave);
+      analyser.getByteFrequencyData(spectrum);
+      // 主线程阻塞时分析器只能给出最新帧，滞后的消息改用对应时刻的原始波形。
+      const lag = analyser.context.currentTime - data.endTime;
+      const samples = downsampleToTargetRate(data.chunk, rate, AFP_SAMPLE_RATE);
+      onFrame(samples, lag > 1 / FRAME_RATE ? data.chunk : wave, spectrum, rate);
     };
-    sourceNode.connect(workletNode);
+    worklet.onprocessorerror = onEnded;
+    for (const track of stream.getAudioTracks()) {
+      if (track.readyState === "ended") throw new AudioRecognitionError("no-audio-input");
+      track.addEventListener("ended", onEnded, { once: true });
+    }
+    source.connect(analyser).connect(worklet);
     return { stop };
   } catch (error) {
     await stop();
-    throw error;
+    throw mapMediaError(error, "microphone");
   }
 }

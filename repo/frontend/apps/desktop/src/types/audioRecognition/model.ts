@@ -1,11 +1,40 @@
 import type { PlayerTrack } from "@/types/player/model";
 
 /** 听歌识曲的音频输入来源。 */
-export type AudioRecognitionInputMode = "system" | "microphone" | "file";
+export type AudioRecognitionInputMode = "microphone" | "file";
 
 /** 听歌识曲状态机的阶段。 */
 export type AudioRecognitionPhase =
-  "idle" | "listening" | "matching" | "matched" | "no-match" | "error";
+  "idle" | "listening" | "captured" | "matching" | "matched" | "no-match" | "error";
+
+/** Worklet 发送的原始单声道采样。 */
+export interface WorkletPcmMessage {
+  chunk: Float32Array;
+  endTime: number;
+}
+
+export interface PcmCaptureHandlers {
+  signal: AbortSignal;
+  /** 波形和频谱共用采集缓冲区，须在回调内消费。 */
+  onFrame: (
+    samples8k: Float32Array,
+    wave: Float32Array,
+    spectrum: Uint8Array,
+    rate: number,
+  ) => void;
+  onEnded: () => void;
+}
+
+export interface PcmCaptureSession {
+  stop: () => Promise<void>;
+}
+
+export interface MicrophoneRecording {
+  samples: Float32Array;
+  length: number;
+  capture?: PcmCaptureSession;
+  timer?: ReturnType<typeof setTimeout>;
+}
 
 /** 听歌识曲错误类型，供 UI 映射到对应文案与恢复操作。 */
 export type AudioRecognitionErrorCode =

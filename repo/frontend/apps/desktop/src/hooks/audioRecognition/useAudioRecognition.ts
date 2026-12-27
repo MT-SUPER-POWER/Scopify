@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
-import { generateAudioFingerprint } from "@/lib/audioRecognition/afpClient";
+import {
+  disposeAudioFingerprintWorker,
+  generateAudioFingerprint,
+} from "@/lib/audioRecognition/afpClient";
 import {
   acquireAudioStream,
+  decodeRecognitionFile,
   startPcmCapture,
-  type PcmCaptureSession,
 } from "@/lib/audioRecognition/audioCapture";
+import { AUDIO_CAPTURE_MAX_MS, AudioHistory } from "@/lib/audioRecognition/audioHistory";
 import {
   AFP_CLIP_DURATION_SEC,
   AFP_CLIP_SAMPLE_COUNT,
-  extractFileRecognitionClip,
+  AFP_SAMPLE_RATE,
+  computeRms,
+  extractRecognitionClips,
 } from "@/lib/audioRecognition/pcmResampler";
 import { usePlayerStore } from "@/store/module/player";
 import {
@@ -20,12 +26,19 @@ import {
   type AudioRecognitionInputMode,
   type AudioRecognitionPhase,
   type AudioRecognitionResult,
+  type MicrophoneRecording,
 } from "@/types/audioRecognition/model";
 import type { PlayerTrack } from "@/types/player/model";
 
-const MAX_RECOGNITION_ATTEMPTS = 4;
+export const AUDIO_CAPTURE_MIN_MS = AFP_CLIP_DURATION_SEC * 1000;
+const MAX_CAPTURE_SAMPLES = Math.round((AUDIO_CAPTURE_MAX_MS / 1000) * AFP_SAMPLE_RATE);
+const FRAME_DELIVERY_GRACE_MS = 250;
 const SILENCE_RMS_THRESHOLD = 0.003;
-const SILENCE_WARNING_AFTER_MS = 2_000;
+const SILENCE_WARNING_AFTER_MS = 2_400;
+export const WAVEFORM_BAR_COUNT = 100;
+const SAMPLES_PER_BAR = MAX_CAPTURE_SAMPLES / WAVEFORM_BAR_COUNT;
+const MAX_MIC_CANDIDATE_CLIPS = 3;
+const MAX_FILE_CANDIDATE_CLIPS = 2;
 const HISTORY_STORAGE_KEY = "scopify:audio-recognition-history:v1";
 const MAX_HISTORY_ENTRIES = 15;
 
@@ -52,323 +65,226 @@ function writeHistory(entries: readonly AudioRecognitionHistoryEntry[]): void {
   }
 }
 
-function concatChunks(chunks: readonly Float32Array[], totalLength: number): Float32Array {
-  const merged = new Float32Array(totalLength);
-  let offset = 0;
-  for (const chunk of chunks) {
-    merged.set(chunk, offset);
-    offset += chunk.length;
-  }
-  return merged;
+function releaseInput(recording: MicrophoneRecording) {
+  clearTimeout(recording.timer);
+  const capture = recording.capture;
+  recording.capture = undefined;
+  return capture?.stop();
 }
 
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
-}
-
-function toErrorCode(error: unknown): AudioRecognitionErrorCode {
-  if (error instanceof AudioRecognitionError) return error.code;
-  return "network-failed";
-}
-
-/**
- * 管理听歌识曲的采集、声纹提取、滚窗重试、文件识别与本地历史状态。
- */
+/** 对话框挂载即采录。取消信号贯穿授权、解码、AFP 和网络请求。 */
 export function useAudioRecognition() {
   const provider = useActiveProvider();
   const supported =
     provider.capabilities.has("search.audioMatch") && typeof provider.matchAudio === "function";
-
-  const [inputMode, setInputMode] = useState<AudioRecognitionInputMode>("system");
+  const [inputMode, setInputMode] = useState<AudioRecognitionInputMode>("microphone");
   const [phase, setPhase] = useState<AudioRecognitionPhase>("idle");
-  const [attempt, setAttempt] = useState(0);
-  const [audioLevel, setAudioLevel] = useState(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [waveformBars, setWaveformBars] = useState<number[]>([]);
   const [silenceWarning, setSilenceWarning] = useState(false);
   const [results, setResults] = useState<AudioRecognitionResult[]>([]);
   const [errorCode, setErrorCode] = useState<AudioRecognitionErrorCode | null>(null);
-  const [history, setHistory] = useState<AudioRecognitionHistoryEntry[]>(() => readHistory());
-
-  const captureRef = useRef<PcmCaptureSession | null>(null);
+  const [history, setHistory] = useState(readHistory);
+  const [soundHistory] = useState(() => new AudioHistory());
+  const recordingRef = useRef<MicrophoneRecording | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const sessionIdRef = useRef(0);
-  const isMatchingRef = useRef(false);
-  const attemptRef = useRef(0);
-  const chunksRef = useRef<Float32Array[]>([]);
-  const bufferedSamplesRef = useRef(0);
-  const silentSinceRef = useRef<number | null>(null);
-  const levelRef = useRef(0);
-  const providerRef = useRef(provider);
-  providerRef.current = provider;
 
-  const stopCaptureOnly = useCallback(async () => {
-    const active = captureRef.current;
-    captureRef.current = null;
-    if (active) await active.stop();
+  const stop = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    if (recordingRef.current) void releaseInput(recordingRef.current);
+    recordingRef.current = null;
   }, []);
 
+  const begin = useCallback(
+    (mode: AudioRecognitionInputMode) => {
+      stop();
+      soundHistory.reset();
+      setInputMode(mode);
+      setElapsedMs(0);
+      setWaveformBars([]);
+      setResults([]);
+      setSilenceWarning(false);
+      if (!supported) {
+        setErrorCode("unsupported-provider");
+        setPhase("error");
+        return;
+      }
+      setErrorCode(null);
+      setPhase(mode === "file" ? "matching" : "idle");
+      const controller = new AbortController();
+      abortRef.current = controller;
+      return controller.signal;
+    },
+    [soundHistory, stop, supported],
+  );
+
+  useEffect(() => {
+    if (history.length > 0) writeHistory(history);
+  }, [history]);
+
   const appendHistory = useCallback((top: AudioRecognitionResult) => {
-    const key = `${top.track.ref.provider}:${top.track.ref.id}`;
-    const entry: AudioRecognitionHistoryEntry = {
-      id: `${key}:${Date.now()}`,
-      recognizedAt: Date.now(),
-      startTimeMs: top.startTimeMs,
-      track: top.track,
-    };
-    setHistory((prev) => {
-      const deduped = prev.filter(
-        (item) => `${item.track.ref.provider}:${item.track.ref.id}` !== key,
+    const { ref } = top.track;
+    const now = Date.now();
+    const entry = { ...top, id: `${ref.provider}:${ref.id}:${now}`, recognizedAt: now };
+    setHistory((previous) => {
+      const rest = previous.filter(
+        ({ track }) => track.ref.provider !== ref.provider || track.ref.id !== ref.id,
       );
-      const next = [entry, ...deduped].slice(0, MAX_HISTORY_ENTRIES);
-      writeHistory(next);
-      return next;
+      return [entry, ...rest].slice(0, MAX_HISTORY_ENTRIES);
     });
   }, []);
 
-  const stop = useCallback(
-    (preserveMatched = true) => {
-      sessionIdRef.current += 1;
-      abortRef.current?.abort();
-      abortRef.current = null;
-      isMatchingRef.current = false;
-      chunksRef.current = [];
-      bufferedSamplesRef.current = 0;
-      silentSinceRef.current = null;
-      levelRef.current = 0;
-      setAudioLevel(0);
-      setSilenceWarning(false);
-      void stopCaptureOnly();
-      setPhase((current) => {
-        if (preserveMatched && current === "matched") return current;
-        if (current === "listening" || current === "matching") return "idle";
-        return current;
-      });
-    },
-    [stopCaptureOnly],
-  );
-
-  const reset = useCallback(() => {
-    stop(false);
-    setAttempt(0);
-    setResults([]);
-    setErrorCode(null);
-    setPhase("idle");
-  }, [stop]);
-
-  const matchClip = useCallback(
-    async (clip: Float32Array, sessionId: number, signal: AbortSignal) => {
-      const activeProvider = providerRef.current;
-      if (!activeProvider.matchAudio) {
-        throw new AudioRecognitionError("unsupported-provider");
-      }
-      const fingerprint = await generateAudioFingerprint(clip, signal);
-      if (sessionId !== sessionIdRef.current || signal.aborted) {
-        throw new DOMException("Aborted", "AbortError");
-      }
-      const candidates = await activeProvider.matchAudio(
-        {
-          fingerprint,
-          durationSec: AFP_CLIP_DURATION_SEC,
-        },
-        signal,
-      );
-      if (sessionId !== sessionIdRef.current || signal.aborted) {
-        throw new DOMException("Aborted", "AbortError");
-      }
-      return candidates.map<AudioRecognitionResult>((candidate) => ({
-        track: candidate.track as PlayerTrack,
-        startTimeMs: candidate.startTimeMs,
-      }));
-    },
-    [],
-  );
-
-  const start = useCallback(
-    async (modeOverride?: "system" | "microphone") => {
-      const mode = modeOverride ?? (inputMode === "file" ? "system" : inputMode);
-      if (!supported) {
-        setErrorCode("unsupported-provider");
-        setPhase("error");
-        return;
-      }
-
-      stop(false);
-      const sessionId = sessionIdRef.current;
-      const controller = new AbortController();
-      abortRef.current = controller;
-      attemptRef.current = 0;
-      isMatchingRef.current = false;
-      chunksRef.current = [];
-      bufferedSamplesRef.current = 0;
-      silentSinceRef.current = Date.now();
-
-      setInputMode(mode);
-      setAttempt(0);
-      setResults([]);
-      setErrorCode(null);
-      setSilenceWarning(false);
-      setPhase("listening");
-
-      // 识曲开始前暂停应用自身播放，避免系统内录或麦克风录到当前正在放的歌。
-      if (usePlayerStore.getState().isPlaying) {
-        usePlayerStore.getState().setIsPlaying(false);
-      }
-
+  const match = useCallback(
+    async (samples: Float32Array, mode: AudioRecognitionInputMode, signal: AbortSignal) => {
       try {
-        const stream = await acquireAudioStream(mode);
-        if (sessionId !== sessionIdRef.current || controller.signal.aborted) {
-          for (const track of stream.getTracks()) track.stop();
-          return;
-        }
-
-        const capture = await startPcmCapture(stream, {
-          onLevel: (rms) => {
-            if (sessionId !== sessionIdRef.current) return;
-            const normalized = Math.min(1, rms * 6);
-            const smoothed = levelRef.current * 0.65 + normalized * 0.35;
-            levelRef.current = smoothed;
-            setAudioLevel(smoothed);
-
-            const now = Date.now();
-            if (rms >= SILENCE_RMS_THRESHOLD) {
-              silentSinceRef.current = null;
-              setSilenceWarning(false);
-            } else {
-              silentSinceRef.current ??= now;
-              if (now - silentSinceRef.current >= SILENCE_WARNING_AFTER_MS) {
-                setSilenceWarning(true);
-              }
+        if (!provider.matchAudio) throw new AudioRecognitionError("unsupported-provider");
+        const limit = mode === "file" ? MAX_FILE_CANDIDATE_CLIPS : MAX_MIC_CANDIDATE_CLIPS;
+        for (const clip of extractRecognitionClips(samples, limit)) {
+          signal.throwIfAborted();
+          if (mode === "file") {
+            soundHistory.loadClip(clip);
+            setElapsedMs(AUDIO_CAPTURE_MIN_MS);
+            const bars = [];
+            for (let i = 0; i < clip.length; i += SAMPLES_PER_BAR) {
+              const rms = computeRms(clip.subarray(i, i + SAMPLES_PER_BAR));
+              bars.push(Math.min(1, Math.sqrt(rms * 6)));
             }
-          },
-          onSamples: (samples8k) => {
-            if (sessionId !== sessionIdRef.current || isMatchingRef.current) return;
-            chunksRef.current.push(samples8k);
-            bufferedSamplesRef.current += samples8k.length;
-            if (bufferedSamplesRef.current < AFP_CLIP_SAMPLE_COUNT) return;
-
-            const merged = concatChunks(chunksRef.current, bufferedSamplesRef.current);
-            const clip = merged.subarray(0, AFP_CLIP_SAMPLE_COUNT);
-            chunksRef.current = [];
-            bufferedSamplesRef.current = 0;
-
-            const nextAttempt = attemptRef.current + 1;
-            attemptRef.current = nextAttempt;
-            isMatchingRef.current = true;
-            setAttempt(nextAttempt);
-            setPhase("matching");
-
-            void matchClip(clip, sessionId, controller.signal)
-              .then(async (matchedResults) => {
-                if (sessionId !== sessionIdRef.current || controller.signal.aborted) return;
-                if (matchedResults.length > 0) {
-                  await stopCaptureOnly();
-                  setResults(matchedResults);
-                  setPhase("matched");
-                  setAudioLevel(0);
-                  setSilenceWarning(false);
-                  appendHistory(matchedResults[0]);
-                  return;
-                }
-                if (nextAttempt >= MAX_RECOGNITION_ATTEMPTS) {
-                  await stopCaptureOnly();
-                  setPhase("no-match");
-                  setAudioLevel(0);
-                  setSilenceWarning(false);
-                  return;
-                }
-                isMatchingRef.current = false;
-                setPhase("listening");
-              })
-              .catch(async (error: unknown) => {
-                if (
-                  sessionId !== sessionIdRef.current ||
-                  controller.signal.aborted ||
-                  isAbortError(error)
-                ) {
-                  return;
-                }
-                await stopCaptureOnly();
-                setErrorCode(toErrorCode(error));
-                setPhase("error");
-                setAudioLevel(0);
-                setSilenceWarning(false);
-              });
-          },
-        });
-
-        if (sessionId !== sessionIdRef.current || controller.signal.aborted) {
-          await capture.stop();
+            setWaveformBars(bars);
+          }
+          const fingerprint = await generateAudioFingerprint(clip, signal);
+          signal.throwIfAborted();
+          const candidates = await provider.matchAudio(
+            { fingerprint, durationSec: AFP_CLIP_DURATION_SEC },
+            signal,
+          );
+          signal.throwIfAborted();
+          if (candidates.length === 0) continue;
+          const matches = candidates.map<AudioRecognitionResult>((candidate) => ({
+            track: candidate.track as PlayerTrack,
+            startTimeMs: candidate.startTimeMs,
+          }));
+          setResults(matches);
+          setPhase("matched");
+          appendHistory(matches[0]);
           return;
         }
-        captureRef.current = capture;
+        setPhase("no-match");
       } catch (error) {
-        if (sessionId !== sessionIdRef.current || controller.signal.aborted) return;
-        setErrorCode(toErrorCode(error));
+        if (signal.aborted) return;
+        setErrorCode(error instanceof AudioRecognitionError ? error.code : "network-failed");
         setPhase("error");
       }
     },
-    [appendHistory, inputMode, matchClip, stop, stopCaptureOnly, supported],
+    [appendHistory, provider, soundHistory],
   );
 
-  const recognizeFile = useCallback(
-    async (file: File) => {
-      if (!supported) {
-        setErrorCode("unsupported-provider");
+  const startCapture = useCallback(async () => {
+    const signal = begin("microphone");
+    if (!signal) return;
+    const player = usePlayerStore.getState();
+    if (player.isPlaying) player.setIsPlaying(false);
+
+    const recording: MicrophoneRecording = {
+      samples: new Float32Array(MAX_CAPTURE_SAMPLES),
+      length: 0,
+    };
+    recordingRef.current = recording;
+    let silentMs = 0;
+    let peak = 0;
+    const bars: number[] = [];
+
+    const freeze = () => {
+      if (signal.aborted || recordingRef.current !== recording) return;
+      void releaseInput(recording);
+      setSilenceWarning(false);
+      if (recording.length < AFP_CLIP_SAMPLE_COUNT) {
+        recordingRef.current = null;
+        setErrorCode("no-audio-input");
         setPhase("error");
         return;
       }
+      setElapsedMs(Math.round((recording.length * 1000) / AFP_SAMPLE_RATE));
+      setPhase("captured");
+    };
 
-      stop(false);
-      const sessionId = sessionIdRef.current;
-      const controller = new AbortController();
-      abortRef.current = controller;
+    try {
+      const stream = await acquireAudioStream("microphone");
+      const capture = await startPcmCapture(stream, {
+        signal,
+        onEnded: freeze,
+        onFrame: (samples, wave, spectrum, rate) => {
+          if (signal.aborted || !recording.capture) return;
+          if (recording.length === 0) {
+            // 设备可能晚于授权开始送样，按首帧校准断流保护，录音上限由音频线程执行。
+            clearTimeout(recording.timer);
+            const firstFrameMs = (samples.length * 1000) / AFP_SAMPLE_RATE;
+            recording.timer = setTimeout(
+              freeze,
+              AUDIO_CAPTURE_MAX_MS - firstFrameMs + FRAME_DELIVERY_GRACE_MS,
+            );
+          }
+          soundHistory.append(wave, spectrum, rate);
+          const accepted = samples.subarray(0, MAX_CAPTURE_SAMPLES - recording.length);
+          recording.samples.set(accepted, recording.length);
+          recording.length += accepted.length;
 
-      setInputMode("file");
-      setAttempt(1);
-      setResults([]);
-      setErrorCode(null);
-      setSilenceWarning(false);
-      setPhase("matching");
-
-      const audioContext = new AudioContext();
-      try {
-        const buffer = await file.arrayBuffer();
-        const audioBuffer = await audioContext.decodeAudioData(buffer);
-        const channels: Float32Array[] = [];
-        for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
-          channels.push(audioBuffer.getChannelData(ch));
-        }
-        const clip = extractFileRecognitionClip(channels, audioBuffer.sampleRate);
-        const matchedResults = await matchClip(clip, sessionId, controller.signal);
-        if (sessionId !== sessionIdRef.current || controller.signal.aborted) return;
-        if (matchedResults.length > 0) {
-          setResults(matchedResults);
-          setPhase("matched");
-          appendHistory(matchedResults[0]);
-        } else {
-          setPhase("no-match");
-        }
-      } catch (error) {
-        if (
-          sessionId !== sessionIdRef.current ||
-          controller.signal.aborted ||
-          isAbortError(error)
-        ) {
-          return;
-        }
-        if (error instanceof AudioRecognitionError) {
-          setErrorCode(error.code);
-        } else if (error instanceof DOMException && error.name === "EncodingError") {
-          setErrorCode("decode-failed");
-        } else {
-          setErrorCode("network-failed");
-        }
-        setPhase("error");
-      } finally {
-        void audioContext.close().catch(() => {});
+          const rms = computeRms(accepted);
+          silentMs =
+            rms < SILENCE_RMS_THRESHOLD ? silentMs + (accepted.length * 1000) / AFP_SAMPLE_RATE : 0;
+          peak = Math.max(peak, rms);
+          // 表头每 120 ms 刷新一次，盘面直接读取每一帧，不经 React。
+          if (recording.length >= (bars.length + 1) * SAMPLES_PER_BAR) {
+            bars.push(Math.min(1, Math.sqrt(peak * 6)));
+            peak = 0;
+            setWaveformBars([...bars]);
+            setElapsedMs(Math.round((recording.length * 1000) / AFP_SAMPLE_RATE));
+            setSilenceWarning(silentMs >= SILENCE_WARNING_AFTER_MS);
+          }
+          if (recording.length >= MAX_CAPTURE_SAMPLES) freeze();
+        },
+      });
+      if (signal.aborted || recordingRef.current !== recording) {
+        await capture.stop();
+        return;
       }
-    },
-    [appendHistory, matchClip, stop, supported],
-  );
+      recording.capture = capture;
+      // 即使驱动没有送出首帧也会释放麦克风。
+      recording.timer = setTimeout(freeze, AUDIO_CAPTURE_MAX_MS);
+      setPhase("listening");
+    } catch (error) {
+      if (signal.aborted) return;
+      recordingRef.current = null;
+      setErrorCode(error instanceof AudioRecognitionError ? error.code : "no-audio-input");
+      setPhase("error");
+    }
+  }, [begin, soundHistory]);
+
+  const confirmCapture = async () => {
+    const recording = recordingRef.current;
+    const signal = abortRef.current?.signal;
+    if (!signal || !recording || recording.length < AFP_CLIP_SAMPLE_COUNT) return;
+    recordingRef.current = null;
+    setPhase("matching");
+    setSilenceWarning(false);
+    setElapsedMs(Math.round((recording.length * 1000) / AFP_SAMPLE_RATE));
+    await releaseInput(recording);
+    if (signal.aborted) return;
+    await match(recording.samples.subarray(0, recording.length), "microphone", signal);
+  };
+
+  const recognizeFile = async (file: File) => {
+    const signal = begin("file");
+    if (!signal) return;
+    try {
+      const samples = await decodeRecognitionFile(file, signal);
+      if (!signal.aborted) await match(samples, "file", signal);
+    } catch {
+      if (signal.aborted) return;
+      setErrorCode("decode-failed");
+      setPhase("error");
+    }
+  };
 
   const clearHistory = useCallback(() => {
     setHistory([]);
@@ -379,44 +295,36 @@ export function useAudioRecognition() {
     }
   }, []);
 
-  const changeInputMode = useCallback(
-    (nextMode: AudioRecognitionInputMode) => {
-      if (nextMode === inputMode) return;
-      stop(false);
-      setInputMode(nextMode);
-      setAttempt(0);
-      setResults([]);
-      setErrorCode(null);
-      setPhase("idle");
-    },
-    [inputMode, stop],
-  );
-
   useEffect(() => {
+    // StrictMode 试挂载时不重复请求麦克风权限。
+    let mounted = true;
+    queueMicrotask(() => {
+      if (mounted) void startCapture();
+    });
     return () => {
-      sessionIdRef.current += 1;
-      abortRef.current?.abort();
-      void captureRef.current?.stop();
-      captureRef.current = null;
+      mounted = false;
+      stop();
+      disposeAudioFingerprintWorker();
     };
-  }, []);
+  }, [startCapture, stop]);
 
   return {
-    attempt,
-    audioLevel,
-    changeInputMode,
+    canConfirm:
+      phase === "captured" || (phase === "listening" && elapsedMs >= AUDIO_CAPTURE_MIN_MS),
     clearHistory,
+    confirmCapture,
+    elapsedMs,
     errorCode,
     history,
     inputMode,
-    maxAttempts: MAX_RECOGNITION_ATTEMPTS,
+    maxDurationMs: AUDIO_CAPTURE_MAX_MS,
+    minDurationMs: AUDIO_CAPTURE_MIN_MS,
     phase,
     recognizeFile,
-    reset,
     results,
     silenceWarning,
-    start,
-    stop,
-    supported,
+    soundHistory,
+    startCapture,
+    waveformBars,
   };
 }

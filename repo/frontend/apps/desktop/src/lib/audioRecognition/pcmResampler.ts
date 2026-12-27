@@ -123,3 +123,58 @@ export function extractFileRecognitionClip(
 
   return new Float32Array(resampled.subarray(bestStart, bestStart + AFP_CLIP_SAMPLE_COUNT));
 }
+
+/**
+ * 从已重采样至 8kHz 的录音 PCM 中挑选能量最高且时间错开的若干 3 秒识别片段。
+ * 不足 3 秒时返回单个末尾补零片段。
+ */
+export function extractRecognitionClips(samples8k: Float32Array, maxClips = 3): Float32Array[] {
+  const limit = Math.max(1, Math.floor(maxClips));
+  if (samples8k.length <= AFP_CLIP_SAMPLE_COUNT) {
+    const padded = new Float32Array(AFP_CLIP_SAMPLE_COUNT);
+    padded.set(samples8k);
+    return [padded];
+  }
+
+  const maxStart = samples8k.length - AFP_CLIP_SAMPLE_COUNT;
+  const step = AFP_SAMPLE_RATE;
+  const minSpacing = AFP_SAMPLE_RATE * 2;
+  const candidates: { start: number; rms: number }[] = [];
+
+  for (let start = 0; start <= maxStart; start += step) {
+    candidates.push({
+      start,
+      rms: computeRms(samples8k.subarray(start, start + AFP_CLIP_SAMPLE_COUNT)),
+    });
+  }
+
+  if (candidates.length === 0 || candidates[candidates.length - 1].start !== maxStart) {
+    candidates.push({
+      start: maxStart,
+      rms: computeRms(samples8k.subarray(maxStart, maxStart + AFP_CLIP_SAMPLE_COUNT)),
+    });
+  }
+
+  candidates.sort((a, b) => b.rms - a.rms);
+
+  const selectedStarts: number[] = [];
+  for (const candidate of candidates) {
+    if (selectedStarts.length >= limit) break;
+    if (selectedStarts.every((existing) => Math.abs(existing - candidate.start) >= minSpacing)) {
+      selectedStarts.push(candidate.start);
+    }
+  }
+
+  if (selectedStarts.length < limit) {
+    for (const candidate of candidates) {
+      if (selectedStarts.length >= limit) break;
+      if (!selectedStarts.includes(candidate.start)) {
+        selectedStarts.push(candidate.start);
+      }
+    }
+  }
+
+  return selectedStarts.map(
+    (start) => new Float32Array(samples8k.subarray(start, start + AFP_CLIP_SAMPLE_COUNT)),
+  );
+}

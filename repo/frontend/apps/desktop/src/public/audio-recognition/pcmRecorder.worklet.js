@@ -1,38 +1,34 @@
 class ScopifyPcmRecorderProcessor extends AudioWorkletProcessor {
+  constructor(options) {
+    super();
+    this.frameSize = options.processorOptions.frameSize;
+    this.remaining = options.processorOptions.frameCount;
+    this.frame = new Float32Array(this.frameSize);
+    this.offset = 0;
+  }
+
   process(inputs) {
-    const input = inputs[0];
-    if (!input || input.length === 0) return true;
-    const channel0 = input[0];
-    if (!channel0 || channel0.length === 0) return true;
+    if (this.remaining === 0) return false;
+    const channels = inputs[0];
+    if (!channels?.[0]) return true;
 
-    const length = channel0.length;
-    const mono = new Float32Array(length);
-    const channelCount = input.length;
-
-    if (channelCount === 1) {
-      mono.set(channel0);
-    } else {
-      for (let ch = 0; ch < channelCount; ch++) {
-        const channel = input[ch];
-        if (!channel) continue;
-        for (let i = 0; i < length; i++) {
-          mono[i] += channel[i] ?? 0;
-        }
+    // 跨处理块保留余数，凑齐一帧再交给渲染进程降采样。
+    for (let i = 0; i < channels[0].length; i++) {
+      let mono = 0;
+      for (let ch = 0; ch < channels.length; ch++) {
+        mono += channels[ch][i];
       }
-      const scale = 1 / channelCount;
-      for (let i = 0; i < length; i++) {
-        mono[i] *= scale;
+      this.frame[this.offset++] = mono / channels.length;
+      if (this.offset === this.frameSize) {
+        const endTime = currentTime + (i + 1) / sampleRate;
+        this.port.postMessage({ chunk: this.frame, endTime }, [this.frame.buffer]);
+        // 在音频线程截断，主线程繁忙时也不多采一帧。
+        this.remaining--;
+        if (this.remaining === 0) return false;
+        this.frame = new Float32Array(this.frameSize);
+        this.offset = 0;
       }
     }
-
-    let sumSquares = 0;
-    for (let i = 0; i < length; i++) {
-      const sample = mono[i];
-      sumSquares += sample * sample;
-    }
-    const rms = Math.sqrt(sumSquares / length);
-
-    this.port.postMessage({ chunk: mono, rms }, [mono.buffer]);
     return true;
   }
 }
