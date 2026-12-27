@@ -10,6 +10,7 @@ import Header from "@/components/Header";
 import { PlayerBar } from "@/components/PlayBar";
 import { Sidebar } from "@/components/Sidebar";
 import { CommandWorkspaceModal } from "@/components/commandWorkspace/CommandWorkspaceModal";
+import { AudioRecognitionDialog } from "@/components/audioRecognition/AudioRecognitionDialog";
 import { CenterLyricsView } from "@/components/lyrics/surfaces/CenterLyricsView";
 import { FoliaSettingsMount } from "@/components/lyrics/visualSettings/FoliaSettingsMount";
 import { FoliaVisualizerPrewarm } from "@/components/lyrics/stage/FoliaVisualizerPrewarm";
@@ -94,9 +95,11 @@ function DashboardShell({ children }: { children: ReactNode }) {
   const setIsCollapsed = useUiStore((s) => s.setIsCollapsed);
   const isPlayerBarHidden = useUiStore((s) => s.isPlayerBarHidden);
   const isSearchOpen = useUiStore((s) => s.isSearchOpen);
+  const isAudioRecognitionOpen = useUiStore((s) => s.isAudioRecognitionOpen);
   const isQueueWallOpen = useQueueRadioWall((state) => state.open);
   const isScratchpadWorkspaceOpen = useScratchpadStore((state) => state.workspaceOpen);
   const setIsSearchOpen = useUiStore((s) => s.setIsSearchOpen);
+  const setIsAudioRecognitionOpen = useUiStore((s) => s.setIsAudioRecognitionOpen);
   const setIsNowPlayingPanelOpen = useUiStore((s) => s.setIsNowPlayingPanelOpen);
 
   const nowPlayingPanel = useNowPlayingPanelVisibility();
@@ -175,6 +178,10 @@ function DashboardShell({ children }: { children: ReactNode }) {
     >
       {acrylicEnabled && !isWallpaper ? <DashboardAmbientBackdrop /> : null}
       <CommandWorkspaceModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      <AudioRecognitionDialog
+        open={isAudioRecognitionOpen}
+        onOpenChange={setIsAudioRecognitionOpen}
+      />
       <KeyboardShortcutHelp />
       <WhatsNewModal />
       <FoliaVisualizerPrewarm />

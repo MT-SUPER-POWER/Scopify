@@ -17,6 +17,7 @@ import { useShortcutStore } from "@/store/module/shortcuts";
 import { useTranslation } from "react-i18next";
 
 import { useLatticeView } from "@/store/module/lattice";
+import { useUiStore } from "@/store/module/ui";
 import { runtime } from "@/lib/runtime";
 import type {
   CommandWorkspaceRootItem,
@@ -64,6 +65,19 @@ export function useCommandWorkspaceRoot({
         type: "workspace" as const,
         keywords: COMMAND_WORKSPACE_ROOT_PAGE_KEYWORDS[command.page],
       })),
+      ...(capabilities.has("search.audioMatch")
+        ? [
+            {
+              id: "audio-recognition",
+              label: t("search.audioMatch.title"),
+              keywords:
+                "听歌识曲 聽歌識曲 识曲 識曲 哼唱 识别 辨識 麦克风 麥克風 音频 音訊 recognize song shazam audio match mic",
+              summary: t("search.audioMatch.commandSummary"),
+              type: "action" as const,
+              action: () => useUiStore.getState().setIsAudioRecognitionOpen(true),
+            },
+          ]
+        : []),
       // A page the active platform cannot show is left out, as in the sidebar.
       ...COMMAND_WORKSPACE_NAVIGATION_TARGETS.filter((target) => {
         const required = hrefCapability(target.href);

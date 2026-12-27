@@ -8,6 +8,7 @@ export const useUiStore = create<UiStore>()(
       isPlayerBarHidden: false,
       setIsPlayerBarHidden: (hidden) => set({ isPlayerBarHidden: hidden }),
       isSearchOpen: false,
+      isAudioRecognitionOpen: false,
       isCollapsed: false,
       isLyricsOpen: false,
       isCenterLyricsOpen: false,
@@ -19,6 +20,7 @@ export const useUiStore = create<UiStore>()(
       isFullscreen: false,
 
       setIsSearchOpen: (open) => set({ isSearchOpen: open }),
+      setIsAudioRecognitionOpen: (open) => set({ isAudioRecognitionOpen: open }),
       setIsLyricsOpen: (open) => {
         set(() => ({ isLyricsOpen: open }));
       },

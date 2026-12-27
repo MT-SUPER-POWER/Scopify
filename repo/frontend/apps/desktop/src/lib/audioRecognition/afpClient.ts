@@ -57,6 +57,17 @@ function getWorker(): Worker {
 }
 
 /**
+ * 预热常驻 AFP Web Worker，避免首次匹配时临时冷启动加载 WASM。
+ */
+export function warmAudioFingerprintWorker(): void {
+  try {
+    getWorker().postMessage({ type: "warmup" });
+  } catch {
+    // 预热失败不阻塞采录流程，真正生成指纹时再按标准错误上报。
+  }
+}
+
+/**
  * 在独立 Web Worker 中调用网易云 AFP WASM 生成音频指纹。
  */
 export function generateAudioFingerprint(

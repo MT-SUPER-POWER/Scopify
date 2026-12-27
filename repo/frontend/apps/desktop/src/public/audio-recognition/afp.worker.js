@@ -1,7 +1,11 @@
 importScripts("./vendor/afp.wasm.js", "./vendor/afp.js");
 
 self.onmessage = async (event) => {
-  const { id, samples } = event.data ?? {};
+  const data = event.data ?? {};
+  if (data.type === "warmup") {
+    return;
+  }
+  const { id, samples } = data;
   if (typeof id !== "number" || !(samples instanceof Float32Array)) {
     return;
   }

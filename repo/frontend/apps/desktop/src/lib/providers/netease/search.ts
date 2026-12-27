@@ -24,7 +24,6 @@ import {
   searchSongs,
   searchSuggest,
 } from "@/lib/providers/netease/api/search";
-import { neteaseTrackSource } from "@/lib/providers/netease/track";
 
 function toRecord(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === "object"
@@ -133,23 +132,6 @@ export const neteaseSearchSource: MusicSearchSource = {
 
   async matchAudio({ fingerprint, durationSec }, signal) {
     const { data } = await matchAudioFingerprint(fingerprint, durationSec, signal);
-    const candidates = adaptNeteaseAudioMatchResponse(data);
-    if (candidates.length === 0) return candidates;
-
-    // 识曲结果自带的专辑封面和权限字段可能不全，顺手补齐完整歌曲详情；失败时保留原始结果。
-    try {
-      const enriched = await neteaseTrackSource.getTracks(
-        candidates.map((candidate) => candidate.track.ref.id),
-        signal,
-      );
-      if (enriched.length === 0) return candidates;
-      const byId = new Map(enriched.map((track) => [track.ref.id, track]));
-      return candidates.map((candidate) => ({
-        ...candidate,
-        track: byId.get(candidate.track.ref.id) ?? candidate.track,
-      }));
-    } catch {
-      return candidates;
-    }
+    return adaptNeteaseAudioMatchResponse(data);
   },
 };

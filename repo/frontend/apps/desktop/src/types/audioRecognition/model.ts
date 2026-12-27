@@ -5,7 +5,22 @@ export type AudioRecognitionInputMode = "microphone" | "file";
 
 /** 听歌识曲状态机的阶段。 */
 export type AudioRecognitionPhase =
-  "idle" | "listening" | "captured" | "matching" | "matched" | "no-match" | "error";
+  "idle" | "preparing" | "listening" | "matching" | "matched" | "no-match" | "error";
+
+/** 麦克风仍在收音时，最近一次片段比对的进度。 */
+export type RollingMatchStatus = "idle" | "matching" | "no-match" | "failed";
+
+/** 由音频能量峰值转换出的海面水滴脉冲参数。 */
+export interface AudioPulse {
+  radius: number;
+  strength: number;
+}
+
+/** `useAudioRecognition` 的可选回调配置。 */
+export interface UseAudioRecognitionOptions {
+  /** 直接在采集帧回调内触发，避免高频音频脉冲经过 React 状态。 */
+  onAudioPulse?: (pulse: AudioPulse) => void;
+}
 
 /** Worklet 发送的原始单声道采样。 */
 export interface WorkletPcmMessage {
@@ -32,6 +47,7 @@ export interface PcmCaptureSession {
 export interface MicrophoneRecording {
   samples: Float32Array;
   length: number;
+  finish: () => void;
   capture?: PcmCaptureSession;
   timer?: ReturnType<typeof setTimeout>;
 }
@@ -42,6 +58,8 @@ export type AudioRecognitionErrorCode =
   | "permission-denied"
   | "loopback-unavailable"
   | "no-audio-input"
+  | "recording-too-short"
+  | "audio-too-quiet"
   | "decode-failed"
   | "fingerprint-failed"
   | "network-failed";

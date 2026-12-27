@@ -20,6 +20,8 @@ export interface UiStore {
   setIsPlayerBarHidden: (hidden: boolean) => void;
   isSearchOpen: boolean;
   setIsSearchOpen: (open: boolean) => void;
+  isAudioRecognitionOpen: boolean;
+  setIsAudioRecognitionOpen: (open: boolean) => void;
   isLyricsOpen: boolean;
   setIsLyricsOpen: (open: boolean) => void;
   toggleLyrics: () => void;

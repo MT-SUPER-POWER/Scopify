@@ -1,10 +1,9 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PiMicrophoneBold, PiMicrophoneFill } from "react-icons/pi";
 
-import { AudioRecognitionDialog } from "@/components/audioRecognition/AudioRecognitionDialog";
 import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
 import { cn } from "@/lib/utils";
+import { useUiStore } from "@/store/module/ui";
 
 /**
  * 顶栏搜索框右侧的听歌识曲麦克风入口按钮，仅在当前音乐源声明 `search.audioMatch` 能力时渲染。
@@ -15,7 +14,8 @@ export function HeaderAudioRecognitionButton({
 }: { dividerClassName?: string } = {}) {
   const { t } = useTranslation();
   const provider = useActiveProvider();
-  const [open, setOpen] = useState(false);
+  const open = useUiStore((state) => state.isAudioRecognitionOpen);
+  const setOpen = useUiStore((state) => state.setIsAudioRecognitionOpen);
 
   if (!provider.capabilities.has("search.audioMatch")) {
     return null;
@@ -58,7 +58,6 @@ export function HeaderAudioRecognitionButton({
           <PiMicrophoneBold className="size-3.5" />
         )}
       </button>
-      <AudioRecognitionDialog open={open} onOpenChange={setOpen} />
     </>
   );
 }

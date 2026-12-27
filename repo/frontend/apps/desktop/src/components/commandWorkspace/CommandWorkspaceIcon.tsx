@@ -10,6 +10,7 @@ import {
   SunMoon,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { PiMicrophoneBold } from "react-icons/pi";
 import { ShortcutCommandIcon } from "@/components/shortcuts/ShortcutCommandIcon";
 import type { CommandWorkspaceIconProps } from "@/types/commandWorkspace/model";
 
@@ -39,6 +40,7 @@ export function CommandWorkspaceIcon({ id, icon: Icon }: CommandWorkspaceIconPro
   if (id === "queue") return <ListMusic className="size-4" />;
   if (id === "settings") return <Settings2 className="size-4" />;
   if (id === "dynamic-island") return <RectangleEllipsis className="size-4" />;
+  if (id === "audio-recognition") return <PiMicrophoneBold className="size-4" aria-hidden />;
   if (id === "exit-app") return <Power className="size-4" />;
   return <ShortcutCommandIcon commandId={id} />;
 }
