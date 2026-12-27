@@ -25,8 +25,16 @@ repo/backend/ncm-api
 | --- | --- |
 | Root Directory | `repo/frontend/apps/docs` |
 | Framework Preset | `Next.js` |
-| Install Command | `cd ../../../.. && pnpm install && cd repo/frontend/apps/docs` |
-| Build Command | `cd ../../../.. && pnpm run build:docs && cd repo/frontend/apps/docs` |
+| Production Branch | `master` |
+| Include files outside the root directory in the Build Step | 开启 |
+| Skip deployment when there are no changes to the root directory or its dependencies | 关闭，由下方的脚本判断 |
+| Install Command、Build Command 和 Ignored Build Step | 沿用 `repo/frontend/apps/docs/vercel.json` |
+
+文档站仅在 `master` 上自动部署。其他分支需要预览时，使用下方的 CLI 命令。
+
+[`ignore-vercel-build.mjs`](https://github.com/MT-SUPER-POWER/Scopify/blob/master/repo/frontend/apps/docs/scripts/ignore-vercel-build.mjs) 将当前提交与该分支上次成功部署的提交比较。文档站、共享 UI、音乐领域包、文档引用的桌面源码或安装配置变化时会构建。只修改桌面首页、原生音频引擎或后端时会跳过。首次部署或找不到基准提交时仍会构建。
+
+文档站的歌词舞台和音乐平台演示通过路径别名引用桌面源码。新增这类跨目录引用时，同步更新脚本中的 `desktopInputs`，以免漏掉后续更新。
 
 ### CLI 快捷部署命令
 
