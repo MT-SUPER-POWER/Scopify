@@ -13,7 +13,7 @@ export function HomeCardSkeletonGrid({ isArtist = false }: HomeCardSkeletonGridP
       aria-hidden
       className={cn(
         HOME_CARD_GRID_CLASS_NAME,
-        "auto-rows-0 grid-rows-[auto] gap-y-0 overflow-hidden",
+        "auto-rows-[0px] grid-rows-[auto] gap-y-0 overflow-clip",
       )}
     >
       {Array.from({ length: 10 }, (_, index) => (

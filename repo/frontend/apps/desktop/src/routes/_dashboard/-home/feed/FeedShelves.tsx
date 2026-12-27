@@ -53,7 +53,6 @@ function TrackShelf({ shelf }: { shelf: MusicFeedShelf }) {
             </button>
           </div>
         }
-        disableHeightCollapse
         showTrigger={tracks.length > COLLAPSED_SONGS}
       >
         <div className="grid grid-cols-1 gap-x-4 gap-y-2 md:grid-cols-2">

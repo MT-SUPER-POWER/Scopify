@@ -8,7 +8,7 @@ import { useHome } from "../HomeProvider";
 import { CollapsibleSection } from "../CollapsibleSection";
 import { SectionPagination } from "../SectionPagination";
 import {
-  HOME_SHORTCUT_COLLAPSED_HEIGHT,
+  HOME_GRID_PAGE_FADE,
   HOME_SHORTCUT_GAP,
   HOME_SHORTCUT_GRID_CLASS_NAME,
   HOME_SHORTCUT_MIN_COLUMN_WIDTH,
@@ -34,13 +34,9 @@ export function HomeGreeting() {
   const showDaily = canShowDaily && isLoggedIn;
   const [isOpen, setIsOpen] = useState(false);
   const [page, setPage] = useState(0);
-  const [direction, setDirection] = useState<1 | -1>(1);
   // 用回调 ref 绑定：AnimatePresence mode="wait" 换页后新容器挂载时会立刻重新测量
   const [gridNode, setGridNode] = useState<HTMLDivElement | null>(null);
-  const columns = useFluidGridColumns(gridNode, {
-    minColumnWidth: HOME_SHORTCUT_MIN_COLUMN_WIDTH,
-    gap: HOME_SHORTCUT_GAP,
-  });
+  const columns = useFluidGridColumns(gridNode, HOME_SHORTCUT_MIN_COLUMN_WIDTH, HOME_SHORTCUT_GAP);
 
   // The first page reserves one slot for daily recommendations.
   const page0PlaylistCount = Math.max(1, PAGE_SIZE - 1);
@@ -51,12 +47,6 @@ export function HomeGreeting() {
   useEffect(() => {
     setPage((currentPage) => Math.min(currentPage, pageCount - 1));
   }, [pageCount]);
-
-  const handleSelectPage = (targetPage: number) => {
-    if (targetPage === page) return;
-    setDirection(targetPage > page ? 1 : -1);
-    setPage(targetPage);
-  };
 
   const currentPlaylists =
     page === 0
@@ -84,26 +74,19 @@ export function HomeGreeting() {
         }
         action={
           isOpen && pageCount > 1 ? (
-            <SectionPagination
-              currentPage={page}
-              pageCount={pageCount}
-              onPageChange={handleSelectPage}
-            />
+            <SectionPagination currentPage={page} pageCount={pageCount} onPageChange={setPage} />
           ) : null
         }
         collapsedRows={2}
-        collapsedHeight={HOME_SHORTCUT_COLLAPSED_HEIGHT}
-        showTrigger={isOpen || pageCount > 1 ? true : undefined}
+        showTrigger={pageCount > 1}
       >
         <div className="relative overflow-hidden">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               ref={setGridNode}
-              key={isOpen ? page : "collapsed"}
-              initial={{ opacity: 0, x: direction * 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -direction * 16 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
+              key={isOpen ? page : 0}
+              data-section-grid={columns ?? "auto"}
+              {...HOME_GRID_PAGE_FADE}
               className={HOME_SHORTCUT_GRID_CLASS_NAME}
               style={
                 columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined

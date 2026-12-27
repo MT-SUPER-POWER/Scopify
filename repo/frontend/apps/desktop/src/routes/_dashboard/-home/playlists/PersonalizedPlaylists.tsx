@@ -6,7 +6,7 @@ import { CollapsibleSection } from "../CollapsibleSection";
 import { HomeSectionPending } from "../HomeSectionPending";
 import { SectionPagination } from "../SectionPagination";
 import { GridCard } from "@/components/home/GridCard";
-import { HOME_CARD_GRID_CLASS_NAME } from "@/constants/homeLayout";
+import { HOME_CARD_GRID_CLASS_NAME, HOME_GRID_PAGE_FADE } from "@/constants/homeLayout";
 import {
   useFeaturedPlaylistsQuery,
   useRecommendedPlaylistsQuery,
@@ -37,7 +37,6 @@ export function PersonalizedPlaylists() {
   const playlists = result.data ?? [];
   const [isOpen, setIsOpen] = useState(false);
   const [page, setPage] = useState(0);
-  const [direction, setDirection] = useState<1 | -1>(1);
 
   const pageCount = Math.max(1, Math.ceil(playlists.length / PAGE_SIZE));
 
@@ -47,12 +46,6 @@ export function PersonalizedPlaylists() {
 
   if (result.isPending) return <HomeSectionPending isPaused={result.isPaused} kind="grid" />;
   if (playlists.length === 0) return null;
-
-  const handleSelectPage = (targetPage: number) => {
-    if (targetPage === page) return;
-    setDirection(targetPage > page ? 1 : -1);
-    setPage(targetPage);
-  };
 
   const visiblePlaylists = isOpen
     ? playlists.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
@@ -70,24 +63,18 @@ export function PersonalizedPlaylists() {
         }
         action={
           isOpen && pageCount > 1 ? (
-            <SectionPagination
-              currentPage={page}
-              pageCount={pageCount}
-              onPageChange={handleSelectPage}
-            />
+            <SectionPagination currentPage={page} pageCount={pageCount} onPageChange={setPage} />
           ) : null
         }
         collapsedRows={1}
-        collapsedHeight="310px"
+        showTrigger={pageCount > 1}
       >
         <div className="relative overflow-hidden">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={isOpen ? page : "collapsed"}
-              initial={{ opacity: 0, x: direction * 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -direction * 16 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
+              key={isOpen ? page : 0}
+              data-section-grid
+              {...HOME_GRID_PAGE_FADE}
               className={HOME_CARD_GRID_CLASS_NAME}
             >
               {visiblePlaylists.map((playlist) => (
