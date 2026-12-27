@@ -1,7 +1,13 @@
 import { MAX_STROKES } from "@/lib/audioRecognition/rippleDynamics";
 import { createRippleFallback } from "@/lib/audioRecognition/rippleFallback";
+import { advanceRippleReveal, createRippleReveal } from "@/lib/audioRecognition/rippleReveal";
 import { createRippleSurface } from "@/lib/audioRecognition/rippleSurface";
-import type { RippleRenderer, RippleStroke, RippleSurface } from "@/types/audioRecognition/visual";
+import type {
+  RippleRenderer,
+  RippleReveal,
+  RippleStroke,
+  RippleSurface,
+} from "@/types/audioRecognition/visual";
 
 const DROP_RADIUS = 0.042;
 const WAKE_RADIUS = 0.036;
@@ -34,6 +40,10 @@ export function mountRippleRenderer(host: HTMLElement): RippleRenderer {
   let activeUntil = 0;
   let needsResize = true;
   let fallback = false;
+  let reveal: RippleReveal | undefined;
+  let revealStart = 0;
+  let revealDuration = 0;
+  let finishReveal: (() => void) | undefined;
 
   function wake() {
     if (!signal.aborted && !frame && !document.hidden) frame = requestAnimationFrame(draw);
@@ -55,6 +65,7 @@ export function mountRippleRenderer(host: HTMLElement): RippleRenderer {
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
     surface?.resize(columns, rows);
+    if (finishReveal) reveal = createRippleReveal(columns, rows);
     needsResize = false;
   }
 
@@ -75,7 +86,7 @@ export function mountRippleRenderer(host: HTMLElement): RippleRenderer {
     if (signal.aborted || document.hidden) return;
     const elapsed = lastFrame === undefined ? 0 : now - lastFrame;
     // 平静时和软件绘制时只需约 30 帧，避免高刷屏上空转。
-    const active = strokes.length > 0 || time < activeUntil;
+    const active = strokes.length > 0 || time < activeUntil || finishReveal !== undefined;
     if (!needsResize && elapsed < (active && !fallback ? 8 : 32)) {
       wake();
       return;
@@ -88,13 +99,23 @@ export function mountRippleRenderer(host: HTMLElement): RippleRenderer {
     try {
       surface ??= createRippleSurface(canvas);
       if (needsResize) sizeCanvas();
+      if (reveal && finishReveal) {
+        const progress = (now - revealStart) / revealDuration;
+        if (motion.matches || progress >= 1) {
+          const complete = finishReveal;
+          finishReveal = undefined;
+          complete();
+          return;
+        }
+        advanceRippleReveal(reveal, Math.max(0, progress));
+      }
       if (activeUntil && (motion.matches || time >= activeUntil)) {
         surface.clear();
         activeUntil = 0;
       }
       // 两种后端共用固定物理步长。长时间挂起后最多补八步。
       const steps = activeUntil ? Math.round(time * STEPS_PER_SECOND) - lastStep : 0;
-      surface.draw(time, strokes.length ? Math.max(1, steps) : steps, strokes);
+      surface.draw(time, strokes.length ? Math.max(1, steps) : steps, strokes, reveal);
     } catch (error) {
       if (fallback) throw error;
       console.warn("水面切换为二维绘制", error);
@@ -214,8 +235,20 @@ export function mountRippleRenderer(host: HTMLElement): RippleRenderer {
   return {
     injectDrop,
     pulseCenter: () => injectDrop(0.5, 0.5, DROP_RADIUS, 1),
+    reveal(durationMs, onComplete) {
+      if (motion.matches || durationMs <= 0) {
+        onComplete();
+        return;
+      }
+      resetInput();
+      revealStart = performance.now();
+      revealDuration = durationMs;
+      finishReveal = onComplete;
+      resize();
+    },
     destroy() {
       if (signal.aborted) return;
+      finishReveal = undefined;
       listeners.abort();
       cancelAnimationFrame(frame);
       observer.disconnect();

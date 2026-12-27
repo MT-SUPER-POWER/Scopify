@@ -28,6 +28,7 @@ export function AudioRippleCanvas({ ref, className }: AudioRippleCanvasProps) {
     () => ({
       injectDrop: (...args) => rendererRef.current?.injectDrop(...args),
       pulseCenter: () => rendererRef.current?.pulseCenter(),
+      reveal: (...args) => rendererRef.current?.reveal(...args),
     }),
     [],
   );

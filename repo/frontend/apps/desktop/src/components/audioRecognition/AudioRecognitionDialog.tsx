@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { Dialog } from "radix-ui";
 import {
   type ChangeEvent,
@@ -6,12 +5,12 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  PiCheckBold,
   PiClockCounterClockwiseBold,
   PiMicrophoneFill,
   PiMusicNotesFill,
@@ -23,15 +22,11 @@ import {
 } from "react-icons/pi";
 
 import { AudioRecognitionFeedback } from "@/components/audioRecognition/AudioRecognitionFeedback";
+import { AudioRecognitionSuccess } from "@/components/audioRecognition/AudioRecognitionSuccess";
 import { AudioRippleCanvas } from "@/components/audioRecognition/AudioRippleCanvas";
 import { useAudioRecognition } from "@/hooks/audioRecognition/useAudioRecognition";
-import { useSmartRouter } from "@/hooks/core/useSmartRouter";
-import { useActiveProvider } from "@/hooks/provider/useActiveProvider";
-import { buildMatchSearchKeyword } from "@/lib/audioRecognition/recognitionHelpers";
-import { musicQueryKeys } from "@/lib/query/queryKeys";
-import { buildSearchUrl } from "@/lib/search/searchCategory";
+import { useAudioRecognitionRedirect } from "@/hooks/audioRecognition/useAudioRecognitionRedirect";
 import { cn } from "@/lib/utils";
-import { useSearchStore } from "@/store/module/search";
 import { headerStyles } from "@/styles";
 import type {
   AudioRecognitionDialogProps,
@@ -39,11 +34,6 @@ import type {
 } from "@/types/audioRecognition/components";
 import type { AudioPulse } from "@/types/audioRecognition/model";
 import type { PlayerTrack } from "@/types/player/model";
-
-const MIN_MATCH_REVEAL_MS = 1_100;
-const HISTORY_REVEAL_MS = 480;
-const MAX_PREFETCH_WAIT_MS = 850;
-const EXIT_DURATION_MS = 350;
 
 const GLASS_CONTROL_CLASS =
   "bg-[#083f86]/75 text-white ring-1 ring-white/45 backdrop-blur-md transition-colors hover:bg-[#083f86]/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
@@ -62,12 +52,6 @@ const CENTER_MOTION_CSS = `
 }
 `;
 
-function delay(ms: number) {
-  return new Promise<void>((resolve) => {
-    window.setTimeout(resolve, ms);
-  });
-}
-
 function getArtistLine(track: Pick<PlayerTrack, "artists">): string {
   return track.artists
     .map((artist) => artist.name.trim())
@@ -83,9 +67,6 @@ function AudioRecognitionStage({
   onOpenChange,
 }: Pick<AudioRecognitionDialogProps, "onOpenChange">) {
   const { t } = useTranslation();
-  const provider = useActiveProvider();
-  const queryClient = useQueryClient();
-  const smartRouter = useSmartRouter();
   const orbId = useId();
   const fileInputId = useId();
   const rippleRef = useRef<AudioRippleCanvasHandle | null>(null);
@@ -95,14 +76,14 @@ function AudioRecognitionStage({
   const historyPanelRef = useRef<HTMLDivElement>(null);
   const historyButtonRef = useRef<HTMLButtonElement>(null);
   const dragDepthRef = useRef(0);
-  const mountedRef = useRef(true);
-  const redirectStartedRef = useRef(false);
-  const exitTimerRef = useRef<number | null>(null);
+  const { redirectTrack, redirectToTrack, stage } = useAudioRecognitionRedirect(
+    rippleRef,
+    onOpenChange,
+  );
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [draggingFile, setDraggingFile] = useState(false);
-  const [redirectTrack, setRedirectTrack] = useState<PlayerTrack | null>(null);
-  const [exiting, setExiting] = useState(false);
+  const exiting = stage === "fade";
 
   const handleAudioPulse = useCallback((pulse: AudioPulse) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -126,17 +107,6 @@ function AudioRecognitionStage({
   const recognition = useAudioRecognition({ onAudioPulse: handleAudioPulse });
 
   useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      if (exitTimerRef.current !== null) {
-        window.clearTimeout(exitTimerRef.current);
-        exitTimerRef.current = null;
-      }
-    };
-  }, []);
-
-  useEffect(() => {
     if (!historyOpen) return;
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
@@ -149,54 +119,11 @@ function AudioRecognitionStage({
     return () => window.removeEventListener("pointerdown", handlePointerDown);
   }, [historyOpen]);
 
-  const redirectToTrack = useCallback(
-    (track: PlayerTrack, fromRecognition: boolean) => {
-      if (redirectStartedRef.current) return;
-      const keyword = buildMatchSearchKeyword(track);
-      if (!keyword) return;
-
-      redirectStartedRef.current = true;
-      setHistoryOpen(false);
-      setRedirectTrack(track);
-
-      if (fromRecognition) {
-        rippleRef.current?.injectDrop(0.5, 0.5, 0.058, 1.2);
-      }
-
-      const searchStore = useSearchStore.getState();
-      searchStore.setQuery(keyword);
-      searchStore.addRecent({ keyword, category: "All" });
-
-      const prefetch = provider.searchOverview
-        ? queryClient
-            .prefetchQuery({
-              queryKey: musicQueryKeys.search.overview(provider.provider, keyword),
-              queryFn: ({ signal }) => provider.searchOverview!(keyword, signal),
-            })
-            .catch(() => {})
-        : Promise.resolve();
-
-      smartRouter.push(buildSearchUrl(keyword, "All"));
-
-      void Promise.all([
-        delay(fromRecognition ? MIN_MATCH_REVEAL_MS : HISTORY_REVEAL_MS),
-        Promise.race([prefetch, delay(MAX_PREFETCH_WAIT_MS)]),
-      ]).then(() => {
-        if (!mountedRef.current) return;
-        setExiting(true);
-        exitTimerRef.current = window.setTimeout(() => {
-          if (mountedRef.current) onOpenChange(false);
-        }, EXIT_DURATION_MS);
-      });
-    },
-    [onOpenChange, provider, queryClient, smartRouter],
-  );
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (recognition.phase !== "matched") return;
     const top = recognition.results[0];
     if (!top) return;
-    redirectToTrack(top.track, true);
+    redirectToTrack(top.track, "match");
   }, [recognition.phase, recognition.results, redirectToTrack]);
 
   const handleUploadClick = () => {
@@ -206,7 +133,7 @@ function AudioRecognitionStage({
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || redirectStartedRef.current) return;
+    if (!file || redirectTrack) return;
     setHistoryOpen(false);
     rippleRef.current?.injectDrop(0.5, 0.5, 0.048, 0.95);
     void recognition.recognizeFile(file);
@@ -238,7 +165,7 @@ function AudioRecognitionStage({
     dragDepthRef.current = 0;
     setDraggingFile(false);
     const file = event.dataTransfer.files?.[0];
-    if (!file || redirectStartedRef.current) return;
+    if (!file || redirectTrack) return;
     setHistoryOpen(false);
     rippleRef.current?.injectDrop(0.5, 0.5, 0.048, 0.95);
     void recognition.recognizeFile(file);
@@ -364,11 +291,13 @@ function AudioRecognitionStage({
       <Dialog.Overlay
         className={cn(
           "fixed inset-0 z-200 bg-[#1c8be0] transition-opacity duration-350 ease-out",
+          stage === "reveal" && "bg-transparent",
           exiting ? "opacity-0" : "opacity-100",
         )}
       />
       <Dialog.Content
         ref={dialogRef}
+        data-recognition-exit={stage}
         aria-describedby={undefined}
         onOpenAutoFocus={(event) => event.preventDefault()}
         onDragEnter={handleDragEnter}
@@ -383,7 +312,7 @@ function AudioRecognitionStage({
         )}
       >
         <Dialog.Title className="sr-only">{t("search.audioMatch.title")}</Dialog.Title>
-        <AudioRippleCanvas ref={rippleRef} />
+        <AudioRippleCanvas ref={rippleRef} className={showMatched ? "pointer-events-none" : ""} />
 
         <input
           id={fileInputId}
@@ -396,6 +325,7 @@ function AudioRecognitionStage({
 
         {/* 左上角关闭按钮 */}
         <Dialog.Close
+          data-match-ui=""
           aria-label={t("common.action.close")}
           title={t("common.action.close")}
           className={cn(
@@ -409,6 +339,8 @@ function AudioRecognitionStage({
 
         {/* 右上角轻量操作按钮 */}
         <div
+          data-match-ui=""
+          inert={showMatched}
           className={cn(
             headerStyles.noDrag,
             "pointer-events-auto fixed top-14 right-6 z-202 flex items-center gap-2.5",
@@ -445,7 +377,7 @@ function AudioRecognitionStage({
         </div>
 
         {/* 右上角历史记录紧凑浮层 */}
-        {historyOpen && (
+        {historyOpen && !showMatched && (
           <div
             ref={historyPanelRef}
             className={cn(
@@ -481,7 +413,7 @@ function AudioRecognitionStage({
                     <li key={entry.id}>
                       <button
                         type="button"
-                        onClick={() => redirectToTrack(entry.track, false)}
+                        onClick={() => redirectToTrack(entry.track, "history")}
                         className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2 text-left transition-colors hover:bg-white/12"
                       >
                         <PiMusicNotesFill className="size-3.5 shrink-0 text-white/75" />
@@ -503,7 +435,12 @@ function AudioRecognitionStage({
         )}
 
         {/* 只压暗中心区域，保留外围浪花的像素边缘和划水交互。 */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-radial-[ellipse_28rem_19rem_at_50%_calc(50%+3rem)] from-[#033872]/95 via-[#033e80]/80 via-45% to-transparent px-6 text-center text-white">
+        <div
+          aria-hidden="true"
+          data-match-ui=""
+          className="pointer-events-none absolute inset-0 bg-radial-[ellipse_28rem_19rem_at_50%_calc(50%+3rem)] from-[#033872]/95 via-[#033e80]/80 via-45% to-transparent"
+        />
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-white">
           {showFeedback ? (
             <AudioRecognitionFeedback
               ref={mainActionRef}
@@ -515,7 +452,10 @@ function AudioRecognitionStage({
             />
           ) : (
             <>
-              <div className="relative grid size-28 shrink-0 place-items-center sm:size-32">
+              <div
+                data-match-orb=""
+                className="relative grid size-28 shrink-0 place-items-center sm:size-32"
+              >
                 {isListening && (
                   <>
                     <span
@@ -548,7 +488,7 @@ function AudioRecognitionStage({
                   type="button"
                   disabled={orbDisabled}
                   aria-label={orbAriaLabel}
-                  title={orbAriaLabel}
+                  title={showMatched ? undefined : orbAriaLabel}
                   onClick={handleOrbClick}
                   className={cn(
                     headerStyles.noDrag,
@@ -583,7 +523,7 @@ function AudioRecognitionStage({
                   ) : isMatching ? (
                     <PiSpinnerGapBold className="size-12 motion-safe:animate-spin" />
                   ) : showMatched ? (
-                    <PiCheckBold className="size-12" />
+                    <AudioRecognitionSuccess />
                   ) : (
                     <PiMicrophoneFill className="size-11 sm:size-12" />
                   )}
@@ -591,7 +531,10 @@ function AudioRecognitionStage({
               </div>
 
               {/* 只播报识别状态，不让持续更新的录音计时打断读屏。 */}
-              <div className="relative mt-8 flex h-15 w-full max-w-sm shrink-0 flex-col items-center gap-2 text-shadow-[0_1px_4px_#03255d55]">
+              <div
+                data-match-ui=""
+                className="relative mt-8 flex h-15 w-full max-w-sm shrink-0 flex-col items-center gap-2 text-shadow-[0_1px_4px_#03255d55]"
+              >
                 <div
                   role="status"
                   aria-atomic="true"
@@ -614,7 +557,7 @@ function AudioRecognitionStage({
         </div>
 
         {/* 整页拖放音频文件提示 */}
-        {draggingFile && (
+        {draggingFile && !showMatched && (
           <div className="pointer-events-none fixed inset-5 z-203 grid place-items-center rounded-3xl border-2 border-dashed border-white/80 bg-[#083f86]/35 backdrop-blur-xs">
             <div className="flex items-center gap-2.5 rounded-full bg-[#083f86]/88 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/50">
               <PiUploadSimpleBold className="size-4.5" />

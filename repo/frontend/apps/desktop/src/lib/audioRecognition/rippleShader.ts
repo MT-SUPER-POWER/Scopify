@@ -1,5 +1,6 @@
 import { MAX_STROKES, WAVE } from "@/lib/audioRecognition/rippleDynamics";
 import { FOAM_CELLS, FOAM_DISTANCE_SCALE, SEA_COLORS } from "@/lib/audioRecognition/rippleFoam";
+import { PROFILE_SIZE, REVEAL_INSET } from "@/lib/audioRecognition/rippleReveal";
 
 /** 三个顶点由编号生成，全屏绘制无需顶点缓冲。 */
 export const FULLSCREEN_VERTEX = `#version 300 es
@@ -168,15 +169,38 @@ void main() {
 
 /** 第三遍：浪花至少占 2 × 2 格，漂沫优先，避免碎浪退成单格闪点。 */
 export const COMPOSITE_PASS_FRAGMENT = `${FRAGMENT}${SEA}
+uniform vec2 u_wavefront;
+uniform sampler2D u_profile;
+
 void main() {
-  vec4 water = texture(u_layer, v_uv);
-  float neighbor = max(max(textureOffset(u_layer, v_uv, ivec2(1, 0)).a,
-                           textureOffset(u_layer, v_uv, ivec2(0, -1)).a),
-                       textureOffset(u_layer, v_uv, ivec2(1, -1)).a);
+  vec2 uv = v_uv;
+  vec4 wave = vec4(0.0, 0.0, 0.0, 1.0);
+  if (u_wavefront.x > 0.0) {
+    float d = texture(u_field, vec2(uv.x, 1.0 - uv.y)).r - u_wavefront.x;
+    int index = int(floor(d / u_wavefront.y)) + ${REVEAL_INSET};
+    if (index <= 0) {
+      color = vec4(0.0);
+      return;
+    }
+    // 波峰前方的折射只推开水纹，不扭曲下面的真实搜索页。
+    if (index < ${PROFILE_SIZE}) {
+      wave = texelFetch(u_profile, ivec2(index, 0), 0);
+      vec2 size = vec2(textureSize(u_layer, 0));
+      vec2 pos = (uv - 0.5) * size;
+      vec2 direction = pos / max(1.0, length(pos));
+      uv += direction * size.y / size * (wave.r * u_wavefront.y);
+    }
+  }
+  vec4 water = texture(u_layer, uv);
+  float neighbor = max(max(textureOffset(u_layer, uv, ivec2(1, 0)).a,
+                           textureOffset(u_layer, uv, ivec2(0, -1)).a),
+                       textureOffset(u_layer, uv, ivec2(1, -1)).a);
   vec3 sea = water.rgb;
   if (water.a < 0.25 && neighbor > 0.05) sea = ECHO;
   if (water.a < 0.25 && neighbor > 0.25) sea = RIM;
   if (water.a < 0.25 && neighbor > 0.75) sea = FOAM;
-  color = vec4(sea, 1.0);
+  sea = mix(sea, wave.g > 0.0 ? ECHO : SHADOW, abs(wave.g));
+  sea = mix(sea, CREST, wave.b);
+  color = vec4(sea * wave.a, wave.a);
 }
 `;

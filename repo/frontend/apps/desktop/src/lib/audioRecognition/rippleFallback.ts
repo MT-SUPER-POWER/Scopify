@@ -6,7 +6,8 @@ import {
   getFoamTile,
   SEA_COLORS,
 } from "@/lib/audioRecognition/rippleFoam";
-import type { RippleSurface } from "@/types/audioRecognition/visual";
+import { PROFILE_SIZE, REVEAL_INSET } from "@/lib/audioRecognition/rippleReveal";
+import type { RippleReveal, RippleSurface } from "@/types/audioRecognition/visual";
 
 function smoothstep(low: number, high: number, value: number) {
   const t = Math.max(0, Math.min(1, (value - low) / (high - low)));
@@ -141,7 +142,6 @@ function paintSea(
     }
   }
   marks.fill(0);
-  return frame;
 }
 
 function createWaveField(w: number, h: number) {
@@ -286,12 +286,48 @@ function disturb(
   }
 }
 
+/** 和 WebGL 合成阶段共用波前，折射只需重新采样浪尖附近的像素。 */
+function revealSea(sea: ImageData, output: ImageData, reveal: RippleReveal) {
+  const { data, width, height } = output;
+  const { profile, distance, radius, spread } = reveal;
+  data.set(sea.data);
+  for (let i = 0; i < distance.length; i++) {
+    const index = Math.floor((distance[i] - radius) / spread) + REVEAL_INSET;
+    if (index >= PROFILE_SIZE) continue;
+    const offset = i * 4;
+    if (index <= 0) {
+      data[offset + 3] = 0;
+      continue;
+    }
+    const x = i % width;
+    const y = Math.floor(i / width);
+    const dx = x + 0.5 - width / 2;
+    const dy = y + 0.5 - height / 2;
+    const wave = index * 4;
+    const shift = (height * profile[wave] * spread) / Math.max(1, Math.sqrt(dx * dx + dy * dy));
+    const u = Math.min(width - 1, Math.max(0, Math.round(x + dx * shift)));
+    const v = Math.min(height - 1, Math.max(0, Math.round(y + dy * shift)));
+    const sample = (v * width + u) * 4;
+    const tint = profile[wave + 1] > 0 ? SEA_COLORS.ECHO : SEA_COLORS.SHADOW;
+    const wash = Math.abs(profile[wave + 1]);
+    const crest = profile[wave + 2];
+    for (let c = 0; c < 3; c++) {
+      const water = sea.data[sample + c];
+      const tinted = water + (tint[c] - water) * wash;
+      data[offset + c] = tinted + (SEA_COLORS.CREST[c] - tinted) * crest;
+    }
+    data[offset + 3] = 255 * profile[wave + 3];
+  }
+  return output;
+}
+
 export function createRippleFallback(canvas: HTMLCanvasElement): RippleSurface {
-  const ctx = canvas.getContext("2d", { alpha: false });
+  const ctx = canvas.getContext("2d");
   const tile = getFoamTile();
   const waves = createWaves();
   const input = createStrokeBuffer();
   let frame: ImageData;
+  let revealed: ImageData | undefined;
   let field: ReturnType<typeof createWaveField>;
   let marks: Uint8Array;
 
@@ -299,6 +335,7 @@ export function createRippleFallback(canvas: HTMLCanvasElement): RippleSurface {
     resize(w, h) {
       if (!ctx || (frame?.width === w && frame.height === h)) return;
       frame = ctx.createImageData(w, h);
+      revealed = undefined;
       field = createWaveField(w, h);
       marks = new Uint8Array(w + 1);
     },
@@ -313,7 +350,7 @@ export function createRippleFallback(canvas: HTMLCanvasElement): RippleSurface {
       field.bottom = frame.height;
       field.top = -1;
     },
-    draw(time, steps, strokes) {
+    draw(time, steps, strokes, reveal) {
       if (!ctx) return;
       const { width: w, height: h } = frame;
       if (steps) updateSpeed(field.speed, waves, w, h, time);
@@ -322,7 +359,13 @@ export function createRippleFallback(canvas: HTMLCanvasElement): RippleSurface {
         const count = input.prepare(strokes, step, steps, w, h);
         for (let i = 0; i < count; i++) disturb(field, input, i, w, h);
       }
-      ctx.putImageData(paintSea(frame, field, tile, marks, waves, time), 0, 0);
+      paintSea(frame, field, tile, marks, waves, time);
+      if (reveal && reveal.radius > 0) {
+        revealed ??= ctx.createImageData(w, h);
+        ctx.putImageData(revealSea(frame, revealed, reveal), 0, 0);
+      } else {
+        ctx.putImageData(frame, 0, 0);
+      }
     },
     destroy() {
       canvas.width = 0;

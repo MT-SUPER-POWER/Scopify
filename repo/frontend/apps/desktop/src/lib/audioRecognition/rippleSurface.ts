@@ -1,5 +1,6 @@
 import { createStrokeBuffer } from "@/lib/audioRecognition/rippleDynamics";
 import { FOAM_SIZE, getFoamTile } from "@/lib/audioRecognition/rippleFoam";
+import { PROFILE_SIZE } from "@/lib/audioRecognition/rippleReveal";
 import {
   COMPOSITE_PASS_FRAGMENT,
   FULLSCREEN_VERTEX,
@@ -42,7 +43,7 @@ function compileProgram(gl: WebGL2RenderingContext, fragmentCode: string) {
 /** 各遍绘制共用虚拟像素网格，最后只做一次最近邻放大。 */
 export function createRippleSurface(canvas: HTMLCanvasElement): RippleSurface {
   const gl = canvas.getContext("webgl2", {
-    alpha: false,
+    alpha: true,
     antialias: false,
     depth: false,
     stencil: false,
@@ -126,6 +127,11 @@ export function createRippleSurface(canvas: HTMLCanvasElement): RippleSurface {
     const simulate = pass(SIMULATION_PASS_FRAGMENT);
     const water = pass(WATER_PASS_FRAGMENT);
     const composite = pass(COMPOSITE_PASS_FRAGMENT);
+    const wavefront = composite.uniform("u_wavefront");
+    const profileSampler = composite.uniform("u_profile");
+    let front: WebGLTexture | undefined;
+    let profile: WebGLTexture | undefined;
+    let uploaded: Float32Array | undefined;
     const count = simulate.uniform("u_count");
     const paths = simulate.uniform("u_paths[0]");
     const weights = simulate.uniform("u_weights[0]");
@@ -158,12 +164,13 @@ export function createRippleSurface(canvas: HTMLCanvasElement): RippleSurface {
       buffer: WebGLFramebuffer,
       time: number,
       layer: WebGLTexture | null = null,
+      field = current.texture,
     ) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
       gl.useProgram(stage.program);
       gl.uniform1f(stage.time, time);
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, current.texture);
+      gl.bindTexture(gl.TEXTURE_2D, field);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, layer);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -181,7 +188,7 @@ export function createRippleSurface(canvas: HTMLCanvasElement): RippleSurface {
         gl.bindFramebuffer(gl.FRAMEBUFFER, current.buffer);
         gl.clear(gl.COLOR_BUFFER_BIT);
       },
-      draw(time, steps, strokes) {
+      draw(time, steps, strokes, reveal) {
         for (let step = 0; step < steps; step++) {
           if (strokes.length) {
             const n = input.prepare(strokes, step, steps, width, height);
@@ -198,7 +205,49 @@ export function createRippleSurface(canvas: HTMLCanvasElement): RippleSurface {
         if (strokes.length) gl.uniform1i(count, 0);
 
         render(water, surface.buffer, time, foam);
-        render(composite, output.buffer, time, surface.texture);
+        // 合成阶段不再读取物理场，复用它的纹理单元。常态下不创建转场纹理。
+        if (reveal) {
+          gl.useProgram(composite.program);
+          if (uploaded !== reveal.distance) {
+            gl.activeTexture(gl.TEXTURE0);
+            front ??= createTexture();
+            gl.bindTexture(gl.TEXTURE_2D, front);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+            gl.texImage2D(
+              gl.TEXTURE_2D,
+              0,
+              gl.R32F,
+              width,
+              height,
+              0,
+              gl.RED,
+              gl.FLOAT,
+              reveal.distance,
+            );
+            if (!profile) {
+              gl.activeTexture(gl.TEXTURE2);
+              profile = createTexture();
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+              gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+              gl.texImage2D(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGBA32F,
+                PROFILE_SIZE,
+                1,
+                0,
+                gl.RGBA,
+                gl.FLOAT,
+                reveal.profile,
+              );
+              gl.uniform1i(profileSampler, 2);
+            }
+            uploaded = reveal.distance;
+          }
+          gl.uniform2f(wavefront, reveal.radius, reveal.spread);
+        }
+        render(composite, output.buffer, time, surface.texture, front);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
         gl.blitFramebuffer(
           0,

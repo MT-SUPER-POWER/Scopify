@@ -20,7 +20,7 @@ export interface AudioRecognitionFeedbackProps {
   onUpload: () => void;
 }
 
-export type AudioRippleCanvasHandle = Pick<RippleRenderer, "injectDrop" | "pulseCenter">;
+export type AudioRippleCanvasHandle = Pick<RippleRenderer, "injectDrop" | "pulseCenter" | "reveal">;
 
 export interface AudioRippleCanvasProps {
   ref?: Ref<AudioRippleCanvasHandle>;

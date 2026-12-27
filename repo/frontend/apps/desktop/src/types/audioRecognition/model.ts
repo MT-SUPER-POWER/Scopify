@@ -1,3 +1,5 @@
+import type { MusicProvider } from "@scopify/music-domain/identity";
+
 import type { PlayerTrack } from "@/types/player/model";
 
 /** 听歌识曲的音频输入来源。 */
@@ -9,6 +11,15 @@ export type AudioRecognitionPhase =
 
 /** 麦克风仍在收音时，最近一次片段比对的进度。 */
 export type RollingMatchStatus = "idle" | "matching" | "no-match" | "failed";
+
+export type RecognitionExitStage = "idle" | "confirm" | "dive" | "reveal" | "fade";
+
+export interface RecognitionRedirect {
+  track: PlayerTrack;
+  keyword: string;
+  source: "match" | "history";
+  provider: MusicProvider;
+}
 
 /** 由音频能量峰值转换出的海面水滴脉冲参数。 */
 export interface AudioPulse {
