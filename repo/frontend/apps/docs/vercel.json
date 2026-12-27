@@ -1,6 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "master": true
+    }
+  },
+  "ignoreCommand": "node scripts/ignore-vercel-build.mjs",
   "installCommand": "cd ../../../.. && pnpm install --frozen-lockfile && cd repo/frontend/apps/docs",
-  "buildCommand": "cd ../../../.. && pnpm run build:docs && cd repo/frontend/apps/docs"
+  "buildCommand": "pnpm run build"
 }

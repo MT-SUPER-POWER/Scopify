@@ -35,7 +35,6 @@ import type {
   LandingVisualizerMode,
 } from "@/types/marketing";
 
-export const LANDING_WEB_APP_URL = "https://scopify-web.vercel.app";
 export const LANDING_GITHUB_URL = "https://github.com/MT-SUPER-POWER/Scopify";
 export const LANDING_RELEASES_URL = `${LANDING_GITHUB_URL}/releases`;
 

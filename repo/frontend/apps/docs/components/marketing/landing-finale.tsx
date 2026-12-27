@@ -1,13 +1,9 @@
-import { ArrowUpRight, Download, Globe } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import Link from "next/link";
 
 import { LandingCredits } from "@/components/marketing/landing-credits";
 import { LandingReveal } from "@/components/marketing/landing-reveal";
-import {
-  LANDING_GITHUB_URL,
-  LANDING_RELEASES_URL,
-  LANDING_WEB_APP_URL,
-} from "@/constants/marketing";
+import { LANDING_GITHUB_URL, LANDING_RELEASES_URL } from "@/constants/marketing";
 
 /** 页脚只放上方两个按钮之外的次要入口。 */
 const FOOTER_LINKS = [
@@ -54,7 +50,7 @@ export function LandingFinale() {
             <p className="mt-[3svh] text-sm text-white/55 sm:text-base">
               Scopify · 网易云音乐的开源桌面客户端
             </p>
-            <div className="mt-[5svh] flex flex-wrap justify-center gap-3">
+            <div className="mt-[5svh] flex justify-center">
               <a
                 href={LANDING_RELEASES_URL}
                 target="_blank"
@@ -63,15 +59,6 @@ export function LandingFinale() {
               >
                 <Download className="size-4" strokeWidth={2.4} />
                 下载桌面端
-              </a>
-              <a
-                href={LANDING_WEB_APP_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/15 bg-white/6 px-7 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/12"
-              >
-                <Globe className="size-4" />
-                在线体验
               </a>
             </div>
           </LandingReveal>

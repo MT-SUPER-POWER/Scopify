@@ -8,11 +8,7 @@ import { useState } from "react";
 
 import scopifyLogo from "@/assets/logo.png";
 import { ScopifyWordmark } from "@/components/layout/scopify-wordmark";
-import {
-  LANDING_GITHUB_URL,
-  LANDING_RELEASES_URL,
-  LANDING_WEB_APP_URL,
-} from "@/constants/marketing";
+import { LANDING_GITHUB_URL, LANDING_RELEASES_URL } from "@/constants/marketing";
 
 export function LandingHeader() {
   const { scrollY } = useScroll();
@@ -32,19 +28,11 @@ export function LandingHeader() {
           <Image src={scopifyLogo} alt="" className="size-7 object-contain" priority />
           <ScopifyWordmark tone="on-dark" className="w-22 sm:w-28" />
         </Link>
-        {/* 手机上一行放不下全部入口：在线体验与 GitHub 收起（页底仍有），文字一律不折行。 */}
+        {/* 窄屏收起 GitHub 入口，页底仍可访问。 */}
         <nav
           aria-label="站点导航"
           className="flex items-center gap-0.5 text-sm whitespace-nowrap text-white/60 sm:gap-2"
         >
-          <a
-            href={LANDING_WEB_APP_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden rounded-full px-3 py-1.5 transition-colors hover:text-white sm:block"
-          >
-            在线体验
-          </a>
           <Link
             href="/docs"
             className="rounded-full px-2.5 py-1.5 transition-colors hover:text-white sm:px-3"

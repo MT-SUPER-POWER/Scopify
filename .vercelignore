@@ -1,5 +1,10 @@
 repo/backend/ncm-api
-repo/frontend/apps/desktop
+repo/frontend/apps/desktop/*
+!repo/frontend/apps/desktop/package.json
+!repo/frontend/apps/desktop/src
+!repo/frontend/apps/desktop/shared
+repo/frontend/apps/desktop/src/public
+**/.env*.local
 node_modules
 **/node_modules
 .next
