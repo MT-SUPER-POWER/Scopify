@@ -458,12 +458,15 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
   async function play(): Promise<NativeAudioOperationResult> {
     const active = requirePlayer();
     if (!active.ok) return active.result;
+    const revision = requestRevision;
     try {
       await active.player.play();
+      if (disposed || revision !== requestRevision) return accepted();
       snapshot = { ...readPlayerSnapshot(active.player, snapshot), error: null, phase: "playing" };
       notify({ type: "state-changed", snapshot: cloneSnapshot(snapshot) });
       return accepted();
     } catch (error) {
+      if (disposed || revision !== requestRevision) return accepted();
       return rejected("play-failed", describeError(error));
     }
   }
@@ -518,8 +521,10 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
     }
     const active = requirePlayer();
     if (!active.ok) return active.result;
+    const revision = requestRevision;
     try {
       await active.player.seek(positionMs / 1_000);
+      if (disposed || revision !== requestRevision) return accepted();
       activeGeneration = Math.max(activeGeneration, safeGeneration(active.player));
       snapshot = {
         ...readPlayerSnapshot(active.player, snapshot),
@@ -528,6 +533,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
       notify({ type: "position", snapshot: cloneSnapshot(snapshot) });
       return accepted();
     } catch (error) {
+      if (disposed || revision !== requestRevision) return accepted();
       return rejected("seek-failed", describeError(error));
     }
   }
@@ -1263,6 +1269,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         return;
       }
       case "position": {
+        if (inFlightLoadRevision !== null) return;
         const positionMs =
           typeof raw.position === "number" && Number.isFinite(raw.position) && raw.position >= 0
             ? raw.position * 1_000
@@ -1276,6 +1283,7 @@ export function createNativeAudioHost(options: NativeAudioHostOptions): NativeAu
         return;
       }
       case "ended": {
+        if (inFlightLoadRevision !== null) return;
         snapshot = {
           ...snapshot,
           generation,
