@@ -1,16 +1,12 @@
 "use client";
 
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { Download, Globe } from "lucide-react";
+import { Download } from "lucide-react";
 import { useRef } from "react";
 
 import { LandingAppWindow } from "@/components/marketing/landing-app-window";
 import { LandingHeroCovers } from "@/components/marketing/landing-hero-covers";
-import {
-  LANDING_MAIN_SCREENSHOT,
-  LANDING_RELEASES_URL,
-  LANDING_WEB_APP_URL,
-} from "@/constants/marketing";
+import { LANDING_MAIN_SCREENSHOT, LANDING_RELEASES_URL } from "@/constants/marketing";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useScrollTransform } from "@/hooks/use-scroll-transform";
 import {
@@ -154,7 +150,7 @@ export function LandingHero() {
           >
             登录网易云音乐账号就能用。剩下的，交给 Folia 和你的耳朵。
           </motion.p>
-          <motion.div className="mt-9 flex flex-wrap justify-center gap-3" {...reveal(0.5)}>
+          <motion.div className="mt-9 flex justify-center" {...reveal(0.5)}>
             <a
               href={LANDING_RELEASES_URL}
               target="_blank"
@@ -163,15 +159,6 @@ export function LandingHero() {
             >
               <Download className="size-4" strokeWidth={2.4} />
               下载桌面端
-            </a>
-            <a
-              href={LANDING_WEB_APP_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/6 px-6 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/12"
-            >
-              <Globe className="size-4" />
-              在线体验
             </a>
           </motion.div>
         </motion.div>
