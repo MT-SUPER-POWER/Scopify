@@ -1,208 +1,182 @@
-import { HISTORY_ROWS } from "@/lib/audioRecognition/audioHistory";
+import { MAX_STROKES, WAVE } from "@/lib/audioRecognition/rippleDynamics";
+import { FOAM_CELLS, FOAM_DISTANCE_SCALE, SEA_COLORS } from "@/lib/audioRecognition/rippleFoam";
 
-/** 铺满整屏的 3D 波浪置换网格；顶点数量 161 * 97 = 15617，安全落在 Uint16 索引范围内。 */
-export const GRID_X = 160;
-export const GRID_Y = 96;
-export const TOUCH_COUNT = 6;
-
-const HISTORY_SPAN_ROWS = 145.0;
-
-const SHARED_SAMPLING = `
-const float TAU = 6.28318530718;
-const float ROWS = ${HISTORY_ROWS}.0;
-uniform highp sampler2D u_history;
-uniform float u_head;
-uniform float u_size;
-
-float waveAge(float r) {
-  return pow(max(0.0, r), 1.18) * ${HISTORY_SPAN_ROWS.toFixed(1)};
-}
-
-vec4 readTrace(float angle, float age) {
-  if (u_size < 1.0 || age > u_size) return vec4(0.0);
-  float row = u_head - min(u_size - 1.0, age);
-  vec4 trace = textureLod(u_history, vec2(angle, (row + 0.5) / ROWS), 0.0);
-  trace.r = (trace.r * 255.0 - 128.0) / 127.0;
-  return trace * (1.0 - smoothstep(u_size - 1.5, u_size, age));
-}
-`;
-
-export const WAVE_VERTEX = `#version 300 es
+/** 三个顶点由编号生成，全屏绘制无需顶点缓冲。 */
+export const FULLSCREEN_VERTEX = `#version 300 es
 precision highp float;
-${SHARED_SAMPLING}
-
-uniform float u_time;
-uniform float u_aspect;
-uniform float u_energy;
-uniform float u_scan;
-uniform vec3 u_touch[${TOUCH_COUNT}];
-
-out vec3 v_surface;
-out vec4 v_trace;
-out float v_touch;
-out float v_r;
+out vec2 v_uv;
 
 void main() {
-  int stride = ${GRID_X + 1};
-  float col = float(gl_VertexID % stride) / ${GRID_X}.0;
-  float row = float(gl_VertexID / stride) / ${GRID_Y}.0;
-  // 网格略微超出视口边缘，避免波峰上下位移时露出画布边界。
-  vec2 ndc = (vec2(col, row) * 2.0 - 1.0) * 1.24;
-  vec2 p = vec2(ndc.x * u_aspect, ndc.y);
-  float maxRadius = max(1.0, length(vec2(u_aspect, 1.0)));
-  float dist = length(p);
-  float r = dist / maxRadius;
-  float theta = atan(p.x, p.y);
-  float angle = fract(theta / TAU + 1.0);
-
-  // 即使尚未说话，整片液面也有柔和呼吸的海浪起伏。
-  float swellA = sin(p.x * 2.3 + u_time * 0.85) * cos(p.y * 1.9 - u_time * 0.62);
-  float swellB = sin(dist * 7.5 - u_time * 1.38 + sin(theta * 2.0) * 0.45);
-  float ambient = (swellA * 0.024 + swellB * 0.018) * (0.75 + u_energy * 0.9);
-
-  // 从中央向外扩散的真实声音波浪：直接使用 GPU 环状历史缓冲中的波形、频谱与包络。
-  float age = waveAge(r);
-  float spread = max(1.0, (waveAge(r + 0.018) - age) * 0.72);
-  vec4 current = readTrace(angle, age);
-  vec4 before = readTrace(angle, max(0.0, age - spread));
-  vec4 after = readTrace(angle, age + spread);
-  vec4 trace = current * 0.5 + (before + after) * 0.25;
-  trace.b = max(current.b, max(before.b, after.b));
-
-  float radialAtten = 1.0 - smoothstep(0.08, 1.08, r) * 0.45;
-  float carrier = sin(dist * 19.0 - u_time * 3.8 + trace.r * 2.8);
-  float harmonic = cos(theta * 4.0 + dist * 11.0 - u_time * 2.1) * trace.a;
-  float audioWave = (trace.b * 0.145 * (0.62 + 0.38 * carrier)
-    + trace.a * 0.085
-    + trace.r * 0.048
-    + trace.g * 0.042
-    + harmonic * 0.032) * radialAtten;
-
-  // 识别中叠加一道从中心向四周荡开的扫描脉冲。
-  float scanWave = 0.0;
-  if (u_scan >= 0.0) {
-    float scanDist = u_scan * maxRadius * 1.08;
-    float dScan = dist - scanDist;
-    scanWave = exp(-dScan * dScan / 0.022) * cos(dScan * 24.0) * (1.0 - u_scan) * 0.09;
-  }
-
-  // 全屏轻触水花：在点击坐标处激起向外传播的物理波列。
-  float pulse = 0.0;
-  for (int i = 0; i < ${TOUCH_COUNT}; i++) {
-    vec3 tap = u_touch[i];
-    if (tap.z <= 0.0 || tap.z >= 1.0) continue;
-    float dTap = length(p - tap.xy) - tap.z * maxRadius * 1.15;
-    float width = 0.075 + tap.z * 0.11;
-    float env = exp(-dTap * dTap / (width * width)) * (1.0 - tap.z);
-    pulse += env * cos(dTap * 34.0);
-  }
-
-  float height = ambient + audioWave + scanWave + pulse * 0.11;
-  v_surface = vec3(p, height);
-  v_trace = trace;
-  v_touch = pulse;
-  v_r = r;
-
-  gl_Position = vec4(ndc.x, ndc.y + height * 0.42, -height * 0.42, 1.0 - height * 0.16);
+  vec2 pos = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+  v_uv = pos * 0.5 + 0.5;
+  gl_Position = vec4(pos, 0.0, 1.0);
 }
 `;
 
-export const WAVE_FRAGMENT = `#version 300 es
+const FRAGMENT = `#version 300 es
 precision highp float;
-${SHARED_SAMPLING}
+precision highp sampler2D;
 
-uniform vec2 u_resolution;
+in vec2 v_uv;
+uniform sampler2D u_field;
+uniform sampler2D u_layer;
 uniform float u_time;
-uniform float u_aspect;
-uniform float u_energy;
-uniform float u_scan;
-
-in vec3 v_surface;
-in vec4 v_trace;
-in float v_touch;
-in float v_r;
-
 out vec4 color;
 
-float stroke(float distToLine, float width) {
-  float px = max(fwidth(distToLine), 0.00001);
-  return 1.0 - smoothstep(max(0.0, width - 0.55), width + 0.55, abs(distToLine) / px);
+vec2 seaScale(float depth) {
+  return depth * vec2(1.0, ${WAVE.aspect} * (0.5 + 0.5 * depth));
 }
+`;
 
-float contourLine(float field, float width) {
-  float d = abs(fract(field + 0.5) - 0.5);
-  float px = max(fwidth(field), 0.0001);
-  return (1.0 - smoothstep(0.0, width + 0.6, d / px)) * (1.0 - smoothstep(0.32, 0.78, px));
+/** 第一遍：RG 存高度和速度，BA 存换算到海平面的负梯度。 */
+export const SIMULATION_PASS_FRAGMENT = `${FRAGMENT}
+uniform int u_count;
+uniform vec4 u_paths[${MAX_STROKES}];
+uniform vec2 u_weights[${MAX_STROKES}];
+
+void main() {
+  vec2 c = texture(u_field, v_uv).rg;
+  vec2 l = textureOffset(u_field, v_uv, ivec2(-1, 0)).rg;
+  vec2 r = textureOffset(u_field, v_uv, ivec2( 1, 0)).rg;
+  vec2 b = textureOffset(u_field, v_uv, ivec2( 0,-1)).rg;
+  vec2 t = textureOffset(u_field, v_uv, ivec2( 0, 1)).rg;
+  float corners = textureOffset(u_field, v_uv, ivec2(-1,-1)).r
+                + textureOffset(u_field, v_uv, ivec2(-1, 1)).r
+                + textureOffset(u_field, v_uv, ivec2( 1,-1)).r
+                + textureOffset(u_field, v_uv, ivec2( 1, 1)).r;
+
+  vec2 pos = gl_FragCoord.xy;
+  vec2 size = vec2(textureSize(u_field, 0));
+  vec2 scale = seaScale(1.0 - ${WAVE.perspective} * (pos.y / size.y - 0.5));
+  // 两股缓慢交错的流速只改变传播，不挪动落点。
+  vec2 p = (pos - 0.5 * size) / size.y;
+  float drift = 0.034 * sin(26.0 * p.x + 43.0 * p.y - 0.44 * u_time)
+              + 0.021 * cos(39.0 * p.x - 34.0 * p.y + 0.61 * u_time);
+  vec2 speed = ${WAVE.speed} * scale * (1.0 + drift);
+  // 纵向二阶差分按 1:2:1 横向加权，保留九点模板对斜向波的稳定性。
+  vec2 dx = l + r - 2.0 * c;
+  vec2 dy = b + t - 2.0 * c;
+  float lapY = 0.5 * dy.x + 0.25 * (corners - 2.0 * (l.x + r.x));
+  float velocity = c.y + dot(speed * speed, vec2(dx.x, lapY))
+                 + ${WAVE.viscosityX} * dx.y + ${WAVE.viscosityY} * dy.y;
+  vec2 edge = min(pos, size - pos);
+  // 单向出射条件沿各自的边界法向取波速。
+  float border = min(edge.x, edge.y);
+  if (border < 1.0) {
+    velocity = edge.x < edge.y ? speed.x * dx.x : speed.y * dy.x;
+  }
+  float interior = smoothstep(0.0, 14.0, border);
+  velocity *= mix(${WAVE.edgeDamping}, ${WAVE.damping}, interior);
+  float height = (c.x + velocity) * mix(0.998, 0.9996, interior);
+
+  // 只变换相对位移。任意纵深的触点和拖迹中心仍落在指针上。
+  for (int i = 0; i < u_count; ++i) {
+    vec2 offset = (pos - u_paths[i].xy) / scale;
+    vec2 line = (u_paths[i].zw - u_paths[i].xy) / scale;
+    float radius = u_weights[i].x;
+    if (any(greaterThan(abs(offset - 0.5 * line), 0.5 * abs(line) + 2.0 * radius))) continue;
+    float len = length(line);
+    float impulse;
+    if (len == 0.0) {
+      float q = 4.0 * dot(offset, offset) / (radius * radius);
+      impulse = (1.0 - q) * exp(-q);
+    } else {
+      // 相邻线段共用互补的渐变端点，划过同一点不会重复拍水。
+      vec2 axis = line / len;
+      float along = dot(offset, axis);
+      float across = dot(offset, vec2(-axis.y, axis.x)) / radius;
+      float span = radius * 0.62;
+      float weight = smoothstep(-span, span, along) - smoothstep(-span, span, along - len);
+      float q = 3.0 * across * across;
+      impulse = (1.0 - 2.0 * q) * exp(-q) * weight;
+    }
+    impulse *= u_weights[i].y;
+    height += ${WAVE.heightImpulse} * impulse;
+    velocity += ${WAVE.velocityImpulse} * impulse;
+  }
+  vec2 normal = 0.5 * scale * vec2(l.x - r.x, b.x - t.x);
+  color = vec4(height, velocity, normal);
+}
+`;
+
+const SEA = Object.entries(SEA_COLORS)
+  .map(([name, rgb]) => `const vec3 ${name} = vec3(${rgb.join(", ")}) / 255.0;`)
+  .join("\n");
+
+/** 第二遍：波场只推动泡沫网并翻出白浪，海水本身的色阶由涌浪决定。 */
+export const WATER_PASS_FRAGMENT = `${FRAGMENT}${SEA}
+float foamDistance(vec2 point) {
+  float value = texture(u_layer, point / ${FOAM_CELLS}.0).r;
+  return (value * 255.0 - 128.0) / ${FOAM_DISTANCE_SCALE}.0;
 }
 
 void main() {
-  vec2 p = v_surface.xy;
-  float dist = length(p);
-  float theta = atan(p.x, p.y);
-  float angle = fract(theta / TAU + 1.0);
+  vec2 size = vec2(textureSize(u_field, 0));
+  vec2 p = (gl_FragCoord.xy - 0.5 * size) / size.y;
+  vec4 field = texture(u_field, v_uv);
+  // 法线来自上一个物理步。扣除速度让波高与法线同步，避免波峰和网眼错帧。
+  float height = field.r - field.g;
+  vec2 n = field.ba;
+  float slope = length(n);
+  float t = u_time;
+  float depth = 1.0 - ${WAVE.perspective} * p.y;
+  vec2 flow = vec2(
+    0.028 * sin(11.0 * p.y + 4.0 * p.x - 0.62 * t) + 0.015 * cos(13.0 * p.x - 8.0 * p.y + 0.44 * t),
+    0.013 * sin(15.0 * p.x + 7.0 * p.y + 0.56 * t) + 0.012 * cos(8.0 * p.x - 11.0 * p.y - 0.39 * t)
+  );
+  vec2 q = (p + 0.88 * flow) / depth;
+  vec2 curl = vec2(
+    0.014 * sin(38.0 * q.y + 9.0 * q.x + 0.73 * t) + 0.007 * cos(23.0 * q.x - 41.0 * q.y - 0.52 * t),
+    0.006 * sin(31.0 * q.x - 23.0 * q.y - 0.67 * t) + 0.004 * cos(45.0 * q.x + 37.0 * q.y + 0.74 * t)
+  );
+  float swell = sin(q.y * 21.0 + q.x * 3.0 - 0.44 * t)
+              + 0.74 * cos(q.x * 10.0 - q.y * 29.0 + 0.61 * t)
+              + 0.47 * sin(q.y * 32.0 + q.x * 19.0 + 0.32 * t);
 
-  vec3 normal = normalize(cross(dFdx(v_surface), dFdy(v_surface)));
-  vec3 viewDir = normalize(vec3(-p * 0.25, 1.0));
-  vec3 keyLight = normalize(vec3(-0.38, 0.62, 0.78));
-  vec3 rimLight = normalize(vec3(0.55, -0.45, 0.62));
+  vec3 sea = swell > 0.0 ? AZURE : OCEAN;
+  if (swell < -1.43) sea = SHADOW;
+  if (swell > 1.65) sea = SKY;
 
-  float lambert = clamp(dot(normal, keyLight), 0.0, 1.0);
-  float spec = pow(max(0.0, dot(normal, normalize(keyLight + viewDir))), 34.0);
-  float rimSpec = pow(max(0.0, dot(normal, normalize(rimLight + viewDir))), 18.0);
-  float fresnel = pow(1.0 - max(0.0, dot(normal, viewDir)), 2.6);
+  // 微弱余波停止推网，强波限幅，避免交汇处被拉成透镜。
+  float lift = smoothstep(0.035, 0.22, height + 1.6 * slope);
+  vec2 push = n * (0.012 * lift / (0.035 + slope)) * seaScale(depth) / depth;
+  vec2 scale = vec2(3.7, 8.55);
+  vec2 lower = (q + 0.45 * curl - 0.46 * push) * scale * 1.05;
+  vec2 upper = (q + curl - push) * scale;
+  float echo = foamDistance(lower + vec2(0.11, 0.18) + vec2(-0.032, 0.012) * t);
+  float lace = foamDistance(upper + vec2(-0.053, 0.032) * t);
+  float width = clamp(300.0 / (size.y * depth * depth), 0.83, 1.64);
+  if (echo < 0.038 * width + 0.003 * swell + 0.009 * lift) sea = ECHO;
+  bool foam = lace < 0.018 * width + 0.002 * swell + 0.006 * lift;
 
-  // 深海曜石绿至青碧荧光液态色调，起伏越大、声音越强，波峰越透亮。
-  vec3 abyss = vec3(0.012, 0.036, 0.048);
-  vec3 deepTeal = vec3(0.028, 0.132, 0.148);
-  vec3 emerald = vec3(0.095, 0.690, 0.545);
-  vec3 aqua = vec3(0.420, 0.945, 0.855);
-  vec3 crestWhite = vec3(0.92, 0.99, 0.97);
+  // 沿负梯度平移浪尖，起浪瞬间收住偏移。低频起伏让退去的浪峰逐段断开。
+  float chop = 0.49 * sin(68.0 * q.x + 78.0 * q.y + 0.83 * t + swell)
+             + 0.32 * cos(31.0 * q.x - 89.0 * q.y - 0.52 * t)
+             + 0.19 * sin(128.0 * q.x + 64.0 * q.y + 0.41 * t + 1.3 * swell);
+  vec2 bend = flow * vec2(42.0, 48.0) + vec2(0.72 * swell + 1.6 * chop, 2.1 * chop + 0.45 * swell);
+  float ridge = height + dot(n, bend) * (1.0 - smoothstep(0.40, 1.1, abs(height) + 1.3 * slope));
+  float threshold = max(0.063, 0.139 + 0.133 * chop + 0.019 * swell);
+  // 同一浪峰的上升侧翻白，回落侧露出冰蓝水脚。
+  bool crest = ridge - (1.37 + 1.07 * chop) * slope + 1.45 * field.g > threshold;
+  bool wash = ridge - 1.34 * field.g + (0.5 - 0.53 * chop) * slope > 0.85 * threshold;
+  if (wash) sea = ECHO;
+  if (foam) sea = FOAM;
+  if (crest) sea = CREST;
+  color = vec4(sea, foam ? 1.0 : (crest ? 0.5 : (wash ? 0.125 : 0.0)));
+}
+`;
 
-  float energy = clamp(v_trace.b * 0.95 + v_trace.a * 0.4 + u_energy * 0.35, 0.0, 1.0);
-  float heightNorm = smoothstep(-0.06, 0.14, v_surface.z);
-
-  vec3 col = mix(abyss, deepTeal, clamp(0.25 + 0.58 * heightNorm + (1.0 - v_r) * 0.38, 0.0, 1.0));
-  col += mix(emerald, aqua, 0.35 + heightNorm * 0.45) * (lambert * (0.09 + 0.24 * energy) + fresnel * (0.14 + 0.22 * energy));
-  col += emerald * rimSpec * (0.18 + 0.42 * energy);
-  col += crestWhite * spec * (0.34 + 0.58 * energy);
-
-  // 2D 精密液态等高线与径向扩散细丝，跟随真实波高和音频时间流动。
-  float flowField = dist * 7.2 - u_time * 0.45 - v_surface.z * 9.5;
-  float lineA = contourLine(flowField, 0.58);
-  vec4 detail = readTrace(angle, waveAge(v_r));
-  float lineB = contourLine(flowField * 2.0 + detail.r * 0.26 + detail.g * 0.32, 0.25);
-
-  vec3 filamentColor = mix(emerald, aqua, smoothstep(0.15, 0.85, heightNorm + detail.a * 0.35));
-  col += filamentColor * lineA * (0.08 + 0.30 * energy + 0.12 * heightNorm);
-  col += aqua * lineB * (0.025 + 0.14 * energy + 0.08 * detail.a);
-
-  // 点击波纹高亮。
-  float touchGlow = clamp(v_touch, 0.0, 1.0);
-  col += mix(aqua, crestWhite, 0.45) * touchGlow * (0.28 + 0.45 * lineA);
-
-  // 屏幕空间中央实时声纹环：始终贴合中心麦克风位置。
-  vec2 screen = gl_FragCoord.xy / max(vec2(1.0), u_resolution);
-  vec2 sp = vec2((screen.x * 2.0 - 1.0) * u_aspect, screen.y * 2.0 - 1.0);
-  float sDist = length(sp);
-  float sAngle = fract(atan(sp.x, sp.y) / TAU + 1.0);
-  vec4 live = readTrace(sAngle, 0.0);
-  float coreRing = stroke(sDist - (0.19 + live.r * 0.032 + u_energy * 0.015), 0.9);
-  col = mix(col, aqua, coreRing * (0.28 + 0.62 * max(live.b, u_energy)));
-
-  // 匹配阶段的径向扫描光带。
-  if (u_scan >= 0.0) {
-    float scanDist = u_scan * max(1.0, length(vec2(u_aspect, 1.0))) * 1.08;
-    float dScan = abs(sDist - scanDist);
-    float band = exp(-dScan * dScan / 0.008) * (1.0 - u_scan);
-    col += mix(aqua, crestWhite, 0.5) * band * 0.42;
-  }
-
-  // 轻柔边缘暗角与微噪点，防止深色渐变断层。
-  col *= 1.0 - smoothstep(0.65, 1.38, v_r) * 0.48;
-  float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00583))));
-  col += (grain - 0.5) * 0.016;
-  col = col / (1.0 + col * 0.25);
-
-  color = vec4(clamp(col, 0.0, 1.0), 1.0);
+/** 第三遍：浪花至少占 2 × 2 格，漂沫优先，避免碎浪退成单格闪点。 */
+export const COMPOSITE_PASS_FRAGMENT = `${FRAGMENT}${SEA}
+void main() {
+  vec4 water = texture(u_layer, v_uv);
+  float neighbor = max(max(textureOffset(u_layer, v_uv, ivec2(1, 0)).a,
+                           textureOffset(u_layer, v_uv, ivec2(0, -1)).a),
+                       textureOffset(u_layer, v_uv, ivec2(1, -1)).a);
+  vec3 sea = water.rgb;
+  if (water.a < 0.25 && neighbor > 0.05) sea = ECHO;
+  if (water.a < 0.25 && neighbor > 0.25) sea = RIM;
+  if (water.a < 0.25 && neighbor > 0.75) sea = FOAM;
+  color = vec4(sea, 1.0);
 }
 `;

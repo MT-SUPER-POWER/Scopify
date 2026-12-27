@@ -1,144 +1,217 @@
+import { createStrokeBuffer } from "@/lib/audioRecognition/rippleDynamics";
+import { FOAM_SIZE, getFoamTile } from "@/lib/audioRecognition/rippleFoam";
 import {
-  HISTORY_COLUMNS,
-  HISTORY_ROWS,
-  ROW_BYTES,
-  type AudioHistory,
-} from "@/lib/audioRecognition/audioHistory";
-import { GRID_X, GRID_Y, WAVE_FRAGMENT, WAVE_VERTEX } from "@/lib/audioRecognition/rippleShader";
+  COMPOSITE_PASS_FRAGMENT,
+  FULLSCREEN_VERTEX,
+  SIMULATION_PASS_FRAGMENT,
+  WATER_PASS_FRAGMENT,
+} from "@/lib/audioRecognition/rippleShader";
 import type { RippleSurface } from "@/types/audioRecognition/visual";
 
-/** 一条带重启标记的三角带铺满全屏网格。顶点直接用 gl_VertexID 计算 NDC 位置。 */
-function makeGridIndices() {
-  const stride = GRID_X + 1;
-  const indices = new Uint16Array(GRID_Y * (2 * stride + 1));
-  let index = 0;
-  for (let row = 0; row < GRID_Y; row++) {
-    for (let col = 0; col <= GRID_X; col++) {
-      const top = row * stride + col;
-      indices[index++] = top;
-      indices[index++] = top + stride;
+function compileProgram(gl: WebGL2RenderingContext, fragmentCode: string) {
+  const program = gl.createProgram();
+  if (!program) throw new Error("着色器程序创建失败");
+  const attach = (type: number, code: string) => {
+    const shader = gl.createShader(type);
+    if (!shader) throw new Error("着色器创建失败");
+    try {
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(shader) ?? "着色器编译失败");
+      }
+      gl.attachShader(program, shader);
+    } finally {
+      gl.deleteShader(shader);
     }
-    indices[index++] = 0xffff;
-  }
-  return indices;
-}
-
-function attachShader(
-  gl: WebGL2RenderingContext,
-  program: WebGLProgram,
-  type: number,
-  code: string,
-) {
-  const shader = gl.createShader(type);
-  if (!shader) throw new Error("波浪着色器创建失败");
+  };
   try {
-    gl.shaderSource(shader, code);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      throw new Error(gl.getShaderInfoLog(shader) ?? "波浪着色器编译失败");
+    attach(gl.VERTEX_SHADER, FULLSCREEN_VERTEX);
+    attach(gl.FRAGMENT_SHADER, fragmentCode);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program) ?? "着色器链接失败");
     }
-    gl.attachShader(program, shader);
-  } finally {
-    gl.deleteShader(shader);
+    return program;
+  } catch (error) {
+    gl.deleteProgram(program);
+    throw error;
   }
 }
 
-export function createRippleSurface(
-  canvas: HTMLCanvasElement,
-  history: AudioHistory,
-): RippleSurface {
+/** 各遍绘制共用虚拟像素网格，最后只做一次最近邻放大。 */
+export function createRippleSurface(canvas: HTMLCanvasElement): RippleSurface {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: false,
-    depth: true,
-    powerPreference: "high-performance",
+    depth: false,
+    stencil: false,
   });
-  if (!gl) throw new Error("WebGL2 不可用");
-  const program = gl.createProgram();
-  const buffer = gl.createBuffer();
-  const texture = gl.createTexture();
+  if (!gl) throw new Error("浏览器不支持 WebGL2");
+
+  const programs: WebGLProgram[] = [];
+  const textures: WebGLTexture[] = [];
+  const buffers: WebGLFramebuffer[] = [];
+  let width = 0;
+  let height = 0;
+
   const destroy = () => {
     if (gl.isContextLost()) return;
     gl.useProgram(null);
-    gl.deleteTexture(texture);
-    gl.deleteBuffer(buffer);
-    gl.deleteProgram(program);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    for (const buffer of buffers) gl.deleteFramebuffer(buffer);
+    for (const texture of textures) gl.deleteTexture(texture);
+    for (const program of programs) gl.deleteProgram(program);
     gl.getExtension("WEBGL_lose_context")?.loseContext();
   };
 
-  try {
-    if (!program || !buffer || !texture) throw new Error("波浪显存分配失败");
-    attachShader(gl, program, gl.VERTEX_SHADER, WAVE_VERTEX);
-    attachShader(gl, program, gl.FRAGMENT_SHADER, WAVE_FRAGMENT);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(program) ?? "波浪着色器链接失败");
-    }
+  const pass = (fragment: string) => {
+    const program = compileProgram(gl, fragment);
+    programs.push(program);
     gl.useProgram(program);
-    const indices = makeGridIndices();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
-    gl.enable(gl.DEPTH_TEST);
-    gl.clearColor(0.012, 0.036, 0.048, 1);
+    const uniform = (name: string) => gl.getUniformLocation(program, name);
+    gl.uniform1i(uniform("u_field"), 0);
+    gl.uniform1i(uniform("u_layer"), 1);
+    return { program, uniform, time: uniform("u_time") };
+  };
 
+  const createTexture = () => {
+    const texture = gl.createTexture();
+    if (!texture) throw new Error("水面纹理创建失败");
+    textures.push(texture);
     gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, HISTORY_COLUMNS, HISTORY_ROWS);
+    return texture;
+  };
+
+  const target = (floating: boolean) => {
+    const texture = createTexture();
+    const buffer = gl.createFramebuffer();
+    if (!buffer) throw new Error("水面帧缓冲创建失败");
+    buffers.push(buffer);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const allocate = () => {
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        floating ? gl.RGBA16F : gl.RGBA8,
+        width,
+        height,
+        0,
+        gl.RGBA,
+        floating ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE,
+        null,
+      );
+      gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+        throw new Error("水面帧缓冲不完整");
+      }
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    };
+    return { buffer, texture, allocate };
+  };
+
+  try {
+    if (
+      !gl.getExtension("EXT_color_buffer_float") &&
+      !gl.getExtension("EXT_color_buffer_half_float")
+    ) {
+      throw new Error("设备不支持浮点帧缓冲");
+    }
+    gl.disable(gl.DITHER);
+    const simulate = pass(SIMULATION_PASS_FRAGMENT);
+    const water = pass(WATER_PASS_FRAGMENT);
+    const composite = pass(COMPOSITE_PASS_FRAGMENT);
+    const count = simulate.uniform("u_count");
+    const paths = simulate.uniform("u_paths[0]");
+    const weights = simulate.uniform("u_weights[0]");
+    const input = createStrokeBuffer();
+    let current = target(true);
+    let next = target(true);
+    const surface = target(false);
+    const output = target(false);
+
+    // 只对循环距离场插值，让窄边连续移动。色阶判定和最终放大仍在虚拟像素上进行。
+    const foam = createTexture();
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-    gl.uniform1i(gl.getUniformLocation(program, "u_history"), 0);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.R8,
+      FOAM_SIZE,
+      FOAM_SIZE,
+      0,
+      gl.RED,
+      gl.UNSIGNED_BYTE,
+      getFoamTile(),
+    );
 
-    const headLocation = gl.getUniformLocation(program, "u_head");
-    const sizeLocation = gl.getUniformLocation(program, "u_size");
-    const timeLocation = gl.getUniformLocation(program, "u_time");
-    const aspectLocation = gl.getUniformLocation(program, "u_aspect");
-    const resolutionLocation = gl.getUniformLocation(program, "u_resolution");
-    const energyLocation = gl.getUniformLocation(program, "u_energy");
-    const scanLocation = gl.getUniformLocation(program, "u_scan");
-    const touchLocation = gl.getUniformLocation(program, "u_touch[0]");
-
-    let uploaded = 0;
-    let generation = history.generation;
+    const render = (
+      stage: ReturnType<typeof pass>,
+      buffer: WebGLFramebuffer,
+      time: number,
+      layer: WebGLTexture | null = null,
+    ) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+      gl.useProgram(stage.program);
+      gl.uniform1f(stage.time, time);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, current.texture);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, layer);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
 
     return {
-      draw(head, scan, timeSec, energy, touches) {
-        if (generation !== history.generation) {
-          uploaded = 0;
-          generation = history.generation;
-        }
-        uploaded = Math.max(uploaded, history.written - HISTORY_ROWS);
-        while (uploaded < history.written) {
-          const row = uploaded % HISTORY_ROWS;
-          const rows = Math.min(HISTORY_ROWS - row, history.written - uploaded);
-          gl.texSubImage2D(
-            gl.TEXTURE_2D,
-            0,
-            0,
-            row,
-            HISTORY_COLUMNS,
-            rows,
-            gl.RGBA,
-            gl.UNSIGNED_BYTE,
-            history.data,
-            row * ROW_BYTES,
-          );
-          uploaded += rows;
-        }
-
-        const width = Math.max(1, canvas.width);
-        const height = Math.max(1, canvas.height);
+      resize(w, h) {
+        if (width === w && height === h) return;
+        width = w;
+        height = h;
         gl.viewport(0, 0, width, height);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        gl.uniform1f(headLocation, head);
-        gl.uniform1f(sizeLocation, Math.min(head + 1, HISTORY_ROWS));
-        gl.uniform1f(timeLocation, timeSec);
-        gl.uniform1f(aspectLocation, width / height);
-        gl.uniform2f(resolutionLocation, width, height);
-        gl.uniform1f(energyLocation, energy);
-        gl.uniform1f(scanLocation, scan);
-        gl.uniform3fv(touchLocation, touches);
-        gl.drawElements(gl.TRIANGLE_STRIP, indices.length, gl.UNSIGNED_SHORT, 0);
+        for (const layer of [current, next, surface, output]) layer.allocate();
+      },
+      clear() {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, current.buffer);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      },
+      draw(time, steps, strokes) {
+        for (let step = 0; step < steps; step++) {
+          if (strokes.length) {
+            const n = input.prepare(strokes, step, steps, width, height);
+            gl.useProgram(simulate.program);
+            gl.uniform1i(count, n);
+            if (n) {
+              gl.uniform4fv(paths, input.paths, 0, n * 4);
+              gl.uniform2fv(weights, input.weights, 0, n * 2);
+            }
+          }
+          render(simulate, next.buffer, time);
+          [current, next] = [next, current];
+        }
+        if (strokes.length) gl.uniform1i(count, 0);
+
+        render(water, surface.buffer, time, foam);
+        render(composite, output.buffer, time, surface.texture);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+        gl.blitFramebuffer(
+          0,
+          0,
+          width,
+          height,
+          0,
+          0,
+          gl.drawingBufferWidth,
+          gl.drawingBufferHeight,
+          gl.COLOR_BUFFER_BIT,
+          gl.NEAREST,
+        );
       },
       destroy,
     };

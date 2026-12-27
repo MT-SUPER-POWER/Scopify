@@ -220,7 +220,7 @@ export default function HeaderSearch() {
       {/* ── 搜索输入框 ── */}
       <div
         className={cn(
-          "group relative flex h-11 items-center gap-3 px-5 transition-all duration-200",
+          "group relative flex h-11 items-center gap-3 pr-3 pl-5 transition-all duration-200",
           !focused && !dropdownVisible && `${navBtnClass} rounded-full border border-transparent`,
           (focused || dropdownVisible) && glassClass,
           dropdownVisible
@@ -254,36 +254,40 @@ export default function HeaderSearch() {
               if (!wrapperRef.current?.contains(document.activeElement)) setFocused(false);
             }, 100);
           }}
-          className="flex-1 border-none bg-transparent text-sm font-medium text-content caret-brand transition-all outline-none placeholder:text-content-subtle"
+          className="min-w-0 flex-1 border-none bg-transparent text-sm font-medium text-content caret-brand transition-all outline-none placeholder:text-content-subtle"
           placeholder={placeholder}
           onKeyDown={handleKeyDown}
         />
 
-        {localValue ? (
-          <button
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
-              setLocalValue("");
-              setSuggests([]);
-              setSelectedIndex(-1);
-            }}
-            className="shrink-0 rounded-full p-1 transition-colors hover:bg-accent"
-          >
-            <X className="size-3.5 text-content-subtle hover:text-content" />
-          </button>
-        ) : (
-          <div
-            className={cn(
-              "hidden shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold text-content-subtle lg:flex",
-              kbdClass,
-            )}
-          >
-            <span>{isMac ? "⌘" : "Ctrl"}</span>
-            <span>K</span>
-          </div>
-        )}
+        <div className="flex shrink-0 items-center gap-1">
+          {localValue ? (
+            <button
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setLocalValue("");
+                setSuggests([]);
+                setSelectedIndex(-1);
+              }}
+              className="shrink-0 rounded-full p-1 transition-colors hover:bg-accent"
+            >
+              <X className="size-3.5 text-content-subtle hover:text-content" />
+            </button>
+          ) : (
+            <div
+              className={cn(
+                "hidden shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold text-content-subtle lg:flex",
+                kbdClass,
+              )}
+            >
+              <span>{isMac ? "⌘" : "Ctrl"}</span>
+              <span>K</span>
+            </div>
+          )}
 
-        <HeaderAudioRecognitionButton />
+          <HeaderAudioRecognitionButton
+            dividerClassName={localValue ? undefined : "hidden lg:block"}
+          />
+        </div>
       </div>
 
       {/* ── 下坠面板 ── */}

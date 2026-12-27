@@ -1,51 +1,44 @@
-import { useImperativeHandle, useLayoutEffect, useRef, type PointerEvent } from "react";
+import { useImperativeHandle, useLayoutEffect, useRef } from "react";
 
 import { mountRippleRenderer } from "@/lib/audioRecognition/rippleRenderer";
 import { cn } from "@/lib/utils";
+import { headerStyles } from "@/styles";
 import type { AudioRippleCanvasProps } from "@/types/audioRecognition/components";
+import type { RippleRenderer } from "@/types/audioRecognition/visual";
 
-/**
- * 铺满整个模态视口的 3D+2D 流体波浪画布；点击任意位置均可向波场注入扩散水波。
- */
-export function AudioRippleCanvas({ ref, history, phase, className }: AudioRippleCanvasProps) {
+/** 指针与逐帧绘制由渲染器管理，交互无需触发 React 更新。 */
+export function AudioRippleCanvas({ ref, className }: AudioRippleCanvasProps) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const rendererRef = useRef<ReturnType<typeof mountRippleRenderer> | null>(null);
+  const rendererRef = useRef<RippleRenderer | null>(null);
+
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+
+    const renderer = mountRippleRenderer(host);
+    rendererRef.current = renderer;
+    return () => {
+      rendererRef.current = null;
+      renderer.destroy();
+    };
+  }, []);
 
   useImperativeHandle(
     ref,
     () => ({
+      injectDrop: (...args) => rendererRef.current?.injectDrop(...args),
       pulseCenter: () => rendererRef.current?.pulseCenter(),
     }),
     [],
   );
 
-  useLayoutEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const runtime = mountRippleRenderer(host, history);
-    rendererRef.current = runtime;
-    return () => {
-      rendererRef.current = null;
-      runtime.destroy();
-    };
-  }, [history]);
-
-  useLayoutEffect(() => {
-    rendererRef.current?.setPhase(phase);
-  }, [history, phase]);
-
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
-    rendererRef.current?.pulse(event.clientX, event.clientY);
-  };
-
   return (
     <div
       ref={hostRef}
       aria-hidden="true"
-      onPointerDown={handlePointerDown}
       className={cn(
-        "absolute inset-0 size-full cursor-pointer touch-manipulation bg-[#030a0e] select-none",
+        headerStyles.noDrag,
+        "absolute inset-0 size-full cursor-pointer touch-none select-none",
         className,
       )}
     />
